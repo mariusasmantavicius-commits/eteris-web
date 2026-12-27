@@ -4,28 +4,43 @@
 
 **What lives in the air above our cities, and what changes around it?**
 
-ETERIS is a systems design project for a global, community-built observatory of the **urban air biome**. We use that term for life in urban airspace, starting with birds and insects. The aim is to bring species records, environmental measurements and local knowledge together so anyone can explore how a city changes across hours, seasons and years.
+ETERIS is a systems design project for a global observatory of the **urban air biome**, starting with birds and insects. Its goal is to let **anyone, anywhere explore public observations from any participating station**, compare cities and contribute to research. You could follow a species across continents without owning a sensor, or build and run a station on your own without joining an organisation.
 
-**Current stage:** [Explore the Kaunas prototype](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#atlas). Its three stations are simulated. The worldwide observation archive and collaboration tools described below are design goals.
+**Current stage:** [Explore the Kaunas prototype](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#atlas). Its three stations are simulated. The worldwide archive, automatic contributions and private messaging described below are design goals.
 
-## What connects the observations?
+## One observation, a worldwide conversation
 
-A school records a bird call in its courtyard. A local ornithologist recognises a species rarely reported there in winter. A researcher abroad wants to know whether the same call appeared elsewhere that week. **All three need to be able to follow the same observation back to its place, time and evidence.**
+Imagine you install a station on your balcony in Kaunas. Someone in Peru browsing the species library notices a call at an unexpected time of year. They compare it with other public records and spot a pattern you missed. If you have enabled contact, they can ask what was happening near the microphone. You might share a photo, explain that the microphone moved or offer to repeat the observation. Together you can check the identification and share what you learned.
 
-That connection is the central design choice in ETERIS. A single record should work as a point on a map, an entry in a species library and part of a dataset someone else can investigate. The system is designed to connect four activities.
+Either person could be a curious individual, a student or a professional researcher. What makes the exchange useful is that **the person who notices a pattern and the person who can explain the conditions around a sensor can work on the same record**, wherever they live.
 
-1. **Observe.** Residents, schools and institutions host stations that contribute repeated observations automatically. Existing monitoring networks and public datasets can fill gaps where their coverage and methods fit.
+## Open tools for building your own station
+
+Our aim is to make the hardware designs, software, methods and shareable data as open as possible. The planned path for an individual builder is simple.
+
+1. **Download and adapt.** Start with the [prototype station kit](ETERIS-NODE.zip). It includes printable STL parts, editable STEP models and software. Print the enclosure and mount yourself or use a nearby fabrication service.
+2. **Source the electronics.** Sensors, a controller and power components must be bought or obtained separately. The build guide should list compatible parts, estimated costs and alternatives available in different countries.
+3. **Install and contribute.** Follow the proposed setup guide to assemble the station, check placement and readings, connect it to the internet and choose what to share automatically. Receiving questions from other participants is optional.
+
+The current kit is a design mock-up. Outdoor operation and end-to-end publishing still need testing. Each release should state which files and datasets can be reused and under what terms. Private details, sensitive species locations and third-party material require their own safeguards.
+
+## How the observatory connects the data
+
+A single record should work as a point on a map, an entry in a species library and part of a dataset someone else can investigate. The system is designed to connect four activities.
+
+1. **Observe.** Individuals, schools and institutions host stations that contribute repeated observations automatically. Existing monitoring networks and public datasets can fill gaps where their coverage and methods fit.
 2. **Explore.** Choose a place and time in the Atlas. Compare wildlife detections with sound, radio-frequency measurements, airborne particles, artificial light and weather. Each layer should show its source, units, coverage and uncertainty.
-3. **Investigate together.** Follow a detection into the library, check identification confidence and recording effort, and ask a consenting host or local specialist for context. Shared methods and downloadable records let other teams test the same question elsewhere.
+3. **Investigate together.** Follow a detection into the library, check identification confidence and recording effort, and ask a consenting station owner or another contributor for context. Shared methods and downloadable records let anyone test the same question elsewhere.
 4. **Return to the evidence.** Look for seasonal patterns, unexpected appearances or persistent changes. If a city changes a street or a habitat, revisit the same sites and compare them with similar places that stayed unchanged. Record what the team learned and what still needs study.
 
 ## Who could use the network?
 
 | Participant | A question they could investigate |
 | --- | --- |
-| Resident or station host | Which birds and insects are detected near my home at dawn, and how does that change through the year? |
+| Individual station owner | Which birds and insects are detected near my home at dawn, and how does that change through the year? |
+| Anyone exploring from home | Where else has this species been detected, and do the same patterns appear in cities in other countries? |
 | School biology class | Can our class build a local species library and compare the schoolyard with a nearby park over a term? |
-| Researcher working internationally | Could a researcher in Peru verify an unexpected record in Kaunas with a local observer, then check comparable records from other cities? |
+| Researcher working internationally | How do seasonal detections in Kaunas, Tokyo and New Orleans compare when we account for different recording schedules? |
 | Universities and ornithological societies | Can teams agree on a listening schedule, review uncertain identifications and study seasonal movement across multiple cities? |
 | Municipalities, environmental organisations and urban designers | Where are conditions changing most, and what happened to sound levels and wildlife detections after a street redesign? |
 
@@ -46,11 +61,11 @@ These are proposed studies. A detection alone cannot establish migration or abun
 | Wildlife audio | Reference recordings with [credits and licences](wildlife/CREDITS.txt). A detection is not a count of individual animals. |
 | Radio measurements | An exploratory layer. A signal reading alone cannot establish harm to wildlife. |
 
-The prototype has no permanent ETERIS station broadcasting to it. Public viewing requires no account. Host messaging and researcher access to private observations are proposals in the [exhibition plan](ROADMAP.md).
+The prototype has no permanent ETERIS station broadcasting to it. Public viewing requires no account. Opt-in messaging and voluntary evidence sharing are proposals in the [exhibition plan](ROADMAP.md).
 
 ## Take part
 
-- **Residents and schools** can [plan a local observation](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#network) and identify someone who can maintain a fixed station.
+- **Individuals and schools** can [plan an observation](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#network) and identify someone who can maintain a fixed station.
 - **Researchers** can review the [evidence](ETERIS-scientific-evidence.md) and suggest how to record missing data, observation effort or identification uncertainty.
 - **Makers and Fab Labs** can inspect the [station kit](ETERIS-NODE.zip) and test how a removable mount fits different surfaces. Electronics are sourced separately. The enclosure is a design mock-up.
 - **Municipalities and building managers** can identify a local trend to investigate, a comparison site and a team that could use the findings.
@@ -77,4 +92,6 @@ Publishing the hosted site and rebuilding the offline ZIP are separate steps. Ne
 
 </details>
 
-Marius and Mindaugas · KTU Design Workshop · Kaunas, Lithuania
+**Marius A. & Mindaugas N.**<br>
+KTU Design Workshop · Design for Sustainable Future · Master’s Programme<br>
+Kaunas, Lithuania
