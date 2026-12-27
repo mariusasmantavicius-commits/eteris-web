@@ -1,6 +1,6 @@
 # Contribute to ETERIS
 
-Anyone can participate, including people without a station or institutional affiliation. Start with the [prototype](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/) and [roadmap](ROADMAP.md).
+Anyone can participate, including people without a station or institutional affiliation. Start with the [prototype](https://mariusasmantavicius-commits.github.io/eteris-web/) and [roadmap](ROADMAP.md).
 
 ## Choose a contribution
 

@@ -1,7 +1,7 @@
 ETERIS / OPEN URBAN ECOLOGICAL OBSERVATORY
 
 Open the public prototype
-https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/
+https://mariusasmantavicius-commits.github.io/eteris-web/
 
 Explore a place
 Open Atlas and search for Kaunas. Choose one of three simulated stations.

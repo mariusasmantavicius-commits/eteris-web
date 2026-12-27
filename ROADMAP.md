@@ -1,6 +1,6 @@
 # ETERIS exhibition plan
 
-[Project overview](README.md) · [Public prototype](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/)
+[Project overview](README.md) · [Public prototype](https://mariusasmantavicius-commits.github.io/eteris-web/)
 
 [Handoff and design direction](AGENTS.md) · [First website task](AGENTS.md#first-website-task)
 
@@ -37,7 +37,7 @@ Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: n
 - Municipal before and after: change date, who can approve a trial and a review date are only partly in the form.
 - Login decision, real messaging, accessibility audit of maps and charts, screen-reader chart descriptions.
 - Map depends on one CDN (Leaflet from unpkg). The offline fallback is simplified.
-- Hosting: the preview is on chatgpt.site and its link to GitHub is unverified.
+- Hosting: the public prototype is now served by GitHub Pages from `main` and updates after each merge. The old chatgpt.site copy is outdated and should not be linked.
 - All three-device tests with real people, printed A4 report, touch monitor and QR backup.
 
 **Missing from this roadmap before, now added to section 1**

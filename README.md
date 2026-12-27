@@ -1,6 +1,6 @@
 # ETERIS · Open Urban Ecological Observatory
 
-[Open ETERIS in your browser](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/) · [Exhibition plan](ROADMAP.md) · [Research notes](ETERIS-field-audit.md)
+[Open ETERIS in your browser](https://mariusasmantavicius-commits.github.io/eteris-web/) · [Exhibition plan](ROADMAP.md) · [Research notes](ETERIS-field-audit.md)
 
 **Which birds and insects can you hear in a city, and what changes around them?**
 
@@ -26,10 +26,10 @@ The proposed Atlas would show what each source covers, when it last observed the
 
 | Start here | What you can do today |
 | --- | --- |
-| [Atlas](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#atlas) | Find Kaunas and explore three simulated stations. Compare noise and bird detections over a day. |
-| [Radio](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#radio) | Choose a demo station and listen to a reference call. These clips were recorded separately. |
-| [Library](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#library) | Filter sample detections by place or species and download a CSV. |
-| [Build](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#build) | Inspect the enclosure files and compare electronics options. Electronics are purchased separately. |
+| [Atlas](https://mariusasmantavicius-commits.github.io/eteris-web/#atlas) | Find Kaunas and explore three simulated stations. Compare noise and bird detections over a day. |
+| [Radio](https://mariusasmantavicius-commits.github.io/eteris-web/#radio) | Choose a demo station and listen to a reference call. These clips were recorded separately. |
+| [Library](https://mariusasmantavicius-commits.github.io/eteris-web/#library) | Filter sample detections by place or species and download a CSV. |
+| [Build](https://mariusasmantavicius-commits.github.io/eteris-web/#build) | Inspect the enclosure files and compare electronics options. Electronics are purchased separately. |
 
 **Prototype status.** No permanent ETERIS station is broadcasting. Public weather and air quality services provide regional estimates where available. The coverage check, tailored equipment suggestions, worldwide archive, automatic publishing, live station audio and private messaging are planned.
 
@@ -61,7 +61,7 @@ A detection should carry its place, time, source and uncertainty wherever it app
 
 Switch from Tokyo to New York on the proposed Radio map. Each station shows its local time. As you listen, tap a detection to see a suggested species name, hear a permitted replay and learn where else the network has recorded it. A separate range map shows where specialists expect the species. If there are too few observations to judge whether a call is unusual, the interface should say so.
 
-Live listening would require a station approved for public audio. The [current player](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#live) accepts a permitted external stream. The [reference recordings](wildlife/CREDITS.txt) have separate sources and licences.
+Live listening would require a station approved for public audio. The [current player](https://mariusasmantavicius-commits.github.io/eteris-web/#live) accepts a permitted external stream. The [reference recordings](wildlife/CREDITS.txt) have separate sources and licences.
 
 ## Who could use the network?
 
@@ -78,7 +78,7 @@ These are proposed studies. A detection alone cannot establish migration or abun
 
 ## Take part
 
-- **Individuals and schools** can [plan an observation](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#network) and identify someone who can maintain a fixed station.
+- **Individuals and schools** can [plan an observation](https://mariusasmantavicius-commits.github.io/eteris-web/#network) and identify someone who can maintain a fixed station.
 - **Researchers** can review the [evidence](ETERIS-scientific-evidence.md) and suggest how to record missing data, observation effort or identification uncertainty.
 - **Makers and Fab Labs** can inspect the [station kit and opening instructions](NODE.md) and test how a removable mount fits different surfaces. Electronics are sourced separately. The enclosure is a design mock-up.
 - **Municipalities and building managers** can identify a local trend to investigate, a comparison site and a team that could use the findings.
@@ -95,7 +95,7 @@ The ETERIS logo and identity artwork are excluded from these grants. Designs, re
 
 ## Run locally for editing
 
-Clone or extract the repository. In the folder containing `index.html`, run `python3 -m http.server 8000 --bind 127.0.0.1`. Open `http://127.0.0.1:8000/` on that computer while the server is running. For visitors, share the [public preview](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/).
+Clone or extract the repository. In the folder containing `index.html`, run `python3 -m http.server 8000 --bind 127.0.0.1`. Open `http://127.0.0.1:8000/` on that computer while the server is running. For visitors, share the [public preview](https://mariusasmantavicius-commits.github.io/eteris-web/).
 
 See [START.txt](START.txt) for offline use and [STATION.txt](STATION.txt) for the optional local recorder. Public feeds and street maps require internet access.
 
