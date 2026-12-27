@@ -2,13 +2,15 @@
 
 [Project overview](README.md) · [Public prototype](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/)
 
+[Handoff and design direction](AGENTS.md) · [First website task](AGENTS.md#first-website-task)
+
 **Working exhibition date: 16 January 2027, subject to confirmation.** This is a preparation checklist. The people and organisations below are prospective consultees. No participation or site installation is confirmed.
 
 **Can a visitor trace a local wildlife observation from the map to the species library, compare it with environmental conditions and explain how someone in another city could investigate it?**
 
 Use Kaunas as the demonstration site for a global urban air biome observatory. Show how station hosts, public data providers, researchers and city teams contribute to a shared record. Distinguish everyday monitoring, collaborative research and evaluation of urban interventions.
 
-Marius A. and Mindaugas N. own the checklist. Section 1 describes what people should be able to do in the website prototype. Section 2 covers conversations the team will arrange. Unchecked items are planned work.
+Marius A. and Mindaugas N. own the checklist. Section 1 describes what people should be able to do in the website prototype. Section 2 covers conversations the team will arrange. Unchecked items need implementation or verification. Some already have a partial prototype. Check the current behaviour before starting.
 
 ## 1. Redesign and test the ETERIS website
 

@@ -1,0 +1,64 @@
+# ETERIS project handoff
+
+For the next designer, developer or AI assistant working from a copy of this repository. Read [README.md](README.md) for the public vision and [ROADMAP.md](ROADMAP.md) for the five exhibition workstreams. The checklist describes intended outcomes. Check the running prototype to see what already works.
+
+## What to preserve
+
+The design connects a person hearing a call, someone who can interpret it and a person who knows the site. They might live in three different countries. Anyone can explore public records without owning equipment or representing an institution. A single person can choose to build and host a station.
+
+The core interaction follows **one observation across views**. Keep the station, local time, selected interval, layers and detection ID together. Make it possible to return to the same comparison. Kaunas is the demonstration city. The broader design supports any participating city. A lighting intervention is one possible use case.
+
+## First website task
+
+When asked to continue the website without a narrower brief, start with a walkthrough of the existing Home and Atlas. For an audit, report findings only. For implementation, work on one task at a time.
+
+1. Run the website from the repository root using the command in the README. Record the branch or snapshot, browser and viewport. Capture Home and Atlas before editing.
+2. Enter through Home as a first-time visitor. Can you explain the purpose and find both Explore the Atlas and Host a station? Record which controls already exist and where they lead.
+3. Search for Kaunas, select a simulated station and inspect a single reading. Add bird detections and noise on the same timeline. Select an hour. Check whether a visitor can read both units, local time, source and simulation status. Note the first point of confusion.
+4. If implementation is requested, address the first confirmed obstacle in this path. Preserve the map and analytical controls. Test again on a phone, tablet and desktop. Record what changed and what remains unresolved.
+
+**Pass condition:** A new visitor can choose a station without comparing anything, then add a second signal and describe one pattern and one uncertainty. The interface makes simulation labels visible before interpretation. Verify visitor comprehension with a person and label any automated checks separately.
+
+## Proposed sequence after the first task
+
+| Order | Work | Evidence of completion |
+| --- | --- | --- |
+| 1 | Atlas, Compare and Library | Follow a detection into the filtered archive and back without losing the selection. Check the exported CSV against the visible filters. |
+| 2 | Radio | Switch between two clearly labelled demo locations. Previous playback stops. The species card distinguishes reference audio, recorded detections and published species range. |
+| 3 | Contact prototype | From a detection, simulate an opt-in request and an owner reply, decline or disabled state. Use fictional content and send nothing externally. |
+| 4 | Build | Walk one independent builder through what to print, buy, connect, check and maintain. Show one adaptable ETERIS NODE. Dock and Field are earlier design explorations. |
+| 5 | Exhibition rehearsal | Test touch interaction, keyboard navigation, audio, downloads, offline fallback and reset. Attach test evidence to the relevant roadmap items. |
+
+This sequence is a suggestion for website work. In parallel, the team needs to arrange consultations and exhibition equipment early, test physical prints and document decisions for the report. Record actual responses, bookings, print trials and visitor feedback only when the team supplies evidence. The date in the roadmap is provisional.
+
+## Visual and interaction direction
+
+- Use the existing ETERIS wordmark and signal-line graphics. Start from the current palette in `style.css` (paper #f9faf5, ink #14251e, green #123e32, lime #cef481). Preserve the geometric lettering, flat controls and spacious layout. Avoid simulated 3D radio dials. Use grain or pixels sparingly outside labels and charts.
+- Use sentence case and short English labels. Give scientific names enough horizontal space. Keep time, units and status readable at every width. Use text as well as colour to signal missing, simulated or uncertain data.
+- Home should explain the benefit in one example. Atlas starts with a single place and optional comparison. Keep methods and advanced filters available on demand. A separate advanced mode is undecided.
+- Suggested checks: phone 390 × 844, tablet 768 × 1024 and landscape, desktop 1440 × 900. On phones, keep the map visible above a compact detail panel. On larger screens, keep map and detail visible together where space allows. Test touch without hover, visible keyboard focus and no clipped or overlapping labels.
+- Treat `eteris.svg`, the current interface and CSS as implementation references. Confirm any proposed rebrand with the team. The repository does not establish a final approved set of layouts for every screen.
+
+## Code and evidence
+
+| Area | Inspect first |
+| --- | --- |
+| Script order and routes | `index.html`, `app.js`, `evidence.js`. Later scripts can replace earlier functions. Trace the active handler before editing. |
+| Home and styling | `welcome.js`, `style.css`, `eteris.svg` |
+| Atlas and comparisons | `explorer.js`, `world.js`, `streets.js`, `city.js`, `periods.js`, `sunlight.js` |
+| Radio, Library and Build | `node-radio.js`, `library.js`, `wildlife/CREDITS.txt`, `ETERIS-NODE.zip` |
+| Optional private recorder | `STATION.txt`, `station.py`. Keep the recorder private. It is separate from the public demo. |
+
+Keep working routes including `#home`, `#atlas`, `#city`, `#day`, `#insights`, `#radio`, `#live`, `#library`, `#wildlife`, `#network` and `#build`. Check the browser console, media and download links. Public feeds and street maps may require connectivity. Show a clear unavailable state if a source fails.
+
+**Data rules.** Identify source, timestamp, time zone, units, sampling effort and gaps. Aim for live or up to 24-hour-old current readings. Mark older data as stale or historical. Keep sample, measured, modelled and reference data distinct. Never invent stations, timestamps or results to fill gaps. Detections do not count individuals or prove migration. Signal correlation does not establish causation.
+
+**Scope.** The exhibition uses an interaction prototype and a physical mock-up. Live public streams, automated global ingestion, real accounts and messaging need separate technical and privacy decisions. No repository-wide licence has been selected in this snapshot. Preserve credits and confirm reuse terms before distributing third-party material.
+
+## Hand back the work
+
+Use a branch for edits and review the diff. Report changed files, tested paths and devices, remaining gaps and the next task. Keep the source tree, hosted preview and offline ZIP distinct. Updating one does not automatically update the others. Historical PDFs, research notes and nested archives describe earlier stages. Use the current brief and roadmap for direction.
+
+If your AI tool does not read project instructions automatically, paste this request with the extracted repository attached.
+
+> Read AGENTS.md, README.md and ROADMAP.md. Inspect the active Home and Atlas implementation. Tell me what already works, what is simulated, what is missing and which single improvement you would make first. Give file names and a test for that change. Do not edit or publish anything yet.
