@@ -6,7 +6,7 @@
 
 ETERIS is a systems design project for a global observatory of the **urban air biome**, starting with birds and insects. Its goal is to let **anyone, anywhere explore public observations from any participating station**, compare cities and contribute to research. You could follow a species across continents without owning a sensor, or build and run a station on your own without joining an organisation.
 
-**Current stage:** [Explore the Kaunas prototype](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#atlas). Its three stations are simulated. The worldwide archive, automatic contributions and private messaging described below are design goals.
+**Current stage:** [Explore the Kaunas prototype](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#atlas). Its three stations are simulated. The worldwide archive, live listening, automatic contributions and private messaging described below are design goals.
 
 ## One observation, a worldwide conversation
 
@@ -32,6 +32,16 @@ A single record should work as a point on a map, an entry in a species library a
 2. **Explore.** Choose a place and time in the Atlas. Compare wildlife detections with sound, radio-frequency measurements, airborne particles, artificial light and weather. Each layer should show its source, units, coverage and uncertainty.
 3. **Investigate together.** Follow a detection into the library, check identification confidence and recording effort, and ask a consenting station owner or another contributor for context. Shared methods and downloadable records let anyone test the same question elsewhere.
 4. **Return to the evidence.** Look for seasonal patterns, unexpected appearances or persistent changes. If a city changes a street or a habitat, revisit the same sites and compare them with similar places that stayed unchanged. Record what the team learned and what still needs study.
+
+## Radio · Listen to wildlife around the world
+
+**What was that sound? Is it usually heard here at this time of year?**
+
+Imagine opening the Radio map at dawn in Tokyo. You choose a station sharing live audio and hear a call. A marker on the listening timeline shows a possible bird identification. Tap it to learn the common and scientific names, hear the call again where replay is available and see which other stations have recorded that species. Switch to New York and check the local time there. What can you hear, and which sounds can the station identify?
+
+The proposed Radio feature pairs live environmental sound with time-stamped detections of birds, insects and other wildlife where identification is supported. A species card would show seasonal patterns, a map of recorded detections and a separately sourced species range where available. Sparse coverage would be labelled **insufficient evidence**. An unexpected detection is a reason to check the recording.
+
+[Try Radio in the prototype](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#radio). It plays credited reference recordings. The Tokyo and New York stations are examples of the intended experience. Live audio would be available only from participating stations approved for public listening.
 
 ## Who could use the network?
 

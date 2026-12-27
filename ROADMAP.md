@@ -24,6 +24,17 @@ Marius A. and Mindaugas N. own the checklist. Section 1 describes what people sh
 - [ ] **Municipalities, urban designers and environmental organisations (Atlas).** Compare neighbourhoods, locate recurring peaks and inspect events. For a street redesign, mark the change date, compare matching hours before and after at the intervention and reference sites, and check weather and missing observations. Show who can approve a trial and when to review it. Avoid claiming causation from a chart.
 - [ ] **International research partners.** Storyboard a joint study between a university and an ornithological society. Define a shared question, comparable observation periods, a species review process and how corrections reach the shared library. Show where incompatible methods prevent comparison.
 
+### Radio · Prototype a live wildlife listening map
+
+**Exhibition deliverable:** a clickable listening experience using clearly labelled sample audio and simulated detections. Demonstrate the proposed live interface without broadcasting a microphone.
+
+- [ ] **Choose a station.** Let anyone browse the world map without an account. Test switching between example stations in Tokyo and New York. Stop the previous audio and update the location, local time, day or night, connection status and recent detections together.
+- [ ] **Follow what you hear.** Align detection markers with audio time, including processing delay. Show the common and scientific names, detection time and identification status for supported birds, insects and other wildlife. Allow unidentified sounds. Distinguish an automated suggestion from an expert-reviewed record.
+- [ ] **Explore a species.** Tap a marker for a short description, identifying sounds and an optional replay of a cleared clip. Show other recording sites on the Radio map, filtered by season and date. Label observed detections separately from a published range map, with source and date. Link to the filtered Library and preserve the station when returning.
+- [ ] **Is it typical here?** Compare detections per monitored hour for the same area, season and time of day. Show observation effort and coverage. Use “insufficient evidence” when a comparison is unreliable. Ask a specialist to review the criteria before labelling a detection unusual. Counts alone cannot establish abundance or dominance.
+- [ ] **Handle interruptions and privacy.** Reserve Live for an active, approved stream. Distinguish delayed audio, dated station clips, reference recordings and offline stations. Never substitute an archive clip silently. Before any public stream, require host opt-in, a site privacy review, safeguards against broadcasting conversations, protection of sensitive locations and a stop control.
+- [ ] **Test with a first-time listener.** Ask them to change cities, identify what they heard, find another record of that species and explain whether the audio was live and how certain the identification was.
+
 ### Proposed worldwide contact between any participant and a station owner
 
 - [ ] **Prototype a private exchange linked to a detection.** In the wildlife library, a visitor in Peru opens an unexpected species record from Kaunas and selects Contact station owner. The request includes the station ID, time and detection. Any interested person can ask for a photo, a field note or clarification.
