@@ -160,3 +160,5 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 - Checked on GitHub Pages with real network: world counts and top species, species card (photo, Wikipedia, GBIF map and main-map layer), place search, station panel (30-day top species, detections with period, time of day and species filters, play buttons), night lights, air haze and rain radar layers.
 - Fixed: all active BirdWeather stations load (about 11,900), pale dots for 1 to 7 days old; PM2.5 shows even when the weather API is rate limited.
 - Not checked live yet: audio playback, Sensor.Community at zoom 10+, compare, mobile, dark mode.
+
+- Compare checked live (27 December 2026, v63): two searched places (Berlin, Vilnius) give distance, PM2.5 chart and table. Still not checked live: audio playback, Sensor.Community at city zoom, phone layout, dark mode.
