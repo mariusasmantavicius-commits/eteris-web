@@ -127,19 +127,9 @@ function obsLayerRows(){
  return obsDefs.map(([g,rows])=>`<fieldset class="obsGroup"><legend>${g}</legend>${rows.map(([id,name,src,kind,color,about])=>`<div class="obsLay"><label><input type="checkbox" data-lay="${id}" ${['bw','sck','sim'].includes(id)?'checked':''}><span class="obsSw ${kind}" style="--c:${color}"></span><span class="obsName"><b>${name}</b>${key(kind)}</span></label><button type="button" class="obsI" data-info="${id}" aria-expanded="false" aria-label="About ${escET(name)}">i</button><small class="obsHelp" id="obsHelp-${id}" hidden>${src}. ${about}</small><small class="obsSt" id="obsSt-${id}" role="status"></small></div>`).join('')}</fieldset>`).join('')
 }
 // Signal lines in the ETERIS style: thick blocks and thin lines that thin out downward. Fixed seed, so it never changes.
-function obsBand(){
- const r=obsRand(26),W=600,rows=[16,3,12,3,10,3,7,3,5,3,3,2.5,3,2,3,1.5],cols=[0,.47,.9]
- let y=0,out=''
- rows.forEach(t=>{
-  if(t>=3||r()<.5){const a=r()*.05,b=.9+r()*.1;out+=`<rect x="${(a*W).toFixed(0)}" y="${y}" width="${((b-a)*W).toFixed(0)}" height="${t}"/>`}
-  if(t>=4)cols.forEach(c=>{if(r()<.9)out+=`<rect x="${(c*W).toFixed(0)}" y="${y-1}" width="${((.08+r()*.07)*W).toFixed(0)}" height="${t+2}"/>`})
-  y+=t+(t>=5?5:3.5)
- })
- return `<svg class="obsBand" viewBox="0 0 ${W} ${Math.ceil(y)}" preserveAspectRatio="none" aria-hidden="true" focusable="false" fill="currentColor" shape-rendering="crispEdges">${out}</svg>`
-}
 function observatoryView(){
  obsDispose()
- main.innerHTML=`<section class="obsHero"><div><span class="tag">Atlas</span><h1>Explore the air biome</h1><p>Live open data from satellites and listening stations. Simulated ETERIS nodes are marked.</p></div>${obsBand()}</section>
+ main.innerHTML=`<section class="obsHero"><div><span class="tag">Atlas</span><h1>Explore the air biome</h1><p>Live open data from satellites and listening stations. Simulated ETERIS nodes are marked.</p></div></section>
  <div class="obsBar" role="toolbar" aria-label="Map tools">
   <form class="obsSearch" id="obsSearch" role="search"><label for="obsQ" class="obsSr">Go to a place</label><input id="obsQ" type="search" placeholder="Search a city or country" autocomplete="off"><button class="btn" type="submit">Go</button><div id="obsHits"></div></form>
   <button type="button" class="outline" id="obsLayersBtn" aria-expanded="false" aria-controls="obsSide" data-top="layers">Layers <span id="obsLayerN"></span></button>

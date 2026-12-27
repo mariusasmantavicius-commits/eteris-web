@@ -838,9 +838,8 @@ header nav{margin-left:auto}.themeBtn{margin-left:18px!important}
 
 /* Atlas (observatory.js). ETERIS identity: paper, deep green signal lines, orange for wildlife and simulated. */
 .obsSr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.obsHero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,5vw,80px);align-items:end;padding:22px 0 14px}
+.obsHero{padding:22px 0 14px}
 .obsHero h1{font-size:clamp(32px,3.8vw,54px)!important;margin:8px 0 6px}.obsHero p{max-width:50ch;color:#425749}
-.obsBand{display:block;width:100%;height:clamp(64px,8vw,116px);color:#15544e}
 .obsBase{filter:grayscale(.7) contrast(.96) brightness(1.04)}
 .obsBar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;padding:0 0 12px}
 .obsSearch{position:relative;flex:1 1 300px;max-width:560px;display:flex}
@@ -902,8 +901,7 @@ header nav{margin-left:auto}.themeBtn{margin-left:18px!important}
 .obsList.how{gap:8px}.obsList.how li{display:block;line-height:1.7}
 @media(max-width:1100px){.obs{grid-template-columns:minmax(0,1fr) 340px}}
 @media(max-width:900px){
- .obsHero{grid-template-columns:1fr;gap:14px;padding:18px 0 12px}.obsBand{height:52px}
- .obs{grid-template-columns:minmax(0,1fr);height:auto}
+ .obsHero{grid-template-columns:1fr;gap:14px;padding:18px 0 12px} .obs{grid-template-columns:minmax(0,1fr);height:auto}
  .obsMapWrap{height:clamp(380px,100vw,560px)}
  .obsPanel{border-left:0;border-top:1px solid #c6cfc2;overflow:visible}.obsPanel>*{padding:16px 18px}
  .obsSide{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:80vh;z-index:900;border-width:2px 0 0;padding:14px 16px 24px}
@@ -923,7 +921,6 @@ html[data-theme="dark"]{color-scheme:dark}
 html[data-theme="dark"] body{color:#e6efe6;background:#0b1511;--line:#2f4439}
 html[data-theme="dark"] .brand img,html[data-theme="dark"] .brand svg{filter:invert(1) hue-rotate(180deg) brightness(1.5)}
 html[data-theme="dark"] .obsTag.sim,html[data-theme="dark"] .obsLay .obsTag.sim{color:#f0c3b0!important;background:#2a1c15!important;border-color:#e47538!important}
-html[data-theme="dark"] .obsBand{color:#4fa88c}
 html[data-theme="dark"] .obsBase{filter:invert(.92) hue-rotate(180deg) grayscale(.6) brightness(.85)}
 html[data-theme="dark"] .streets{filter:invert(.9) hue-rotate(180deg) brightness(.9)}
 html[data-theme="dark"] .etBase{background:#12201a}
@@ -1086,7 +1083,6 @@ html[data-theme="dark"] .startTile small{color:#c9d1cd}
 html[data-theme="dark"] .startTile span{color:#d4ddd8}
 html[data-theme="dark"] .gisHow code,html[data-theme="dark"] .resBlock p code{background:#17221d}
 html[data-theme="dark"] .obsHero p{color:#cfdbd3}
-html[data-theme="dark"] .obsBand{color:#bde9e5}
 html[data-theme="dark"] .obsSearch input{border:1px solid #9cc9b7;background:#1f1f1f;color:#e4f1ec}
 html[data-theme="dark"] #obsHits{background:#1f1f1f;border:1px solid #9cc9b7}
 html[data-theme="dark"] #obsHits>button{border-bottom:1px solid #3f4b34}
