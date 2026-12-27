@@ -825,6 +825,15 @@ main>section,main>.guide{scroll-margin-top:90px}
 .themeBtn{font:12px var(--mono);border:1px solid var(--line);padding:6px 10px;min-height:34px;white-space:nowrap;margin-left:auto}
 @media(max-width:850px){header{position:relative}.themeBtn{position:absolute;top:10px;right:4vw;min-height:28px;padding:4px 8px;font-size:11px}}
 
+.resNav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 0;border-block:1px solid var(--line);margin-bottom:24px;font-size:14px}
+.resET{display:grid;gap:36px;max-width:980px;grid-template-columns:minmax(0,1fr)}
+.resBlock{display:grid;gap:12px;scroll-margin-top:90px}.resBlock>small{font:12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.resBlock h2{margin:0}.resBlock .aboutTable{overflow-x:auto;max-width:100%}
+.resBlock table{border-collapse:collapse;width:100%;min-width:560px}.resBlock th,.resBlock td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid rgba(128,128,128,.4);font:inherit;font-size:.95rem;letter-spacing:0;text-transform:none}
+.resDl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 24px;margin:0}.resDl dt{font-weight:600}.resDl dd{margin:2px 0 0}
+.resBlock th,.resBlock td{font-family:Arial,sans-serif!important}.resBlock table{min-width:640px}
+header nav{margin-left:auto}.themeBtn{margin-left:18px!important}
+
 /* Dark mode. Generated from the light rules above. Off by default. Turned on by the Dark mode button, which sets data-theme on html. */
 
 html[data-theme="dark"]{color-scheme:dark}

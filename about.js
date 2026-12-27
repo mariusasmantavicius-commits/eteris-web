@@ -42,7 +42,7 @@ function aboutView(){
  <section class="aboutBlock"><small>04 / Take part</small><h2>Take part</h2>
  <ul class="aboutList"><li><b>Schools and residents</b> can plan a study. ${link('Plan a study','#network')}</li>
  <li><b>Station owners</b> can manage a station. ${link('Station owners','#account')}</li>
- <li><b>Researchers</b> can check sources and gaps. ${link('Methods','#research')}</li>
+ <li><b>Researchers</b> can check sources and gaps. ${link('Research','#research')}</li>
  <li><b>Makers</b> can test the frame. ${link('Build','#build')}</li></ul>
  <div class="row wrap">${link('Open a GitHub issue',aboutRepo+'/issues','btn')}${link('How to contribute',aboutRepo+'/blob/main/CONTRIBUTING.md')}${link('Accessibility',aboutRepo+'/blob/main/ACCESSIBILITY.md')}</div></section>
  <section class="aboutBlock"><small>05 / Reuse</small><h2>Open and reusable</h2>

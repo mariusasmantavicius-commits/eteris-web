@@ -143,3 +143,5 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 - [ ] Proofread, check image rights, print a test copy and prepare the final bound report.
 
 **Start first** with stakeholder requests and equipment availability. Use the responses to shape the interface and mock-up. Document decisions as they happen so the report captures why the design changed.
+
+- Research page rebuilt for scientists (sources table, quality labels, methods, data formats, evidence and citing). Pilot, Local, Study, Review, Trial and Actions moved to the Take part menu. Not tested with real researchers.
