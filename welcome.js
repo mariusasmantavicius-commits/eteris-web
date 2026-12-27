@@ -31,9 +31,8 @@ function welcome(){
  main.innerHTML=`<section class="opening">
  <div class="aboutCity"><small>ETERIS &nbsp; / &nbsp; Open urban airspace observatory</small>
  <h1>What moves through the air we share?</h1>
- <p>ETERIS is an open observatory for cities. Compare noise, weather, radio signals, fine particles and light with bird calls and insect activity. Test a local change and see whether it worked.</p>
- <p>Schools, city teams, researchers and makers in Kaunas and around the world can host a study, share existing data or build a station.</p>
- <div class="startHere">${link('Explore the atlas','#atlas','btn')}${link('Check coverage','#coverage','outline')}<button class="textBtn" onclick="document.querySelector('.missionET').scrollIntoView({block:'start'})">Host or plan a study<span class="et-mark go" aria-hidden="true"></span></button></div>
+ <p>An open observatory for cities. Hear which birds and insects live around you, and see what changes around them.</p>
+ <div class="startHere">${link('Explore the atlas','#atlas','btn')}${link('Check coverage','#coverage','outline')}</div>
  <p class="homeTrust">No account, equipment or institution is needed to explore public records. If you already have a sensor, you can connect it later.</p>
  </div>
  <section class="daySheet" aria-label="Interactive example of one day in Kaunas">
@@ -47,7 +46,7 @@ function welcome(){
  <p>Bird calls and insect events are detections per recorded hour. One animal can be detected more than once. A gap means no reading. Compare changes along a row, since each row has its own scale.</p></details>
  <div class="dayBottom">${link('Explore this day','#day')}${link('Station sounds','#radio')}</div>
  </section></section>
- ${pathways()}
+ ${homeStart()}
  <details class="scope"><summary>What is urban airspace?</summary><p>It is the space between buildings, around trees and above rooftops. Sound travels through the air. Light and radio waves cross this space. Fine particles drift in it, and birds and insects move through it.</p><p>A sensor samples one position. A call or a camera detection tells us something was detected nearby. It cannot map a flight path or count individual animals.</p></details>
  <details class="scope"><summary>Where do the readings come from?</summary><p>The atlas uses public air quality models. You can also check recent Smart Citizen readings or connect a compatible station feed. Kaunas measurements and detection records are simulated. Wildlife audio comes from credited reference recordings. ETERIS is a prototype and has no shared sensor archive yet.</p><div class="row wrap">${link('Check a station','#station')}${link('Sources and limits','#research')}</div></details>`
  $('#homeSite').onchange=e=>{site=+e.target.value;drawHome()}
@@ -181,4 +180,14 @@ function network(){
  all('.planner input,.planner select').forEach(el=>el.oninput=redraw);redraw()
  $('#downloadPlan').onclick=()=>{save('ETERIS-study.txt',draft);$('#planStatus').textContent='Download requested. No information was submitted.'}
  $('#copyHost').onclick=async()=>{try{await navigator.clipboard.writeText($('#askHost').textContent);$('#copyState').textContent='Copied.'}catch{$('#copyState').textContent='Select the invitation above to copy it.'}}
+}
+function homeStart(){
+ const t=[
+ ['Just curious','Hear the city','Listen to birds and insects, and see what the air was like when they called.','Explore the atlas','#atlas'],
+ ['Class or club','Plan a study','Pick a question, check the data that already exists and see what is missing.','Plan a study','#network'],
+ ['City team','Test a change','Compare a street before and after a change, and decide whether to keep it.','Review a change','#trial'],
+ ['Researcher','Check the evidence','See sources, uncertainty and gaps. Download sample records as CSV.','Open the library','#library'],
+ ['Station owner','Build or connect','Print a frame, connect a sensor you already have and share it.','Build or manage','#build']
+ ]
+ return `<section class="startTiles" aria-labelledby="startH"><h2 id="startH">What do you want to do?</h2><div class="tileRow">${t.map(([who,h,p,a,href])=>'<a class="startTile" href="'+href+'"><small>'+who+'</small><strong>'+h+'</strong><span>'+p+'</span><em>'+a+'<i class="et-mark go" aria-hidden="true"></i></em></a>').join('')}</div></section>`
 }

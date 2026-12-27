@@ -163,13 +163,14 @@ function recent(d,now){
 if(typeof d.station!=='string'||!d.station.trim()||!Array.isArray(d.observations))throw Error()
 return labels.map((n,j)=>d.observations.filter(r=>r&&(r.metric===['sound','light','microwaves','birds','insects','pm25'][j])&&r.unit===units[j]&&Number.isFinite(r.value)&&(j===0||j===2||r.value>=0)&&typeof r.method==='string'&&r.method.trim()&&/(Z|[+-]\d\d:\d\d)$/.test(r.time)&&Date.parse(r.time)<=now&&Date.parse(r.time)>=now-86400000).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))[0]).filter(Boolean)
 }
+function wait(){}
 function silence(){document.querySelectorAll('audio').forEach(el=>el.pause())}
 function route(){stopRecording();clearInterval(pollET);stopHome();clearStreet();silence();stopDay();
 let extra={'#local':atlas,'#study':insights,'#tune':radio,'#review':actions};let n=Object.hasOwn(extra,location.hash)?7:Math.max(0,pages.findIndex(x=>'#'+x.toLowerCase()===location.hash))
 let home=!location.hash||location.hash==='#home';if(home)n=-1
-if(location.hash==='#station'||location.hash==='#coverage')n=5
+if(location.hash==='#station'||location.hash==='#coverage'||location.hash==='#account')n=5
 if(dlg.open)dlg.close();z=1;dx=dy=0
-;(location.hash==='#live'?liveRadio:['#library','#detections','#recorder'].includes(location.hash)?libraryET:location.hash==='#wildlife'?wildlifeET:location.hash==='#trial'?courtyard:location.hash==='#city'?periodView:location.hash==='#day'?cityView:location.hash==='#station'?stationPage:location.hash==='#coverage'?coverageView:location.hash==='#about'?aboutView:home?welcome:extra[location.hash]||[world,radio,insights,worldActions,research,build,network,pilot][n])()
+;(location.hash==='#live'?liveRadio:['#library','#detections','#recorder'].includes(location.hash)?libraryET:location.hash==='#wildlife'?wildlifeET:location.hash==='#trial'?courtyard:location.hash==='#city'?periodView:location.hash==='#day'?cityView:location.hash==='#station'?stationPage:location.hash==='#coverage'?(window.coverageView||wait):location.hash==='#about'?(window.aboutView||wait):location.hash==='#account'?(window.acctView||wait):home?welcome:extra[location.hash]||[world,radio,insights,worldActions,research,build,network,pilot][n])()
 if(n===7)main.insertAdjacentHTML('afterbegin','<div class="pilotNav">'+[['pilot','Pilot guide'],['local','Local atlas'],['tune','Radio'],['study','Signals'],['review','Review']].map(([k,t])=>'<a class="'+(location.hash==='#'+k?'active':'')+'" href="#'+k+'">'+t+'</a>').join('')+'</div>')
 navigation()
 scrollTo(0,0)

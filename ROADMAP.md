@@ -36,6 +36,9 @@ Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: n
 - Build: carrying a confirmed gap from Check coverage into the equipment list.
 - Municipal before and after: change date, who can approve a trial and a review date are only partly in the form.
 - Dark mode: added from the system setting (generated from the light rules, checked at desktop width for text contrast and visible map and logo). Not tested in real Safari, on phones or with printed output. Maps from Leaflet are not darkened yet.
+- Account: a simulated station owner area (email sign-in link, inbox, privacy and licence settings) is in the prototype. Whether real accounts are needed is still a decision. Public browsing must stay open.
+- Species range map: country-level, compiled by hand for nine example species. Replace with sourced range data (BirdLife, IUCN, eBird) with a named source and date.
+- Personas: a desk walkthrough is in `docs/PERSONAS.md`. It is not user research.
 - Login decision, real messaging, accessibility audit of maps and charts, screen-reader chart descriptions.
 - Map depends on one CDN (Leaflet from unpkg). The offline fallback is simplified.
 - Hosting: the public prototype is now served by GitHub Pages from `main` and updates after each merge. The old chatgpt.site copy is outdated and should not be linked.

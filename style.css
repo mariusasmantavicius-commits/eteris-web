@@ -795,6 +795,34 @@ main>section,main>.guide{scroll-margin-top:90px}
 .wrCard .speciesET{margin-top:16px;max-width:none}
 @media(max-width:900px){.worldRadio{grid-template-columns:1fr}}
 
+/* Home start tiles */
+.startTiles{margin:clamp(28px,5vw,56px) 0 12px;display:grid;gap:16px}
+.startTiles h2{margin:0}
+.tileRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.startTile{display:grid;gap:8px;align-content:start;padding:18px;border:1px solid var(--line);border-top:3px solid #123e32;text-decoration:none;color:inherit;min-height:210px;background:#fff}
+.startTile:hover{border-top-color:#ee692a;color:inherit;background:#f1f5ea}
+.startTile small{font:12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#57665e}
+.startTile strong{font-size:20px;line-height:1.2;font-weight:600}
+.startTile span{font-size:14px;line-height:1.5;color:#3d4d45}
+.startTile em{margin-top:auto;font-style:normal;font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center}
+@media(max-width:1100px){.tileRow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tileRow{grid-template-columns:1fr}.startTile{min-height:0}}
+/* Station owner area */
+.acctET{display:grid;gap:28px;max-width:1000px}
+.acctSign,.acctCard{border:1px solid rgba(128,128,128,.5);padding:20px;display:grid;gap:12px;align-content:start}
+.acctSign{max-width:480px}.acctSign label,.acctCard label{display:grid;gap:4px}
+.acctSign input,.acctCard select{font:inherit;padding:10px;max-width:100%}
+.acctBar{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.acctBar h2{margin:2px 0 0}.acctGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.acctCard h3{margin:0}.acctCheck{display:flex!important;gap:10px;align-items:flex-start}.acctCheck input{margin-top:4px}
+
+.acctET .aboutTable{overflow-x:auto;max-width:100%}
+.acctET table{border-collapse:collapse;width:100%;min-width:520px}
+.acctET th,.acctET td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid rgba(128,128,128,.4);font:inherit;font-size:.95rem;letter-spacing:0;text-transform:none}
+.acctET{min-width:0}.acctGrid>*{min-width:0}
+.acctET{grid-template-columns:minmax(0,1fr)}.aboutET{grid-template-columns:minmax(0,1fr)}
+.acctET th,.acctET td,.aboutET th,.aboutET td{font-family:Arial,sans-serif}.aboutET th[scope=col],.acctET th[scope=col]{font-weight:600}
+
 /* Dark mode. Generated from the light rules above (see qa/gendark.py). Follows the system setting. */
 :root{color-scheme:light dark}
 @media (prefers-color-scheme:dark){
@@ -957,4 +985,8 @@ blockquote{border-left:4px solid #4e5f33}
 .etInsight b{color:#c9d1cd}
 .etSource{color:#c9d1cd}
 .wrSwitch button[aria-pressed="true"]{border-color:#9cc9ba}
+.startTile{border-top:3px solid #9cc9bd;background:#1f1f1f}
+.startTile:hover{background:#16221c}
+.startTile small{color:#c9d1cd}
+.startTile span{color:#d4ddd8}
 }
