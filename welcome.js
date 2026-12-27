@@ -29,9 +29,9 @@ function homeDay(){
 function welcome(){
  homeDay()
  main.innerHTML=`<section class="opening">
- <div class="aboutCity">
- <h1 class="identityET"><img src="eteris.svg" alt="ETERIS" width="360" height="70"><span>Open Urban Ecological<br>Observatory</span></h1>
- <p>An open, decentralised observation network exploring how human-generated radio frequencies, noise and artificial light affect urban wildlife.</p>
+ <div class="aboutCity"><small>ETERIS &nbsp; / &nbsp; Open urban airspace observatory</small>
+ <h1>What moves through the air we share?</h1>
+ <p>ETERIS is an open observatory for cities. Compare light, noise, radio signals and fine particles with bird calls and insect activity. Test a local change and see whether it worked.</p>
  <p>Schools, city teams, researchers and makers in Kaunas and around the world can host a study, share existing data or build a station.</p>
  <div class="startHere"><button class="btn" onclick="document.querySelector('.missionET').scrollIntoView({block:'start'})">Start a local study<span class="et-mark go" aria-hidden="true"></span></button>${link('Explore the atlas','#atlas','outline')}</div>
  </div>
