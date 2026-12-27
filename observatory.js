@@ -3,7 +3,8 @@ const OBS={map:null,defs:null,layers:{},items:{bw:[],sck:[],sc:[],sim:[]},state:
 const obsDay=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10)
 const obsText=s=>String(s??'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim()
 const obsRasters={
- night:{name:'Night lights',src:'NASA VIIRS, NOAA-20, daily',layer:'VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance',lvl:8,ext:'png',op:.6,color:'#e0a100',about:'Light seen from space after dark. Clouds and moonlight show too. A 500 m pixel cannot show a single lamp.'},
+ nightc:{name:'Artificial light, cloud-free',src:'NASA Black Marble, 2016 composite',layer:'VIIRS_Black_Marble',lvl:8,ext:'png',op:.75,color:'#c9a227',static:1,about:'Light from lamps and buildings seen from space. Clouds, moon and aurora are removed. One fixed image from 2016, so it shows where light was, not today. It is not sky brightness.'},
+ night:{name:'Night lights, daily',src:'NASA VIIRS, NOAA-20, daily',layer:'VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance',lvl:8,ext:'png',op:.6,color:'#e0a100',about:'Yesterday from space. Clouds and moonlight show too. Good for change, not for exact light levels.'},
  aod:{name:'Air haze (aerosol)',src:'NASA MODIS, daily',layer:'MODIS_Combined_Value_Added_AOD',lvl:6,ext:'png',op:.75,color:'#a0522d',about:'Particles in the whole air column. This is not the same as PM2.5 at street level.'}
 }
 const obsDefs=[
@@ -13,7 +14,8 @@ const obsDefs=[
  ['sc','Air sensors (zoom in)','Sensor.Community','real','#d9480f','Dust sensors built by volunteers. Loads at city zoom.'],
  ['sim','ETERIS example nodes','ETERIS','sim','#b74017','Simulated. Shows where a node would report. No real data.']]],
  ['Satellite and weather',[
- ['night','Night lights','NASA VIIRS','real','#e0a100',obsRasters.night.about],
+ ['nightc','Artificial light, cloud-free','NASA Black Marble','real','#c9a227',obsRasters.nightc.about],
+ ['night','Night lights, daily','NASA VIIRS','real','#e0a100',obsRasters.night.about],
  ['aod','Air haze (aerosol)','NASA MODIS','real','#a0522d',obsRasters.aod.about],
  ['rain','Rain radar','RainViewer','real','#2b6cb0','Rain and snow now. Weather affects calls and flights.']]]
 ]
@@ -109,9 +111,9 @@ function obsRaster(id,on){
  const r=obsRasters[id]
  if(!on){OBS.layers[id]&&OBS.map.removeLayer(OBS.layers[id]);obsSt(id,'');return}
  const date=$('#obsDate')?.value||obsDay(1)
- const t=OBS.layers[id]=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${r.layer}/default/${date}/GoogleMapsCompatible_Level${r.lvl}/{z}/{y}/{x}.${r.ext}`,{maxNativeZoom:r.lvl,maxZoom:19,opacity:r.op,attribution:'NASA GIBS'})
+ const t=OBS.layers[id]=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${r.layer}/default/${r.static?'':date+'/'}GoogleMapsCompatible_Level${r.lvl}/{z}/{y}/{x}.${r.ext}`,{maxNativeZoom:r.lvl,maxZoom:19,opacity:r.op,attribution:'NASA GIBS'})
  t.on('tileerror',()=>obsSt(id,'Some tiles are missing for '+date+'. Try an earlier date.'))
- t.addTo(OBS.map);obsSt(id,r.src+' · '+date)
+ t.addTo(OBS.map);obsSt(id,r.src+(r.static?'':' · '+date))
 }
 async function obsRain(on){
  if(!on){OBS.layers.rain&&OBS.map.removeLayer(OBS.layers.rain);obsSt('rain','');return}

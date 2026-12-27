@@ -10,7 +10,8 @@ Checked on 27 December 2026 from the live site in a real browser. Layers load fr
 | Species records and range dots | [GBIF](https://www.gbif.org/developer/maps) map tiles and species match | Occurrence records | Days | Shows where people and sensors reported a species, not its range. |
 | Species names, photo fallback | [iNaturalist API](https://api.inaturalist.org/v1/docs/) | Taxon data with photo licences | Live | Photos carry their own licence. |
 | Species text | [Wikipedia REST API](https://en.wikipedia.org/api/rest_v1/) | Short summaries | Live | CC BY-SA. Credit is shown. |
-| Night lights | [NASA GIBS](https://wiki.earthdata.nasa.gov/x/mgnXCw), VIIRS NOAA-20 day/night band | Satellite radiance | 1 to 2 days | 500 m pixels. Cannot show one lamp. Moonlight and clouds affect it. |
+| Artificial light, cloud-free | NASA GIBS, Black Marble 2016 composite | Satellite radiance, one fixed image | Static (2016) | Lamps and buildings only. Not today, and not sky brightness. |
+| Night lights, daily | [NASA GIBS](https://wiki.earthdata.nasa.gov/x/mgnXCw), VIIRS NOAA-20 day/night band | Satellite radiance | 1 to 2 days | 500 m pixels. Cannot show one lamp. Moonlight and clouds affect it. |
 | Air haze | NASA GIBS, MODIS combined aerosol optical depth | Particles in the whole air column | 1 to 2 days | Not PM2.5 at street level. |
 | Rain radar | [RainViewer](https://www.rainviewer.com/api.html) | Radar mosaic | 10 minutes | Zoom limited. Check terms for heavy use. |
 | PM2.5, temperature, wind, rain at a place | [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) with CAMS | Model estimate | Hourly | About 10 km grid. An estimate, not a reading. |
