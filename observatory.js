@@ -121,30 +121,63 @@ function obsDispose(){
 }
 addEventListener('hashchange',()=>{if(location.hash!=='#map')obsDispose()})
 
+const obsShort={bw:'Listening stations',sck:'Smart Citizen kits',sc:'Air sensors',sim:'ETERIS example nodes',nightc:'Artificial light, 2016',night:'Night lights, daily',aod:'Air haze',rain:'Rain radar'}
 function obsLayerRows(){
  const key=k=>k==='real'?'<span class="obsTag real">Real</span>':'<span class="obsTag sim">Simulated</span>'
- return obsDefs.map(([g,rows])=>`<fieldset class="obsGroup"><legend>${g}</legend>${rows.map(([id,name,src,kind,color,about])=>`<div class="obsLay"><label><input type="checkbox" data-lay="${id}" ${['bw','sck','sim'].includes(id)?'checked':''}><span class="obsSw ${kind}" style="--c:${color}"></span><span><b>${name}</b> ${key(kind)}<small>${src}</small></span></label><small class="obsHelp">${about}</small><small class="obsSt" id="obsSt-${id}" role="status"></small></div>`).join('')}</fieldset>`).join('')
+ return obsDefs.map(([g,rows])=>`<fieldset class="obsGroup"><legend>${g}</legend>${rows.map(([id,name,src,kind,color,about])=>`<div class="obsLay"><label><input type="checkbox" data-lay="${id}" ${['bw','sck','sim'].includes(id)?'checked':''}><span class="obsSw ${kind}" style="--c:${color}"></span><span class="obsName"><b>${name}</b>${key(kind)}</span></label><button type="button" class="obsI" data-info="${id}" aria-expanded="false" aria-label="About ${escET(name)}">i</button><small class="obsHelp" id="obsHelp-${id}" hidden>${src}. ${about}</small><small class="obsSt" id="obsSt-${id}" role="status"></small></div>`).join('')}</fieldset>`).join('')
+}
+// Signal lines in the ETERIS style: thick blocks and thin lines that thin out downward. Fixed seed, so it never changes.
+function obsBand(){
+ const r=obsRand(26),W=600,rows=[16,3,12,3,10,3,7,3,5,3,3,2.5,3,2,3,1.5],cols=[0,.47,.9]
+ let y=0,out=''
+ rows.forEach(t=>{
+  if(t>=3||r()<.5){const a=r()*.05,b=.9+r()*.1;out+=`<rect x="${(a*W).toFixed(0)}" y="${y}" width="${((b-a)*W).toFixed(0)}" height="${t}"/>`}
+  if(t>=4)cols.forEach(c=>{if(r()<.9)out+=`<rect x="${(c*W).toFixed(0)}" y="${y-1}" width="${((.08+r()*.07)*W).toFixed(0)}" height="${t+2}"/>`})
+  y+=t+(t>=5?5:3.5)
+ })
+ return `<svg class="obsBand" viewBox="0 0 ${W} ${Math.ceil(y)}" preserveAspectRatio="none" aria-hidden="true" focusable="false" fill="currentColor" shape-rendering="crispEdges">${out}</svg>`
 }
 function observatoryView(){
  obsDispose()
- main.innerHTML='<div class="obsTop"><span class="tag">Atlas</span><h1>Explore the air biome</h1><p>Live open data from satellites and listening stations. Simulated ETERIS nodes are marked.</p></div>'+
- `<div class="obs">
- <aside class="obsSide" aria-label="Layers">
- <form class="obsSearch" id="obsSearch" role="search"><label for="obsQ" class="obsLbl">Go to a place</label><div class="row"><input id="obsQ" type="search" placeholder="City or country" autocomplete="off"><button class="btn" type="submit">Go</button></div><div id="obsHits"></div></form>
- <details class="obsDetails" open><summary>Layers</summary>${obsLayerRows()}
- <label class="obsDate">Satellite date <input type="date" id="obsDate" value="${obsDay(1)}" min="${obsDay(60)}" max="${obsDay(0)}"></label>
- <small class="obsKey"><span class="obsTag real">Real</span> measured or observed · <span class="obsTag sim">Simulated</span> invented for the prototype</small></details>
- <details class="obsDetails"><summary>What this map cannot show yet</summary>
- <ul class="obsGaps"><li><b>Noise.</b> No open global noise map exists. Only single sensors report it.</li><li><b>Radio, 2.4 GHz.</b> No open global source. This is a gap an ETERIS Node would fill.</li><li><b>Street light.</b> Satellites see 500 m pixels, not single lamps. The cloud-free layer is a 2016 picture.</li><li><b>Height.</b> Weather radar shows animals at height, but it is not on this map yet.</li><li><b>Insects.</b> Few open stations identify insects by sound.</li><li><b>Bias.</b> Listening stations cluster in Europe and North America. An empty area is not an empty habitat.</li></ul>
- ${link('Data sources and gaps','#research')}</details>
- <details class="obsDetails" id="obsShare" open><summary>Share and download</summary><div class="obsActions"><div class="row wrap"><button type="button" class="outline" data-top="link">Copy link</button><button type="button" class="outline" data-top="csv">Stations, CSV</button><button type="button" class="outline" data-top="geo">Stations, GeoJSON</button></div><input id="obsLinkBox" class="obsLinkBox" readonly hidden aria-label="Link to this view"><small id="obsActMsg" role="status"></small><small class="obsHelp">The link keeps the map position, layers, date, selected place and filters. Downloads hold the stations in the map window, with source, time and a real or simulated label.</small></div></details>
- </aside>
- <div class="obsMapWrap"><div id="obsMap" role="region" aria-label="Interactive map. The list of nearby stations in the details panel works without the map."></div><div id="obsMapMsg" class="obsMapMsg" role="status">Loading the map…</div></div>
- <aside class="obsPanel" id="obsPanel" aria-live="polite" aria-label="Details"></aside></div>`
+ main.innerHTML=`<section class="obsHero"><div><span class="tag">Atlas</span><h1>Explore the air biome</h1><p>Live open data from satellites and listening stations. Simulated ETERIS nodes are marked.</p></div>${obsBand()}</section>
+ <div class="obsBar" role="toolbar" aria-label="Map tools">
+  <form class="obsSearch" id="obsSearch" role="search"><label for="obsQ" class="obsSr">Go to a place</label><input id="obsQ" type="search" placeholder="Search a city or country" autocomplete="off"><button class="btn" type="submit">Go</button><div id="obsHits"></div></form>
+  <button type="button" class="outline" id="obsLayersBtn" aria-expanded="false" aria-controls="obsSide" data-top="layers">Layers <span id="obsLayerN"></span></button>
+ </div>
+ <div class="obs">
+  <div class="obsMapWrap">
+   <div id="obsMap" role="region" aria-label="Interactive map. The list of nearby stations in the details panel works without the map."></div>
+   <div id="obsMapMsg" class="obsMapMsg" role="status">Loading the map…</div>
+   <div class="obsSide" id="obsSide" role="dialog" aria-label="Layers and downloads" hidden>
+    <div class="obsSideHead"><b>Layers</b><button type="button" class="obsClose" data-top="close">Close</button></div>
+    ${obsLayerRows()}
+    <label class="obsDate">Satellite date <input type="date" id="obsDate" value="${obsDay(1)}" min="${obsDay(60)}" max="${obsDay(0)}"></label>
+    <details class="obsDetails"><summary>What this map cannot show yet</summary>
+    <ul class="obsGaps"><li><b>Noise.</b> No open global noise map exists. Only single sensors report it.</li><li><b>Radio, 2.4 GHz.</b> No open global source. This is a gap an ETERIS Node would fill.</li><li><b>Street light.</b> Satellites see 500 m pixels, not single lamps. The cloud-free layer is a 2016 picture.</li><li><b>Height.</b> Weather radar shows animals at height, but it is not on this map yet.</li><li><b>Insects.</b> Few open stations identify insects by sound.</li><li><b>Bias.</b> Listening stations cluster in Europe and North America. An empty area is not an empty habitat.</li></ul>
+    ${link('Data sources and gaps','#research')}</details>
+    <details class="obsDetails" id="obsShare" open><summary>Share and download</summary><div class="obsActions"><div class="row wrap"><button type="button" class="outline" data-top="link">Copy link</button><button type="button" class="outline" data-top="csv">Stations, CSV</button><button type="button" class="outline" data-top="geo">Stations, GeoJSON</button></div><input id="obsLinkBox" class="obsLinkBox" readonly hidden aria-label="Link to this view"><small id="obsActMsg" role="status"></small><small class="obsHelpText">The link keeps the map position, layers, date, selected place and filters. Downloads hold the stations in the map window, with source, time and a real or simulated label.</small></div></details>
+   </div>
+   <div class="obsKeyMap" id="obsKeyMap" aria-label="Map key"></div>
+  </div>
+  <aside class="obsPanel" id="obsPanel" aria-live="polite" aria-label="Details"></aside>
+ </div>`
  obsHome()
- if(innerWidth<800)all(".obsDetails").forEach(d=>{d.open=false})
  obsSetupUI()
+ obsLegend()
  obsLeaflet().then(obsInit).catch(e=>{const m=$('#obsMapMsg');if(m)m.textContent='The map could not load: '+e.message+'. Check your connection and reload.'})
+}
+function obsLegend(){
+ const k=$('#obsKeyMap');if(!k)return
+ const on=all('[data-lay]').filter(c=>c.checked).map(c=>c.dataset.lay)
+ const def={};obsDefs.forEach(([g,rows])=>rows.forEach(r=>{def[r[0]]=r}))
+ k.innerHTML=on.map(id=>{const d=def[id];return `<span><i class="${d[3]==='sim'?'sim':''}${obsRasters[id]?' sq':''}" style="--c:${d[4]}"></i>${obsShort[id]}${d[3]==='sim'?' (simulated)':''}</span>`}).join('')
+ k.hidden=!on.length
+ const n=$('#obsLayerN');if(n)n.textContent=on.length?'('+on.length+')':''
+}
+function obsSide(open){
+ const s=$('#obsSide'),b=$('#obsLayersBtn');if(!s)return
+ s.hidden=!open;b.setAttribute('aria-expanded',String(open))
+ if(open){const f=s.querySelector('input');f&&f.focus()}else b.focus()
 }
 function obsSetupUI(){
  $('#obsSearch').onsubmit=async e=>{
@@ -155,24 +188,29 @@ function obsSetupUI(){
    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=j.results[b.dataset.i];box.textContent='';obsPlace(r.latitude,r.longitude,r.name+(r.country?', '+r.country:''),10)})
   }catch(err){box.textContent='Search is unavailable now.'}
  }
- all('[data-lay]').forEach(c=>c.onchange=()=>obsToggle(c.dataset.lay,c.checked))
+ all('[data-lay]').forEach(c=>c.onchange=()=>{obsToggle(c.dataset.lay,c.checked);obsLegend()})
  $('#obsDate').onchange=()=>{['night','aod'].forEach(k=>{if(OBS.layers[k]&&OBS.map.hasLayer(OBS.layers[k])){OBS.map.removeLayer(OBS.layers[k]);delete OBS.layers[k];obsToggle(k,true)}});obsSave()}
  $('#obsPanel').onclick=obsClick
- $('#obsShare').onclick=async e=>{
-  const b=e.target.closest('[data-top]');if(!b)return
-  const msg=$('#obsActMsg'),t=b.dataset.top
-  if(t==='link'){const u=obsLink(),box=$('#obsLinkBox');box.hidden=false;box.value=u;box.select();try{await navigator.clipboard.writeText(u);msg.textContent='Link copied.'}catch(err){msg.textContent='Copy the link from the box.'}}
-  else msg.textContent=obsExportStations(t)
- }
  $('#obsPanel').onchange=obsChange
  $('#obsPanel').oninput=e=>{if(e.target.id==='obsFilterQ'){OBS.q=e.target.value;obsRenderDets();obsSave()}}
+ const side=$('#obsSide')
+ side.onkeydown=e=>{if(e.key==='Escape')obsSide(false)}
+ const top=async e=>{
+  const b=e.target.closest('[data-top],[data-info]');if(!b)return
+  if(b.dataset.info){const h=$('#obsHelp-'+b.dataset.info),o=h.hidden;h.hidden=!o;b.setAttribute('aria-expanded',String(o));return}
+  const msg=$('#obsActMsg'),t=b.dataset.top
+  if(t==='layers')return obsSide($('#obsSide').hidden)
+  if(t==='close')return obsSide(false)
+  if(t==='link'){const u=obsLink(),box=$('#obsLinkBox');box.hidden=false;box.value=u;box.select();try{await navigator.clipboard.writeText(u);msg.textContent='Link copied.'}catch(err){msg.textContent='Copy the link from the box.'}}
+  else if(t==='csv'||t==='geo')msg.textContent=obsExportStations(t)
+ }
+ side.onclick=top;$('#obsLayersBtn').onclick=top
 }
-const obsRefreshNearby=()=>{if(OBS.sel&&$('#obsSec-near'))obsFill(OBS.gen,'near',obsNearby(OBS.sel))}
 const obsSt=(id,t)=>{const e=$('#obsSt-'+id);if(e)e.textContent=t}
 function obsInit(){
  const el=$('#obsMap');if(!el)return
  const L=window.L,map=OBS.map=L.map(el,{preferCanvas:true,worldCopyJump:true,minZoom:2,maxZoom:18,zoomSnap:.5,zoomControl:true,attributionControl:true}).setView([30,12],innerWidth<700?1.5:2.3)
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map)
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'obsBase',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map)
  map.createPane('obsSimPane').style.zIndex=640
  map.on('click',e=>obsPlace(e.latlng.lat,e.latlng.lng,'',Math.max(map.getZoom(),4),true))
  map.on('moveend',()=>{clearTimeout(OBS.timer);OBS.timer=setTimeout(()=>{obsMoved();obsSave()},500)})
@@ -186,6 +224,7 @@ function obsInit(){
   obsSelect(R.sel,R.view?R.view.z:undefined);OBS.tod=R.tod;OBS.conf=R.conf;OBS.q=R.q
   if(R.view)map.setView(R.view.c,R.view.z,{animate:false})
  }
+ obsLegend()
  OBS.restoring=false;obsSave()
 }
 function obsMoved(){if(OBS.map&&$('[data-lay="sc"]')?.checked)obsLoadSC()}
@@ -280,7 +319,7 @@ const obsLoad='<p class="obsLoading">Loading…</p>'
 const obsPhoto=sp=>sp&&sp.imageUrl?`<figure class="obsPhoto"><img src="${escET(sp.imageUrl)}" alt="${escET(sp.commonName||'')}" loading="lazy"><figcaption>${escET(obsText(sp.imageCredit))} · ${escET(sp.imageLicense||'')}</figcaption></figure>`:''
 async function obsHome(){
  const g=++OBS.gen
- obsSet(`<div class="obsIntro"><span class="tag">Details</span><h2>Pick a place</h2><p>Click a dot or anywhere on the map. Or search a place. Dots are listening stations, kits and simulated ETERIS nodes.</p></div>`+obsSec('world','Listening now, worldwide',obsLoad)+obsSec('how','How to read this','<ul class="obsList"><li><span class="obsTag real">Real</span> comes from a public source with a time stamp.</li><li><span class="obsTag sim">Simulated</span> is invented to show what ETERIS would add.</li><li>A model value is an estimate, not a reading.</li></ul>'))
+ obsSet(`<div class="obsIntro"><span class="tag">Details</span><h2>Pick a place</h2><p>Click a dot or anywhere on the map, or search for a place.</p></div>`+obsSec('world','Listening now, worldwide',obsLoad)+obsSec('how','How to read this','<ul class="obsList how"><li><span class="obsTag real">Real</span> comes from a public source with a time stamp.</li><li><span class="obsTag sim">Simulated</span> is invented to show what ETERIS would add.</li><li>A model value is an estimate, not a reading.</li></ul>'))
  try{
   const d=await bwQ('{counts(period:{count:1,unit:"day"}){detections species stations} topSpecies(limit:6,period:{count:1,unit:"day"}){count species{id commonName scientificName imageUrl imageCredit imageLicense}}}')
   OBS.top=d.topSpecies

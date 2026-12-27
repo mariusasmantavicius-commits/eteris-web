@@ -168,3 +168,10 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 - Added in the Atlas (v66): a link that keeps the map position, layers, date, selected place and detection filters. Download stations in the map window as CSV or GeoJSON, with source, time and a real or simulated label. Download the filtered detections of a station as CSV. A minimum confidence filter. A notice when only the newest 100 detections are loaded. A "same time axis" panel for listening stations: model PM2.5, model temperature and detections in one local time.
 - Tested with mocked responses on desktop and phone widths, and in dark mode by screenshot. Not tested with real visitors. Compare state is not in the link yet.
 - Still open: station listening time (unknown if BirdWeather gives it), noise and light on the same axis for most stations, EEA noise layer, radar layer for height, a data snapshot with a DOI.
+
+## Atlas redesign · 27 December 2026
+
+- Atlas now uses the ETERIS identity from the home page: signal-line band, paper background, deep green base, orange for simulated and wildlife.
+- Map first. Layers, layer help and downloads moved into one Layers panel (bottom sheet on phones). A map key shows only the layers that are on.
+- The details panel is calmer: one section per topic, accent line on top (orange for simulated nodes).
+- Open: slot for project photos in the hero (waiting for images and credits), EEA noise layer, radar layer.
