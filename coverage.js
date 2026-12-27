@@ -43,20 +43,20 @@ const covCases=[
  },
  {
  tab:'Confirmed gap',place:'Žaliakalnis, Kaunas',
- goal:'Do insect visits change around a light in a school courtyard?',
- where:'A school courtyard in Žaliakalnis · example site',when:'Seven evenings after sunset',
- needs:[['Variables','Insect visits near a lamp, light level at the courtyard, temperature'],['Place','The courtyard and one similar reference area'],['Interval','Per evening, with matched hours at both sites'],['Quality','Same camera view and duration at both sites, reviewed by someone who knows insects']],
- verdict:{tone:'gap',head:'One confirmed gap. Check what exists before you buy.',usable:'Regional weather and satellite night lights, as context only.',unknown:'Insect visits at the courtyard, and the light that reaches it.',buy:'Maybe one module, and only after the steps below.'},
+ goal:'Can our class compare bird calls in the schoolyard with a nearby park?',
+ where:'A schoolyard and a park in Žaliakalnis · example sites',when:'One term · mornings, 06:00–09:00 local',
+ needs:[['Variables','Bird call detections at both places, with sound level and weather as context'],['Place','The schoolyard and one park point'],['Interval','Per recorded hour, with the same hours at both places'],['Quality','Same microphone settings, valid listening time logged, a reviewed sample of detections']],
+ verdict:{tone:'gap',head:'One confirmed gap. Check what exists before you buy.',usable:'Weather and a city noise map, as context only.',unknown:'Bird calls in the schoolyard, and the sound level there.',buy:'Maybe one module, and only after the steps below.'},
  layers:[
- {name:'Insect events',result:'gap',why:'The check found no insect record for this courtyard, and the example operators confirmed there is none. A missing catalogue entry alone would not prove this.',next:'Look for existing, shared or repairable equipment first. Then use the short list below.',
- ev:{Provider:'None found in the example catalogue',Type:'Not available',Footprint:'The courtyard and its reference area',Observed:'No observations',Retrieved:'Catalogue and operators checked in the example',['Time zone']:'Europe/Vilnius, UTC+3',Interval:'Not applicable',Unit:'events per observed hour',Gaps:'Whole window missing. Missing is not zero.',Uncertainty:'Absence in a catalogue is not proof of absence in the world. Confirm locally.',['Reuse terms']:'Not applicable'}},
- {name:'Artificial light',result:'context',why:'Satellite night-light maps use pixels several hundred metres wide. They do not give the lamp light that reaches a courtyard.',next:'Keep it as context. Ask the school who controls the lamp and when it switches off. A borrowed lux meter would match better.',
- ev:{Provider:'VIIRS night lights (Earth Observation Group, Colorado School of Mines)',Type:'Satellite estimate',Footprint:'Pixels several hundred metres wide',Observed:'Composite periods, not single evenings',Retrieved:'Shown separately from the observed time',['Time zone']:'Not applicable to composites',Interval:'Monthly and annual composites',Unit:'Radiance',Gaps:'Cloud and snow can leave gaps',Uncertainty:'Not ground-level lamp light',['Reuse terms']:'Provider terms apply. Check them before reuse.'}},
+ {name:'Bird calls',result:'gap',why:'The check found no recording source for this schoolyard, and the example operators confirmed there is none. A missing catalogue entry alone would not prove this.',next:'Look for existing, shared or repairable equipment first. Then use the short list below.',
+ ev:{Provider:'None found in the example catalogue',Type:'Not available',Footprint:'The schoolyard and the park point',Observed:'No observations',Retrieved:'Catalogue and operators checked in the example',['Time zone']:'Europe/Vilnius, UTC+3 in September',Interval:'Not applicable',Unit:'calls per recorded hour',Gaps:'Whole window missing. Missing is not zero.',Uncertainty:'Absence in a catalogue is not proof of absence in the world. Confirm locally.',['Reuse terms']:'Not applicable'}},
+ {name:'Noise',result:'context',why:'The city noise map is modelled for the night period. It does not give daytime sound at a schoolyard.',next:'Keep it as context. A sound level reading at the schoolyard would match better.',
+ ev:{Provider:'Kaunas city night-noise map, 2023',Type:'Modelled',Footprint:'City-wide map, modelled values at map points',Observed:'Modelled night period, not measured at the schoolyard',Retrieved:'Shown separately from the observed time',['Time zone']:'Not applicable to a model',Interval:'Not time-resolved',Unit:'dB',Gaps:'No daytime values',Uncertainty:'Model values, not microphone readings',['Reuse terms']:'Municipal open data. Check the terms before reuse.'}},
  covWeather],
  plan:{
- first:['Ask the school, a Fab Lab or a naturalist group whether a camera or recorder can be borrowed.','Check whether a device nearby can be repaired or moved to the courtyard.','Ask an entomologist what counts as a visit. The method decides what you need.'],
- modules:[['Observation camera or recorder for the courtyard','This fills the confirmed gap. The exact type depends on the method the entomologist chooses.']],
- skip:'Light and weather stay as context. Nothing is suggested for them.'
+ first:['Ask the school, a Fab Lab or a naturalist group whether a microphone and a computer can be borrowed.','Check whether a recorder nearby can be moved to the schoolyard for the term.','Ask a local ornithologist to review a sample of detections and tell you what could be missed.'],
+ modules:[['Microphone with wind protection, and a computer running BirdNET-Go','This fills the confirmed gap: no recording source covers the schoolyard. Review uncertain detections and keep speech private.']],
+ skip:'Noise and weather stay as context. Nothing is suggested for them.'
  }
  }
 ]

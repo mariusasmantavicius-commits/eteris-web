@@ -724,3 +724,33 @@ body{--inkLine:#13564e;--inkB:#aa401b}
 .etInsight b{font:12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:#57665e;display:block}
 .etSource{font:12px/1.6 var(--mono);color:#57665e;margin-top:10px}
 .textBtn{min-height:48px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:5px;padding:9px 6px}
+
+/* About, world radio, contact prototype */
+.aboutET{display:grid;gap:clamp(24px,4vw,44px);max-width:920px}
+.aboutET .aboutLead p{font-size:1.15rem;max-width:62ch}
+.aboutET .aboutBlock{display:grid;gap:12px;border-top:1px solid currentColor;padding-top:18px}
+.aboutET .aboutBlock p,.aboutET .aboutBlock li{max-width:68ch;line-height:1.6}
+.aboutET .aboutBlock h2{margin:0}
+.aboutET .aboutList{padding-left:1.1em;display:grid;gap:8px}
+.aboutET .aboutTable{overflow-x:auto;max-width:100%}
+.aboutET table{border-collapse:collapse;width:100%;min-width:520px}
+.aboutET th,.aboutET td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid rgba(128,128,128,.4);font-size:.95rem}
+.aboutET .aboutFine,.aboutET .aboutCredit{font-size:.9rem;opacity:.85}
+.wrSwitch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.wrSwitch small{width:100%}
+.wrSwitch button{min-height:44px;padding:8px 16px;display:grid;text-align:left;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.wrSwitch button[aria-pressed="true"]{background:#14372b;color:#fff;border-color:#14372b}
+.wrSwitch span{font-size:.85rem}
+.worldRadio{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.worldRadio>section,.contactET{border:1px solid rgba(128,128,128,.5);padding:16px;display:grid;gap:10px;align-content:start}
+.wrFacts{display:grid;gap:10px;margin:0}.wrFacts dt{font-size:.8rem;opacity:.8}.wrFacts dd{margin:0}
+.wrRow{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;text-align:left;width:100%;min-height:44px;padding:10px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;cursor:pointer;margin-bottom:6px}
+.wrRow[aria-pressed="true"]{outline:2px solid currentColor}
+.wrRow span:last-child{grid-column:1/-1;font-size:.85rem;opacity:.85}
+.wrLatin{font-style:italic;margin:0}.wrFine{font-size:.85rem;opacity:.85}
+.contactET{margin-top:20px;max-width:640px}
+.contactET form{display:grid;gap:10px}.contactET label{display:grid;gap:4px}
+.contactET select,.contactET textarea{font:inherit;padding:8px;max-width:100%}
+.wrMsg{border-left:3px solid currentColor;padding:6px 12px;margin:8px 0}.wrMsg.owner{margin-left:16px}
+.wrPhoto{display:grid;place-items:center;min-height:90px;border:1px dashed currentColor;font-size:.85rem}
+@media(max-width:760px){.aboutET table{min-width:480px}}

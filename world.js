@@ -4,11 +4,11 @@ const nameOf=i=>cities[i][0]+' · '+cities[i][1]
 const channels=[0,1,2,5]
 const purpose=[
  ['Noise','dB(A)','When does traffic mask bird calls?','Measure sound over equal intervals. Check call detections separately with the same microphone settings.','Acoustic survey',1],
- ['Artificial light','lx','Which lights stay on after closing?','Measure after dark at the same height and angle. Compare with an unchanged location.','Lighting study',0],
+ ['Artificial light','lx','How bright is it at the station after dark?','Measure after dark at the same height and angle. Compare with an unchanged location.','Light readings',0],
  ['Radio · 2.4 GHz','dBFS','Does a 2.4 GHz signal repeat?','A separate receiver measures relative signal level in a defined band. Keep the antenna, gain and bandwidth fixed. This is not a harm rating.','Receiver study',2],
  ['PM2.5','µg/m³','When does fine particle pollution rise?','Check the hourly pattern against wind, humidity and nearby traffic. Use a local sensor to investigate a particular street.','Air quality study',4],
  ['Bird calls','calls/h','When are calls detected?','Record valid listening minutes and check background noise. Calls cannot establish migration or abundance.','Acoustics',1],
- ['Insect events','events/h','How do detections change after dark?','Use the same camera view and observation time. Log temperature and lamp settings.','Insect study',3]
+ ['Insect events','events/h','How do detections change after dark?','Use the same camera view and observation time. Log temperature and weather.','Insect study',3]
 ]
 const chips=()=>'<div class="channels">'+purpose.map(([n,u],i)=>'<button aria-pressed="'+(chosenMetrics.includes(i))+'" onclick="setLayer('+i+')">'+n+' <small>'+u+'</small></button>').join('')+'</div>'
 function openExample(hash){

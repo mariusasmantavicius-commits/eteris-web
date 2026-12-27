@@ -113,9 +113,9 @@ function exportPeriod(){
 const airQuestions=[
  ['Choose your own layers',[],0,'Select layers below. Set a site and dates for A and B, then read the charts below the map.'],
  ['Are fewer bird calls detected in louder hours?',[0,3],1,'Compare the morning peaks. Noise can hide calls from a microphone. Check recordings and listening time before interpreting a drop.'],
- ['Do insect visits rise near lights after dark?',[1,4],3,'Compare the same evening hours. Check temperature, sunset and camera coverage. More visits near a lamp can mean attraction.'],
+ ['Do insect events change after dusk?',[0,4],3,'Compare the same evening hours. Check temperature, sunset time and camera coverage. A change in counts can reflect weather as well as insect activity.'],
  ['Do noise and fine particles rise together?',[0,5],4,'Look for shared peaks. Check wind and traffic counts before attributing either pattern to vehicles.'],
- ['When do light and noise overlap with wildlife activity?',[0,1,3,4],0,'Find hours when both conditions change. Test one change at a time and repeat the survey at an unchanged site.'],
+ ['When do conditions and wildlife activity overlap?',[0,1,3,4],0,'Find hours when both conditions change. Test one change at a time and repeat the survey at an unchanged site.'],
  ['Do radio signal peaks repeat at both sites?',[2],2,'Compare the timing of 2.4 GHz peaks. Repeat with identical receiver gain, antenna and bandwidth. This cannot establish exposure or harm to wildlife.']
 ]
 let airQuery=0

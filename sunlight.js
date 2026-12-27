@@ -75,7 +75,7 @@ function periodSky(){
  })
  const length=Math.max(...sets.map(a=>a.length))
  sets.forEach(b=>{while(b.length<length)b.push([0,0,0])})
- $('#periodSun').innerHTML=sunKey+sets.map((b,j)=>sunStrip(b,'AB'[j])).join('')+'<div class="sunCaption"></div><details><summary>How to read these strips</summary><p>Each column shows the share of clock time in daylight, civil twilight or night for the dates above. Select a time to see the breakdown. These estimates use a flat horizon and the same 24-hour local clock as the simulation. They do not measure cloud, building shade, lamp light or data coverage.</p></details>'
+ $('#periodSun').innerHTML=sunKey+sets.map((b,j)=>sunStrip(b,'AB'[j])).join('')+'<div class="sunCaption"></div><details><summary>How to read these strips</summary><p>Each column shows the share of clock time in daylight, civil twilight or night for the dates above. Select a time to see the breakdown. These estimates use a flat horizon and the same 24-hour local clock as the simulation. They do not measure cloud, building shade or data coverage.</p></details>'
  $('#periodSun').sets=sets
 }
 function sunInspect(i){
