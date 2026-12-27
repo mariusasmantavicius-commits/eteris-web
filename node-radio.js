@@ -66,7 +66,7 @@ function selectRadio(j,play){
  all('.stationRadio .kPin').forEach((el,k)=>pressed(el,j===k));all('.stationRadio .pinChoice').forEach((el,k)=>pressed(el,j===k))
  const rows=demoET().filter(r=>r.j===j)
  const nearest=rows.slice().sort((a,b)=>Math.abs(a.h-idx(hour))-Math.abs(b.h-idx(hour)))[0]
- $('#radioEvents').innerHTML='<small>Simulated events · '+sites[j][0]+' · 14 Sep 2026</small>'+rows.map(r=>'<button class="eventRow" aria-label="'+r.time.slice(0,5)+' '+r.name+' '+r.group+' hear reference recording"><span>'+r.time.slice(0,5)+'</span><strong>'+r.name+'</strong><span>'+r.group+'</span></button>').join('')+'<a class="link" href="#library" onclick="stationFilter=\'ETR-0'+(j+1)+' · '+sites[j][0]+'\'">Station archive →</a>'
+ $('#radioEvents').innerHTML='<small>Simulated events · '+sites[j][0]+' · 14 Sep 2026</small>'+rows.map(r=>'<button class="eventRow"><span>'+r.time.slice(0,5)+'</span><strong>'+r.name+'</strong><span>'+r.group+'</span></button>').join('')+'<a class="link" href="#library" onclick="stationFilter=\'ETR-0'+(j+1)+' · '+sites[j][0]+'\'">Station archive →</a>'
  const buttons=all('.eventRow')
  function select(r,start){
  hour=idx(r.h);demo=true;layers=r.k===2?[1,4]:[0,3]
