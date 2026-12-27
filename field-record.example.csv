@@ -1,0 +1,2 @@
+id,city_id,site_id,metric,value,unit,time,instrument,method,limitations,license,consent,frequency_hz,bandwidth_hz,sensor_height_agl_m,exposure,temperature_c,wind_m_s,precipitation,valid_minutes,reference_site_id,event_definition,detector_version,review_status,gain_db,humidity_pct,interval_minutes
+EXAMPLE-NOT-A-MEASUREMENT,kaunas-lt,basilica,noise_laeq,50,dBA,2026-12-19T18:00:00+02:00,Example phone,Example only,Synthetic format demonstration; delete before use,CC BY 4.0,yes,,,2,street,,,,60,,,,,,,60

@@ -1,0 +1,8 @@
+ETERIS / Public read-only feed v1
+Serve an HTTPS JSON object with CORS enabled for the site, no keys or credentials.
+{"station":"example","observations":[{"metric":"sound","unit":"dB(A)","value":47.2,"time":"2026-01-01T10:00:00Z","method":"LAeq 1h"}]}
+The example date is intentionally historical. Supply real measurement times in ISO 8601 with zone.
+Other supported pairs: light / lx, microwaves / dBFS (2.4 GHz relative, include band, antenna and gain in method), pm25 / µg/m³, birds / calls/h, insects / events/h.
+Send only aggregates with consent. Refresh every minute. The viewer keeps the newest valid record per metric up to 24 h old. Station names and methods are provider declarations, not verification. No coordinate upload, storage or remote device control. The feed is separate from the city locator.
+
+Comparison: include repeated observations in each response. Two metrics require at least three matching timestamps during the last 24 hours, one reading per metric at each time and a consistent method per metric. The reader excludes duplicates. Check equal observation windows before interpreting Pearson r. Exports label provider readings as unverified. ETERIS does not store a server-side observation history.

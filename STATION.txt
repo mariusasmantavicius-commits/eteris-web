@@ -1,0 +1,25 @@
+ETERIS / Private wildlife archive
+01  Use an existing BirdNET-Go installation on a computer with a microphone.
+    https://github.com/tphakala/birdnet-go
+    Check the station time zone, detector settings and recording permissions.
+    Keep the local API private. This adapter does not handle logins or keys.
+02  Download ETERIS-offline.zip from the website. Extract it to a new folder.
+    In that folder, on the same computer, run with Python 3.9 or later
+    python3 station.py --station "Kaunas-01" --port 8080
+    Replace 8080 with your local BirdNET-Go HTTP port. Use a unique alias per source.
+03  Open http://127.0.0.1:8765/#recorder
+    Keep the Python process running. Stop with Ctrl+C. The browser may close.
+    The local viewer is for a trusted single-user computer. It binds to loopback only.
+04  Every 30 s the collector requests /api/v2/detections/recent?limit=1000.
+    Needs id, commonName or scientificName and timestamp with UTC offset.
+    One alias assumes one station. The latest 2,000 stored detections appear in
+    the viewer. Downtime or more than 1,000 detections between polls can leave
+    gaps. Corrections outside that window and deletions do not sync.
+    A silent detector does not establish zero activity. Valid recording effort,
+    model settings, verification and sensor conditions need a separate field log.
+05  Local database: ~/.eteris/detections.sqlite. Back up or remove with collector stopped.
+    No audio, coordinates or raw detector response is copied to the database.
+    Do not publish sensitive records. No events are sent to the public ETERIS site.
+    For review and audio use the source station. No raw clip is shared by this tool.
+    Reference recordings in the player are unrelated to detections.
+    See wildlife/CREDITS.txt. BirdNET-Go and model licences are separate.

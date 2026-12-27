@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 70" fill="#15544e" aria-label="ETERIS">
+<path id="E1" d="M0 0h44v8H8v22h36v8H8v24h36v8H0Z"/>
+<path id="T" d="M65 0h52v8H95v62h-8V8H65Z"/>
+<path id="E2" d="M138 0h44v8h-36v22h36v8h-36v24h36v8h-44Z"/>
+<path id="R" fill-rule="evenodd" d="M206 70V0h34v3h6v4h5v5h3v14h-3v5h-5v4h-5v3h5v4h5v5h3v23h-8V49h-4v-5h-5v-3h-23v29Zm8-62v25h23v-3h5v-4h4V14h-4v-4h-5V8Z"/>
+<path id="I" d="M278 0h8v70h-8Z"/>
+<path id="S" d="M321 0h24v3h6v4h5v6h3v9h-8v-7h-4v-5h-5V8h-19v3h-5v5h-2v9h4v3h7v3h12v3h9v3h6v5h4v5h2v11h-3v5h-5v4h-6v3h-25v-3h-6v-4h-5v-6h-3v-9h8v7h4v5h5v2h20v-3h5v-4h3v-7h-4v-5h-7v-2h-9v-3h-12v-3h-6v-4h-5v-5h-1V12h4V6h5V3h4Z"/>
+</svg>
