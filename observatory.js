@@ -206,7 +206,7 @@ function obsSelect(p,zoom){
  const g=++OBS.gen;OBS.sel=p;OBS.sp=null;OBS.dets=[];OBS.q='';OBS.tod='all'
  obsRing(p)
  if(OBS.map){const z=zoom||Math.max(OBS.map.getZoom(),6);OBS.map.setView([p.lat,p.lon],z,{animate:true})}
- const cmpOn=OBS.cmp[0]&&!OBS.cmp[1]&&OBS.cmp[0].kind+OBS.cmp[0].id!==p.kind+p.id
+ const cmpOn=OBS.cmp[0]&&!OBS.cmp[1]&&(OBS.cmp[0].kind+OBS.cmp[0].id+OBS.cmp[0].lat.toFixed(4)+OBS.cmp[0].lon.toFixed(4))!==(p.kind+p.id+p.lat.toFixed(4)+p.lon.toFixed(4))
  obsSet(`<div class="obsHead"><button class="obsBack" data-act="home">← World</button><span class="obsKind ${p.kind==='sim'?'sim':p.kind==='place'?'':'real'}">${obsKindLabel[p.kind]}</span><h2>${escET(p.name)}</h2><small>${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}${p.country?' · '+escET(p.country):''}${p.city&&p.kind!=='sim'?' · '+escET(p.city):''}</small><div class="row wrap"><button class="outline" data-act="cmp">${cmpOn?'Compare with '+escET(OBS.cmp[0].name):OBS.cmp[0]?'Compare':'Add to compare'}</button></div></div>`+obsCmpBar()+
   obsSec('air','Air and weather here (model)',obsLoad)+
   (p.kind==='bw'?obsSec('bw','Listening station',obsLoad):p.kind==='sck'?obsSec('sck','Latest readings',obsLoad):p.kind==='sc'?obsSec('sc','Latest readings',obsSimple(p)):p.kind==='sim'?obsSec('sim','Simulated example','<p>Simulated.</p>'):'')+
@@ -347,7 +347,7 @@ function obsCmpAdd(){
  const p=OBS.sel;if(!p)return
  const [a,b]=OBS.cmp
  if(!a||(a&&b)){OBS.cmp=[p,null];obsSelectKeep();return}
- if(a.kind===p.kind&&a.id===p.id)return
+ if(a.kind===p.kind&&String(a.id)===String(p.id)&&Math.abs(a.lat-p.lat)<1e-4&&Math.abs(a.lon-p.lon)<1e-4)return
  OBS.cmp[1]=p;obsCmpShow()
 }
 function obsSelectKeep(){const p=OBS.sel;OBS.sel=null;obsSelect(p)}
