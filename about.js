@@ -53,4 +53,4 @@ function aboutView(){
  <p class="aboutCredit">Co-creators · Marius A. &amp; Mindaugas N.<br>KTU Design Workshop · Design for Sustainable Future · Master’s Programme<br>Kaunas, Lithuania</p></div>`
 }
 // Scripts load in order, so re-run the router once for pages that exist only in the last scripts.
-if(["#about","#radio","#tune","#account"].includes(location.hash))route()
+route()

@@ -56,7 +56,7 @@ function radioET(){
 let stationFilter=''
 function radio(){
  main.innerHTML=hero('Radio / Kaunas · Station demo','Listen to urban wildlife','Choose a station to explore its simulated detections. Play a matching species recording from the reference collection.')+radioET()+
- `<div class="stationRadio playerET"><section><div class="etBase">${sites.map(([n,x,y],k)=>'<button aria-label="'+n+'" class="kPin" style="'+coord(x,y)+'" onclick="selectRadio('+k+',true)">0'+(k+1)+'</button>').join('')}</div>
+ `<div class="stationRadio playerET"><section><div class="etBase">${sites.map(([n,x,y],k)=>'<button aria-label="0'+(k+1)+' '+n+'" class="kPin" style="'+coord(x,y)+'" onclick="selectRadio('+k+',true)">0'+(k+1)+'</button>').join('')}</div>
  <div class="pinGrid">${sites.map(([n],k)=>'<button class="pinChoice" onclick="selectRadio('+k+',true)">'+n+'</button>').join('')}</div>
  <small>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · No live feed</small><div id="radioContext"></div></section><section><article id="soundCard"></article><div id="radioEvents"></div></section></div>`
  selectRadio(site,false)
@@ -66,7 +66,7 @@ function selectRadio(j,play){
  all('.stationRadio .kPin').forEach((el,k)=>pressed(el,j===k));all('.stationRadio .pinChoice').forEach((el,k)=>pressed(el,j===k))
  const rows=demoET().filter(r=>r.j===j)
  const nearest=rows.slice().sort((a,b)=>Math.abs(a.h-idx(hour))-Math.abs(b.h-idx(hour)))[0]
- $('#radioEvents').innerHTML='<small>Simulated events · '+sites[j][0]+' · 14 Sep 2026</small>'+rows.map(r=>'<button class="eventRow" aria-label="Hear '+r.name+' reference at '+r.time.slice(0,5)+'"><span>'+r.time.slice(0,5)+'</span><strong>'+r.name+'</strong><span>'+r.group+'</span></button>').join('')+'<a class="link" href="#library" onclick="stationFilter=\'ETR-0'+(j+1)+' · '+sites[j][0]+'\'">Station archive →</a>'
+ $('#radioEvents').innerHTML='<small>Simulated events · '+sites[j][0]+' · 14 Sep 2026</small>'+rows.map(r=>'<button class="eventRow" aria-label="'+r.time.slice(0,5)+' '+r.name+' '+r.group+'. Hear reference recording"><span>'+r.time.slice(0,5)+'</span><strong>'+r.name+'</strong><span>'+r.group+'</span></button>').join('')+'<a class="link" href="#library" onclick="stationFilter=\'ETR-0'+(j+1)+' · '+sites[j][0]+'\'">Station archive →</a>'
  const buttons=all('.eventRow')
  function select(r,start){
  hour=idx(r.h);demo=true;layers=r.k===2?[1,4]:[0,3]
