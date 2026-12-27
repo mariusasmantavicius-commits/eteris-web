@@ -80,7 +80,7 @@ function covRender(k){
  ${c.plan?`<section class="covPlan"><h2>Before you buy anything</h2><ol>${c.plan.first.map(x=>'<li>'+x+'</li>').join('')}</ol>
  <h3>If nothing can be reused, the shortest list</h3><ul>${c.plan.modules.map(([m,why])=>'<li><b>'+m+'</b><span>'+why+'</span></li>').join('')}</ul>
  <p class="covFine">${c.plan.skip}</p><div class="row wrap">${link('Open the Build checklist','#build','btn')}${link('Check an existing station','#station','outline')}</div></section>`
- :`<section class="covPlan"><h2>What next</h2><div class="row wrap">${v.tone==='covered'?link('Open the Atlas comparison','#atlas','btn'):link('Check an existing station','#station','btn')}${link('Plan a study','#network','outline')}</div></section>`}`
+ :`<section class="covPlan"><h2>What next</h2><div class="row wrap">${v.tone==='covered'?link('Open the Atlas','#map','btn'):link('Check an existing station','#station','btn')}${link('Plan a study','#network','outline')}</div></section>`}`
 }
 function coverageView(){
  main.innerHTML=hero('Contribute / Check coverage','Do we already have the data?','Choose an example. ETERIS checks each layer before it suggests any equipment. The examples are labelled scenarios, not verified inventories.')+

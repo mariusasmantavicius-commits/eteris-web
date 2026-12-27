@@ -127,11 +127,11 @@ main.innerHTML=hero('Research / For scientists','What can this data support?','S
 <div class="resET">
 <section id="res-sources" class="resBlock"><small>01 / Sources</small><h2>Where each layer comes from</h2>
 <div class="aboutTable" role="region" aria-label="Data sources" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Source</th><th scope="col">Type</th><th scope="col">Coverage</th><th scope="col">Age</th></tr></thead><tbody>
-<tr><th scope="row">PM2.5, regional</th><td>CAMS ensemble via Open-Meteo</td><td>Modelled</td><td>Grid cell, any city</td><td>Hourly</td></tr>
+<tr><th scope="row">Bird detections</th><td>BirdWeather stations</td><td>Automatic names</td><td>Thousands of stations, mostly Europe and North America</td><td>Minutes</td></tr><tr><th scope="row">Species records</th><td>GBIF, iNaturalist, Wikipedia</td><td>Observer records</td><td>Worldwide, uneven</td><td>Days</td></tr><tr><th scope="row">Night lights, air haze</th><td>NASA VIIRS and MODIS (GIBS)</td><td>Satellite</td><td>Global, 500 m to 10 km</td><td>1 to 2 days</td></tr><tr><th scope="row">Open sensors</th><td>Smart Citizen, Sensor.Community</td><td>Measured, uncalibrated</td><td>Where volunteers host them</td><td>Minutes</td></tr><tr><th scope="row">PM2.5, regional</th><td>CAMS ensemble via Open-Meteo</td><td>Modelled</td><td>Grid cell, any city</td><td>Hourly</td></tr>
 <tr><th scope="row">Noise at night</th><td>Kaunas municipal model, 2023</td><td>Modelled</td><td>Kaunas</td><td>Fixed map</td></tr>
 <tr><th scope="row">Local readings</th><td>Smart Citizen</td><td>Measured</td><td>Where a kit exists</td><td>Up to 24 h</td></tr>
 <tr><th scope="row">Airborne animals</th><td>Aloft and BALTRAD radar</td><td>Estimated</td><td>Regional</td><td>Two nights, archived</td></tr>
-<tr><th scope="row">Kaunas stations, Tokyo, New York</th><td>ETERIS demo</td><td>Simulated</td><td>Example only</td><td>Not live</td></tr>
+<tr><th scope="row">ETERIS example nodes</th><td>ETERIS demo</td><td>Simulated</td><td>Example only</td><td>Not live</td></tr>
 <tr><th scope="row">Reference recordings</th><td>Credited contributors</td><td>Recorded elsewhere</td><td>Three clips</td><td>Not from a station</td></tr></tbody></table></div>
 <div class="row wrap">${link('Check a station','#station')}${link('Check coverage','#coverage')}${link('Kaunas GIS',gis)}${link('Open-Meteo air quality','https://open-meteo.com/en/docs/air-quality-api')}</div></section>
 <section id="res-quality" class="resBlock"><small>02 / Quality</small><h2>Labels used on every record</h2>
@@ -192,12 +192,12 @@ return labels.map((n,j)=>d.observations.filter(r=>r&&(r.metric===['sound','light
 }
 function wait(){}
 function silence(){document.querySelectorAll('audio').forEach(el=>el.pause())}
-function route(){stopRecording();clearInterval(pollET);stopHome();clearStreet();silence();stopDay();
+function route(){if(location.hash==='#atlas'){location.replace('#map');return}stopRecording();clearInterval(pollET);stopHome();clearStreet();silence();stopDay();
 let extra={'#local':atlas,'#study':insights,'#tune':radio,'#review':actions};let n=Object.hasOwn(extra,location.hash)?7:Math.max(0,pages.findIndex(x=>'#'+x.toLowerCase()===location.hash))
 let home=!location.hash||location.hash==='#home';if(home)n=-1
-if(location.hash==='#station'||location.hash==='#coverage'||location.hash==='#account')n=5
+if(location.hash==='#station'||location.hash==='#coverage'||location.hash==='#account'||location.hash==='#map')n=5
 if(dlg.open)dlg.close();z=1;dx=dy=0
-;(location.hash==='#live'?liveRadio:['#library','#detections','#recorder'].includes(location.hash)?libraryET:location.hash==='#wildlife'?wildlifeET:location.hash==='#trial'?courtyard:location.hash==='#city'?periodView:location.hash==='#day'?cityView:location.hash==='#station'?stationPage:location.hash==='#coverage'?(window.coverageView||wait):location.hash==='#about'?(window.aboutView||wait):location.hash==='#account'?(window.acctView||wait):home?welcome:extra[location.hash]||[world,radio,insights,worldActions,research,build,network,pilot][n])()
+;(location.hash==='#live'?liveRadio:['#library','#detections','#recorder'].includes(location.hash)?libraryET:location.hash==='#wildlife'?wildlifeET:location.hash==='#trial'?courtyard:location.hash==='#city'?periodView:location.hash==='#day'?cityView:location.hash==='#station'?stationPage:location.hash==='#coverage'?(window.coverageView||wait):location.hash==='#map'?(window.observatoryView||wait):location.hash==='#about'?(window.aboutView||wait):location.hash==='#account'?(window.acctView||wait):home?welcome:extra[location.hash]||[world,radio,insights,worldActions,research,build,network,pilot][n])()
 if(n===7)main.insertAdjacentHTML('afterbegin','<div class="pilotNav">'+[['pilot','Pilot guide'],['local','Local atlas'],['tune','Radio'],['study','Signals'],['review','Review']].map(([k,t])=>'<a class="'+(location.hash==='#'+k?'active':'')+'" href="#'+k+'">'+t+'</a>').join('')+'</div>')
 navigation()
 scrollTo(0,0)

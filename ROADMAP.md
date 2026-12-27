@@ -147,3 +147,11 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 - Research page rebuilt for scientists (sources table, quality labels, methods, data formats, evidence and citing). Pilot, Local, Study, Review, Trial and Actions moved to the Take part menu. Not tested with real researchers.
 
 - GIS export added: GeoJSON (EPSG:4326) for the detection archive, latitude and longitude columns in the CSV, and two static layers in `data/` (demo stations, Kaunas night noise sites) with copy-link and download on the Research page. Demo locations are simulated or city level. Not tested in QGIS or ArcGIS yet.
+
+## Atlas rebuild · 27 December 2026
+
+- Atlas and Compare are now one page (`#map`). A world map shows real open data first: BirdWeather listening stations, Smart Citizen kits, Sensor.Community (city zoom), NASA night lights and air haze, and rain radar. Simulated ETERIS example nodes are dashed rings and labelled.
+- Click a station for air and weather (model), detections with filters (period, time of day, species) and recordings. Click a species for photo, Wikipedia summary, recording, a GBIF occurrence map and a list of stations that heard it. Pin two places to compare.
+- Sources, freshness and the gaps ETERIS sensors would fill are in `docs/DATA-SOURCES.md`.
+- Checked in a real browser on the live site: BirdWeather, GBIF, iNaturalist, Wikipedia, NASA GIBS, Open-Meteo, Smart Citizen, Sensor.Community and RainViewer answer from the Pages origin. Interface logic was tested with mocked responses. No tests with real visitors.
+- Not done: BirdWeather terms for heavy use are unchecked. Old Compare pages (`#city`, `#day`, `#insights`) remain reachable from Library but not in the menu. No noise or radio layer exists because no open global source was found.

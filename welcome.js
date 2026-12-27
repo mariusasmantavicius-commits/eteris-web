@@ -32,7 +32,7 @@ function welcome(){
  <div class="aboutCity"><small>ETERIS &nbsp; / &nbsp; Open urban airspace observatory</small>
  <h1>What moves through the air we share?</h1>
  <p>An open observatory for cities. Hear which birds and insects live around you, and see what changes around them.</p>
- <div class="startHere">${link('Explore the atlas','#atlas','btn')}${link('Check coverage','#coverage','outline')}</div>
+ <div class="startHere">${link('Explore the atlas','#map','btn')}${link('Check coverage','#coverage','outline')}</div>
  <p class="homeTrust">No account, equipment or institution is needed to explore public records. If you already have a sensor, you can connect it later.</p>
  </div>
  <section class="daySheet" aria-label="Interactive example of one day in Kaunas">
@@ -183,7 +183,7 @@ function network(){
 }
 function homeStart(){
  const t=[
- ['Just curious','Hear the city','Listen to birds and insects, and see what the air was like when they called.','Explore the atlas','#atlas'],
+ ['Just curious','Hear the city','Listen to birds and insects, and see what the air was like when they called.','Explore the atlas','#map'],
  ['Class or club','Plan a study','Pick a question, check the data that already exists and see what is missing.','Plan a study','#network'],
  ['City team','Test a change','Compare a street before and after a change, and decide whether to keep it.','Review a change','#trial'],
  ['Researcher','Check the evidence','See sources, uncertainty and gaps. Download sample records as CSV.','Open the library','#library'],
