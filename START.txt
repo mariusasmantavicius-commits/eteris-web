@@ -1,4 +1,4 @@
-ETERIS / URBAN AIRSPACE OBSERVATORY     Review package | 21 December 2026
+ETERIS / OPEN URBAN ECOLOGICAL OBSERVATORY     Review package | 21 December 2026
 
 1. Unzip the whole folder. Open index.html in Chrome, Safari or Firefox. Keep the adjacent files together. For the private demo no sign-in is needed.
 2. Choose Explore this day on Home or Compare, then 24-hour map for the simulated city map. Select a signal, wildlife channel, reference hour and two sites. Try the before and after study in Methods. Choose a role to prepare a local brief, or open Atlas. Select noise, artificial light, microwave signals or PM2.5. City centres are GeoNames locations, not operating sensors. Radio Signals and Compare use simulations. See STATION.txt for the collector and wildlife/CREDITS.txt for audio sources. An internet connection is required for street maps (Leaflet and OpenStreetMap), regional model estimates and the Smart Citizen reader. Use Contribute to plan a study in any city.

@@ -33,8 +33,8 @@ function aggregate(c){
  const rows=sums.map((a,k)=>a.map((v,j)=>!counts[k][j]?null:k===0||k===2?10*Math.log10(v/counts[k][j]):v/counts[k][j]))
  return {label,rows,size,counts,n}
 }
-const disp=v=>v==null?'—':v.toFixed(1)
-function deltaAB(a,b){if(a==null||b==null)return '—';const v=+(b-a).toFixed(1);return (v>0?'+':'')+v.toFixed(1)}
+const disp=v=>v==null?'N/A':v.toFixed(1)
+function deltaAB(a,b){if(a==null||b==null)return 'N/A';const v=+(b-a).toFixed(1);return (v>0?'+':'')+v.toFixed(1)}
 function periodView(){
  demo=true
  const savedLayers=layers

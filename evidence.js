@@ -59,7 +59,7 @@ function navigation(){
  $('nav').innerHTML=groups.map(([id,title,...related])=>'<a '+(h===id||related.includes(h)?'class="active" aria-current="page"':'')+' href="#'+id+'">'+title+'</a>').join('')
  const pageset=groups[2].slice(2).includes(h)||h==='city'?[['city','Places & dates'],['day','24-hour map'],['insights','Correlations']]:['network','station'].includes(h)?[['network','Plan a study'],['station','Check a station'],['build','Build a station']]:null
  if(pageset)main.insertAdjacentHTML('afterbegin','<div class="subnav">'+pageset.map(([id,name])=>'<a href="#'+id+'" '+(h===id?'aria-current="page"':'')+'>'+name+'</a>').join('')+(['network','station'].includes(h)?'<button class="inputLink" onclick="openDataInputs()">Connect a sensor</button>':'')+'</div>')
- document.title='ETERIS · '+({home:'Open Urban Airspace Observatory',city:'Compare',day:'24-hour map',insights:'Correlations',network:'Contribute',research:'Methods',station:'Public station',trial:'Before and after',actions:'Review a change'}[h]||h.charAt(0).toUpperCase()+h.slice(1))
+ document.title='ETERIS · '+({home:'Open Urban Ecological Observatory',city:'Compare',day:'24-hour map',insights:'Correlations',network:'Contribute',research:'Methods',station:'Public station',trial:'Before and after',actions:'Review a change'}[h]||h.charAt(0).toUpperCase()+h.slice(1))
 }
 
 function effortPanel(){

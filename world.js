@@ -147,7 +147,7 @@ async function loadAir(){
  }
  const [a,b]=results,ok=a&&b&&a.ms===b.ms,max=Math.max(...results.map(x=>x?.v||0),1)
  const delta=ok?+(b.v-a.v).toFixed(2):0
- el.innerHTML='<small>Regional model · PM2.5 · µg/m³</small>'+results.map((x,j)=>`<div class="reading"><span>${'AB'[j]} · ${ids[j].name}</span><strong>${x?x.v:'—'}</strong></div>${levelLine(x?.v,0,max,j)}`).join('')+
+ el.innerHTML='<small>Regional model · PM2.5 · µg/m³</small>'+results.map((x,j)=>`<div class="reading"><span>${'AB'[j]} · ${ids[j].name}</span><strong>${x?x.v:'N/A'}</strong></div>${levelLine(x?.v,0,max,j)}`).join('')+
  (ok?`<small>${new Date(a.ms).toISOString().slice(0,16).replace('T',' ')} UTC</small><h3>${delta===0?'Same modelled concentration':(delta>0?'B':'A')+' is '+Math.abs(delta)+' µg/m³ higher'}</h3><p>Compare the estimates over the past day.</p>`:'<p>Comparison unavailable. Both estimates must be under 24 hours old and share a timestamp.</p><button class="outline" onclick="loadAir()">Retry both</button>')+
  '<p>CAMS / Copernicus via <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a>. Regional estimates cannot resolve street conditions.</p>'
  regionalDay(results)

@@ -1,6 +1,8 @@
-# ETERIS · Open Urban Airspace Observatory
+# ETERIS · Open Urban Ecological Observatory
 
-Static exhibition prototype by Marius and Mindaugas. Snapshot of the public v36 frontend. No build step.
+An open, decentralised observation network exploring how human-generated radio frequencies, noise and artificial light affect urban wildlife.
+
+Static exhibition prototype by Marius and Mindaugas. Snapshot of the public v37 frontend. No build step.
 
 ## Preview
 From the repository root run `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/ in a browser. Public feeds need internet access. Example detections and reference audio do not establish local wildlife presence.
