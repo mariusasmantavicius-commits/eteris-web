@@ -755,6 +755,46 @@ body{--inkLine:#13564e;--inkB:#aa401b}
 .wrPhoto{display:grid;place-items:center;min-height:90px;border:1px dashed currentColor;font-size:.85rem}
 @media(max-width:760px){.aboutET table{min-width:480px}}
 
+/* Typography and rhythm polish */
+body h1{letter-spacing:-.02em!important;line-height:1.1!important;word-spacing:.04em}
+body h2{letter-spacing:-.012em!important;line-height:1.18!important}
+body h3,body h4{letter-spacing:-.005em!important;line-height:1.3!important}
+body h1,body h2{text-wrap:balance}
+body p,body li{text-wrap:pretty}
+body p{line-height:1.6}
+.hero h1{margin:14px 0 18px}
+main>section,main>.guide{scroll-margin-top:90px}
+
+/* Species card and range map */
+.speciesET{margin-top:22px;display:grid;gap:12px;max-width:980px}
+.speciesET .spHead small{font:12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.speciesET h3{font-size:clamp(24px,3vw,34px);margin:2px 0}
+.speciesET em{font-style:italic}
+.rmWrap{background:#0c1a16;color:#dfeee5;padding:10px 10px 12px;position:relative}
+.rmSvg{display:block;width:100%;height:auto}
+.rmSea{fill:#0c1a16}.rmLand path{fill:#1b2d26;stroke:#27403a;stroke-width:.5}
+.rmNative path{fill:#55e3a4}.rmBreed path{fill:#ffb35a}.rmWinter path{fill:#6ab8ff}.rmIntro path{fill:#c9c9c9}
+.rmGlowed{opacity:.9}.rmCrisp{opacity:.55}.rmCrisp path{stroke:none}
+.rmIntro.rmCrisp{opacity:.4}
+.rmCity circle{fill:none;stroke:#fff;stroke-width:1.5}.rmCity text{fill:#e9f3ee;font:11px var(--mono)}
+.rmLegend{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:8px 4px 0;padding:0;font:12px var(--mono)}
+.rmLegend li{display:flex;align-items:center;gap:7px}
+.rmLegend i{width:12px;height:12px;display:inline-block;border-radius:50%}
+.rmLegend .rmNative{background:#55e3a4}.rmLegend .rmBreed{background:#ffb35a}.rmLegend .rmWinter{background:#6ab8ff}.rmLegend .rmIntro{background:#c9c9c9}.rmLegend .rmDot{border:1.5px solid #fff;background:none}
+.spRegion,.spHere{max-width:70ch}
+.spFacts{display:grid;gap:10px 22px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:0}
+.spFacts dt{font:12px var(--mono);text-transform:uppercase;letter-spacing:.05em;opacity:.8;margin-bottom:2px}
+.spFacts dd{margin:0}
+@media(max-width:560px){.rmCity text{font-size:30px}.rmCity circle{r:7}.rmLegend{font-size:11px}}
+
+.worldRadio{grid-template-columns:minmax(280px,360px) minmax(0,1fr);align-items:start;gap:20px}
+.wrSide{display:grid;gap:16px}
+.wrCard{border:0!important;padding:0!important}
+.wrDet{display:grid;gap:8px;padding:16px;border:1px solid rgba(128,128,128,.5)}
+.wrDet h2{margin:0}
+.wrCard .speciesET{margin-top:16px;max-width:none}
+@media(max-width:900px){.worldRadio{grid-template-columns:1fr}}
+
 /* Dark mode. Generated from the light rules above (see qa/gendark.py). Follows the system setting. */
 :root{color-scheme:light dark}
 @media (prefers-color-scheme:dark){

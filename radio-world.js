@@ -74,28 +74,27 @@ radio=function(){
  const c=wCities[radioCity],st=wState(c),ty=wTypical(c)
  main.innerHTML=hero('Radio / '+c.name+' · Station demo','Listen to urban wildlife','Switch between demo cities. Each station shows its own local time. Detections are simulated.')+radioET()+wSwitch()+
  `<div class="worldRadio">
+ <aside class="wrSide">
  <section class="wrStation"><small>Simulated station · ${c.id}</small><h2>${c.name}, ${c.country}</h2>
  <dl class="wrFacts"><div><dt>Local time</dt><dd>${st.time} (${st.offset}), 14 Sep 2026</dd></div>
  <div><dt>Day or night</dt><dd>${st.night?'Night':'Daylight'} · sunrise ${st.rise} · sunset ${st.set}</dd></div>
- <div><dt>Connection</dt><dd><span class="covPill cov-${c.conn.state==='offline'?'unverified':'context'}"><span aria-hidden="true">${c.conn.state==='offline'?'?':'≈'}</span> ${c.conn.label}</span><br>${c.conn.note}</dd></div>
- <div><dt>Audio</dt><dd>Live is reserved for an active, approved stream. No ETERIS station is live. A detection with no cleared recording stays silent. The prototype never swaps in another clip without saying so.</dd></div></dl></section>
+ <div><dt>Connection</dt><dd><span class="covPill cov-${c.conn.state==='offline'?'unverified':'context'}"><span aria-hidden="true">${c.conn.state==='offline'?'?':'≈'}</span> ${c.conn.label}</span><br>${c.conn.note}</dd></div></dl>
+ <details><summary>About audio on this page</summary><p>Live is reserved for an active, approved stream. No ETERIS station is live. A detection with no cleared recording stays silent. The prototype never swaps in another clip without saying so.</p></details></section>
  <section class="wrList"><h3>Detections in the last hour <span class="pill">Simulated</span></h3>
  <div id="wrRows">${c.detections.map((d,i)=>'<button type="button" class="wrRow" aria-pressed="false" onclick="wPick('+i+')"><span>'+d.date+' '+d.t+'</span><strong>'+d.name+'</strong><span>'+wStatusText[d.status][0]+'</span></button>').join('')}</div>
  ${c.conn.state==='offline'?'<p class="wrFine">Nothing is shown after the last upload. This is a gap, not zero detections.</p>':''}</section>
- <section class="wrCard" id="wrCard" aria-live="polite"></section>
- <section class="wrTypical"><small>Is it typical here?</small><h3><span class="covPill cov-${ty[2]}">${ty[0]}</span></h3><p>${ty[1]}</p><p class="wrFine">Detections per monitored hour, same hour of day and season, from this station only.</p></section></div>`+wContact(c.id,c.name,'a simulated detection at this station')
+ <section class="wrTypical"><small>Is it typical here?</small><h3><span class="covPill cov-${ty[2]}">${ty[0]}</span></h3><p>${ty[1]}</p><p class="wrFine">Detections per monitored hour, same hour of day and season, from this station only.</p></section></aside>
+ <section class="wrCard" id="wrCard" aria-live="polite"></section></div>`+wContact(c.id,c.name,'a simulated detection at this station')
  wPick(0)
 }
 function wPick(i){
  const c=wCities[radioCity],d=c.detections[i],[sl,sd]=wStatusText[d.status]
  document.querySelectorAll('#wrRows .wrRow').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
  const delay=c.conn.delay
- document.getElementById('wrCard').innerHTML=`<small>${d.group} · ${sl}</small><h2>${d.name}</h2><p class="wrLatin">${d.latin}</p>
- <p><b>Status</b> ${sd} Confidence ${Math.round(d.score*100)}%.</p>
- <p><b>Detected</b> ${d.date} ${d.t} local${delay?'. The audio reaches the listener about '+delay+' seconds later, so the marker is placed '+delay+' seconds after the detection time.':'.'}</p>
- <p><b>What it is</b> ${d.about}</p><p><b>What it sounds like</b> ${d.sound}</p>
- <p><b>Replay</b> No cleared recording exists for this detection. The prototype has three credited reference recordings from other places, so it plays nothing here.</p>
- <details><summary>Where else is it recorded?</summary><p>Observed detections come from stations. A published range map shows where specialists expect a species. They are different things and stay apart.</p><p>Other recording sites for this species are simulated in this prototype and are not shown. A range map from a named source and date is planned.</p></details>`
+ document.getElementById('wrCard').innerHTML=`<div class="wrDet"><small>Detection · ${sl}</small>
+ <p>${sd} Model confidence ${Math.round(d.score*100)}%.</p>
+ <p><b>Detected</b> ${d.date} ${d.t} local${delay?'. Audio reaches the listener about '+delay+' seconds later, so the marker sits '+delay+' seconds after the detection time.':'.'}</p>
+ <p><b>Replay</b> No cleared recording exists for this detection, so nothing plays.</p></div>${speciesBlock(d.name,c.name)}`
 }
 function wContact(id,place,what){
  return `<section class="contactET" id="contactET" data-station="${id}"><small>Ask the station owner</small><h2>Contact the owner of ${id} · ${place}</h2>

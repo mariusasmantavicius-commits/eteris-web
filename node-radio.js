@@ -5,7 +5,7 @@ const nodeParts=[
  ['Insect visits','Insect Detect camera system','≈ €187 lab','Count visits to a fixed target, including insects that make no audible call.','Visible visits per observation hour','Separate camera system with its own support. Keep the view and observation time fixed. Check low-light visibility. A basic lab test needs external power. For a low-cost pilot, use timed visual counts instead.',[['Insect Detect · parts and suppliers','https://maxsitt.github.io/insect-detect-docs/hardware/components/'],['Software','https://github.com/maxsitt/insect-detect']],187,0]
 ]
 function build(){
- main.innerHTML=hero('Build / Open hardware prototype','ETERIS NODE','Print the frame locally. Borrow, reuse or buy the electronics for your study.')+
+ main.innerHTML=hero('Build / Open hardware prototype','ETERIS Node','Print the frame locally. Borrow, reuse or buy the electronics for your study.')+
  `<section class="nodeLead"><img src="dock.jpg" alt="Example assembly with separately sourced instrument on a post"><div><small>01 / What you get</small><h2>Free design files</h2>
  <p><b>Download</b> · CAD and STL files, assembly notes and recorder software.</p><p><b>Print</b> · The frame and one mount for a post, rail or flat surface. Check dimensions first.</p><p><b>Source separately</b> · Sensors, fasteners, power and outdoor protection. The printed frame alone collects no data.</p>
  <div class="row wrap">${link('Download files · ZIP','ETERIS-NODE.zip','btn')}<button class="outline" onclick="document.querySelector('.nodePlan').scrollIntoView()">Estimate cost</button></div>
@@ -47,7 +47,7 @@ function nodePreview(){
 }
 function saveNodePlan(){
  const {items,missing,total}=nodeEstimate()
- save('ETERIS-equipment.txt',['ETERIS NODE / One site / 21 Dec 2026','Indicative equipment subtotal '+total,'Files only. Source physical parts separately. Independent suppliers. Allow for printing, mounts, power, extra computer, cables, protection, shipping and taxes.',...items.map(x=>[x.name+' / '+x.model+' / '+x.cost,x.why,x.data,x.notes,...x.links.map(a=>a.join('  '))].join('\n')),'Excluded: '+(missing.join(', ')||'None')].join('\n\n'))
+ save('ETERIS-equipment.txt',['ETERIS Node / One site / 21 Dec 2026','Indicative equipment subtotal '+total,'Files only. Source physical parts separately. Independent suppliers. Allow for printing, mounts, power, extra computer, cables, protection, shipping and taxes.',...items.map(x=>[x.name+' / '+x.model+' / '+x.cost,x.why,x.data,x.notes,...x.links.map(a=>a.join('  '))].join('\n')),'Excluded: '+(missing.join(', ')||'None')].join('\n\n'))
 }
 function radioET(){
  const key=location.hash.slice(1),active=key==='detections'?'library':key==='tune'?'radio':key
