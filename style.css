@@ -838,6 +838,7 @@ header nav{margin-left:auto}.themeBtn{margin-left:18px!important}
 
 /* Atlas (observatory.js) */
 .obs{display:grid;grid-template-columns:300px minmax(0,1fr) 390px;border:1px solid #c6cfc2;background:#fff;min-height:680px;margin-top:6px}
+.obsTop{padding:22px 0 14px}.obsTop h1{font-size:clamp(30px,3.4vw,46px)!important;margin:6px 0 4px}.obsTop p{max-width:70ch;color:#425749}
 .obsSide,.obsPanel{padding:16px;overflow:auto;max-height:80vh;min-width:0}
 .obsSide{border-right:1px solid #c6cfc2;display:flex;flex-direction:column;gap:12px;background:#fafbf6}
 .obsPanel{border-left:1px solid #c6cfc2;display:flex;flex-direction:column;gap:14px}
@@ -1050,6 +1051,7 @@ html[data-theme="dark"] .startTile small{color:#c9d1cd}
 html[data-theme="dark"] .startTile span{color:#d4ddd8}
 html[data-theme="dark"] .gisHow code,html[data-theme="dark"] .resBlock p code{background:#17221d}
 html[data-theme="dark"] .obs{border:1px solid #455140;background:#1f1f1f}
+html[data-theme="dark"] .obsTop p{color:#cfdbd3}
 html[data-theme="dark"] .obsSide{border-right:1px solid #455140;background:#14201a}
 html[data-theme="dark"] .obsPanel{border-left:1px solid #455140}
 html[data-theme="dark"] .obsMapWrap{background:#18251f}

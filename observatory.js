@@ -8,7 +8,7 @@ const obsRasters={
 }
 const obsDefs=[
  ['Sensors',[
- ['bw','Bird listening stations','BirdWeather','real','#1a7f5a','Acoustic stations that name birds from sound. Active in the last 7 days.'],
+ ['bw','Bird listening stations','BirdWeather','real','#1a7f5a','Acoustic stations that name birds from sound. Solid dots reported in the last 24 hours, pale dots in the last 7 days.'],
  ['sck','Smart Citizen kits','Smart Citizen','real','#3b5bdb','Open kits for noise, light, air and weather. Reporting in the last 7 days.'],
  ['sc','Air sensors (zoom in)','Sensor.Community','real','#d9480f','Dust sensors built by volunteers. Loads at city zoom.'],
  ['sim','ETERIS example nodes','ETERIS','sim','#b74017','Simulated. Shows where a node would report. No real data.']]],
@@ -48,7 +48,7 @@ function obsLayerRows(){
 }
 function observatoryView(){
  obsDispose()
- main.innerHTML=hero('Atlas','Explore the air biome','Live open data from satellites and listening stations. Simulated ETERIS nodes are marked.')+
+ main.innerHTML='<div class="obsTop"><span class="tag">Atlas</span><h1>Explore the air biome</h1><p>Live open data from satellites and listening stations. Simulated ETERIS nodes are marked.</p></div>'+
  `<div class="obs">
  <aside class="obsSide" aria-label="Layers">
  <form class="obsSearch" id="obsSearch" role="search"><label for="obsQ" class="obsLbl">Go to a place</label><div class="row"><input id="obsQ" type="search" placeholder="City or country" autocomplete="off"><button class="btn" type="submit">Go</button></div><div id="obsHits"></div></form>
@@ -124,7 +124,8 @@ async function obsRain(on){
  }catch(e){obsSt('rain','Unavailable now.')}
 }
 function obsDot(item,color,r=4){
- const m=L.circleMarker([item.lat,item.lon],{radius:r,color:'#fff',weight:1,fillColor:color,fillOpacity:.9})
+ const fresh=!item.latest||Date.now()-Date.parse(item.latest)<864e5
+ const m=L.circleMarker([item.lat,item.lon],{radius:r,color:'#fff',weight:1,fillColor:color,fillOpacity:fresh?.9:.4})
  m.bindTooltip(escET(item.name),{direction:'top'})
  m.on('click',ev=>{L.DomEvent.stopPropagation(ev);obsSelect(item)})
  return m
@@ -133,7 +134,7 @@ async function obsLoadBW(){
  OBS.state.bw='loading';obsSt('bw','Loading stations…')
  try{
   let after='',total=0,n=0
-  for(let p=0;p<12;p++){
+  for(let p=0;p<40;p++){
    const d=await bwQ(`{stations(first:500,${after?'after:'+JSON.stringify(after)+',':''}ne:{lat:85,lon:180},sw:{lat:-85,lon:-180},period:{count:7,unit:"day"}){totalCount pageInfo{hasNextPage endCursor} nodes{id name type country coords{lat lon} latestDetectionAt}}}`)
    const s=d.stations;total=s.totalCount
    s.nodes.forEach(x=>{if(!x.coords)return;const it={kind:'bw',id:x.id,name:x.name||'Station '+x.id,lat:x.coords.lat,lon:x.coords.lon,type:x.type,country:x.country,latest:x.latestDetectionAt};OBS.items.bw.push(it);if(OBS.map)obsGroup('bw').addLayer(obsDot(it,'#1a7f5a',4));n++})
@@ -309,7 +310,7 @@ async function obsShowSpecies(sci,common,det){
  $('#obsSpBody').innerHTML=ph+(o.inat&&o.inat.preferred_common_name&&!common?`<p><b>${escET(o.inat.preferred_common_name)}</b></p>`:'')+`<p class="obsText">${text?escET(text):'No summary found.'}</p>${o.wiki&&o.wiki.content_urls?`<small class="obsSrc"><a href="${escET(o.wiki.content_urls.desktop.page)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA)</small>`:''}${aud}
   <h4>Where it has been recorded</h4>${key?`<div id="obsSpMap" class="obsSpMap" role="img" aria-label="World map of recorded occurrences of ${escET(sci)}"></div><small class="obsSrc">Dots show GBIF occurrence records. This is where people and sensors reported it. It is not an official range map and it reflects where observers live.</small><div class="row wrap"><button class="outline" data-act="gbifmain" data-key="${key}">Show on the main map</button><button class="outline" data-act="hits" data-sci="${escET(sci)}">Stations that heard it (7 days)</button></div><p id="obsHitsMsg" role="status"></p>`:'<p>No occurrence data found for this name.</p>'}`
  if(key&&window.L){
-  const m=OBS.spMap=L.map('obsSpMap',{zoomControl:false,attributionControl:false,minZoom:0,maxZoom:5,worldCopyJump:true}).setView([25,10],0)
+  const m=OBS.spMap=L.map('obsSpMap',{zoomControl:false,attributionControl:false,minZoom:.7,maxZoom:5,zoomSnap:.1,worldCopyJump:true}).setView([25,10],.7)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(m)
   L.tileLayer(`https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@1x.png?taxonKey=${key}&style=purpleYellow.poly&bin=hex&hexPerTile=40&srs=EPSG:3857`,{tileSize:512,zoomOffset:-1,maxNativeZoom:8,opacity:.9}).addTo(m)
   setTimeout(()=>m.invalidateSize(),50)
@@ -331,6 +332,7 @@ async function obsHits(sci){
  }catch(e){msg.textContent='Could not load. Try again later.'}
 }
 function obsGbifMain(key){
+ const msg=$('#obsHitsMsg');if(msg)msg.textContent='GBIF records on the map. Light hexagons: few records. Dark: many. It shows where people and sensors reported it.'
  OBS.gbif&&OBS.map.removeLayer(OBS.gbif)
  OBS.gbif=L.tileLayer(`https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@1x.png?taxonKey=${key}&style=purpleYellow.poly&bin=hex&hexPerTile=60&srs=EPSG:3857`,{tileSize:512,zoomOffset:-1,maxNativeZoom:12,opacity:.8,attribution:'Occurrences: GBIF.org'}).addTo(OBS.map)
  OBS.map.setView([25,10],2)
