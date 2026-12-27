@@ -8,6 +8,12 @@ ETERIS brings wildlife detections and environmental data onto one map and timeli
 
 We are designing a global observatory of the **urban air biome**, starting with birds and insects. Anyone should be able to explore public records from any participating station, build a station independently or work with someone on the other side of the world.
 
+## From broadcasting to listening
+
+On [12 June 1926](https://kaunas.archyvai.lrv.lt/lt/naujienos/lietuvos-radijui-100-50P/), Lithuania’s first radio broadcast went out from Kaunas. Listeners abroad wrote back. A century later, ETERIS takes that exchange in a new direction. What could people discover if they listened to the air in one another’s cities?
+
+The project celebrates the 2026 centenary of Lithuanian radio and draws on [interwar Kaunas modernism](https://whc.unesco.org/en/list/1661/). We interpret freedom in two ways. People can share knowledge across borders. Birds and insects need space to move through a city. The [NODE design brief](NODE.md) translates this idea into an adaptable object, drawing on the forms of period radios and architecture.
+
 ## Use what exists. Measure what’s missing.
 
 **The first question is “What can we learn here with the data we already have?”** ETERIS aims to bring reliable open data and existing monitoring networks into a shared, near-real-time view of cities worldwide. Someone can contribute by connecting a source they already manage, sharing a method or checking a record. A useful contribution may require no new equipment at all.
@@ -39,9 +45,9 @@ You install a station on your balcony in Kaunas. Someone in Peru notices an unex
 
 The proposed **Check coverage** step starts with a place, a time period and a question. ETERIS would explain what is already usable, where a source offers only regional context and which specific measurement is missing. If coverage is uncertain, it should help verify the source before suggesting a purchase.
 
-When a gap is confirmed, the [ETERIS NODE prototype](ETERIS-NODE.zip) offers a starting point. Use a compatible device you already own, share or repair idle equipment, or add only the module needed. Check calibration and recording quality before accepting reused hardware. Replaceable parts let a station adapt as needs change and reduce demand for materials, energy and maintenance.
+When a gap is confirmed, the [ETERIS NODE design brief](NODE.md) offers a starting point. Use a compatible device you already own, share or repair idle equipment, or add only the module needed. Check calibration and recording quality before accepting reused hardware. Replaceable parts let a station adapt as needs change and reduce demand for materials, energy and maintenance.
 
-The kit includes printable STL parts, editable STEP models and software. Electronics are separate. Print only the parts you need, at home or through a Fab Lab. The enclosure is a mock-up. Outdoor operation and automatic publishing still need testing.
+[Download 3D parts only](https://raw.githubusercontent.com/mariusasmantavicius-commits/eteris-web/main/ETERIS-NODE-3D.zip) or [download the full prototype kit](https://raw.githubusercontent.com/mariusasmantavicius-commits/eteris-web/main/ETERIS-NODE.zip). Extract the ZIP before importing a STEP assembly into CAD or an STL part into a slicer. These are earlier fit studies. The exhibition model will be a 3D print without electronics. The proposed field station would use a power outlet, with solar power subject to a feasibility study. Print only the parts you need, at home or through a Fab Lab. The enclosure is a mock-up. Outdoor operation and automatic publishing still need testing.
 
 We aim to publish reusable hardware designs, software, methods and data under explicit licences. Check each source’s terms before storing or redistributing observations. A publicly visible feed may have limits on reuse.
 
@@ -74,7 +80,7 @@ These are proposed studies. A detection alone cannot establish migration or abun
 
 - **Individuals and schools** can [plan an observation](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#network) and identify someone who can maintain a fixed station.
 - **Researchers** can review the [evidence](ETERIS-scientific-evidence.md) and suggest how to record missing data, observation effort or identification uncertainty.
-- **Makers and Fab Labs** can inspect the [station kit](ETERIS-NODE.zip) and test how a removable mount fits different surfaces. Electronics are sourced separately. The enclosure is a design mock-up.
+- **Makers and Fab Labs** can inspect the [station kit and opening instructions](NODE.md) and test how a removable mount fits different surfaces. Electronics are sourced separately. The enclosure is a design mock-up.
 - **Municipalities and building managers** can identify a local trend to investigate, a comparison site and a team that could use the findings.
 
 To propose a study or report an issue, [open a GitHub issue](https://github.com/mariusasmantavicius-commits/eteris-web/issues). Use a broad location. Keep private contact details, unreviewed audio and sensitive species locations out of public posts.

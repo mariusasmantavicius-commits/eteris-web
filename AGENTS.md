@@ -8,6 +8,12 @@ The design connects a person hearing a call, someone who can interpret it and a 
 
 The core interaction follows **one observation across views**. Keep the station, local time, selected interval, layers and detection ID together. Make it possible to return to the same comparison. Kaunas is the demonstration city. The broader design supports any participating city. A lighting intervention is one possible use case.
 
+## Physical design and historical context
+
+Read [NODE.md](NODE.md) before changing the object, Build copy or exhibition plan. Interpret Kaunas modernism through a specific interwar receiver and building. Use proportion, grille rhythm, transitions and restrained finishes. Avoid replicas. Lithuania’s radio centenary commemorates the broadcast from Kaunas on 12 June 1926. Freedom of knowledge exchange and movement for urban wildlife are the designers’ interpretation.
+
+Keep one modular NODE. Separate existing flat, rail and post studies from proposed corner and roof parapet options. The gallery object is a 1:1 print with interchangeable finishes, no electronics and no blinking indicator. Only the separate screen runs the demo. For later field designs, prioritise a nearby power connection and minimal energy demand. Solar is conditional on measured feasibility. Do not present early files as the final enclosure or certified mounting hardware.
+
 ## Data and infrastructure first
 
 Start with the question, place and time. Prefer reliable open data, then authorised feeds from existing stations and partner networks. Use open-source tools to integrate them. Check reuse rights separately for the code and the data. Preserve provenance and avoid counting the same source twice.

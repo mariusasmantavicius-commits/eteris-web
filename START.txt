@@ -27,6 +27,11 @@ Open http://127.0.0.1:8000/ on the same computer. Stop with Ctrl+C.
 Use the public link above when sharing. Street maps, weather, regional
 particle estimates and external feeds require internet access.
 
+Opening the station design
+Read NODE.md. Extract ETERIS-NODE-3D.zip and import Mount/rail.step
+in CAD for an early assembly study. The exhibition print is unpowered.
+https://github.com/mariusasmantavicius-commits/eteris-web/blob/main/NODE.md
+
 Documentation
 Read STATION.txt for the optional local recorder and wildlife/CREDITS.txt
 for recording licences. See ETERIS-NODE.zip for the proposed station kit.

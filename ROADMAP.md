@@ -80,12 +80,16 @@ The team will contact prospective partners directly outside the website. Record 
 
 ## 3. Make one adaptable station mock-up
 
-- [ ] Translate details from the Kaunas modernism workshop into proportions, openings and colour options. Document which building or object informed each choice. Connect the history of broadcasting in Kaunas with listening to the city today.
-- [ ] Show one enclosure with interchangeable covers and reversible fixings for flat facades, corners and balcony rails. Test assembly, orientation, cable routing and maintenance access on a safe display rig.
+Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1:1 unpowered print. Treat field performance as a separate research question.
+
+- [ ] **Interpret Kaunas modernism.** Select an interwar radio receiver and a specific building. Show a sourced detail from each, its design principle and how that principle changes the object. Explain the 1926 to 2026 centenary and the shift from broadcasting to collective listening.
+- [ ] **Study existing installations.** Compare real public-space station attachments, permitted access to power, maintenance and observed failures. Consult an installer. Record what can be reused.
+- [ ] **Test mounting and finishes.** Use a bench rig for the flat facade, horizontal rail and post options. Explore a corner and roof parapet with scale sections. Compare interchangeable colour samples on different finishes. Photograph visibility, assembly and service access.
 - [ ] **Test 3D printing before the final build.** Print a small sample of the cover joint and mount on the intended printer. Record material, nozzle size, layer height, orientation and clearances. Check for warping, tight joints and loose fits. Adjust the model and print the revised sample.
 - [ ] **Check the full-size print.** Print one enclosure, cover and mounting set at 1:1 scale. Fit dummy components, route the cable and try each mount on the display rig. Check that covers can be removed and reattached without cracking or blocking the openings. Photograph the fit and save the tested files and settings. This checks assembly only. Outdoor durability and load capacity remain unverified.
 - [ ] **Test circular use.** Choose one confirmed gap in the demonstration scenario. Fit a borrowed or reused module where feasible. Show how to remove, repair, replace and redeploy it without discarding the enclosure. Check compatibility, calibration, energy demand and maintenance. Consider renewable power where it can sustain the sampling schedule without adding unnecessary equipment. Compare the materials, cost and power needs of reusing, adapting and buying. Document assumptions before claiming any savings.
-- [ ] Simulate activity with a small indicator. Label the model clearly. A working outdoor instrument, permanent installation and migration survey fall outside the exhibition demonstration.
+- [ ] **Field power study.** Start with a protected plug-in supply. Minimise components and quantify sensing, processing and transmission energy. Evaluate optional solar power against winter conditions, materials and data continuity before selecting it.
+- [ ] **Exhibition sign-off.** Present printed parts without electronics or lights. Mark new concepts separately from existing CAD files. Show data on the separate gallery screen. No outdoor deployment is required.
 
 ## 4. Set up a hands-on exhibition station in the gallery
 
