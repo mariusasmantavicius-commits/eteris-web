@@ -8,12 +8,20 @@ The design connects a person hearing a call, someone who can interpret it and a 
 
 The core interaction follows **one observation across views**. Keep the station, local time, selected interval, layers and detection ID together. Make it possible to return to the same comparison. Kaunas is the demonstration city. The broader design supports any participating city. A lighting intervention is one possible use case.
 
+## Data and infrastructure first
+
+Start with the question, place and time. Prefer reliable open data, then authorised feeds from existing stations and partner networks. Use open-source tools to integrate them. Check reuse rights separately for the code and the data. Preserve provenance and avoid counting the same source twice.
+
+**Build is conditional.** Follow the [coverage decision in the roadmap](ROADMAP.md#check-coverage-before-suggesting-equipment). Use spatial fit, observation time, sampling, quality and permissions to decide per layer. Never infer coverage from a country or assume a missing API response means missing hardware. For the proposed interface, show what was checked, what is uncertain and what to do next. Label simulated coverage checks. Never claim access to an unverified network.
+
+Test three outcomes before suggesting purchases. Adequate data should let the visitor proceed without a device. Uncertain coverage should trigger verification. A confirmed gap should lead to a compatible existing, shared or repaired instrument first. Recommend only missing modules, with a reason for each. Verify performance after reuse. Keep components replaceable and document repair and end-of-use options.
+
 ## First website task
 
 When asked to continue the website without a narrower brief, start with a walkthrough of the existing Home and Atlas. For an audit, report findings only. For implementation, work on one task at a time.
 
 1. Run the website from the repository root using the command in the README. Record the branch or snapshot, browser and viewport. Capture Home and Atlas before editing.
-2. Enter through Home as a first-time visitor. Can you explain the purpose and find both Explore the Atlas and Host a station? Record which controls already exist and where they lead.
+2. Enter through Home as a first-time visitor. Can you explain the purpose and find both Explore the Atlas and Check coverage? Record which controls already exist and where they lead.
 3. Search for Kaunas, select a simulated station and inspect a single reading. Add bird detections and noise on the same timeline. Select an hour. Check whether a visitor can read both units, local time, source and simulation status. Note the first point of confusion.
 4. If implementation is requested, address the first confirmed obstacle in this path. Preserve the map and analytical controls. Test again on a phone, tablet and desktop. Record what changed and what remains unresolved.
 
@@ -26,7 +34,7 @@ When asked to continue the website without a narrower brief, start with a walkth
 | 1 | Atlas, Compare and Library | Follow a detection into the filtered archive and back without losing the selection. Check the exported CSV against the visible filters. |
 | 2 | Radio | Switch between two clearly labelled demo locations. Previous playback stops. The species card distinguishes reference audio, recorded detections and published species range. |
 | 3 | Contact prototype | From a detection, simulate an opt-in request and an owner reply, decline or disabled state. Use fictional content and send nothing externally. |
-| 4 | Build | Walk one independent builder through what to print, buy, connect, check and maintain. Show one adaptable ETERIS NODE. Dock and Field are earlier design explorations. |
+| 4 | Build | Start with the coverage result. Test both a no-purchase path and a gap-specific list of what to reuse, print, buy, connect and maintain. Show one adaptable ETERIS NODE. Dock and Field are earlier design explorations. |
 | 5 | Exhibition rehearsal | Test touch interaction, keyboard navigation, audio, downloads, offline fallback and reset. Attach test evidence to the relevant roadmap items. |
 
 This sequence is a suggestion for website work. In parallel, the team needs to arrange consultations and exhibition equipment early, test physical prints and document decisions for the report. Record actual responses, bookings, print trials and visitor feedback only when the team supplies evidence. The date in the roadmap is provisional.
@@ -51,7 +59,7 @@ This sequence is a suggestion for website work. In parallel, the team needs to a
 
 Keep working routes including `#home`, `#atlas`, `#city`, `#day`, `#insights`, `#radio`, `#live`, `#library`, `#wildlife`, `#network` and `#build`. Check the browser console, media and download links. Public feeds and street maps may require connectivity. Show a clear unavailable state if a source fails.
 
-**Data rules.** Identify source, timestamp, time zone, units, sampling effort and gaps. Aim for live or up to 24-hour-old current readings. Mark older data as stale or historical. Keep sample, measured, modelled and reference data distinct. Never invent stations, timestamps or results to fill gaps. Detections do not count individuals or prove migration. Signal correlation does not establish causation.
+**Data rules.** Identify source, timestamp, time zone, units, sampling effort and gaps. Prefer live readings. Apply the tighter of the study freshness requirement and 24 hours to current readings, based on observation time. Mark older data as stale or historical. Keep sample, measured, modelled and reference data distinct. Never invent stations, timestamps or results to fill gaps. Detections do not count individuals or prove migration. Signal correlation does not establish causation.
 
 **Scope.** The exhibition uses an interaction prototype and a physical mock-up. Live public streams, automated global ingestion, real accounts and messaging need separate technical and privacy decisions. No repository-wide licence has been selected in this snapshot. Preserve credits and confirm reuse terms before distributing third-party material.
 

@@ -10,6 +10,13 @@ number of detections may reflect how clearly a microphone could hear calls.
 Use Radio to hear independent reference recordings. Library lets you filter
 example detections and download a CSV. No permanent station is connected.
 
+Before planning a station
+Start with the question, place and time. Check reliable open data and
+existing monitoring networks first. Verify quality, freshness and reuse
+rights. A missing feed may be temporary. If a measurement is genuinely
+missing, reuse, borrow or repair compatible equipment before buying
+only what is needed. The automated coverage check is a planned feature.
+
 Use the downloaded files
 Extract the complete folder and keep its contents together. Open index.html
 in a browser. For local editing, run the following command in that folder.
@@ -23,7 +30,7 @@ particle estimates and external feeds require internet access.
 Documentation
 Read STATION.txt for the optional local recorder and wildlife/CREDITS.txt
 for recording licences. See ETERIS-NODE.zip for the proposed station kit.
-Electronics must be sourced separately. Obtain permission and professional
+Electronics are separate. Obtain permission and professional
 advice before any outdoor installation. Do not upload private audio.
 
 Current plans

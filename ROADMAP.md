@@ -8,6 +8,8 @@
 
 **Can a visitor trace a local wildlife observation from the map to the species library, compare it with environmental conditions and explain how someone in another city could investigate it?**
 
+**Design principle.** Start with reliable open data and existing infrastructure. Recommend new hardware only for a documented measurement gap. A completed study with no new equipment is a successful outcome.
+
 Use Kaunas as the demonstration site for a global urban air biome observatory. Show how station hosts, public data providers, researchers and city teams contribute to a shared record. Distinguish everyday monitoring, collaborative research and evaluation of urban interventions.
 
 Marius A. and Mindaugas N. own the checklist. Section 1 describes what people should be able to do in the website prototype. Section 2 covers conversations the team will arrange. Unchecked items need implementation or verification. Some already have a partial prototype. Check the current behaviour before starting.
@@ -16,15 +18,32 @@ Marius A. and Mindaugas N. own the checklist. Section 1 describes what people sh
 
 ### What each visitor should be able to do
 
-- [ ] **First visit (Home).** Show that anyone worldwide can explore public records without owning equipment or belonging to an institution. Explain how one individual can host a station independently. Offer two clear starting points, Explore the Atlas and Host a station. Show an example before asking anyone to configure filters.
+- [ ] **First visit (Home).** Show that anyone worldwide can explore public records without owning equipment or belonging to an institution. Offer Explore the Atlas and Check coverage. Show how an individual can connect an existing source or host a station if needed. Show an example before asking anyone to configure filters.
 - [ ] **Anyone worldwide (Atlas).** Choose any participating city, select a station and read one layer immediately. Add a second layer optionally. Show noise and bird detections or artificial light and insect activity on aligned charts with separate units. Selecting an hour highlights both readings, local day or night, source, data age and gaps. Explain what changed together and what remains uncertain. For example, noise can mask calls and reduce detections even if the birds are still present.
 - [ ] **School biology class (Atlas and Library).** Prototype a class following one station over a term. Filter by place, dates and species. Open a record from the map, check its evidence and return to the same chart. Compare weeks with equal recording effort and mark missing days.
 - [ ] **Environmental layers (Atlas).** Allow sound, radio-frequency readings, particles, light and weather to be inspected alongside wildlife activity where available. For radio data, show the measured band, unit and instrument. Keep reference audio separate. Show missing coverage explicitly.
-- [ ] **Individual station owner (Build).** Test whether one person can find the design files, print the enclosure at home or through a Fab Lab, choose compatible electronics from a parts list with supplier links, regional alternatives and estimated costs, then follow illustrated assembly, mounting, power, software and network setup steps. Include a first-reading check and maintenance guidance. Explain what the station would share automatically and what stays private.
+- [ ] **Individual station owner (Build).** Carry confirmed gaps and available equipment over from the Atlas. Offer one configurable NODE with an itemised list of what to reuse, borrow, print or purchase. Explain why each component is included, compatible alternatives, supplier links, estimated costs, power, mounting, software, connectivity, a first-reading check, maintenance and sharing choices. Skip the build entirely when existing sources suffice.
 - [ ] **Open-source release plan.** Inventory editable hardware designs, printable files, source code, installation instructions, data formats and sample records. Document versions, third-party restrictions and reuse licences before release. Ask an independent builder in another country to flag missing steps or hard-to-source parts.
 - [ ] **Anyone comparing public records (Atlas and data download).** Compare sites and time windows, inspect daily, weekly, monthly and yearly summaries where coverage allows, then download the selected records as CSV. Check the file against the selected sites, layers and dates. Include units, time zone, station type, sampling effort, calibration status, source, quality flags and detection confidence where applicable. Label measured, modelled and simulated records separately.
 - [ ] **Municipalities, urban designers and environmental organisations (Atlas).** Compare neighbourhoods, locate recurring peaks and inspect events. For a street redesign, mark the change date, compare matching hours before and after at the intervention and reference sites, and check weather and missing observations. Show who can approve a trial and when to review it. Avoid claiming causation from a chart.
 - [ ] **International research partners.** Storyboard a joint study between a university and an ornithological society. Define a shared question, comparable observation periods, a species review process and how corrections reach the shared library. Show where incompatible methods prevent comparison.
+
+### Check coverage before suggesting equipment
+
+**Prototype a decision a first-time visitor can make without knowing sensor names.** Start from the Atlas or Build. Use labelled scenarios until real feeds have been checked.
+
+- [ ] **Ask a simple question.** Choose a place and time, then a goal such as “Which birds call here at dawn?” Offer a guided example for people unsure where to begin. Translate the goal into the variables, spatial scale, sampling interval and quality needed. Allow specialists to inspect and adjust these requirements.
+- [ ] **Check each source.** Show the provider, reuse terms, measured or modelled status, footprint, observation time, time zone, update interval, units, gaps, uncertainty and relevant calibration or sampling effort. Distinguish the time observed from the time retrieved. Prefer live feeds. Allow readings up to 24 hours old in the current view only when the question permits. Keep older data accessible as history.
+- [ ] **Explain the result per layer.** Use the four outcomes below. Display a reason and a next step in plain language. Keep the evidence expandable. A missing feed in our catalogue does not establish that no station exists.
+- [ ] **Test three cases.** A complete dataset should lead straight to analysis. A temporary outage should prompt verification. A confirmed missing measurement should prompt a search for reusable equipment and only then a minimal parts list. Repeat with different locations using the same evidence criteria.
+- [ ] **Check understanding.** Ask a first-time visitor which data are usable, what remains unknown and whether they need to buy anything. Record unnecessary purchase suggestions and missed quality limitations.
+
+| Result | What the interface should offer |
+| --- | --- |
+| Covered | Open the comparison or connect an authorised existing feed. No equipment list. |
+| Context only | Explain the mismatch, such as a regional estimate for a courtyard question. Keep it as context and seek a better match. |
+| Unverified | For stale readings, outages, unclear permissions or incomplete inventories, show the last check and offer to retry or ask a provider. |
+| Confirmed gap | State which observation is missing and why. Check existing, shared or repairable equipment before recommending a module. |
 
 ### Radio · Prototype a live wildlife listening map
 
@@ -55,7 +74,7 @@ Marius A. and Mindaugas N. own the checklist. Section 1 describes what people sh
 The team will contact prospective partners directly outside the website. Record whom we approached, their feedback and the design decision it informed.
 
 - [ ] Ask the Lithuanian Ornithological Society and the Kaunas Tadas Ivanauskas Museum of Zoology about urban noise masking calls, seasonal sampling and the evidence needed to validate a rare detection.
-- [ ] Ask a Kaunas municipal environmental specialist and an urban planner to identify a recent street or public space change, who holds the baseline data and what findings would influence their next decision. Ask a local monitoring team which observations can be shared and under what terms.
+- [ ] Ask a Kaunas municipal environmental specialist and an urban planner to identify a recent street or public space change, who holds the baseline data and what findings would influence their next decision. Ask a monitoring team about existing stations, update delays, reuse terms, calibration and outages. Ask which idle devices could be redeployed.
 - [ ] Ask a school or resident host and a Fab Lab about installation cost, access to power and maintenance. Ask a public health specialist at LSMU whether shared concerns about night noise could motivate participation.
 - [ ] Seek feedback from at least one decision-maker, one ecology specialist and one potential host. Record what each conversation changes in the proposal. Invite consultees to the exhibition once the venue and date are confirmed.
 
@@ -65,14 +84,14 @@ The team will contact prospective partners directly outside the website. Record 
 - [ ] Show one enclosure with interchangeable covers and reversible fixings for flat facades, corners and balcony rails. Test assembly, orientation, cable routing and maintenance access on a safe display rig.
 - [ ] **Test 3D printing before the final build.** Print a small sample of the cover joint and mount on the intended printer. Record material, nozzle size, layer height, orientation and clearances. Check for warping, tight joints and loose fits. Adjust the model and print the revised sample.
 - [ ] **Check the full-size print.** Print one enclosure, cover and mounting set at 1:1 scale. Fit dummy components, route the cable and try each mount on the display rig. Check that covers can be removed and reattached without cracking or blocking the openings. Photograph the fit and save the tested files and settings. This checks assembly only. Outdoor durability and load capacity remain unverified.
-- [ ] Identify which observations require local hardware and which can come from existing networks. Compare the cost of recording wildlife sounds with adding particle, radio or light measurements. Estimate component costs, power use and transmission frequency. Show which parts are printed, purchased or borrowed.
+- [ ] **Test circular use.** Choose one confirmed gap in the demonstration scenario. Fit a borrowed or reused module where feasible. Show how to remove, repair, replace and redeploy it without discarding the enclosure. Check compatibility, calibration, energy demand and maintenance. Consider renewable power where it can sustain the sampling schedule without adding unnecessary equipment. Compare the materials, cost and power needs of reusing, adapting and buying. Document assumptions before claiming any savings.
 - [ ] Simulate activity with a small indicator. Label the model clearly. A working outdoor instrument, permanent installation and migration survey fall outside the exhibition demonstration.
 
 ## 4. Set up a hands-on exhibition station in the gallery
 
 - [ ] **Arrange the equipment.** Confirm the date, venue, power and internet. Borrow or reserve a large touch monitor for visitors, a computer to run the ETERIS website, a stable stand and headphones. Confirm that the computer supports touch input from this monitor. Bring power, video and touch cables as required.
 - [ ] **Install and test on site.** Place the screen beside the physical station, mounts and colour samples. Open the prototype full screen on the connected computer. Check touch accuracy, legibility, seated and standing reach, headphone playback and a reset to the starting view between visitors.
-- [ ] **Give visitors one task.** Without a presenter or mouse, select a simulated Kaunas station, compare noise with bird detections over a day, open one detection in the library and choose what evidence to request from the station owner. Clearly label reference audio. Use a simulated request with no external delivery. Let visitors try attaching the matching mock-up to the display rig.
+- [ ] **Give visitors one task.** Without a presenter or mouse, select a simulated Kaunas station, compare noise with bird detections over a day, open one detection in the library and choose what evidence to request from the station owner. Clearly label reference audio. Use a simulated request with no external delivery. Show one case that needs no equipment beside one that needs a module. Let visitors attach the matching mock-up to the display rig.
 - [ ] **Rehearse the fallback.** Disconnect the network and verify the local demo, sample charts and audio. If the touch monitor is unavailable, use a tablet. Prepare a printed comparison and a QR link for visitors using their phones if gallery power fails.
 - [ ] **Run a trial with five people before opening.** Record who can complete the task unaided, distinguish simulated data from measurements and identify a next step. Fix the points where visitors get stuck and repeat the test.
 
@@ -80,7 +99,7 @@ The team will contact prospective partners directly outside the website. Record 
 
 - [ ] Prepare a portrait A4 publication of at least 20 pages with an abstract, contents and page numbers. Explain the link between Kaunas Radio Station, modernist design, biodiversity and the proposed observation network.
 - [ ] Show existing tools, community projects and research findings with images, captions, limitations and source credits. Explain what ETERIS adapts from Smart Citizen, BirdNET-Go, Open-Meteo and the Open Farmer’s Kit. Make the argument readable without clicking links.
-- [ ] Document stakeholder feedback, design iterations, the mounting system and the exhibition test. Illustrate how a school observation could become a shared species record, how an international team could verify it and how a city could use a series of records to assess change. Explain how each participant gets the results back. Separate actual findings from future work.
+- [ ] Document stakeholder feedback, design iterations, the mounting system and the exhibition test. Illustrate how a school observation could become a shared species record, how an international team could verify it and how a city could use a series of records to assess change. Explain how each participant gets the results back. Include the coverage decision, rejected alternatives and evidence for any additional hardware. Separate actual findings from future work.
 - [ ] Proofread, check image rights, print a test copy and prepare the final bound report.
 
 **Start first** with stakeholder requests and equipment availability. Use the responses to shape the interface and mock-up. Document decisions as they happen so the report captures why the design changed.

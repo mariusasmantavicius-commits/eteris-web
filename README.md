@@ -8,6 +8,14 @@ ETERIS brings wildlife detections and environmental data onto one map and timeli
 
 We are designing a global observatory of the **urban air biome**, starting with birds and insects. Anyone should be able to explore public records from any participating station, build a station independently or work with someone on the other side of the world.
 
+## Use what exists. Measure what’s missing.
+
+**The first question is “What can we learn here with the data we already have?”** ETERIS aims to bring reliable open data and existing monitoring networks into a shared, near-real-time view of cities worldwide. Someone can contribute by connecting a source they already manage, sharing a method or checking a record. A useful contribution may require no new equipment at all.
+
+A school investigating dawn activity might already have suitable weather data and a working recorder. If both cover the right place and hours, the class can start comparing. If the device logs only sound levels, it cannot identify a bird call. The next step is to look for compatible recordings or borrow a microphone before buying one.
+
+The proposed Atlas would show what each source covers, when it last observed the site and what it can tell us. We aim for live updates where possible and a maximum age of 24 hours for the current view. Some questions need much fresher readings. Older observations remain useful for historical comparisons.
+
 ## Try the prototype
 
 | Start here | What you can do today |
@@ -17,7 +25,7 @@ We are designing a global observatory of the **urban air biome**, starting with 
 | [Library](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#library) | Filter sample detections by place or species and download a CSV. |
 | [Build](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/#build) | Inspect the enclosure files and compare electronics options. Electronics are purchased separately. |
 
-**Prototype status.** No permanent ETERIS station is broadcasting. Public weather and air quality services provide regional estimates where available. A worldwide archive, automatic publishing, live station audio and private messaging are planned.
+**Prototype status.** No permanent ETERIS station is broadcasting. Public weather and air quality services provide regional estimates where available. The coverage check, tailored equipment suggestions, worldwide archive, automatic publishing, live station audio and private messaging are planned.
 
 **Continuing the project?** [Start with the handoff](AGENTS.md) for design direction, source files and the first test. [See the five workstreams](ROADMAP.md) for the full exhibition checklist. Use GitHub **Code → Download ZIP** for the whole project. The website’s offline download is a separate demo snapshot.
 
@@ -27,15 +35,15 @@ We are designing a global observatory of the **urban air biome**, starting with 
 
 You install a station on your balcony in Kaunas. Someone in Peru notices an unexpected winter call in the Library. With your permission, they ask what changed nearby. You share a photograph showing that the microphone moved. Now you can investigate whether the recording conditions explain the pattern. Either of you could be a student, a researcher or simply curious.
 
-### Open tools for building your own station
+### One adaptable station, only where needed
 
-Our aim is to make the hardware designs, software, methods and shareable data as open as possible. The planned path for an individual builder is simple.
+The proposed **Check coverage** step starts with a place, a time period and a question. ETERIS would explain what is already usable, where a source offers only regional context and which specific measurement is missing. If coverage is uncertain, it should help verify the source before suggesting a purchase.
 
-1. **Download and adapt.** Start with the [prototype station kit](ETERIS-NODE.zip). It includes printable STL parts, editable STEP models and software. Print the enclosure and mount yourself or use a nearby fabrication service.
-2. **Source the electronics.** Sensors, a controller and power components must be bought or obtained separately. The build guide should list compatible parts, estimated costs and alternatives available in different countries.
-3. **Install and contribute.** The planned guide will cover assembly, placement, test readings, connectivity and automatic sharing preferences. Receiving questions from other participants is optional.
+When a gap is confirmed, the [ETERIS NODE prototype](ETERIS-NODE.zip) offers a starting point. Use a compatible device you already own, share or repair idle equipment, or add only the module needed. Check calibration and recording quality before accepting reused hardware. Replaceable parts let a station adapt as needs change and reduce demand for materials, energy and maintenance.
 
-The current kit is a design mock-up. Outdoor operation and end-to-end publishing still need testing. Each release should state which files and datasets can be reused and under what terms. Private details, sensitive species locations and third-party material require their own safeguards.
+The kit includes printable STL parts, editable STEP models and software. Electronics are separate. Print only the parts you need, at home or through a Fab Lab. The enclosure is a mock-up. Outdoor operation and automatic publishing still need testing.
+
+We aim to publish reusable hardware designs, software, methods and data under explicit licences. Check each source’s terms before storing or redistributing observations. A publicly visible feed may have limits on reuse.
 
 ### A shared record across the Atlas, Radio and Library
 
