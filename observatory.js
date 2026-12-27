@@ -167,6 +167,7 @@ function obsSetupUI(){
  $('#obsPanel').onchange=obsChange
  $('#obsPanel').oninput=e=>{if(e.target.id==='obsFilterQ'){OBS.q=e.target.value;obsRenderDets();obsSave()}}
 }
+const obsRefreshNearby=()=>{if(OBS.sel&&$('#obsSec-near'))obsFill(OBS.gen,'near',obsNearby(OBS.sel))}
 const obsSt=(id,t)=>{const e=$('#obsSt-'+id);if(e)e.textContent=t}
 function obsInit(){
  const el=$('#obsMap');if(!el)return
@@ -236,7 +237,7 @@ async function obsLoadBW(){
    obsSt('bw',n.toLocaleString('en')+' of '+total.toLocaleString('en')+' stations')
    if(!s.pageInfo.hasNextPage)break;after=s.pageInfo.endCursor
   }
-  OBS.state.bw='done'
+  OBS.state.bw='done';obsRefreshNearby()
  }catch(e){OBS.state.bw='';obsSt('bw','Unavailable now. Reload to try again.')}
 }
 async function obsLoadSCK(){
@@ -245,7 +246,7 @@ async function obsLoadSCK(){
   const a=await getJ('https://api.smartcitizen.me/v0/devices/world_map'),cut=Date.now()-7*864e5
   a.forEach(d=>{const l=d.location;if(!l||l.latitude==null||!d.last_reading_at||Date.parse(d.last_reading_at)<cut)return
    const it={kind:'sck',id:d.id,name:d.name||'Kit '+d.id,lat:l.latitude,lon:l.longitude,city:l.city,country:l.country,latest:d.last_reading_at};OBS.items.sck.push(it);if(OBS.map)obsGroup('sck').addLayer(obsDot(it,'#3b5bdb',4))})
-  OBS.state.sck='done';obsSt('sck',OBS.items.sck.length.toLocaleString('en')+' kits reporting')
+  OBS.state.sck='done';obsRefreshNearby();obsSt('sck',OBS.items.sck.length.toLocaleString('en')+' kits reporting')
  }catch(e){OBS.state.sck='';obsSt('sck','Unavailable now. Reload to try again.')}
 }
 async function obsLoadSC(){
