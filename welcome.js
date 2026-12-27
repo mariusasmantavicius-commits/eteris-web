@@ -3,16 +3,16 @@ const paths=[
  ['Residents & schools','Find a place','Ask a local site manager to walk the site with you. No sensor is needed to start.','Could we walk the site together and choose a nearby comparison point?'],
  ['Makers & radio clubs','Host a sensor','Fit an existing instrument, check its readings and name someone who will maintain it.','Could we test two measurement points together and agree who checks power, time and calibration?'],
  ['Researchers','Check the evidence','Choose an ecological indicator and check how weather or noise affects detection.','Could you review the study design, detection errors and the evidence we would need before interpreting a change?'],
- ['Site managers & cities','Test a change','Check who uses the space, protect essential lighting and agree on a follow-up date.','Could we agree on a reversible trial, safety checks and the conditions for keeping or undoing it?']
+ ['Site managers & cities','Test a change','Check who uses the space, protect safety and access, and agree on a follow-up date.','Could we agree on a reversible trial, safety checks and the conditions for keeping or undoing it?']
 ]
 const topics=[
- ['Lighting schedule','Could decorative lights switch off earlier?','Find the person responsible for lighting. Identify one decorative fixture and leave safety lighting unchanged.','Record light at the same angle and height at both sites. Ask an ecologist to select a separate wildlife measure, such as insect visits during equal observation periods. Record noise, weather and listening time.','Only with approval, shorten the decorative lighting schedule. Repeat the same measurements and ask the host whether to keep, revise or reverse the trial.'],
+ ['Street redesign','What changed in sound and bird calls after a street was redesigned?','Find the team that manages the street and ask when the change takes effect. Choose a similar street that stays the same.','Use identical microphones at both streets for matched hours before and after the change date. Compare sound levels, valid listening minutes and reviewed call detections. Record weather and missing days.','Share the result with the street manager and ask whether to keep, adjust or reverse the change. A difference between the streets does not prove the redesign caused it.'],
  ['Sound and bird calls','Could background noise make bird calls harder to detect?','Choose a noisy spot and a quieter reference. Obtain recording permission and avoid private conversations.','Use identical microphones and gain. Compare sound levels, valid listening minutes and reviewed call detections. Check a sample for missed calls.','Ask the operator about rescheduling a discretionary noise source. Repeat the survey. More detections can mean calls were easier to hear.'],
  ['Microwave signals','Is the 2.4 GHz signal repeatable?','Find a radio club or lab. Agree on a 2.4 GHz measurement window, antenna, receiver settings and a reference location.','Repeat identical scans. Check receiver self-noise and local electronics. Record bandwidth and gain. Keep wildlife observations separate.','Ask a specialist to reproduce the pattern. A signal alone provides no basis for a wildlife warning or transmitter changes.'],
- ['Insect events','Do insect visits change around a light?','Ask an entomologist to define a visit and choose two comparable sites. Avoid attracting insects with extra light.','Use the same camera view and observation duration. Log weather and temperature. Repeated visits may involve the same individual.','With permission, adjust one decorative fixture and repeat the observation. Have a specialist review differences in detection.'],
+ ['Insect events','Which insects are detected after dusk, and how does weather change that?','Ask an entomologist to define a visit and choose two comparable sites.','Use the same camera view and observation duration. Log weather and temperature. Repeated visits may involve the same individual.','Ask a specialist to review differences in detection. Repeat across several weeks before reading a pattern.'],
  ['Air pollution · PM2.5','When do fine particle levels rise?','Choose a roadside location and a reference away from traffic. Check both instruments side by side first.','Log particle concentrations, wind, humidity and traffic at matched times. Keep bird or insect observations separate.','Check likely sources with an air quality specialist. If appropriate, trial a no-idling period and repeat the survey.']
 ]
-let planRole=0,planTopic=0,planSpot='',exampleView=1
+let planRole=0,planTopic=1,planSpot='',exampleView=1
 let homeClock=null,firstVisit=true,planReference='',planWindow=''
 const homeLabels=['Noise','Light','Radio · 2.4 GHz','Bird calls','Insect events','Particles · PM2.5']
 const homeUnits=['dB(A)','lx','dBFS','calls/h','events/h','µg/m³']
@@ -31,9 +31,10 @@ function welcome(){
  main.innerHTML=`<section class="opening">
  <div class="aboutCity"><small>ETERIS &nbsp; / &nbsp; Open urban airspace observatory</small>
  <h1>What moves through the air we share?</h1>
- <p>ETERIS is an open observatory for cities. Compare light, noise, radio signals and fine particles with bird calls and insect activity. Test a local change and see whether it worked.</p>
+ <p>ETERIS is an open observatory for cities. Compare noise, weather, radio signals, fine particles and light with bird calls and insect activity. Test a local change and see whether it worked.</p>
  <p>Schools, city teams, researchers and makers in Kaunas and around the world can host a study, share existing data or build a station.</p>
- <div class="startHere"><button class="btn" onclick="document.querySelector('.missionET').scrollIntoView({block:'start'})">Start a local study<span class="et-mark go" aria-hidden="true"></span></button>${link('Explore the atlas','#atlas','outline')}</div>
+ <div class="startHere">${link('Explore the atlas','#atlas','btn')}${link('Check coverage','#coverage','outline')}<button class="textBtn" onclick="document.querySelector('.missionET').scrollIntoView({block:'start'})">Host or plan a study<span class="et-mark go" aria-hidden="true"></span></button></div>
+ <p class="homeTrust">No account, equipment or institution is needed to explore public records. If you already have a sensor, you can connect it later.</p>
  </div>
  <section class="daySheet" aria-label="Interactive example of one day in Kaunas">
  <div class="dayTop"><h2>One day in Kaunas</h2><small>Simulated data</small></div>
@@ -42,7 +43,7 @@ function welcome(){
  <div class="homeAxis"><input type="range" min="0" max="23" aria-label="Local time in Kaunas" id="homeHour"><div><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
  <p class="homeHint">Move through the day. Green shows city conditions. Orange shows wildlife detections. Thicker lines mean higher values within each row.</p>
  <details class="unitsHelp"><summary>What do these numbers mean?</summary>
- <p>The strip estimates daylight and civil twilight for an example date. It does not measure local brightness. Noise is sound level in decibels. Illuminance in lux includes daylight. To isolate artificial light, check readings after dark against lamp schedules. The radio row shows the relative strength of a 2.4 GHz signal at a receiver. PM2.5 measures fine particles in the air.</p>
+ <p>The strip estimates daylight and civil twilight for an example date. It does not measure local brightness. Noise is sound level in decibels. Illuminance in lux includes daylight. The radio row shows the relative strength of a 2.4 GHz signal at a receiver. PM2.5 measures fine particles in the air.</p>
  <p>Bird calls and insect events are detections per recorded hour. One animal can be detected more than once. A gap means no reading. Compare changes along a row, since each row has its own scale.</p></details>
  <div class="dayBottom">${link('Explore this day','#day')}${link('Station sounds','#radio')}</div>
  </section></section>
@@ -90,7 +91,7 @@ function homeMoment(h){
 
 function courtyard(){
  main.innerHTML=hero('Practice / Simulated data','What changed after the trial?','Compare a school courtyard with a nearby reference site. Choose one change and review the result.')+`<div class="casegrid"><section class="sample trial">
- <div class="switch4">${['Noise','Light','Microwaves','Air'].map((n,j)=>'<button onclick="studyExample='+j+';showTrial(1)">'+n+'</button>').join('')}</div><h2 id="exampleTitle"></h2>
+ <div class="switch4">${['Noise','Street','Microwaves','Air'].map((n,j)=>'<button onclick="studyExample='+j+';showTrial(1)">'+n+'</button>').join('')}</div><h2 id="exampleTitle"></h2>
  <div class="trialTabs"><button onclick="showTrial(0)">Before</button><button onclick="showTrial(1)">After</button></div>
  <div id="trialData" aria-live="polite"></div>
  <button class="btn" onclick="fromPair=false;practiceSite='School courtyard';kind=[2,0,1,4][studyExample];location.hash='actions'">Review this example<span aria-hidden="true" class="et-mark go"></span></button></section><div class="box"><h2>What would you check next?</h2><p>Repeat the measurements at both sites. Ask a researcher to review animal activity separately before claiming an ecological benefit.</p>${link('Plan a field study','#network','btn')}</div></div>`
@@ -99,7 +100,7 @@ function courtyard(){
 let studyExample=1
 const trials=[
  ['Move deliveries away from the courtyard?',68,57,51,'dB(A)',30,80,'Deliveries at 07:00.','Deliveries moved to another entrance.','Lower noise may make calls easier to detect. Check the other entrance too before keeping this change.'],
- ['Switch off the facade lights earlier?',14,4,5,'lx',0,16,'Facade and path lights on at 23:00.','Facade lights off by 23:00. Path lights stay on.','Compare insect visits over equal periods. A darker courtyard alone cannot show a wildlife benefit.'],
+ ['Would a lower speed limit change street noise?',66,62,65,'dB(A)',30,80,'Speed limit 50 km/h.','Speed limit 30 km/h.','Compare matching hours and traffic counts. Review bird calls only after the noise change is checked. A quieter street alone cannot show a wildlife benefit.'],
  ['Is the station picking up its own Wi-Fi?',-52,-71,-73,'dBFS',-100,-40,'2.4 GHz receiver with station Wi-Fi on.','Same receiver with station Wi-Fi off.','Repeat with fixed gain and bandwidth. This may be interference from the station itself. No harm to wildlife can be inferred.'],
  ['Would a no-idling trial change PM2.5?',26,17,14,'µg/m³',0,40,'Engines running at school pickup.','No-idling trial during pickup.','Check wind, humidity and nearby traffic across several days. One drop cannot establish the cause.']
 ]
@@ -158,11 +159,11 @@ function network(){
  if(airOrigin){
  q=airOrigin.question
  measure=airOrigin.hint+' '+measure
- if(airOrigin.id===4)measure+=' Log both bird calls and insect visits alongside light and noise for the same observation periods.'
+ if(airOrigin.id===4)measure+=' Log both bird calls and insect visits alongside noise and weather for the same observation periods.'
  if(airOrigin.id===3)measure+=' Measure sound levels alongside PM2.5 for each interval.'
  }
  const quality=[
- 'Separate daylight from lamp light. Log fixture direction and switching times. Check camera visibility after dimming.',
+ 'Log the change date, traffic counts if available and valid recording minutes. Keep microphone height and gain fixed. Review samples for missed calls before and after the change.',
  'Log valid recording minutes and detector settings. Review both quiet and noisy samples for missed calls. Keep speech private.',
  'Check antenna orientation, receiver gain, scan bandwidth and interference from the station itself. Report dBFS only as receiver level.',
  'Define one event and the repeat interval. Log valid camera minutes. Keep framing and sensitivity fixed and review false detections.',

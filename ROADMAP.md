@@ -14,6 +14,38 @@ Use Kaunas as the demonstration site for a global urban air biome observatory. S
 
 Marius A. and Mindaugas N. own the checklist. Section 1 describes what people should be able to do in the website prototype. Section 2 covers conversations the team will arrange. Unchecked items need implementation or verification. Some already have a partial prototype. Check the current behaviour before starting.
 
+## Website status log · 27 December 2026
+
+Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: no page errors, no horizontal scroll). **No human test has been done**, so no checkbox below is ticked. Branch `site-polish-2026-12`, not merged.
+
+**Added or changed in this round**
+
+- Lighting removed as a topic, use case and intervention. Study topics, trial, review pages, coverage scenarios and examples now use street change, sound, bird calls and weather. Light stays only as one measurement layer (lux), as the README lists it.
+- Check coverage page with four outcomes (covered, context only, unverified, confirmed gap), three simulated scenarios and expandable evidence per layer.
+- Atlas: “What changed together”, “What stays uncertain” and a source line (simulated, observed time, data age, gaps).
+- Radio: demo cities Kaunas, Tokyo and New York with local time, day or night, connection status (delayed, offline), species card with common and scientific name, automated or expert-reviewed status, delay-aware markers, “Is it typical here?” with an insufficient-evidence rule. Detections are fictional. No audio is played where no cleared recording exists.
+- Contact station owner: clickable prototype with reply, decline and contact-disabled states. Nothing is sent.
+- About page and footer links: 1926 broadcast, modernism, prototype status, who could use the network, how to take part, release inventory, licences and credits.
+- Library CSV: added data label, time zone, station type, sampling effort, calibration status, quality flags, score note and units.
+- Home: three clear paths, no-account trust line.
+
+**Not done yet**
+
+- Radio: real range data (observed versus published, with source and date), replay of a cleared recording, a typicality rule tested with an ecologist. Tokyo and New York are examples, not stations.
+- Library: return to the same chart state, equal-effort week comparison, missing-day marking in charts.
+- Build: carrying a confirmed gap from Check coverage into the equipment list.
+- Municipal before and after: change date, who can approve a trial and a review date are only partly in the form.
+- Login decision, real messaging, accessibility audit of maps and charts, screen-reader chart descriptions.
+- Map depends on one CDN (Leaflet from unpkg). The offline fallback is simplified.
+- Hosting: the preview is on chatgpt.site and its link to GitHub is unverified.
+- All three-device tests with real people, printed A4 report, touch monitor and QR backup.
+
+**Missing from this roadmap before, now added to section 1**
+
+- [ ] Keep the About page, footer and README in step (mission, status, licences, credits).
+- [ ] Verify that no example, label or tooltip makes lighting the subject of the project.
+- [ ] Replace fictional Tokyo and New York detections with a real, cleared example or keep them clearly labelled.
+
 ## 1. Redesign and test the ETERIS website
 
 ### What each visitor should be able to do

@@ -55,11 +55,11 @@ function mapEvidence(out,times,results){
 }
 function navigation(){
  const h=location.hash.slice(1)||'home'
- const groups=[['home','Home'],['atlas','Atlas'],['city','Compare','insights','day'],['radio','Radio','wildlife','live','library','detections','recorder','tune'],['build','Build'],['network','Contribute','station'],['research','Methods','pilot','local','study','review','trial','actions']]
+ const groups=[['home','Home'],['atlas','Atlas'],['city','Compare','insights','day'],['radio','Radio','wildlife','live','library','detections','recorder','tune'],['build','Build'],['network','Contribute','station','coverage'],['research','Methods','pilot','local','study','review','trial','actions']]
  $('nav').innerHTML=groups.map(([id,title,...related])=>'<a '+(h===id||related.includes(h)?'class="active" aria-current="page"':'')+' href="#'+id+'">'+title+'</a>').join('')
- const pageset=groups[2].slice(2).includes(h)||h==='city'?[['city','Places & dates'],['day','24-hour map'],['insights','Correlations']]:['network','station'].includes(h)?[['network','Plan a study'],['station','Check a station'],['build','Build a station']]:null
- if(pageset)main.insertAdjacentHTML('afterbegin','<div class="subnav">'+pageset.map(([id,name])=>'<a href="#'+id+'" '+(h===id?'aria-current="page"':'')+'>'+name+'</a>').join('')+(['network','station'].includes(h)?'<button class="inputLink" onclick="openDataInputs()">Connect a sensor</button>':'')+'</div>')
- document.title='ETERIS · '+({home:'Open Urban Ecological Observatory',city:'Compare',day:'24-hour map',insights:'Correlations',network:'Contribute',research:'Methods',station:'Public station',trial:'Before and after',actions:'Review a change'}[h]||h.charAt(0).toUpperCase()+h.slice(1))
+ const pageset=groups[2].slice(2).includes(h)||h==='city'?[['city','Places & dates'],['day','24-hour map'],['insights','Correlations']]:['network','station','coverage'].includes(h)?[['network','Plan a study'],['coverage','Check coverage'],['station','Check a station'],['build','Build a station']]:null
+ if(pageset)main.insertAdjacentHTML('afterbegin','<div class="subnav">'+pageset.map(([id,name])=>'<a href="#'+id+'" '+(h===id?'aria-current="page"':'')+'>'+name+'</a>').join('')+(['network','station','coverage'].includes(h)?'<button class="inputLink" onclick="openDataInputs()">Connect a sensor</button>':'')+'</div>')
+ document.title='ETERIS · '+({home:'Open Urban Ecological Observatory',city:'Compare',day:'24-hour map',insights:'Correlations',network:'Contribute',research:'Methods',station:'Public station',coverage:'Check coverage',about:'About',trial:'Before and after',actions:'Review a change'}[h]||h.charAt(0).toUpperCase()+h.slice(1))
 }
 
 function effortPanel(){
@@ -72,7 +72,7 @@ function effortPanel(){
  <p id="effortRead" role="status">B recorded fewer events but a higher rate per hour. This does not imply more animals.</p>
  <details><summary>What makes a fair comparison?</summary><p>Divide events by valid minutes and multiply by 60. Zero minutes means no observation. A valid recording with no detections has a rate of zero. Short samples are sensitive to chance events.</p>
  <p>Match the season, time relative to sunrise or sunset, habitat and weather. Review a sample for false and missed detections. If settings change, flag the break in the series.</p>
- <p><a href="https://pubs.usgs.gov/publication/70030031">Bird call detectability · USGS</a> · <a href="https://www.nature.com/articles/s42003-024-06304-4">Lighting and insects · Dietenberger et al.</a> · <a href="https://www.epa.gov/air-sensor-toolbox/air-sensor-collocation">Air sensor checks · EPA</a></p></details></section>`
+ <p><a href="https://pubs.usgs.gov/publication/70030031">Bird call detectability · USGS</a> · <a href="https://www.epa.gov/air-sensor-toolbox/air-sensor-collocation">Air sensor checks · EPA</a></p></details></section>`
 }
 function effortRates(){
  const results=all('.effortPair fieldset').map(el=>{
