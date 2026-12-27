@@ -145,3 +145,5 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 **Start first** with stakeholder requests and equipment availability. Use the responses to shape the interface and mock-up. Document decisions as they happen so the report captures why the design changed.
 
 - Research page rebuilt for scientists (sources table, quality labels, methods, data formats, evidence and citing). Pilot, Local, Study, Review, Trial and Actions moved to the Take part menu. Not tested with real researchers.
+
+- GIS export added: GeoJSON (EPSG:4326) for the detection archive, latitude and longitude columns in the CSV, and two static layers in `data/` (demo stations, Kaunas night noise sites) with copy-link and download on the Research page. Demo locations are simulated or city level. Not tested in QGIS or ArcGIS yet.

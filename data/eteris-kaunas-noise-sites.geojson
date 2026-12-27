@@ -1,0 +1,45 @@
+{
+ "type": "FeatureCollection",
+ "name": "Kaunas night noise sites",
+ "properties": {
+  "crs": "EPSG:4326 (WGS 84), longitude then latitude",
+  "licence": "CC BY 4.0, credit ETERIS, Marius A. and Mindaugas N.",
+  "status": "Modelled values from the Kaunas municipal GIS noise layer (2023). Not ETERIS measurements."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.8804,
+     54.8964
+    ]
+   },
+   "properties": {
+    "site": "Santaka",
+    "year": 2023,
+    "night_noise_db_low": 42,
+    "source": "Kaunas GIS layer 16 all sources",
+    "data_label": "modelled, not measured by ETERIS"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.9169,
+     54.9025
+    ]
+   },
+   "properties": {
+    "site": "Zaliakalnis",
+    "year": 2023,
+    "night_noise_db_low": 42,
+    "source": "Kaunas GIS layer 16 all sources",
+    "data_label": "modelled, not measured by ETERIS"
+   }
+  }
+ ]
+}

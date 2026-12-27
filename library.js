@@ -92,7 +92,7 @@ function buildET(rows,sim){
  ${keys.map(k=>'<label>'+k[0].toUpperCase()+k.slice(1)+'<select name="'+k+'"><option value="">All</option>'+[...new Set(rows.map(r=>r[k]))].sort().map(v=>'<option>'+escET(v)+'</option>').join('')+'</select></label>').join('')}
  ${sim?'<label>Max noise · dB(A)<input name="noise" type="number" placeholder="Any"></label>':''}
  <button type="reset" class="outline">Reset</button></form>
- <div class="row wrap strip"><strong id="libCount" role="status"></strong><button class="outline" id="libExport">Download results CSV</button></div>
+ <div class="row wrap strip"><strong id="libCount" role="status"></strong><button class="outline" id="libExport">Download results CSV</button><button class="outline" id="libGeo">Download GeoJSON</button></div>
  <div class="libGrid"><div id="libRows"></div><article id="libDetail"></article></div>`
  const form=$('#libForm')
  for(const e of form.elements)if(e.name in prev)e.value=prev[e.name]
@@ -108,7 +108,7 @@ function buildET(rows,sim){
  }
  const shown=rows.filter(r=>fold(r.name+' '+r.latin).includes(fold(q.term.trim()))&&keys.every(k=>!q[k]||r[k]===q[k])&&(!q.noise||r.metrics[0]<=Number(q.noise)))
  $('#libCount').textContent=shown.length+' detections · '+new Set(shown.map(r=>r.latin||r.name)).size+' species'
- $('#libExport').disabled=!shown.length;$('#libExport').onclick=()=>exportET(shown,sim)
+ $('#libExport').disabled=!shown.length;$('#libExport').onclick=()=>exportET(shown,sim);$('#libGeo').disabled=!shown.length;$('#libGeo').onclick=()=>exportGeoET(shown,sim)
  $('#libRows').innerHTML=shown.map(r=>`<button><small>${escET(r.date+' / '+r.time)}</small><strong>${escET(r.name)}</strong><span>${escET(sim?r.city+" · "+r.station:r.station)}</span></button>`).join('')||'<p>No matching detections. Check the filters and recording coverage.</p>'
  const buttons=all('#libRows button')
  function pick(i){buttons.forEach((b,k)=>pressed(b,i===k));cardET(shown[i],sim)}
@@ -129,7 +129,16 @@ function cardET(r,sim){
 function libMap(j,h,k,compare){
  site=j;hour=idx(h);demo=true;layers=k===2?[1,4]:[0,3];studyWindow=1+Math.floor(h/6);location.hash=compare?'insights':'day'
 }
+const geoCity={Vilnius:[25.28,54.69],Berlin:[13.41,52.52],Hamburg:[9.99,53.55]}
+function geoET(r){
+ if(r.city==='Kaunas'){const j=Number((r.station||'').match(/ETR-0(\d)/)?.[1])-1,s=sites[j];return s?[s[1],s[2],'neighbourhood example']:null}
+ const g=geoCity[r.city];return g?[g[0],g[1],'city level']:null
+}
+function exportGeoET(shown,sim){
+ const features=shown.map(r=>{const g=sim?geoET(r):null;return{type:'Feature',geometry:g?{type:'Point',coordinates:[g[0],g[1]]}:null,properties:{id:r.id,name:r.name,scientific_name:r.latin,group:r.group,station:r.station,city:r.city||null,country:r.country||null,date:r.date,local_time:r.time,score:r.score??null,review:r.review||null,phase:r.phase||null,noise_dba:r.metrics?.[0]??null,light_lx:r.metrics?.[1]??null,radio_dbfs:r.metrics?.[2]??null,pm25_ug_m3:r.metrics?.[3]??null,data_label:sim?'simulated, not measured':'measured by a local recorder, not verified',location_precision:g?g[2]:'unknown, local recorder has no coordinates here'}}})
+ save(sim?'ETERIS-example-detections.geojson':'ETERIS-local-detections.geojson',JSON.stringify({type:'FeatureCollection',name:'ETERIS detections',properties:{crs:'EPSG:4326 (WGS 84), longitude then latitude',licence:'CC BY 4.0, credit ETERIS',status:sim?'SIMULATED demo data. Not evidence.':'Local recorder export. Check before sharing.',units:'noise dB(A); light lx; radio dBFS; PM2.5 ug/m3',note:'One detection is not one animal. Model score is not a probability.'},features},null,1))
+}
 function exportET(shown,sim){
  const cell=x=>'"'+(/^[=+@\-\s]/.test(String(x))&&typeof x==='string'?"'":'')+String(x??'').replaceAll('"','""')+'"'
- save(sim?'ETERIS-example-detections.csv':'ETERIS-local-detections.csv',['source,country,city,id,name,scientific_name,station,date,local_time,score,review,phase,noise_dba,light_lx,radio_dbfs,pm25_ug_m3,data_label,time_zone,station_type,sampling_effort,calibration_status,quality_flags,score_note,units',...shown.map(r=>[sim?'simulation':'BirdNET-Go',r.country,r.city,r.id,r.name,r.latin,r.station,r.date,r.time,r.score,r.review,r.phase,...(r.metrics?.length?r.metrics:[null,null,null,null]),sim?'simulated, not measured':'measured by a local recorder, not verified','Europe/Vilnius (UTC+3 in September)',sim?'simulated demo station':'local recorder','continuous, one record per detection; listening hours per day not logged',sim?'not applicable':'not calibrated',(r.review?'review: '+r.review:'not reviewed')+(r.metrics?.length?'':'; no paired readings')+'; missing is not zero','model score, not a verified probability','noise dB(A); light lx; radio dBFS; PM2.5 ug/m3'].map(cell).join(','))].join('\n'))
+ save(sim?'ETERIS-example-detections.csv':'ETERIS-local-detections.csv',['source,latitude,longitude,location_precision,country,city,id,name,scientific_name,station,date,local_time,score,review,phase,noise_dba,light_lx,radio_dbfs,pm25_ug_m3,data_label,time_zone,station_type,sampling_effort,calibration_status,quality_flags,score_note,units',...shown.map(r=>{const g=sim?geoET(r):null;return [sim?'simulation':'BirdNET-Go',g?g[1]:'',g?g[0]:'',g?g[2]:'unknown',r.country,r.city,r.id,r.name,r.latin,r.station,r.date,r.time,r.score,r.review,r.phase,...(r.metrics?.length?r.metrics:[null,null,null,null]),sim?'simulated, not measured':'measured by a local recorder, not verified','Europe/Vilnius (UTC+3 in September)',sim?'simulated demo station':'local recorder','continuous, one record per detection; listening hours per day not logged',sim?'not applicable':'not calibrated',(r.review?'review: '+r.review:'not reviewed')+(r.metrics?.length?'':'; no paired readings')+'; missing is not zero','model score, not a verified probability','noise dB(A); light lx; radio dBFS; PM2.5 ug/m3'].map(cell).join(',')})].join('\n'))
 }

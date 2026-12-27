@@ -119,9 +119,11 @@ $('#result .box').insertAdjacentHTML('beforeend',relationship(rows.map(r=>r.slic
 $('#csv').onclick=()=>save('ETERIS-DEMO.csv','status,site,local_hour,'+pair.map(k=>labels[k]+' '+units[k]).join(',')+'\n'+selected.map(r=>'SIMULATED,'+sites[site][0]+','+r.join(',')).join('\n'))
 }
 function save(name,content){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const pagesURL='https://mariusasmantavicius-commits.github.io/eteris-web/'
+const gisFiles=[['Demo stations','Points, simulated','data/eteris-demo-stations.geojson'],['Kaunas night noise sites','Points, modelled','data/eteris-kaunas-noise-sites.geojson']]
 function research(){
 main.innerHTML=hero('Research / For scientists','What can this data support?','Sources, quality labels, methods and downloads. A regional estimate, a local sensor and a wildlife detection describe different things.')+
-`<nav class="resNav" aria-label="On this page"><a href="#res-sources">Sources</a><a href="#res-quality">Quality labels</a><a href="#res-methods">Methods</a><a href="#res-data">Data and formats</a><a href="#res-cite">Evidence and citing</a></nav>
+`<nav class="resNav" aria-label="On this page"><a href="#res-sources">Sources</a><a href="#res-quality">Quality labels</a><a href="#res-methods">Methods</a><a href="#res-data">Data and formats</a><a href="#res-gis">GIS</a><a href="#res-cite">Evidence and citing</a></nav>
 <div class="resET">
 <section id="res-sources" class="resBlock"><small>01 / Sources</small><h2>Where each layer comes from</h2>
 <div class="aboutTable" role="region" aria-label="Data sources" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Source</th><th scope="col">Type</th><th scope="col">Coverage</th><th scope="col">Age</th></tr></thead><tbody>
@@ -143,9 +145,16 @@ ${effortPanel()}
 <section id="res-data" class="resBlock"><small>04 / Data</small><h2>Download and share</h2>
 <p>Each CSV row carries its time zone, units, station type, sampling effort, calibration status and quality flags. Share a record with a station ID, timestamp with time zone, instrument, method, units, quality flags, effort and reuse terms. Withhold sensitive species coordinates and identifiable recordings.</p>
 <div class="row wrap">${link('Detection archive (CSV)','#library','btn')}${link('Field record template','field-record.example.csv','outline')}${link('Feed specification','feed.txt','outline')}</div></section>
+<section id="res-gis" class="resBlock"><small>04b / GIS</small><h2>Use it in GIS</h2>
+<p>Spatial files use GeoJSON in WGS 84 (EPSG:4326), longitude then latitude. Load the link directly or download the file. Demo layers are simulated or modelled and say so in their properties.</p>
+<div class="aboutTable" role="region" aria-label="GIS files" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Type</th><th scope="col">Link</th></tr></thead><tbody>${gisFiles.map(([n,t,f])=>`<tr><th scope="row">${n}</th><td>${t}</td><td><code class="gisUrl">${pagesURL+f}</code> <button class="outline gisCopy" data-u="${pagesURL+f}">Copy link</button> ${link('Download',f,'outline')}</td></tr>`).join('')}</tbody></table></div>
+<details><summary>How to open in QGIS, ArcGIS, R or Python</summary><ul class="gisHow"><li><b>QGIS:</b> Layer, Add Layer, Add Vector Layer. Paste the link or pick the file. Set the project CRS to EPSG:4326.</li><li><b>ArcGIS Online or Pro:</b> Add, Add Layer from URL or from file, type GeoJSON.</li><li><b>R:</b> <code>sf::st_read("link")</code></li><li><b>Python:</b> <code>geopandas.read_file("link")</code></li><li><b>Web maps:</b> Leaflet <code>L.geoJSON</code> or MapLibre accept the same link.</li></ul></details>
+<p>Detections from the Radio archive also download as GeoJSON or as CSV with <code>latitude</code> and <code>longitude</code>. Demo locations are city level. A real station should publish a coarse location unless the owner agrees to more.</p>
+<div class="row wrap">${link('Open detection archive','#library','btn')}</div></section>
 <section id="res-cite" class="resBlock"><small>05 / Evidence</small><h2>Evidence base and citing</h2>
 <p>The evidence review lists the studies behind each design choice and what they cannot show. Credit for documentation: “ETERIS, Open Urban Ecological Observatory” by Marius A. and Mindaugas N., CC BY 4.0.</p>
 <div class="row wrap">${link('Evidence review','ETERIS-scientific-evidence.md')}${link('Field audit','ETERIS-field-audit.md')}${link('Report a record or a problem','https://github.com/mariusasmantavicius-commits/eteris-web/issues/new','outline')}</div></section></div>`
+all('.gisCopy').forEach(b=>b.onclick=()=>{const u=b.dataset.u,done=()=>{b.textContent='Copied'};try{navigator.clipboard.writeText(u).then(done,()=>{b.textContent='Select the link above'})}catch(e){b.textContent='Select the link above'}})
 }
 let stream,ac,timer,gen=0
 function stopInput(){gen++;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;ac?.close();ac=null}
