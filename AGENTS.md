@@ -69,6 +69,12 @@ Keep working routes including `#home`, `#atlas`, `#city`, `#day`, `#insights`, `
 
 **Scope.** The exhibition uses an interaction prototype and a physical mock-up. Live public streams, automated global ingestion, real accounts and messaging need separate technical and privacy decisions. Read [LICENSING.md](LICENSING.md) before reusing material. MIT covers original software and CC BY 4.0 covers specified original documentation. Preserve credits and confirm reuse terms before distributing third-party material.
 
+## Public release boundary
+
+Treat every branch, issue, pull request, asset and download here as public. Keep unreleased or confidential work in a separate private workspace outside this repository. A branch here is not a private workspace. Files sent to a browser can be inspected. Keep private logic and credentials off the public client.
+
+Before committing, inspect staged files and archive contents, check permissions against LICENSING.md and exclude owner details, precise sensitive locations, raw private audio and unreleased designs. Do not copy entire working directories into downloads. Build archives from a reviewed list of public files. An ignore rule does not protect tracked files, forced additions or archive contents. Do not change licences, collaborator permissions or visibility as part of routine edits.
+
 ## Hand back the work
 
 Use a branch for edits and review the diff. Report changed files, tested paths and devices, remaining gaps and the next task. Keep the source tree, hosted preview and offline ZIP distinct. Updating one does not automatically update the others. Historical PDFs, research notes and nested archives describe earlier stages. Use the current brief and roadmap for direction.

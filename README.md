@@ -89,7 +89,9 @@ To propose a study or report an issue, [open a GitHub issue](https://github.com/
 
 ## Licences
 
-Original ETERIS software is released under [MIT](LICENSE). Original project documentation is available under [CC BY 4.0](CC-BY-4.0.txt). See the [reuse guide](LICENSING.md) for precise scope, hardware, wildlife audio, data and brand assets.
+**Software** · [MIT](LICENSE) for original project code. **Documentation** · [CC BY 4.0](CC-BY-4.0.txt) for the original texts listed in the [reuse guide](LICENSING.md).
+
+The ETERIS logo and identity artwork are excluded from these grants. Designs, recordings, datasets and third-party materials have separate terms. Check the [file-by-file scope](LICENSING.md) before reuse.
 
 ## Run locally for editing
 
@@ -97,6 +99,6 @@ Clone or extract the repository. In the folder containing `index.html`, run `pyt
 
 See [START.txt](START.txt) for offline use and [STATION.txt](STATION.txt) for the optional local recorder. Public feeds and street maps require internet access.
 
-**Marius A. & Mindaugas N.**<br>
+**Co-creators · Marius A. & Mindaugas N.**<br>
 KTU Design Workshop · Design for Sustainable Future · Master’s Programme<br>
 Kaunas, Lithuania
