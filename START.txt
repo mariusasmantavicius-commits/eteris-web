@@ -3,19 +3,29 @@ ETERIS / OPEN URBAN ECOLOGICAL OBSERVATORY
 Open the public prototype
 https://mariusasmantavicius-commits.github.io/eteris-web/
 
-Explore a place
-Open Atlas and search for Kaunas. Choose one of three simulated stations.
-Select noise and bird calls and move the time slider. A change in the
-number of detections may reflect how clearly a microphone could hear calls.
-Use Radio to hear independent reference recordings. Library lets you filter
-example detections and download a CSV. No permanent station is connected.
+Explore public data online
+Open Atlas (#map) and search for a place. Open Layers. Select a BirdWeather
+station if available. Compare its automated detections with modelled
+weather and particles. Check source and time before drawing conclusions.
+Dashed ETERIS nodes are simulated. A missing feed proves no absence.
+Use Share and download for station CSV or GeoJSON. See docs/DATA-SOURCES.md
+in the repository for coverage, freshness and limitations.
+
+Try the examples
+Open https://mariusasmantavicius-commits.github.io/eteris-web/#day
+Pick a Kaunas site and move the local hour slider. These data are simulated.
+Radio uses fictional detections with independent reference clips.
+Library exports filtered sample records as CSV or GeoJSON.
+Owner accounts and messages are simulations. No permanent ETERIS station
+is broadcasting.
 
 Before planning a station
 Start with the question, place and time. Check reliable open data and
 existing monitoring networks first. Verify quality, freshness and reuse
 rights. A missing feed may be temporary. If a measurement is genuinely
 missing, reuse, borrow or repair compatible equipment before buying
-only what is needed. The automated coverage check is a planned feature.
+only what is needed. Check coverage (#coverage) uses three examples.
+It cannot yet check an arbitrary address automatically.
 
 Use the downloaded files
 Extract the complete folder and keep its contents together. Open index.html
@@ -24,8 +34,9 @@ in a browser. For local editing, run the following command in that folder.
 python3 -m http.server 8000 --bind 127.0.0.1
 
 Open http://127.0.0.1:8000/ on the same computer. Stop with Ctrl+C.
-Use the public link above when sharing. Street maps, weather, regional
-particle estimates and external feeds require internet access.
+Share the public link above. The offline ZIP is a demo snapshot. Use
+GitHub Code > Download ZIP for the full repository. Without internet,
+start with #day. Map resources and external feeds need a connection.
 
 Opening the station design
 Read NODE.md. Extract ETERIS-NODE-3D.zip and import Mount/rail.step

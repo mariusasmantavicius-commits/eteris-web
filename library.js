@@ -125,6 +125,7 @@ function cardET(r,sim){
  <dl>${facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escET(v)+'</dd></div>').join('')}</dl>
  <p>One detection is not one individual. The model score is not a verified probability. Missing records cannot establish absence.</p>
  ${sim&&!r.metrics.length?`<p>No paired environmental readings.</p><a class="btn" href="#wildlife" onclick="clipET=${r.k}">Hear reference call</a>`:sim?`<div class="row wrap"><a class="btn" href="#wildlife" onclick="clipET=${r.k}">Hear reference call</a><button class="outline" onclick="libMap(${r.j},${r.h},${r.k},false)">24-hour map</button><button class="outline" onclick="libMap(${r.j},${r.h},${r.k},true)">Compare signals</button></div><p>Charts show hourly totals for the group. Insect camera events and sound detections are separate observations. Audio is a reference example.</p>`:'<p>Verify this event with the source recording in BirdNET-Go. No environmental readings are attached.</p>'}`
+ if(sim)$('#libDetail').insertAdjacentHTML('beforeend',wRecordContact(r))
 }
 function libMap(j,h,k,compare){
  site=j;hour=idx(h);demo=true;layers=k===2?[1,4]:[0,3];studyWindow=1+Math.floor(h/6);location.hash=compare?'insights':'day'

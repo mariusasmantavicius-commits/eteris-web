@@ -1,11 +1,11 @@
 // ETERIS · About page. Text follows README.md, LICENSING.md and ROADMAP.md. Keep them in step.
 const aboutRepo='https://github.com/mariusasmantavicius-commits/eteris-web'
 const aboutStatus=[
- ['Atlas','Works','Three simulated Kaunas stations. Public regional models elsewhere.'],
+ ['Atlas','Works','Public stations, modelled weather and air quality, satellite layers and marked demo sites. Coverage varies.'],
  ['Check coverage','Works · simulated','Three labelled scenarios, not a real inventory.'],
  ['Radio','Works · simulated','Kaunas, Tokyo and New York demos with fictional detections.'],
  ['Library','Works · simulated','Sample detections you can filter and download as CSV.'],
- ['Build','Works','Design files and an equipment estimate.'],
+ ['Build','Works','Early frame designs and an equipment estimate. The exhibition model has no electronics.'],
  ['Live audio, accounts, messaging','Planned','Not built yet.']
 ]
 const aboutUsers=[
@@ -35,13 +35,13 @@ function aboutView(){
  <p>The project draws on interwar Kaunas modernism and reads freedom two ways. People share knowledge across borders. Birds and insects need space to move through a city.</p>
  <div class="row wrap">${link('Kaunas modernism · UNESCO','https://whc.unesco.org/en/list/1661/')}${link('NODE design brief',aboutRepo+'/blob/main/NODE.md')}</div></section>
  <section class="aboutBlock"><small>02 / Idea</small><h2>Use what exists. Measure what’s missing.</h2>
- <p>First ask what you can learn with data that already exists. Borrow or reuse equipment before you buy any. A reading that cannot identify a bird call needs a microphone. Two signals that move together do not show a cause.</p></section>
+ <p>First ask what you can learn with data that already exists. Borrow or reuse equipment before you buy any. For example, a noise meter alone cannot tell you which bird called. Look for an existing acoustic station first. Two signals that move together do not show a cause.</p></section>
  <section class="aboutBlock"><small>03 / Status</small><h2>This is a prototype</h2>
- <p>No permanent ETERIS station is broadcasting. Readings and detections are simulated and labelled.</p>
+ <p>The Atlas draws on external public networks. ETERIS stations and their detections are simulated. No permanent ETERIS station is broadcasting.</p>
  <div class="aboutTable" role="region" aria-label="Prototype status" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">What you get</th></tr></thead><tbody>${aboutRows(aboutStatus)}</tbody></table></div></section>
  <section class="aboutBlock"><small>04 / Take part</small><h2>Take part</h2>
  <ul class="aboutList"><li><b>Schools and residents</b> can plan a study. ${link('Plan a study','#network')}</li>
- <li><b>Station owners</b> can manage a station. ${link('Station owners','#account')}</li>
+ <li><b>Station owners</b> can try the station management demo. ${link('Station owners','#account')}</li>
  <li><b>Researchers</b> can check sources and gaps. ${link('Research','#research')}</li>
  <li><b>Makers</b> can test the frame. ${link('Build','#build')}</li></ul>
  <div class="row wrap">${link('Open a GitHub issue',aboutRepo+'/issues','btn')}${link('How to contribute',aboutRepo+'/blob/main/CONTRIBUTING.md')}${link('Accessibility',aboutRepo+'/blob/main/ACCESSIBILITY.md')}</div></section>

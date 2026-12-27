@@ -4,14 +4,17 @@ const nodeParts=[
  ['Radio activity','Nordic nRF52840 USB dongle','€9.48','Check whether a 2.4 GHz peak comes from the station’s own Wi-Fi.','2.4 GHz received signal strength in dBm','Use a compatible USB computer with RSSI Viewer. Repeat with Wi-Fi off and on. Keep readings separate from simulated SDR dBFS. Automated upload is pending.',[['Mouser · €9.48','https://www.mouser.lu/en/ProductDetail/Nordic-Semiconductor/nRF52840-Dongle?qs=sGAEpiMZZMuCJYvI3n3wuSooq4a6fSK0mZ63PWcS9ujebCNC5s22Mg%3D%3D'],['Nordic setup','https://docs.nordicsemi.com/r/bundle/nrf-connect-for-desktop/page/app/pc-nrfconnect-rssi/index.html/supported-devices']],9.48,0],
  ['Insect visits','Insect Detect camera system','≈ €187 lab','Count visits to a fixed target, including insects that make no audible call.','Visible visits per observation hour','Separate camera system with its own support. Keep the view and observation time fixed. Check low-light visibility. A basic lab test needs external power. For a low-cost pilot, use timed visual counts instead.',[['Insect Detect · parts and suppliers','https://maxsitt.github.io/insect-detect-docs/hardware/components/'],['Software','https://github.com/maxsitt/insect-detect']],187,0]
 ]
+let nodeSchoolGap=false
 function build(){
+ const schoolGap=nodeSchoolGap
+ nodeSchoolGap=false
  main.innerHTML=hero('Build / Open hardware prototype','ETERIS Node','Print the frame locally. Borrow, reuse or buy the electronics for your study.')+
  `<section class="nodeLead"><img src="dock.jpg" alt="Example assembly with separately sourced instrument on a post"><div><small>01 / What you get</small><h2>Free design files</h2>
  <p><b>Download</b> · CAD and STL files, assembly notes and recorder software.</p><p><b>Print</b> · The frame and one mount for a post, rail or flat surface. Check dimensions first.</p><p><b>Source separately</b> · Sensors, fasteners, power and outdoor protection. The printed frame alone collects no data.</p>
  <div class="row wrap">${link('Download files · ZIP','ETERIS-NODE.zip','btn')}<button class="outline" onclick="document.querySelector('.nodePlan').scrollIntoView()">Estimate cost</button></div>
  <p class="tinyNode">Prototype shown with electronics. No physical parts included.</p>${link('Use an existing station','#station')}</div></section>
- <section class="nodePlan"><small>02 / Choose equipment</small><h2>What do you want to measure?</h2><p>Select one or more options. Mark anything you already have or can borrow.</p>
- <div class="priceGrid"><div>${nodeParts.map(([name,model,price,why,data,notes,links],i)=>`<article class="module36"><label><input type="checkbox" class="modulePick" ${i<2?'checked':''}><strong>${name}</strong><b>${price}</b></label><div><small>${model}</small><p>${why}</p>
+ <section class="nodePlan"><small>02 / Choose equipment</small><h2>What do you want to measure?</h2><p>${schoolGap?'Žaliakalnis schoolyard demo · Only bird calls lack a recording source. Check for a borrowed microphone and a computer running BirdNET-Go first. Weather and noise remain context.':'Check coverage before choosing equipment. Select only missing measurements.'} Mark anything you already have or can borrow. ${link('Check coverage','#coverage')}</p>
+ <div class="priceGrid"><div>${nodeParts.map(([name,model,price,why,data,notes,links],i)=>`<article class="module36"><label><input type="checkbox" class="modulePick" ${schoolGap&&i===1?'checked':''}><strong>${name}</strong><b>${price}</b></label><div><small>${model}</small><p>${why}</p>
  ${i===3?'<select id="cameraTier" aria-label="Insect Detect hardware"><option value="187">Lab test · ≈ €187</option><option value="530">Basic field setup · ≈ €530</option><option value="700">Full field setup · ≈ €700</option></select>':''}
  <div class="partSources">${links.map(([label,url])=>link(label,url)).join('')}</div>
  <details><summary>Requirements & limits</summary><p>${notes}</p></details>
@@ -58,7 +61,7 @@ function radio(){
  main.innerHTML=hero('Radio / Kaunas · Station demo','Listen to urban wildlife','Choose a station to explore its simulated detections. Play a matching species recording from the reference collection.')+radioET()+
  `<div class="stationRadio playerET"><section><div class="etBase">${sites.map(([n,x,y],k)=>'<button aria-label="0'+(k+1)+' '+n+'" class="kPin" style="'+coord(x,y)+'" onclick="selectRadio('+k+',true)">0'+(k+1)+'</button>').join('')}</div>
  <div class="pinGrid">${sites.map(([n],k)=>'<button class="pinChoice" onclick="selectRadio('+k+',true)">'+n+'</button>').join('')}</div>
- <small>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · No live feed</small><div id="radioContext"></div></section><section><article id="soundCard"></article><div id="radioEvents"></div></section></div>`
+ <small>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · No live feed</small><div id="radioContext"></div></section><section><article id="soundCard"></article><div id="radioEvents"></div></section></div><div id="radioOwner"></div>`
  selectRadio(site,false)
 }
 function selectRadio(j,play){
@@ -72,6 +75,7 @@ function selectRadio(j,play){
  hour=idx(r.h);demo=true;layers=r.k===2?[1,4]:[0,3]
  buttons.forEach((b,k)=>pressed(b,rows[k]===r))
  $('#radioContext').innerHTML='<p><b>'+sites[j][0]+' · '+clock(r.h)+'–'+clock((r.h+1)%24)+'</b><br>Simulated hourly readings · local time</p><div class="signalValues">'+channels.map(m=>'<div>'+labels[m]+'<strong>'+fmt(val(m,j,hour))+' '+units[m]+'</strong></div>').join('')+'</div>'+link('View this hour on the map','#day')
+ $('#radioOwner').innerHTML=wRecordContact(r)
  soundET(r.k)
  $('#soundCard').insertAdjacentHTML('beforeend','<p class="tinyNode">Independent recording · not captured at this station.</p>')
  if(start)$('#soundPlay').click()

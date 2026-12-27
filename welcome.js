@@ -29,18 +29,19 @@ function homeDay(){
 function welcome(){
  homeDay()
  main.innerHTML=`<section class="opening">
- <div class="aboutCity"><small>ETERIS &nbsp; / &nbsp; Open urban airspace observatory</small>
+ <div class="aboutCity"><small>ETERIS &nbsp; / &nbsp; Open Urban Ecological Observatory</small>
  <h1>What moves through the air we share?</h1>
- <p>An open observatory for cities. Hear which birds and insects live around you, and see what changes around them.</p>
+ <p>Explore cities worldwide. Compare bird calls with air quality and weather, or listen to birds and insects in the sound library.</p>
  <div class="startHere">${link('Explore the atlas','#map','btn')}${link('Check coverage','#coverage','outline')}</div>
- <p class="homeTrust">No account, equipment or institution is needed to explore public records. If you already have a sensor, you can connect it later.</p>
+ <p class="homeTrust">Explore without an account. To contribute, check existing stations first. Add a sensor only where data is missing.</p>
  </div>
  <section class="daySheet" aria-label="Interactive example of one day in Kaunas">
  <div class="dayTop"><h2>One day in Kaunas</h2><small>Simulated data</small></div>
  <div class="daySelect"><select aria-label="Example location" id="homeSite">${options(sites.map(s=>s[0]),site)}</select><button id="runHome">Play day</button><output id="homeTime" for="homeHour"></output></div>
  <div id="homeSky"></div><div class="dayReadings" id="homeLines"></div>
  <div class="homeAxis"><input type="range" min="0" max="23" aria-label="Local time in Kaunas" id="homeHour"><div><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
- <p class="homeHint">Move through the day. Green shows city conditions. Orange shows wildlife detections. Thicker lines mean higher values within each row.</p>
+ <p id="hourFinding"></p>
+ <p class="homeHint">Drag to compare local hours. Thicker lines show higher values within each row. Orange marks wildlife detections.</p>
  <details class="unitsHelp"><summary>What do these numbers mean?</summary>
  <p>The strip estimates daylight and civil twilight for an example date. It does not measure local brightness. Noise is sound level in decibels. Illuminance in lux includes daylight. The radio row shows the relative strength of a 2.4 GHz signal at a receiver. PM2.5 measures fine particles in the air.</p>
  <p>Bird calls and insect events are detections per recorded hour. One animal can be detected more than once. A gap means no reading. Compare changes along a row, since each row has its own scale.</p></details>
@@ -48,7 +49,7 @@ function welcome(){
  </section></section>
  ${homeStart()}
  <details class="scope"><summary>What is urban airspace?</summary><p>It is the space between buildings, around trees and above rooftops. Sound travels through the air. Light and radio waves cross this space. Fine particles drift in it, and birds and insects move through it.</p><p>A sensor samples one position. A call or a camera detection tells us something was detected nearby. It cannot map a flight path or count individual animals.</p></details>
- <details class="scope"><summary>Where do the readings come from?</summary><p>The atlas uses public air quality models. You can also check recent Smart Citizen readings or connect a compatible station feed. Kaunas measurements and detection records are simulated. Wildlife audio comes from credited reference recordings. ETERIS is a prototype and has no shared sensor archive yet.</p><div class="row wrap">${link('Check a station','#station')}${link('Sources and limits','#research')}</div></details>`
+ <details class="scope"><summary>Where do the readings come from?</summary><p>The atlas combines public station reports, modelled weather and air quality, and satellite images. Each source covers different places and times. The Kaunas day above is simulated. Radio uses credited recordings to illustrate example detections.</p><div class="row wrap">${link('Check a station','#station')}${link('Sources and limits','#research')}</div></details>`
  $('#homeSite').onchange=e=>{site=+e.target.value;drawHome()}
  $('#homeHour').oninput=e=>{stopHome();homeMoment(+e.target.value)}
  $('#runHome').onclick=()=>{
@@ -79,6 +80,12 @@ function homeMoment(h){
  markSun('#homeSky',h)
  hour=idx(h)
  $('#homeTime').textContent=clock(h)
+ const calls=val(3,site,hour), noise=val(0,site,hour)
+ const delta=n=>n===0?'unchanged':Math.abs(n)+' '+(n>0?'higher':'lower')
+ const diff=calls-val(3,site,idx(Math.max(0,h-1)))
+ $('#hourFinding').textContent=h===0?'Midnight in Kaunas. Move forward an hour to compare sound and bird calls.':
+  'Since '+clock(h-1)+', sound is '+delta(noise-val(0,site,idx(h-1))).replace(/^(\d+) /,'$1 dB ')+
+  (diff===0?' and the bird call count is unchanged.':'. The station detected '+Math.abs(diff)+(diff>0?' more':' fewer')+' bird call'+(Math.abs(diff)===1?'':'s')+'.')
  $('#homeHour').value=h
  $('#homeHour').setAttribute('aria-valuetext',clock(h))
  $('#homeLines').style.setProperty('--pos',(h+.5)/24*100+'%')
@@ -183,11 +190,11 @@ function network(){
 }
 function homeStart(){
  const t=[
- ['Just curious','Hear the city','Listen to birds and insects, and see what the air was like when they called.','Explore the atlas','#map'],
+ ['Just curious','Hear the city','Choose a station and listen to examples of the species shown in its log.','Open Radio','#radio'],
  ['Class or club','Plan a study','Pick a question, check the data that already exists and see what is missing.','Plan a study','#network'],
  ['City team','Test a change','Compare a street before and after a change, and decide whether to keep it.','Review a change','#trial'],
  ['Researcher','Check the evidence','See sources, uncertainty and gaps. Download sample records as CSV.','Open the library','#library'],
- ['Station owner','Build or connect','Print a frame, connect a sensor you already have and share it.','Build or manage','#build']
+ ['Station owner','Build or connect','Check whether an existing station can answer your question before planning a build.','Check coverage','#coverage']
  ]
  return `<section class="startTiles" aria-labelledby="startH"><h2 id="startH">What do you want to do?</h2><div class="tileRow">${t.map(([who,h,p,a,href])=>'<a class="startTile" href="'+href+'"><small>'+who+'</small><strong>'+h+'</strong><span>'+p+'</span><em>'+a+'<i class="et-mark go" aria-hidden="true"></i></em></a>').join('')}</div></section>`
 }

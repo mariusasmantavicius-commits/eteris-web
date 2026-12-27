@@ -8,7 +8,7 @@ const wCities=[
  {
  name:'Tokyo',country:'Japan',tz:'Asia/Tokyo',lat:35.6762,lon:139.6503,id:'TYO-01',
  conn:{state:'delayed',label:'Delayed example',note:'Audio would arrive about 30 seconds after the call. Markers are shifted by the same delay.',delay:30},
- baseHours:26,range:[1.2,2.6],rate:2,
+ baseHours:26,range:[1.2,2.6],rate:3,
  detections:[
  {t:'12:07',date:'14 Sep',name:'Large-billed crow',latin:'Corvus macrorhynchos',group:'Bird',score:.93,status:'auto',about:'A large black crow with a heavy bill.',sound:'Loud, hoarse caws.'},
  {t:'12:26',date:'14 Sep',name:'Eurasian tree sparrow',latin:'Passer montanus',group:'Bird',score:.84,status:'reviewed',about:'A small brown sparrow with a chestnut cap.',sound:'Short, repeated chirps.'},
@@ -17,12 +17,12 @@ const wCities=[
  },
  {
  name:'New York',country:'United States',tz:'America/New_York',lat:40.7128,lon:-74.006,id:'NYC-01',
- conn:{state:'offline',label:'Offline example',note:'The last upload was 3 hours ago. Detections after that are not shown. Missing is not zero.',delay:0},
+ conn:{state:'offline',label:'Offline example',note:'The last upload was 3 hours ago, at 21:00 on 13 Sep. Detections after that are not shown. Missing is not zero.',delay:0},
  baseHours:6,range:[0.5,1.5],rate:3,
  detections:[
- {t:'23:08',date:'13 Sep',name:'Swainson’s thrush',latin:'Catharus ustulatus',group:'Bird',score:.69,status:'auto',about:'A shy, olive-brown thrush that migrates at night.',sound:'Short, whistled notes in flight.'},
- {t:'23:31',date:'13 Sep',name:'Northern mockingbird',latin:'Mimus polyglottos',group:'Bird',score:.77,status:'auto',about:'A grey songbird that mixes many phrases into long songs.',sound:'Long runs of repeated, varied phrases.'},
- {t:'23:47',date:'13 Sep',name:'Fall field cricket',latin:'Gryllus pennsylvanicus',group:'Insect',score:.88,status:'reviewed',about:'A black cricket of fields and lawns.',sound:'Steady chirping on warm late-summer nights.'}
+ {t:'20:08',date:'13 Sep',name:'Swainson’s thrush',latin:'Catharus ustulatus',group:'Bird',score:.69,status:'auto',about:'A shy, olive-brown thrush that migrates at night.',sound:'Short, whistled notes in flight.'},
+ {t:'20:31',date:'13 Sep',name:'Northern mockingbird',latin:'Mimus polyglottos',group:'Bird',score:.77,status:'auto',about:'A grey songbird that mixes many phrases into long songs.',sound:'Long runs of repeated, varied phrases.'},
+ {t:'20:47',date:'13 Sep',name:'Fall field cricket',latin:'Gryllus pennsylvanicus',group:'Insect',score:.88,status:'reviewed',about:'A black cricket of fields and lawns.',sound:'Steady chirping on warm late-summer nights.'}
  ]
  }
 ]
@@ -68,7 +68,6 @@ radio=function(){
  radioKaunas()
  const st=wState(wCities[0])
  main.querySelector('.subnav').insertAdjacentHTML('afterend',wSwitch()+'<p class="wrKaunas"><b>Kaunas</b> · Local time '+st.time+' ('+st.offset+') · '+(st.night?'Night':'Daylight')+' · Simulated stations, no live feed</p>')
- main.insertAdjacentHTML('beforeend',wContact('ETR-0'+(site+1),sites[site][0],'a simulated detection at this station'))
  return
  }
  const c=wCities[radioCity],st=wState(c),ty=wTypical(c)
@@ -80,25 +79,30 @@ radio=function(){
  <div><dt>Day or night</dt><dd>${st.night?'Night':'Daylight'} · sunrise ${st.rise} · sunset ${st.set}</dd></div>
  <div><dt>Connection</dt><dd><span class="covPill cov-${c.conn.state==='offline'?'unverified':'context'}"><span aria-hidden="true">${c.conn.state==='offline'?'?':'≈'}</span> ${c.conn.label}</span><br>${c.conn.note}</dd></div></dl>
  <details><summary>About audio on this page</summary><p>Live is reserved for an active, approved stream. No ETERIS station is live. A detection with no cleared recording stays silent. The prototype never swaps in another clip without saying so.</p></details></section>
- <section class="wrList"><h3>Detections in the last hour <span class="pill">Simulated</span></h3>
+ <section class="wrList"><h3>${c.conn.state==='offline'?'Last recorded hour':'Detections in the last hour'} <span class="pill">Simulated</span></h3>
  <div id="wrRows">${c.detections.map((d,i)=>'<button type="button" class="wrRow" aria-pressed="false" onclick="wPick('+i+')"><span>'+d.date+' '+d.t+'</span><strong>'+d.name+'</strong><span>'+wStatusText[d.status][0]+'</span></button>').join('')}</div>
  ${c.conn.state==='offline'?'<p class="wrFine">Nothing is shown after the last upload. This is a gap, not zero detections.</p>':''}</section>
  <section class="wrTypical"><small>Is it typical here?</small><h3><span class="covPill cov-${ty[2]}">${ty[0]}</span></h3><p>${ty[1]}</p><p class="wrFine">Detections per monitored hour, same hour of day and season, from this station only.</p></section></aside>
- <section class="wrCard" id="wrCard" aria-live="polite"></section></div>`+wContact(c.id,c.name,'a simulated detection at this station')
+ <section class="wrCard" id="wrCard" aria-live="polite"></section></div><div id="radioOwner"></div>`
  wPick(0)
 }
 function wPick(i){
  const c=wCities[radioCity],d=c.detections[i],[sl,sd]=wStatusText[d.status]
  document.querySelectorAll('#wrRows .wrRow').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
+ document.getElementById('radioOwner').innerHTML=wContact(c.id,c.name,d.name,d.date+' 2026 · '+d.t+' '+wOffset(demoInstant,c.tz))
  const delay=c.conn.delay
  document.getElementById('wrCard').innerHTML=`<div class="wrDet"><small>Detection · ${sl}</small>
  <p>${sd} Model confidence ${Math.round(d.score*100)}%.</p>
  <p><b>Detected</b> ${d.date} ${d.t} local${delay?'. Audio reaches the listener about '+delay+' seconds later, so the marker sits '+delay+' seconds after the detection time.':'.'}</p>
  <p><b>Replay</b> No cleared recording exists for this detection, so nothing plays.</p></div>${speciesBlock(d.name,c.name)}`
 }
-function wContact(id,place,what){
- return `<section class="contactET" id="contactET" data-station="${id}"><small>Ask the station owner</small><h2>Contact the owner of ${id} · ${place}</h2>
- <p>Ask about ${what}. Your request carries the station ID and the detection time. It does not reveal your contact details or the owner’s. This is a prototype: nothing is sent.</p>
+function wRecordContact(r){
+ const [id,place]=r.station.split(' · ')
+ return wContact(id,place||r.city,r.name,r.date+' · '+r.time)
+}
+function wContact(id,place,what,time){
+ return `<section class="contactET" id="contactET" data-station="${escET(id)}" data-event="${escET(what+' · '+time)}"><small>Ask the station owner</small><h2>Contact the owner of ${escET(id)} · ${escET(place)}</h2>
+ <p>Simulated detection · <b>${escET(what)}</b> · ${escET(time)}. This demo stays on this page. Nothing is sent or saved.</p>
  <button type="button" class="outline" onclick="wContactOpen()" aria-expanded="false" aria-controls="contactForm">Contact station owner</button>
  <form id="contactForm" hidden onsubmit="return wContactSend(event)"><label>What would you like to ask?<select id="contactAsk"><option>Can you share a photo of the microphone position?</option><option>Can you add a short field note about the site?</option><option>Can you clarify what changed nearby?</option></select></label>
  <label>Optional note (fictional, up to 200 characters)<textarea id="contactNote" maxlength="200" rows="2" placeholder="No personal details"></textarea></label>
@@ -112,10 +116,10 @@ function wContactOpen(){
 }
 function wContactSend(e){
  e.preventDefault()
- const root=document.getElementById('contactET'),id=root.dataset.station,ask=document.getElementById('contactAsk').value,note=document.getElementById('contactNote').value.trim(),st=document.getElementById('contactState').value
+ const root=document.getElementById('contactET'),id=escET(root.dataset.station),ask=document.getElementById('contactAsk').value,note=document.getElementById('contactNote').value.trim(),st=document.getElementById('contactState').value
  const out=document.getElementById('contactThread')
  if(st==='off'){out.innerHTML='<div class="wrMsg"><b>Not sent</b><p>The owner of '+id+' has switched contact off. Nothing was sent. You can still read the public record.</p></div>';return false}
- let h='<div class="wrMsg"><b>You · request for '+id+'</b><p>'+escET(ask)+(note?'<br>'+escET(note):'')+'</p><small>Includes the station ID and the detection time. No contact details.</small></div>'
+ let h='<div class="wrMsg"><b>You · request for '+id+'</b><p>'+escET(ask)+(note?'<br>'+escET(note):'')+'</p><small>'+escET(root.dataset.event)+'</small></div>'
  h+=st==='decline'?'<div class="wrMsg owner"><b>Owner · reply (simulated)</b><p>Thank you for asking. I prefer not to share more about this site.</p></div>':'<div class="wrMsg owner"><b>Owner · reply (simulated)</b><p>The microphone sits on a balcony rail, about 2 m above the street. It was moved last week. Photo attached below.</p><div class="wrPhoto" role="img" aria-label="Placeholder for a fictional photo of a microphone on a balcony rail">Fictional photo placeholder</div></div>'
  out.innerHTML=h+'<p class="wrFine">Fictional messages. A live messaging service is outside this prototype.</p>'
  return false

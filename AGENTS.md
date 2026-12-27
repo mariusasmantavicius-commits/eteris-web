@@ -2,6 +2,8 @@
 
 For the next designer, developer or AI assistant working from a copy of this repository. Read [README.md](README.md) for the public vision and [ROADMAP.md](ROADMAP.md) for the five exhibition workstreams. The checklist describes intended outcomes. Check the running prototype to see what already works.
 
+The [public preview](https://mariusasmantavicius-commits.github.io/eteris-web/) is GitHub Pages from main. The old chatgpt.site preview is retired. Verify Pages after deployment and rebuild the offline ZIP separately when shipping a new snapshot.
+
 ## What to preserve
 
 The design connects a person hearing a call, someone who can interpret it and a person who knows the site. They might live in three different countries. Anyone can explore public records without owning equipment or representing an institution. A single person can choose to build and host a station.
@@ -28,8 +30,9 @@ When asked to continue the website without a narrower brief, start with a walkth
 
 1. Run the website from the repository root using the command in the README. Record the branch or snapshot, browser and viewport. Capture Home and Atlas before editing.
 2. Enter through Home as a first-time visitor. Can you explain the purpose and find both Explore the Atlas and Check coverage? Record which controls already exist and where they lead.
-3. Search for Kaunas, select a simulated station and inspect a single reading. Add bird detections and noise on the same timeline. Select an hour. Check whether a visitor can read both units, local time, source and simulation status. Note the first point of confusion.
-4. If implementation is requested, address the first confirmed obstacle in this path. Preserve the map and analytical controls. Test again on a phone, tablet and desktop. Record what changed and what remains unresolved.
+3. In `#map`, search for a place. Inspect a BirdWeather station where available. Check detection filters, observation time, modelled weather and PM2.5, sharing and CSV export. Compare with a dashed simulated node. If the feed fails, record the failure and check the unavailable state. Never substitute demo detections.
+4. Open `#day` separately. Choose a Kaunas study site and compare simulated noise and bird detections at one local hour. Check whether a visitor can identify both units, time, source and simulation status. Note the first point of confusion.
+5. If implementation is requested, address the first confirmed obstacle in this path. Preserve the map and analytical controls. Test again on a phone, tablet and desktop. Record what changed and what remains unresolved.
 
 **Pass condition:** A new visitor can choose a station without comparing anything, then add a second signal and describe one pattern and one uncertainty. The interface makes simulation labels visible before interpretation. Verify visitor comprehension with a person and label any automated checks separately.
 
@@ -58,12 +61,16 @@ This sequence is a suggestion for website work. In parallel, the team needs to a
 | Area | Inspect first |
 | --- | --- |
 | Script order and routes | `index.html`, `app.js`, `evidence.js`. Later scripts can replace earlier functions. Trace the active handler before editing. |
-| Home and styling | `welcome.js`, `style.css`, `eteris.svg` |
-| Atlas and comparisons | `explorer.js`, `world.js`, `streets.js`, `city.js`, `periods.js`, `sunlight.js` |
-| Radio, Library and Build | `node-radio.js`, `library.js`, `wildlife/CREDITS.txt`, `ETERIS-NODE.zip` |
+| Home, About and styling | `welcome.js`, `about.js`, `theme.js`, `style.css`, `eteris.svg` |
+| Atlas and public sources | `observatory.js` handles `#map`. The old `#atlas` redirects there. Read [source limits](docs/DATA-SOURCES.md). |
+| Coverage and owner simulations | `coverage.js`, `account.js` |
+| Earlier maps, Kaunas demo and comparisons | `explorer.js`, `world.js`, `streets.js`, `city.js`, `periods.js`, `sunlight.js` |
+| Radio, Library and Build | `radio-world.js`, `species.js`, `node-radio.js`, `library.js`, `wildlife/CREDITS.txt`, `ETERIS-NODE.zip` |
 | Optional private recorder | `STATION.txt`, `station.py`. Keep the recorder private. It is separate from the public demo. |
 
-Keep working routes including `#home`, `#atlas`, `#city`, `#day`, `#insights`, `#radio`, `#live`, `#library`, `#wildlife`, `#network` and `#build`. Check the browser console, media and download links. Public feeds and street maps may require connectivity. Show a clear unavailable state if a source fails.
+Keep working routes including `#home`, `#map`, `#coverage`, `#about`, `#account`, `#station`, `#recorder`, `#atlas`, `#city`, `#day`, `#insights`, `#radio`, `#live`, `#library`, `#wildlife`, `#network` and `#build`. Check the browser console, media and download links. Public feeds and street maps may require connectivity. Show a clear unavailable state if a source fails.
+
+**Current limits.** Atlas requests external data in the browser. BirdWeather names are automatic, recent lists may be capped at 100 and sampling effort may be unknown. GBIF provides occurrences. Radio uses fictional detections, independent audio and illustrative ranges. Library sample exports are separate from Atlas. Coverage scenarios, owner accounts and messages are demonstrations. The [persona walkthrough](docs/PERSONAS.md) and [scientist review](docs/SCIENTIST-GAPS.md) are desk research.
 
 **Data rules.** Identify source, timestamp, time zone, units, sampling effort and gaps. Prefer live readings. Apply the tighter of the study freshness requirement and 24 hours to current readings, based on observation time. Mark older data as stale or historical. Keep sample, measured, modelled and reference data distinct. Never invent stations, timestamps or results to fill gaps. Detections do not count individuals or prove migration. Signal correlation does not establish causation.
 

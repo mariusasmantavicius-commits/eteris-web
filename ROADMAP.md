@@ -14,9 +14,17 @@ Use Kaunas as the demonstration site for a global urban air biome observatory. S
 
 Marius A. and Mindaugas N. own the checklist. Section 1 describes what people should be able to do in the website prototype. Section 2 covers conversations the team will arrange. Unchecked items need implementation or verification. Some already have a partial prototype. Check the current behaviour before starting.
 
-## Website status log · 27 December 2026
+## Current prototype · 27 December 2026
 
-Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: no page errors, no horizontal scroll). **No human test has been done**, so no checkbox below is ticked. Branch `site-polish-2026-12`, not merged.
+The [GitHub Pages prototype](https://mariusasmantavicius-commits.github.io/eteris-web/) follows main. The entries below record earlier iterations. Use this summary for current scope and the five workstreams for acceptance criteria.
+
+- **Atlas** (`#map`, formerly `#atlas`) loads public records and model estimates directly from [external providers](docs/DATA-SOURCES.md). Visitors can share a view, export visible stations as CSV or GeoJSON and download filtered station detections as CSV. Example ETERIS nodes are simulated. Check the observation time, known limits on recent records and listening effort before comparing sites.
+- **Examples** include the separate Kaunas timeline (`#day`), Radio with reference audio, Library sample records and three coverage scenarios. No permanent ETERIS station is broadcasting. Account and contact flows send no messages.
+- **Next verification** should follow a visitor from a public station to a model estimate, then to a simulated example. Check whether they can name the source, time and one limitation of each. Repeat on phone, tablet and desktop, including a failed feed. Test the extracted offline snapshot separately. The [persona walkthrough](docs/PERSONAS.md) and [scientist review](docs/SCIENTIST-GAPS.md) are desk studies.
+
+## Earlier website status log · 27 December 2026
+
+Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: no page errors, no horizontal scroll). **No human test has been done**, so no checkbox below is ticked. Branch `site-polish-2026-12` was subsequently merged in `299c435`.
 
 **Added or changed in this round**
 
@@ -29,7 +37,7 @@ Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: n
 - Library CSV: added data label, time zone, station type, sampling effort, calibration status, quality flags, score note and units.
 - Home: three clear paths, no-account trust line.
 
-**Not done yet**
+**Open questions and limitations at that stage**
 
 - Radio: real range data (observed versus published, with source and date), replay of a cleared recording, a typicality rule tested with an ecologist. Tokyo and New York are examples, not stations.
 - Library: return to the same chart state, equal-effort week comparison, missing-day marking in charts.
@@ -171,7 +179,7 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 
 ## Atlas redesign · 27 December 2026
 
-- Atlas now uses the ETERIS identity from the home page: signal-line band, paper background, deep green base, orange for simulated and wildlife.
+- Atlas adopted the paper background, deep green base and orange accents. The decorative signal-line band was subsequently removed from the Atlas hero in `392e2f0`.
 - Map first. Layers, layer help and downloads moved into one Layers panel (bottom sheet on phones). A map key shows only the layers that are on.
 - The details panel is calmer: one section per topic, accent line on top (orange for simulated nodes).
 - Open: slot for project photos in the hero (waiting for images and credits), EEA noise layer, radar layer.

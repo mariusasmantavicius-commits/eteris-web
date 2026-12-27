@@ -1,5 +1,5 @@
 // Atlas: one map for everything. Real open data first. Simulated ETERIS nodes are always labelled.
-const OBS={map:null,defs:null,layers:{},items:{bw:[],sck:[],sc:[],sim:[]},state:{},sel:null,cmp:[null,null],gen:0,dets:[],range:1,tod:'all',conf:0,q:'',detTotal:null,detsReady:false,restoring:false,audio:null,sp:null,spMap:null,hits:null,sel_ring:null,gbif:null,timer:0}
+const OBS={map:null,defs:null,layers:{},items:{bw:[],sck:[],sc:[],sim:[]},state:{},sel:null,cmp:[null,null],gen:0,dets:[],range:1,tod:'all',conf:0,q:'',detTotal:null,detsReady:false,detFailed:false,detRequest:0,restoring:false,audio:null,sp:null,spMap:null,hits:null,sel_ring:null,gbif:null,timer:0}
 const obsDay=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10)
 const obsText=s=>String(s??'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim()
 const obsRasters={
@@ -106,6 +106,7 @@ function obsExportStations(kind){
 const obsDetCols=['station_id','station_name','timestamp','timestamp_utc','species_common','species_scientific','confidence','recording_url','filter_period_days','filter_time_of_day','filter_min_confidence','filter_species_text','loaded_detections','detections_in_period','source','note','exported_utc']
 function obsExportDets(){
  const p=OBS.sel;if(!p||p.kind!=='bw')return 'Select a listening station first.'
+ if(!OBS.detsReady)return "No current detections available for export."
  const rows=obsFilteredDets().map(({d})=>({station_id:p.id,station_name:p.name,timestamp:d.timestamp,timestamp_utc:obsIso(d.timestamp),species_common:d.species.commonName,species_scientific:d.species.scientificName,confidence:d.confidence,recording_url:d.soundscape&&d.soundscape.url||'',filter_period_days:OBS.range,filter_time_of_day:OBS.tod,filter_min_confidence:OBS.conf,filter_species_text:OBS.q.trim(),loaded_detections:OBS.dets.length,detections_in_period:OBS.detTotal==null?'':OBS.detTotal,source:'BirdWeather (BirdNET)',note:'Automatic species names, not verified. One detection is not one bird. Check BirdWeather terms before reuse.',exported_utc:new Date().toISOString()}))
  if(!rows.length)return 'No detections match the filters.'
  obsDownload(`eteris-atlas-detections-${String(p.id).replace(/[^\w-]/g,'')}-${new Date().toISOString().slice(0,10)}.csv`,obsCsv(rows,obsDetCols),'text/csv;charset=utf-8')
@@ -129,7 +130,7 @@ function obsLayerRows(){
 // Signal lines in the ETERIS style: thick blocks and thin lines that thin out downward. Fixed seed, so it never changes.
 function observatoryView(){
  obsDispose()
- main.innerHTML=`<section class="obsHero"><div><span class="tag">Atlas</span><h1>Explore the air biome</h1><p>Live open data from satellites and listening stations. Simulated ETERIS nodes are marked.</p></div></section>
+ main.innerHTML=`<section class="obsHero"><div><span class="tag">Atlas</span><h1>Explore the air biome</h1><p>Select a station to explore its records. Layers include model estimates and satellite images from different dates. Demo stations are marked.</p></div></section>
  <div class="obsBar" role="toolbar" aria-label="Map tools">
   <form class="obsSearch" id="obsSearch" role="search"><label for="obsQ" class="obsSr">Go to a place</label><input id="obsQ" type="search" placeholder="Search a city or country" autocomplete="off"><button class="btn" type="submit">Go</button><div id="obsHits"></div></form>
   <button type="button" class="outline" id="obsLayersBtn" aria-expanded="false" aria-controls="obsSide" data-top="layers">Layers <span id="obsLayerN"></span></button>
@@ -154,7 +155,7 @@ function observatoryView(){
  obsHome()
  obsSetupUI()
  obsLegend()
- obsLeaflet().then(obsInit).catch(e=>{const m=$('#obsMapMsg');if(m)m.textContent='The map could not load: '+e.message+'. Check your connection and reload.'})
+ obsLeaflet().then(obsInit).catch(e=>{const m=$('#obsMapMsg');if(m)m.innerHTML='Map unavailable. Check your connection or <a href="#day">explore a simulated day in Kaunas</a>.'})
 }
 function obsLegend(){
  const k=$('#obsKeyMap');if(!k)return
@@ -170,13 +171,23 @@ function obsSide(open){
  if(open){const f=s.querySelector('input');f&&f.focus()}else b.focus()
 }
 function obsSetupUI(){
+ let queryId=0
+ $('#obsQ').oninput=()=>{queryId++;$('#obsHits').textContent=''}
  $('#obsSearch').onsubmit=async e=>{
   e.preventDefault();const q=$('#obsQ').value.trim();if(!q)return
-  const box=$('#obsHits');box.textContent='Searching…'
-  try{const j=await getJ('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name='+encodeURIComponent(q))
-   box.innerHTML=(j.results||[]).map((r,i)=>`<button type="button" data-i="${i}">${escET(r.name)}<small>${escET([r.admin1,r.country].filter(Boolean).join(', '))}</small></button>`).join('')||'No place found.'
-   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=j.results[b.dataset.i];box.textContent='';obsPlace(r.latitude,r.longitude,r.name+(r.country?', '+r.country:''),10)})
-  }catch(err){box.textContent='Search is unavailable now.'}
+  const box=$('#obsHits'),request=++queryId
+  box.textContent='Searching…'
+  const local=()=>cities.filter(c=>c[0].toLowerCase().startsWith(q.toLowerCase())).slice(0,5).map(c=>({name:c[0],country:c[1],latitude:c[2],longitude:c[3]}))
+  const show=(results,empty)=>{
+   if(request!==queryId||!box.isConnected)return
+   const j={results}
+   box.innerHTML=(j.results||[]).map((r,i)=>`<button type="button" data-i="${i}">${escET(r.name)}<small>${escET([r.admin1,r.country].filter(Boolean).join(', '))}</small></button>`).join('')||empty
+   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=j.results[b.dataset.i];box.textContent='';obsPlace(r.latitude,r.longitude,r.name+(r.country?', '+r.country:''),r.feature_code?.startsWith('PCL')?5:10)})
+  }
+  try{
+   const j=await getJ('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name='+encodeURIComponent(q))
+   show(j.results?.length?j.results:local(),'No place found. Try a nearby city.')
+  }catch(err){show(local(),'Online search unavailable. Try a major city or select the map.')}
  }
  all('[data-lay]').forEach(c=>c.onchange=()=>{obsToggle(c.dataset.lay,c.checked);obsLegend()})
  $('#obsDate').onchange=()=>{['night','aod'].forEach(k=>{if(OBS.layers[k]&&OBS.map.hasLayer(OBS.layers[k])){OBS.map.removeLayer(OBS.layers[k]);delete OBS.layers[k];obsToggle(k,true)}});obsSave()}
@@ -328,7 +339,7 @@ function obsRing(p){
 }
 const obsKindLabel={bw:'Real · BirdWeather station',sck:'Real · Smart Citizen kit',sc:'Real · Sensor.Community',sim:'Simulated · ETERIS example node',place:'Place'}
 function obsSelect(p,zoom){
- const g=++OBS.gen;OBS.sel=p;OBS.sp=null;OBS.dets=[];OBS.q='';OBS.tod='all';OBS.conf=0;OBS.detTotal=null;OBS.detsReady=false
+ const g=++OBS.gen;OBS.sel=p;OBS.sp=null;OBS.dets=[];OBS.q='';OBS.tod='all';OBS.conf=0;OBS.detTotal=null;OBS.detsReady=false;OBS.detFailed=false
  obsRing(p)
  if(OBS.map){const z=zoom||Math.max(OBS.map.getZoom(),6);OBS.map.setView([p.lat,p.lon],z,{animate:true})}
  const cmpOn=OBS.cmp[0]&&!OBS.cmp[1]&&(OBS.cmp[0].kind+OBS.cmp[0].id+OBS.cmp[0].lat.toFixed(4)+OBS.cmp[0].lon.toFixed(4))!==(p.kind+p.id+p.lat.toFixed(4)+p.lon.toFixed(4))
@@ -349,10 +360,27 @@ function obsNearby(p){
  return `<ul class="obsList nearby">${pool.map((x,i)=>`<li><button data-act="goto" data-k="${x.i.kind}" data-id="${escET(x.i.id)}"><span>${escET(x.i.name)}</span><small>${x.d<10?x.d.toFixed(1):Math.round(x.d)} km · ${x.i.kind==='bw'?'Real, listening':x.i.kind==='sck'?'Real, kit':'Simulated'}</small></button></li>`).join('')}</ul>`
 }
 async function obsAir(lat,lon){
- const [a,w]=await Promise.all([getJ(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5&past_days=2&forecast_days=1&timezone=auto`),getJ(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation,wind_speed_10m&past_days=2&forecast_days=1&timezone=auto`).catch(()=>null)])
- const off=a.utc_offset_seconds||0,nowL=new Date(Date.now()+off*1000).toISOString().slice(0,13)
- let i=a.hourly.time.findIndex(t=>t.slice(0,13)===nowL);if(i<0)i=a.hourly.time.length-25
- return {t:a.hourly.time,pm:a.hourly.pm2_5,temp:w?w.hourly.temperature_2m:[],rain:w?w.hourly.precipitation:[],wind:w?w.hourly.wind_speed_10m:[],noWx:!w,now:i,off}
+ const [a,w]=await Promise.all([getJ(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5&past_days=2&forecast_days=1&timezone=auto&timeformat=unixtime`),getJ(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation,wind_speed_10m&past_days=2&forecast_days=1&timezone=auto&timeformat=unixtime`).catch(()=>null)])
+ const ep=a.hourly.time.map(t=>t*1000),now=Date.now()
+ const i=ep.findIndex(e=>e<=now&&now<e+3600000)
+ if(i<0)throw new Error('Current model hour unavailable')
+ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:a.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+ const t=ep.map(e=>fmt.format(e).replace(' ','T'))
+ const wx=new Map((w?.hourly?.time||[]).map((e,j)=>[e*1000,j]))
+ const weather=k=>ep.map(e=>wx.has(e)?w.hourly[k]?.[wx.get(e)]??null:null)
+ return {t,ep,pm:a.hourly.pm2_5,temp:weather('temperature_2m'),rain:weather('precipitation'),wind:weather('wind_speed_10m'),noWx:!wx.size,now:i}
+}
+// Align exact UTC hours, keeping gaps so missing samples do not shift either curve.
+function obsSharedPm(x,y,now=Date.now()){
+ const from=Math.max(x.ep[0],y.ep[0]),to=Math.min(now,x.ep[x.ep.length-1],y.ep[y.ep.length-1])
+ const values=a=>new Map(a.ep.map((e,i)=>[e,a.pm[i]]))
+ const a=values(x),b=values(y),ep=[],left=[],right=[]
+ for(let e=from;e<=to;e+=3600000){
+  ep.push(e);left.push(a.get(e)??null);right.push(b.get(e)??null)
+ }
+ if(ep.filter((e,i)=>left[i]!=null&&right[i]!=null).length<2)return '<p>Too few matching model hours to compare.</p>'
+ const stamp=e=>new Date(e).toISOString().slice(5,16).replace('T',' ')
+ return obsChart([{v:left,color:'#123e32',t0:stamp(from),t1:stamp(ep[ep.length-1])},{v:right,color:'#b74017'}],null,'µg/m³','Modelled PM2.5 at matching UTC hours')
 }
 function obsChart(series,nowI,unit,label){
  const W=320,H=110,P=14,n=series[0].v.length,vals=series.flatMap(s=>s.v.filter(x=>x!=null))
@@ -363,7 +391,7 @@ function obsChart(series,nowI,unit,label){
 }
 const obsAirHtml=a=>{
  const now=a.now,pm=a.pm[now],tt=a.t
- return `<dl class="obsDl"><div><dt>PM2.5 now</dt><dd style="color:${obsPMText(pm)}">${pm==null?'–':pm.toFixed(1)} <small>µg/m³</small></dd></div><div><dt>Temperature</dt><dd>${a.temp[now]==null?'–':Math.round(a.temp[now])}<small> °C</small></dd></div><div><dt>Wind</dt><dd>${a.wind[now]==null?'–':Math.round(a.wind[now])}<small> km/h</small></dd></div><div><dt>Rain</dt><dd>${a.rain[now]==null?'–':a.rain[now]}<small> mm/h</small></dd></div></dl>`+obsChart([{v:a.pm,color:'#123e32',t0:tt[0].slice(5,10),t1:tt[tt.length-1].slice(5,10)}],now,'µg/m³','PM2.5 over three days, modelled')+'<small class="obsSrc">PM2.5: CAMS model via Open-Meteo, about 10 km grid. Weather: Open-Meteo. Past 2 days and today. These are estimates, not a street reading.</small>'+(a.noWx?'<small class="obsSrc">Weather is unavailable now.</small>':'')
+ return `<dl class="obsDl"><div><dt>PM2.5 now</dt><dd style="color:${obsPMText(pm)}">${pm==null?'–':pm.toFixed(1)} <small>µg/m³</small></dd></div><div><dt>Temperature</dt><dd>${a.temp[now]==null?'–':Math.round(a.temp[now])}<small> °C</small></dd></div><div><dt>Wind</dt><dd>${a.wind[now]==null?'–':Math.round(a.wind[now])}<small> km/h</small></dd></div><div><dt>Rain</dt><dd>${a.rain[now]==null?'–':a.rain[now]}<small> mm/h</small></dd></div></dl>`+obsChart([{v:a.pm,color:'#123e32',t0:tt[0].slice(5,10),t1:tt[tt.length-1].slice(5,10)}],now,'µg/m³','PM2.5 over three days, modelled')+'<small class="obsSrc">PM2.5: CAMS model via Open-Meteo, about 10 km grid. Weather: Open-Meteo. Past 2 days and today. Values after the dashed line are forecasts. These are estimates, not a street reading.</small>'+(a.noWx?'<small class="obsSrc">Weather is unavailable now.</small>':'')
 }
 async function obsAirFill(g,p){
  try{const a=await obsAir(p.lat,p.lon);p.air=a;obsFill(g,'air',obsAirHtml(a));obsAxisUpdate(g)}catch(e){obsFill(g,'air','<p>Air and weather are unavailable now.</p>');obsFill(g,'axis','<p>The model series is unavailable now, so there is nothing to line up.</p>')}
@@ -372,22 +400,36 @@ async function obsStationFill(g,p){
  try{
   const id=JSON.stringify(String(p.id))
   const d=await bwQ(`{station(id:${id}){id name type country latestDetectionAt} topSpecies(stationIds:[${id}],limit:8,period:{count:30,unit:"day"}){count species{id commonName scientificName imageUrl imageCredit imageLicense}} counts(stationIds:[${id}],period:{count:7,unit:"day"}){detections species}}`)
+  if(g!==OBS.gen||p!==OBS.sel)return
   p.top=d.topSpecies;p.counts=d.counts;if(!p.type&&d.station)p.type=d.station.type
   const lat0=p.latest||(d.station&&d.station.latestDetectionAt);const latest=lat0?new Date(lat0).toISOString().replace('T',' ').slice(0,16)+' UTC':'unknown'
   obsFill(g,'bw',`<p><b>${(+d.counts.detections).toLocaleString('en')}</b> detections of <b>${d.counts.species}</b> species in 7 days. Latest: ${escET(latest)}. Type: ${escET(p.type||'')}.</p>
   ${d.topSpecies.length?`<h4>Most heard, 30 days</h4><ul class="obsSp">${d.topSpecies.map((t,i)=>`<li><button data-act="sp30" data-i="${i}">${t.species.imageUrl?`<img src="${escET(t.species.imageUrl)}" alt="" loading="lazy">`:''}<span><b>${escET(t.species.commonName)}</b><em>${escET(t.species.scientificName)}</em></span><small>${t.count}</small></button></li>`).join('')}</ul>`:''}
-  <h4>Detections</h4><div class="obsFilters"><label>Period<select id="obsRange"><option value="1">Last 24 hours</option><option value="7">7 days</option><option value="30">30 days</option></select></label><label>Time of day<select id="obsTod"><option value="all">All day</option><option value="night">Night 21–05</option><option value="dawn">Dawn 04–09</option><option value="day">Day 09–17</option><option value="dusk">Dusk 17–21</option></select></label><label>Min. confidence<select id="obsConf"><option value="0">Any</option><option value="0.5">50% or more</option><option value="0.7">70% or more</option><option value="0.9">90% or more</option></select></label><label>Species<input type="search" id="obsFilterQ" placeholder="Name"></label></div><div id="obsDets" aria-live="polite"></div><div class="row wrap"><button type="button" class="outline" data-act="dldet">Download these detections, CSV</button></div><small id="obsDlMsg" class="obsSrc" role="status"></small><small class="obsSrc">BirdWeather. Names come from an automatic model and are not verified. One detection is not one bird. Counts depend on how long a station listened. ETERIS does not have listening hours yet, so stations cannot be compared fairly.</small>`)
+  <h4>Detections</h4><div class="obsFilters"><label>Period<select id="obsRange"><option value="1">Last 24 hours</option><option value="7">7 days</option><option value="30">30 days</option></select></label><label>Time of day<select id="obsTod"><option value="all">All day</option><option value="night">Night 21–05</option><option value="dawn">Dawn 04–09</option><option value="day">Day 09–17</option><option value="dusk">Dusk 17–21</option></select></label><label>Min. confidence<select id="obsConf"><option value="0">Any</option><option value="0.5">50% or more</option><option value="0.7">70% or more</option><option value="0.9">90% or more</option></select></label><label>Species<input type="search" id="obsFilterQ" placeholder="Name"></label></div><div id="obsDets" aria-live="polite"></div><div class="row wrap"><button type="button" class="outline" data-act="dldet" disabled>Download these detections, CSV</button></div><small id="obsDlMsg" class="obsSrc" role="status"></small><small class="obsSrc">BirdWeather. Names come from an automatic model and are not verified. One detection is not one bird. Counts depend on how long a station listened. ETERIS does not have listening hours yet, so stations cannot be compared fairly.</small>`)
   $('#obsRange').value=String(OBS.range);$('#obsTod').value=OBS.tod;$('#obsConf').value=String(OBS.conf);$('#obsFilterQ').value=OBS.q;obsLoadDets(g)
  }catch(e){obsFill(g,'bw','<p>This station could not be loaded now.</p>')}
 }
 async function obsLoadDets(g){
- const box=$('#obsDets');if(!box)return;box.innerHTML=obsLoad
+ const box=$('#obsDets'),p=OBS.sel,range=OBS.range
+ if(!box||g!==OBS.gen||!p)return
+ const request=++OBS.detRequest
+ const current=()=>request===OBS.detRequest&&g===OBS.gen&&p===OBS.sel&&range===OBS.range
+ const button=$('[data-act="dldet"]'),msg=$('#obsDlMsg')
+ if(button)button.disabled=true
+ if(msg)msg.textContent=''
+ OBS.dets=[];OBS.detTotal=null;OBS.detsReady=false;OBS.detFailed=false
+ box.innerHTML=obsLoad;obsAxisUpdate(g)
  try{
-  const id=JSON.stringify(String(OBS.sel.id))
-  const d=await bwQ(`{detections(stationIds:[${id}],first:100,period:{count:${OBS.range},unit:"day"}){nodes{id timestamp confidence species{id commonName scientificName imageUrl imageCredit imageLicense} soundscape{url duration}}} counts(stationIds:[${id}],period:{count:${OBS.range},unit:"day"}){detections}}`)
-  if(g!==OBS.gen)return
+  const id=JSON.stringify(String(p.id))
+  const d=await bwQ(`{detections(stationIds:[${id}],first:100,period:{count:${range},unit:"day"}){nodes{id timestamp confidence species{id commonName scientificName imageUrl imageCredit imageLicense} soundscape{url duration}}} counts(stationIds:[${id}],period:{count:${range},unit:"day"}){detections}}`)
+  if(!current())return
   OBS.dets=d.detections.nodes;OBS.detTotal=d.counts&&Number.isFinite(+d.counts.detections)?+d.counts.detections:null;OBS.detsReady=true;obsRenderDets();obsSave()
- }catch(e){box.innerHTML='<p>Detections are unavailable now.</p>'}
+  if(button)button.disabled=false
+ }catch(e){
+  if(!current())return
+  OBS.detsReady=false;OBS.detFailed=true
+  box.innerHTML='<p>Detections are unavailable now.</p>';obsAxisUpdate(g)
+ }
 }
 const obsTodOk=(h,t)=>t==='all'||(t==='night'&&(h>=21||h<5))||(t==='dawn'&&h>=4&&h<9)||(t==='day'&&h>=9&&h<17)||(t==='dusk'&&h>=17&&h<21)
 function obsFilteredDets(){
@@ -395,6 +437,7 @@ function obsFilteredDets(){
  return OBS.dets.map((d,i)=>({d,i})).filter(({d})=>obsTodOk(+d.timestamp.slice(11,13),OBS.tod)&&d.confidence>=OBS.conf&&(!q||(d.species.commonName+' '+d.species.scientificName).toLowerCase().includes(q)))
 }
 function obsRenderDets(){
+ if(!OBS.detsReady)return
  const box=$('#obsDets');if(!box)return
  const rows=obsFilteredDets(),cap=OBS.detTotal!=null&&OBS.detTotal>OBS.dets.length
  box.innerHTML=(cap?`<p class="obsNote">Loaded the newest ${OBS.dets.length} of ${OBS.detTotal.toLocaleString('en')} detections in this period. Filters work on these only. Choose a shorter period to see all of them.</p>`:'')+(rows.length?`<p class="obsCount">${rows.length} of ${OBS.dets.length} loaded shown${rows.length>60?'. The list shows 60. The download has all '+rows.length:''}</p><ul class="obsDet">${rows.slice(0,60).map(({d,i})=>`<li><button data-act="det" data-i="${i}"><b>${escET(d.species.commonName)}</b><em>${escET(d.species.scientificName)}</em><small>${escET(d.timestamp.slice(0,10)+' '+d.timestamp.slice(11,16))} · ${Math.round(d.confidence*100)}%</small></button>${d.soundscape&&d.soundscape.url?`<button class="obsPlay" data-act="play" data-i="${i}" aria-label="Play recording of ${escET(d.species.commonName)}">▶</button>`:''}</li>`).join('')}</ul>`:'<p>No detections match. Try a longer period or a lower confidence.</p>')
@@ -407,7 +450,7 @@ function obsAxisUpdate(g){
 }
 function obsAxisHtml(a){
  const n=a.t.length;if(n<2)return '<p>No series.</p>'
- const off=(a.off||0)*1000,ep=a.t.map(t=>Date.parse(t+'Z')-off),t0=ep[0],t1=ep[n-1],W=320,L=46,R=8,X=e=>L+(e-t0)/(t1-t0)*(W-L-R)
+ const ep=a.ep,t0=ep[0],t1=ep[n-1],W=320,L=46,R=8,X=e=>L+(e-t0)/(t1-t0)*(W-L-R)
  const rowsY={pm:[8,52],tp:[66,100],dt:[114,142]},H=164
  const line=(v,[y0,y1],color,mn,mx)=>{const Y=x=>y1-(x-mn)/((mx-mn)||1)*(y1-y0);return `<path d="${v.map((x,i)=>x==null?'':(i&&v[i-1]!=null?'L':'M')+X(ep[i]).toFixed(1)+' '+Y(x).toFixed(1)).join('')}" fill="none" stroke="${color}" stroke-width="1.8"/>`}
  const ok=v=>v.filter(x=>x!=null),pm=ok(a.pm),tp=ok(a.temp)
@@ -424,11 +467,11 @@ function obsAxisHtml(a){
   const inView=ds.filter(d=>{const e=Date.parse(d.timestamp);return e>=t0&&e<=t1})
   det=inView.map(d=>{const e=Date.parse(d.timestamp),h=4+Math.max(0,Math.min(1,d.confidence))*(rowsY.dt[1]-rowsY.dt[0]-6);return `<line x1="${X(e).toFixed(1)}" y1="${rowsY.dt[1]}" x2="${X(e).toFixed(1)}" y2="${(rowsY.dt[1]-h).toFixed(1)}" stroke="#1a7f5a" stroke-width="1.5" opacity=".75"/>`}).join('')
   sum=`<p>${inView.length} detections in this window match the filters${to>from?'. Shaded: the span loaded in full':'. Nothing loaded in this window'}.</p>`
- }else sum='<p class="obsLoading">Loading detections…</p>'
- const pk=a.pm.reduce((b,v,i)=>v!=null&&(b<0||v>a.pm[b])?i:b,-1)
- const peak=pk>=0?`<p>Model PM2.5 peaks at ${a.pm[pk].toFixed(1)} µg/m³ on ${a.t[pk].slice(5,10)} ${a.t[pk].slice(11,16)} local time.</p>`:''
+ }else sum=OBS.detFailed?'<p>Detections are unavailable now.</p>':'<p class="obsLoading">Loading detections…</p>'
+ const pk=a.pm.slice(0,a.now+1).reduce((b,v,i)=>v!=null&&(b<0||v>a.pm[b])?i:b,-1)
+ const peak=pk>=0?`<p>Model PM2.5 peak so far is ${a.pm[pk].toFixed(1)} µg/m³ on ${a.t[pk].slice(5,10)} ${a.t[pk].slice(11,16)} local time.</p>`:''
  const lab=(y,t,v)=>`<text x="2" y="${y+9}" font-size="9" fill="currentColor">${t}</text><text x="2" y="${y+20}" font-size="9" fill="currentColor">${v}</text>`
- return `<svg class="obsChart obsAxis" viewBox="0 0 ${W} ${H}" role="img" aria-label="Three rows on one time axis: modelled PM2.5, modelled temperature and bird detections at this station">${cover}${grid}<line x1="${X(nowE).toFixed(1)}" y1="4" x2="${X(nowE).toFixed(1)}" y2="${rowsY.dt[1]}" stroke="currentColor" stroke-dasharray="3 3"/>${lab(rowsY.pm[0],'PM2.5',Math.round(pmMax)+' µg')}${line(a.pm,rowsY.pm,'#1f8a5f',0,pmMax)}${lab(rowsY.tp[0],'Temp.',tp.length?Math.round(tpMax)+' °C':'no data')}${tp.length?line(a.temp,rowsY.tp,'#b74017',tpMin,tpMax):''}${lab(rowsY.dt[0]+2,'Birds','ticks')}${det}</svg>`+peak+sum+`<small class="obsSrc">Local time of this place. Dashed line: now. PM2.5 and temperature are model values for the nearest grid cell, not a reading at this station. Tick height is model confidence. No noise or light reading is loaded for this place. Rows that line up in time do not show cause.</small>`
+ return `<svg class="obsChart obsAxis" viewBox="0 0 ${W} ${H}" role="img" aria-label="Three rows on one time axis: modelled PM2.5, modelled temperature and bird detections at this station">${cover}${grid}<line x1="${X(nowE).toFixed(1)}" y1="4" x2="${X(nowE).toFixed(1)}" y2="${rowsY.dt[1]}" stroke="currentColor" stroke-dasharray="3 3"/>${lab(rowsY.pm[0],'PM2.5',Math.round(pmMax)+' µg')}${line(a.pm,rowsY.pm,'#1f8a5f',0,pmMax)}${lab(rowsY.tp[0],'Temp.',tp.length?Math.round(tpMax)+' °C':'no data')}${tp.length?line(a.temp,rowsY.tp,'#b74017',tpMin,tpMax):''}${lab(rowsY.dt[0]+2,'Birds','ticks')}${det}</svg>`+peak+sum+`<small class="obsSrc">Local time of this place. Dashed line: current model hour. Later values are forecasts. PM2.5 and temperature are model values for the nearest grid cell, not a reading at this station. Tick height is model confidence. No noise or light reading is loaded for this place. Rows that line up in time do not show cause.</small>`
 }
 async function obsKitFill(g,p){
  try{
@@ -514,21 +557,21 @@ function obsSelectKeep(){const p=OBS.sel;OBS.sel=null;obsSelect(p)}
 async function obsCmpShow(){
  const [a,b]=OBS.cmp;if(!b)return
  const g=++OBS.gen
- obsSet(`<div class="obsHead"><button class="obsBack" data-act="backsel">← ${escET(b.name)}</button><span class="obsKind">Compare</span><h2>${escET(a.name)} and ${escET(b.name)}</h2><small>${obsHaversine(a.lat,a.lon,b.lat,b.lon).toFixed(0)} km apart</small></div>`+obsSec('cair','PM2.5, three days (model)',obsLoad)+obsSec('cnow','Right now',obsLoad)+obsSec('csp','Species heard, 30 days',obsLoad))
- const get=async p=>p.air||(p.air=await obsAir(p.lat,p.lon))
+ obsSet(`<div class="obsHead"><button class="obsBack" data-act="backsel">← ${escET(b.name)}</button><span class="obsKind">Compare</span><h2>${escET(a.name)} and ${escET(b.name)}</h2><small>${obsHaversine(a.lat,a.lon,b.lat,b.lon).toFixed(0)} km apart</small></div>`+obsSec('cair','PM2.5, shared model hours (UTC)',obsLoad)+obsSec('cnow','Right now',obsLoad)+obsSec('csp','Top 8 species per station, 30 days',obsLoad))
+ const get=async p=>(p.air&&Date.now()-p.air.ep[p.air.now]<3600000?p.air:null)||(p.air=await obsAir(p.lat,p.lon))
  try{
   const [x,y]=await Promise.all([get(a),get(b)])
-  obsFill(g,'cair',obsChart([{v:x.pm,color:'#123e32',t0:x.t[0].slice(5,10),t1:x.t[x.t.length-1].slice(5,10)},{v:y.pm,color:'#b74017'}],x.now,'µg/m³','PM2.5 for both places, modelled')+`<p class="obsLegend"><i style="background:#123e32"></i>A ${escET(a.name)} <i style="background:#b74017"></i>B ${escET(b.name)}</p><small class="obsSrc">Nearby places can share one model cell. Identical lines mean the same cell, not the same street.</small>`)
+  obsFill(g,'cair',obsSharedPm(x,y)+`<p class="obsLegend"><i style="background:#123e32"></i>A ${escET(a.name)} <i style="background:#b74017"></i>B ${escET(b.name)}</p><small class="obsSrc">Nearby places can share one model cell. Matching model values do not establish equal street conditions.</small>`)
   const f=(v,u)=>v==null?'–':(typeof v==='number'?Math.round(v*10)/10:v)+u
-  obsFill(g,'cnow',`<div class="obsTable" role="region" tabindex="0" aria-label="Current values"><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><th>Type</th><td>${escET(obsKindLabel[a.kind])}</td><td>${escET(obsKindLabel[b.kind])}</td></tr><tr><th>PM2.5</th><td>${f(x.pm[x.now],' µg/m³')}</td><td>${f(y.pm[y.now],' µg/m³')}</td></tr><tr><th>Temperature</th><td>${f(x.temp[x.now],' °C')}</td><td>${f(y.temp[y.now],' °C')}</td></tr><tr><th>Wind</th><td>${f(x.wind[x.now],' km/h')}</td><td>${f(y.wind[y.now],' km/h')}</td></tr></tbody></table></div>`)
+  obsFill(g,'cnow',`<div class="obsTable" role="region" tabindex="0" aria-label="Current values"><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><th>Local model hour</th><td>${escET(x.t[x.now].replace('T',' '))}</td><td>${escET(y.t[y.now].replace('T',' '))}</td></tr><tr><th>Type</th><td>${escET(obsKindLabel[a.kind])}</td><td>${escET(obsKindLabel[b.kind])}</td></tr><tr><th>PM2.5</th><td>${f(x.pm[x.now],' µg/m³')}</td><td>${f(y.pm[y.now],' µg/m³')}</td></tr><tr><th>Temperature</th><td>${f(x.temp[x.now],' °C')}</td><td>${f(y.temp[y.now],' °C')}</td></tr><tr><th>Wind</th><td>${f(x.wind[x.now],' km/h')}</td><td>${f(y.wind[y.now],' km/h')}</td></tr></tbody></table></div>`)
  }catch(e){obsFill(g,'cair','<p>Air data is unavailable now.</p>');obsFill(g,'cnow','')}
- const sp=async p=>{if(p.kind!=='bw')return null;if(p.top)return p.top;const id=JSON.stringify(String(p.id));const d=await bwQ(`{topSpecies(stationIds:[${id}],limit:15,period:{count:30,unit:"day"}){count species{id commonName scientificName}}}`);return p.top=d.topSpecies}
+ const sp=async p=>{if(p.kind!=='bw')return null;if(p.top)return p.top.slice(0,8);const id=JSON.stringify(String(p.id));const d=await bwQ(`{topSpecies(stationIds:[${id}],limit:8,period:{count:30,unit:"day"}){count species{id commonName scientificName}}}`);return p.top=d.topSpecies}
  try{
   const [s1,s2]=await Promise.all([sp(a),sp(b)])
-  const list=(s,p)=>s?`<ul class="obsList">${s.slice(0,6).map(t=>`<li>${escET(t.species.commonName)} <small>${t.count}</small></li>`).join('')}</ul>`:`<p>${p.kind==='sim'?'Simulated node. No real detections.':'This is not a listening station. No species data.'}</p>`
+  const list=(s,p)=>s?`<ul class="obsList">${s.slice(0,8).map(t=>`<li>${escET(t.species.commonName)} <small>${t.count}</small></li>`).join('')}</ul>`:`<p>${p.kind==='sim'?'Simulated node. No real detections.':'This is not a listening station. No species data.'}</p>`
   let shared=''
-  if(s1&&s2){const m=new Set(s1.map(t=>t.species.scientificName)),both=s2.filter(t=>m.has(t.species.scientificName)).map(t=>t.species.commonName);shared=`<p><b>${both.length}</b> species heard at both${both.length?': '+both.slice(0,8).map(escET).join(', '):''}.</p>`}
-  obsFill(g,'csp',`<div class="obsTwo"><div><h4>A</h4>${list(s1,a)}</div><div><h4>B</h4>${list(s2,b)}</div></div>${shared}`)
+  if(s1&&s2){const m=new Set(s1.map(t=>t.species.scientificName)),both=s2.filter(t=>m.has(t.species.scientificName)).map(t=>t.species.commonName);shared=`<p><b>${both.length}</b> species in both top lists${both.length?': '+both.slice(0,8).map(escET).join(', '):''}.</p>`}
+  obsFill(g,'csp',`<div class="obsTwo"><div><h4>A</h4>${list(s1,a)}</div><div><h4>B</h4>${list(s2,b)}</div></div>${shared}<small class="obsSrc">Only the top eight automatic identifications per station are compared. Other species may overlap. Identifications are unverified and counts depend on listening time.</small>`)
  }catch(e){obsFill(g,'csp','<p>Species lists are unavailable now.</p>')}
 }
 
@@ -553,7 +596,7 @@ function obsClick(e){
 }
 function obsChange(e){
  const t=e.target
- if(t.id==='obsRange'){OBS.range=+t.value;OBS.detsReady=false;obsAxisUpdate(OBS.gen);obsLoadDets(OBS.gen);obsSave()}
+ if(t.id==='obsRange'){OBS.range=+t.value;obsLoadDets(OBS.gen);obsSave()}
  if(t.id==='obsTod'){OBS.tod=t.value;obsRenderDets();obsSave()}
  if(t.id==='obsConf'){OBS.conf=+t.value;obsRenderDets();obsSave()}
 }
