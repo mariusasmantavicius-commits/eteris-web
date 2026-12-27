@@ -55,11 +55,11 @@ function mapEvidence(out,times,results){
 }
 function navigation(){
  const h=location.hash.slice(1)||'home'
- const groups=[['home','Home'],['atlas','Atlas'],['city','Compare','insights','day'],['radio','Radio','wildlife','live','library','detections','recorder','tune'],['build','Build'],['network','Contribute','station'],['research','Methods','pilot','local','study','review','trial','actions']]
+ const groups=[['home','Home'],['atlas','Atlas'],['city','Compare','insights','day'],['radio','Radio','wildlife','live','library','detections','recorder','tune'],['build','Build'],['network','Contribute','station','coverage'],['research','Methods','pilot','local','study','review','trial','actions']]
  $('nav').innerHTML=groups.map(([id,title,...related])=>'<a '+(h===id||related.includes(h)?'class="active" aria-current="page"':'')+' href="#'+id+'">'+title+'</a>').join('')
- const pageset=groups[2].slice(2).includes(h)||h==='city'?[['city','Places & dates'],['day','24-hour map'],['insights','Correlations']]:['network','station'].includes(h)?[['network','Plan a study'],['station','Check a station'],['build','Build a station']]:null
- if(pageset)main.insertAdjacentHTML('afterbegin','<div class="subnav">'+pageset.map(([id,name])=>'<a href="#'+id+'" '+(h===id?'aria-current="page"':'')+'>'+name+'</a>').join('')+(['network','station'].includes(h)?'<button class="inputLink" onclick="openDataInputs()">Connect a sensor</button>':'')+'</div>')
- document.title='ETERIS · '+({home:'Open Urban Ecological Observatory',city:'Compare',day:'24-hour map',insights:'Correlations',network:'Contribute',research:'Methods',station:'Public station',trial:'Before and after',actions:'Review a change'}[h]||h.charAt(0).toUpperCase()+h.slice(1))
+ const pageset=groups[2].slice(2).includes(h)||h==='city'?[['city','Places & dates'],['day','24-hour map'],['insights','Correlations']]:['network','station','coverage'].includes(h)?[['network','Plan a study'],['coverage','Check coverage'],['station','Check a station'],['build','Build a station']]:null
+ if(pageset)main.insertAdjacentHTML('afterbegin','<div class="subnav">'+pageset.map(([id,name])=>'<a href="#'+id+'" '+(h===id?'aria-current="page"':'')+'>'+name+'</a>').join('')+(['network','station','coverage'].includes(h)?'<button class="inputLink" onclick="openDataInputs()">Connect a sensor</button>':'')+'</div>')
+ document.title='ETERIS · '+({home:'Open Urban Ecological Observatory',city:'Compare',day:'24-hour map',insights:'Correlations',network:'Contribute',research:'Methods',station:'Public station',coverage:'Check coverage',trial:'Before and after',actions:'Review a change'}[h]||h.charAt(0).toUpperCase()+h.slice(1))
 }
 
 function effortPanel(){

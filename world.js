@@ -23,7 +23,7 @@ function world(){
  <div class="streetToolbar"><button onclick="showPair()">Fit A + B</button><button onclick="originalAtlas()">World</button><button onclick="resetStreet()">Reset</button></div><div id="kaunasMap" hidden></div><div id="streetMap" hidden></div><div id="streetState" role="status"></div><div class="earth"><canvas aria-label="World map. Search for a location using the city search field."></canvas><div class="zoom"><button aria-label="Zoom in" onclick="magnify(1.7)">+</button><button aria-label="Zoom out" onclick="magnify(1/1.7)">−</button><button aria-label="Reset world map" onclick="resetAtlas()">⌖</button></div></div>
  <div id="atlasFocusLabel" role="status"></div><div class="key"><span><i></i> City centre</span><span id="pinKey"><i style="background:#b74017"></i> Selected place</span><span>Locations © <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · CC BY 4.0</span></div><div id="regionalDay"></div></div>
  <aside class="panel"><label class="picker"><span id="slotName"></span><input type="search" placeholder="City or country…" id="searchCities" autocomplete="off"></label><div id="found"></div><div id="localData"></div></aside></div>
- <div class="row wrap strip">${link('Detection archive','#library')+link('Compare simulated wildlife data','#insights')}${link('Data sources','#research')}</div>`
+ <div class="row wrap strip">${link('Detection archive','#library')+link('Compare simulated wildlife data','#insights')}${link('Data sources','#research')}${link('Check coverage','#coverage')}</div>`
  setupSearch()
  let drag=null,canvas=$('.earth canvas')
  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,panX,panY];canvas.setPointerCapture(e.pointerId)}

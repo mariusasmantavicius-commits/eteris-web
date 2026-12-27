@@ -670,3 +670,57 @@ body{--inkLine:#13564e;--inkB:#aa401b}
 .budget36 button{margin-bottom:10px}
 .nodeLead p{margin:10px 0}
 @media(max-width:820px){.priceGrid{grid-template-columns:minmax(0,1fr)}.budget36{position:static}.module36>label{font-size:16px;padding:12px}.module36>label b{font-size:14px}.nodePlan{scroll-margin-top:135px}}
+
+/* Coverage check */
+.covET{display:grid;gap:22px;max-width:980px;padding-bottom:20px}
+.covNote{background:#e8efd9;border-left:3px solid var(--green);padding:12px 16px;font-size:14px;max-width:76ch}
+.covPick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.covPick button{display:grid;gap:3px;text-align:left;border:1px solid var(--green);background:transparent;padding:14px 16px;min-height:88px;align-content:start}
+.covPick button small{font:12px var(--mono);color:#57665e}
+.covPick button b{font-size:17px;font-weight:600}
+.covPick button span{font-size:14px;color:#3d4d45}
+.covPick button[aria-pressed="true"]{background:var(--green);color:#fff}
+.covPick button[aria-pressed="true"] small,.covPick button[aria-pressed="true"] span{color:#dbe8d2}
+.covPick button:focus-visible{outline:3px solid #14251e;outline-offset:2px}
+#covOut{display:grid;gap:22px}
+.covQuestion{border-top:2px solid #15544c;padding-top:20px;display:grid;gap:10px}
+.covQuestion small,.covVerdict small{font:12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:#57665e}
+.covWhere{display:flex;flex-wrap:wrap;gap:6px 22px;font:14px var(--mono);color:#3d4d45}
+.covQuestion details,.covLegend{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:6px}
+.covQuestion summary,.covLegend summary,.covRow summary{font-size:15px;min-height:36px}
+.covEv{display:grid;gap:0;margin:12px 0 0}
+.covEv>div{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:4px 18px;padding:8px 0;border-bottom:1px solid #dfe5d8;font-size:14px}
+.covEv dt{font:13px var(--mono);color:#57665e}
+.covEv dd{margin:0;overflow-wrap:anywhere}
+.covFine{font-size:14px;color:#3d4d45;max-width:76ch;margin-top:10px}
+.covVerdict{padding:22px clamp(16px,2.4vw,28px);display:grid;gap:12px;background:#e8efd9;border-left:6px solid var(--green)}
+.covVerdict.cov-unverified{background:#f7efcf;border-left-color:#b08a14}
+.covVerdict.cov-gap{background:#f8e7de;border-left-color:#aa401b}
+.covVerdict dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:6px 0 0}
+.covVerdict dt{font-weight:700;font-size:14px;margin-bottom:4px}
+.covVerdict dd{margin:0;font-size:15px}
+.covLayers{display:grid;gap:14px}
+.covRow{border:1px solid var(--line);background:#fff;padding:16px clamp(14px,2vw,22px);display:grid;gap:8px;border-left-width:5px}
+.covRow.cov-covered{border-left-color:var(--green)}
+.covRow.cov-context{border-left-color:#8fae7a}
+.covRow.cov-unverified{border-left-color:#b08a14}
+.covRow.cov-gap{border-left-color:#aa401b}
+.covRow p{font-size:15px;max-width:76ch}
+.covRow p b{font:12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:#57665e;margin-right:6px}
+.covRow details{border-top:1px solid var(--line);padding:8px 0 0;margin-top:6px}
+.covHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.covPill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;font:600 13px var(--mono);border:1px solid var(--green);white-space:nowrap}
+.cov-covered .covPill,.covPill.cov-covered{background:var(--green);color:#fff}
+.covPill.cov-context{background:#e8efd9;color:var(--green)}
+.covPill.cov-unverified{background:#f7efcf;color:#5b4608;border-color:#b08a14}
+.covPill.cov-gap{background:#fff;color:#aa401b;border:2px solid #aa401b}
+.covPlan{border-top:2px solid #15544c;padding-top:20px;display:grid;gap:12px;max-width:76ch}
+.covPlan ol,.covPlan ul{margin:0;padding-left:22px;display:grid;gap:8px}
+.covPlan li span{display:block;font-size:14px;color:#3d4d45}
+.covPlan .btn,.covPlan .outline{width:auto;margin-left:0;min-height:46px}
+@media(max-width:760px){.covPick{grid-template-columns:minmax(0,1fr)}.covPick button{min-height:0}.covVerdict dl{grid-template-columns:minmax(0,1fr)}.covEv>div{grid-template-columns:minmax(0,1fr)}}
+.aboutCity p.homeTrust{font-size:14px;line-height:1.5;color:#3d4d45;margin-top:16px;max-width:56ch}
+.etInsight{display:grid;gap:6px;margin-top:14px;padding:12px 14px;background:#fff;border-left:4px solid var(--green);font-size:14px}
+.etInsight b{font:12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:#57665e;display:block}
+.etSource{font:12px/1.6 var(--mono);color:#57665e;margin-top:10px}
+.textBtn{min-height:48px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:5px;padding:9px 6px}

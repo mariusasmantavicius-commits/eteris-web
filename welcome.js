@@ -12,7 +12,7 @@ const topics=[
  ['Insect events','Do insect visits change around a light?','Ask an entomologist to define a visit and choose two comparable sites. Avoid attracting insects with extra light.','Use the same camera view and observation duration. Log weather and temperature. Repeated visits may involve the same individual.','With permission, adjust one decorative fixture and repeat the observation. Have a specialist review differences in detection.'],
  ['Air pollution · PM2.5','When do fine particle levels rise?','Choose a roadside location and a reference away from traffic. Check both instruments side by side first.','Log particle concentrations, wind, humidity and traffic at matched times. Keep bird or insect observations separate.','Check likely sources with an air quality specialist. If appropriate, trial a no-idling period and repeat the survey.']
 ]
-let planRole=0,planTopic=0,planSpot='',exampleView=1
+let planRole=0,planTopic=1,planSpot='',exampleView=1
 let homeClock=null,firstVisit=true,planReference='',planWindow=''
 const homeLabels=['Noise','Light','Radio · 2.4 GHz','Bird calls','Insect events','Particles · PM2.5']
 const homeUnits=['dB(A)','lx','dBFS','calls/h','events/h','µg/m³']
@@ -33,7 +33,8 @@ function welcome(){
  <h1>What moves through the air we share?</h1>
  <p>ETERIS is an open observatory for cities. Compare light, noise, radio signals and fine particles with bird calls and insect activity. Test a local change and see whether it worked.</p>
  <p>Schools, city teams, researchers and makers in Kaunas and around the world can host a study, share existing data or build a station.</p>
- <div class="startHere"><button class="btn" onclick="document.querySelector('.missionET').scrollIntoView({block:'start'})">Start a local study<span class="et-mark go" aria-hidden="true"></span></button>${link('Explore the atlas','#atlas','outline')}</div>
+ <div class="startHere">${link('Explore the atlas','#atlas','btn')}${link('Check coverage','#coverage','outline')}<button class="textBtn" onclick="document.querySelector('.missionET').scrollIntoView({block:'start'})">Host or plan a study<span class="et-mark go" aria-hidden="true"></span></button></div>
+ <p class="homeTrust">No account, equipment or institution is needed to explore public records. If you already have a sensor, you can connect it later.</p>
  </div>
  <section class="daySheet" aria-label="Interactive example of one day in Kaunas">
  <div class="dayTop"><h2>One day in Kaunas</h2><small>Simulated data</small></div>
