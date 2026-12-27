@@ -1,18 +1,14 @@
-<!doctype html><meta charset="utf-8"><title>probe</title><body style="font:12px monospace"><pre id="o">running…</pre><script>
+<!doctype html><meta charset="utf-8"><title>probe2</title><body style="font:11px monospace"><pre id="o">running…</pre><script>
 const out=[];const log=(k,v)=>{out.push('## '+k+'\n'+v);document.getElementById('o').textContent=out.join('\n\n')}
-const t=async(k,f)=>{try{log(k,String(await f()).slice(0,900))}catch(e){log(k,'ERROR '+e.message)}}
-const J=async(u,o)=>{const r=await fetch(u,o);const x=await r.text();return r.status+' '+(r.headers.get('content-type')||'')+'\n'+x}
-t('birdweather stations',()=>J('https://app.birdweather.com/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{stations(first:3,ne:{lat:55.2,lon:24.3},sw:{lat:54.5,lon:23.4}){totalCount nodes{id name type country latestDetectionAt coords{lat lon}}}}'})}))
-t('birdweather detections',()=>J('https://app.birdweather.com/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{detections(first:2,period:{count:1,unit:"day"}){nodes{id timestamp confidence species{id commonName scientificName imageUrl imageCredit imageLicense} station{id name} soundscape{url duration}}}}'})}))
-t('smartcitizen world_map',()=>J('https://api.smartcitizen.me/v0/devices/world_map').then(s=>s.slice(0,500)))
-t('sensor.community box',()=>J('https://data.sensor.community/airrohr/v1/filter/box=52.6,13.2,52.4,13.6').then(s=>s.slice(0,600)))
-t('sensor.community noise',()=>J('https://data.sensor.community/airrohr/v1/filter/type=DNMS&area=52.52,13.4,15').then(s=>s.slice(0,700)))
-t('gbif match',()=>J('https://api.gbif.org/v1/species/match?name=Turdus%20merula'))
-t('inat',()=>J('https://api.inaturalist.org/v1/observations?sounds=true&per_page=1&order_by=observed_on&taxon_id=12716&sound_license=cc0,cc-by&locale=en').then(s=>s.slice(0,1400)))
-t('wikipedia',()=>J('https://en.wikipedia.org/api/rest_v1/page/summary/Common_blackbird').then(s=>s.slice(0,700)))
-t('commons licence',()=>J('https://commons.wikimedia.org/w/api.php?action=query&titles=File:Turdus_merula_male.jpg&prop=imageinfo&iiprop=extmetadata&format=json&origin=*').then(s=>s.slice(0,500)))
-t('open-meteo aq',()=>J('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=52.52&longitude=13.4&hourly=pm2_5&past_days=1&forecast_days=1').then(s=>s.slice(0,300)))
-t('gibs capabilities',async()=>{const r=await fetch('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/WMTSCapabilities.xml');const x=await r.text();const ids=[...x.matchAll(/<ows:Identifier>([^<]+)<\/ows:Identifier>/g)].map(m=>m[1]).filter(i=>/night|black|dnb|daynight|nitrogen|no2|aerosol|carbon|fire|cloud|precip|IMERG/i.test(i));return r.status+' total '+x.length+'\n'+ids.join('\n')})
-t('rainviewer',()=>J('https://api.rainviewer.com/public/weather-maps.json').then(s=>s.slice(0,300)))
-t('xeno-canto v2',()=>J('https://xeno-canto.org/api/2/recordings?query=turdus+merula+q:A').then(s=>s.slice(0,200)))
+const t=async(k,f)=>{try{log(k,String(await f()).slice(0,2500))}catch(e){log(k,'ERROR '+e.message)}}
+const J=async(u,o)=>{const r=await fetch(u,o);const x=await r.text();return r.status+' '+(r.headers.get('content-type')||'')+' len='+x.length+'\n'+x}
+t('gibs ids',async()=>{const r=await fetch('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/WMTSCapabilities.xml');const x=await r.text();const blocks=x.split('<Layer>').slice(1);const rows=blocks.map(b=>{const id=(b.match(/<ows:Identifier>([^<]+)</)||[])[1];const tms=(b.match(/<TileMatrixSet>([^<]+)</)||[])[1];const fmt=(b.match(/<Format>([^<]+)</)||[])[1];const tm=b.match(/<Dimension>[\s\S]*?<Default>([^<]+)<\/Default>/);return [id,tms,fmt,tm&&tm[1]].join(' | ')}).filter(s=>/VIIRS.*(Night|DayNight|BlackMarble)|Black_Marble|Nitrogen|NO2|AOD|Aerosol_Optical|MODIS.*Aerosol|Fires|Carbon_Monoxide|Cloud_Fraction/i.test(s));return rows.join('\n')})
+t('gbif tile',()=>new Promise(r=>{const i=new Image();i.onload=()=>r('tile ok '+i.width);i.onerror=()=>r('tile FAIL');i.src='https://api.gbif.org/v2/map/occurrence/density/2/2/1@1x.png?taxonKey=2490719&style=purpleYellow.poly&srs=EPSG:3857'}))
+t('sc DNMS global',()=>J('https://data.sensor.community/airrohr/v1/filter/type=DNMS').then(s=>s.slice(0,700)))
+t('sc 5min all size',async()=>{const r=await fetch('https://data.sensor.community/static/v2/data.5m.json',{method:'HEAD'});return r.status+' len='+r.headers.get('content-length')})
+t('bw species',()=>J('https://app.birdweather.com/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{species(scientificName:"Turdus merula"){id commonName scientificName imageUrl imageCredit imageLicense}}'})}))
+t('bw station detail',()=>J('https://app.birdweather.com/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{station(id:4553){id name type country coords{lat lon} latestDetectionAt} topSpecies(stationIds:[4553],limit:5,period:{count:30,unit:"day"}){count averageProbability species{id commonName scientificName imageUrl imageCredit imageLicense}} detections(stationIds:[4553],first:3,period:{count:30,unit:"day"}){nodes{id timestamp confidence species{commonName scientificName} soundscape{url duration startTime endTime}}}}'})}))
+t('bw stations world',()=>J('https://app.birdweather.com/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{stations(first:500,ne:{lat:60,lon:30},sw:{lat:45,lon:5},period:{count:3,unit:"day"}){totalCount pageInfo{hasNextPage endCursor} nodes{id name type coords{lat lon} latestDetectionAt}}}'})}).then(s=>s.slice(0,600)))
+t('gbif species info',()=>J('https://api.gbif.org/v1/species/2490719/vernacularNames?limit=3').then(s=>s.slice(0,300)))
+t('inat taxa',()=>J('https://api.inaturalist.org/v1/taxa?q=Turdus%20merula&rank=species&per_page=1&locale=en').then(s=>s.slice(0,1200)))
 </script>
