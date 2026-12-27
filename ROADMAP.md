@@ -155,3 +155,8 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 - Sources, freshness and the gaps ETERIS sensors would fill are in `docs/DATA-SOURCES.md`.
 - Checked in a real browser on the live site: BirdWeather, GBIF, iNaturalist, Wikipedia, NASA GIBS, Open-Meteo, Smart Citizen, Sensor.Community and RainViewer answer from the Pages origin. Interface logic was tested with mocked responses. No tests with real visitors.
 - Not done: BirdWeather terms for heavy use are unchecked. Old Compare pages (`#city`, `#day`, `#insights`) remain reachable from Library but not in the menu. No noise or radio layer exists because no open global source was found.
+
+### Atlas live check · 27 December 2026
+- Checked on GitHub Pages with real network: world counts and top species, species card (photo, Wikipedia, GBIF map and main-map layer), place search, station panel (30-day top species, detections with period, time of day and species filters, play buttons), night lights, air haze and rain radar layers.
+- Fixed: all active BirdWeather stations load (about 11,900), pale dots for 1 to 7 days old; PM2.5 shows even when the weather API is rate limited.
+- Not checked live yet: audio playback, Sensor.Community at zoom 10+, compare, mobile, dark mode.

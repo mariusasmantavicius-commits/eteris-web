@@ -3,7 +3,7 @@ const OBS={map:null,defs:null,layers:{},items:{bw:[],sck:[],sc:[],sim:[]},state:
 const obsDay=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10)
 const obsText=s=>String(s??'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim()
 const obsRasters={
- night:{name:'Night lights',src:'NASA VIIRS, NOAA-20, daily',layer:'VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance',lvl:8,ext:'png',op:.85,color:'#e0a100',about:'Light seen from space after dark. A 500 m pixel cannot show a single lamp.'},
+ night:{name:'Night lights',src:'NASA VIIRS, NOAA-20, daily',layer:'VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance',lvl:8,ext:'png',op:.6,color:'#e0a100',about:'Light seen from space after dark. Clouds and moonlight show too. A 500 m pixel cannot show a single lamp.'},
  aod:{name:'Air haze (aerosol)',src:'NASA MODIS, daily',layer:'MODIS_Combined_Value_Added_AOD',lvl:6,ext:'png',op:.75,color:'#a0522d',about:'Particles in the whole air column. This is not the same as PM2.5 at street level.'}
 }
 const obsDefs=[
