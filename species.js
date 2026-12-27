@@ -33,11 +33,10 @@ function rangeGroup(list,cls,glow){
 function speciesMap(sp){
  const groups=['intro','winter','breed','native'].filter(g=>sp[g]&&sp[g].length)
  const ring=Object.entries(worldCities).map(([n,[x,y]])=>'<g class="rmCity"><circle cx="'+x+'" cy="'+y+'" r="4"/><text x="'+(x+7)+'" y="'+(y+4)+'">'+n+'</text></g>').join('')
- return '<svg class="rmSvg" viewBox="0 25 1000 400" role="img" aria-label="World map. '+escET(sp.regions)+'"><defs><filter id="rmBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>'+
+ return '<svg class="rmSvg" viewBox="0 25 1000 400" role="img" aria-label="World map. '+escET(sp.regions)+'">'+
  '<rect class="rmSea" x="0" y="0" width="1000" height="500"/>'+
  '<g class="rmLand">'+Object.entries(worldPaths).filter(([n])=>n!=='Antarctica'&&n!=='Fr. S. Antarctic Lands').map(([,d])=>'<path d="'+d+'"/>').join('')+'</g>'+
- groups.map(g=>rangeGroup(sp[g],rmLegend[g][1],true)).join('')+
- groups.map(g=>rangeGroup(sp[g],rmLegend[g][1]+' rmCrisp',false)).join('')+ring+'</svg>'
+ groups.map(g=>rangeGroup(sp[g],rmLegend[g][1],false)).join('')+ring+'</svg>'
 }
 function speciesBlock(name,city){
  const sp=speciesInfo[speciesKey(name)]

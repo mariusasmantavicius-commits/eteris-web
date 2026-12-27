@@ -774,8 +774,8 @@ main>section,main>.guide{scroll-margin-top:90px}
 .rmSvg{display:block;width:100%;height:auto}
 .rmSea{fill:#0c1a16}.rmLand path{fill:#1b2d26;stroke:#27403a;stroke-width:.5}
 .rmNative path{fill:#55e3a4}.rmBreed path{fill:#ffb35a}.rmWinter path{fill:#6ab8ff}.rmIntro path{fill:#c9c9c9}
-.rmGlowed{opacity:.9}.rmCrisp{opacity:.55}.rmCrisp path{stroke:none}
-.rmIntro.rmCrisp{opacity:.4}
+.rmNative path,.rmBreed path,.rmWinter path,.rmIntro path{fill-opacity:.8;stroke:#0c1a16;stroke-width:.4}
+.rmIntro path{fill-opacity:.55}
 .rmCity circle{fill:none;stroke:#fff;stroke-width:1.5}.rmCity text{fill:#e9f3ee;font:11px var(--mono)}
 .rmLegend{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:8px 4px 0;padding:0;font:12px var(--mono)}
 .rmLegend li{display:flex;align-items:center;gap:7px}
@@ -822,171 +822,170 @@ main>section,main>.guide{scroll-margin-top:90px}
 .acctET{min-width:0}.acctGrid>*{min-width:0}
 .acctET{grid-template-columns:minmax(0,1fr)}.aboutET{grid-template-columns:minmax(0,1fr)}
 .acctET th,.acctET td,.aboutET th,.aboutET td{font-family:Arial,sans-serif}.aboutET th[scope=col],.acctET th[scope=col]{font-weight:600}
+.themeBtn{font:12px var(--mono);border:1px solid var(--line);padding:6px 10px;min-height:34px;white-space:nowrap;margin-left:auto}
+@media(max-width:850px){header{position:relative}.themeBtn{position:absolute;top:10px;right:4vw;min-height:28px;padding:4px 8px;font-size:11px}}
 
-/* Dark mode. Generated from the light rules above (see qa/gendark.py). Follows the system setting. */
-:root{color-scheme:light dark}
-@media (prefers-color-scheme:dark){
+/* Dark mode. Generated from the light rules above. Off by default. Turned on by the Dark mode button, which sets data-theme on html. */
 
-:root{color-scheme:dark}
-body{color:#e6efe6;background:#0b1511;--line:#2f4439}
-.brand img,.brand svg{filter:invert(1) hue-rotate(180deg) brightness(1.5)}
-.streets{filter:invert(.9) hue-rotate(180deg) brightness(.9)}
-.etBase{background:#12201a}
-.etBase::before{content:'';position:absolute;inset:0;background:url(map.png) center/100% 100%;filter:invert(.9) hue-rotate(180deg) brightness(.9)}
-dialog::backdrop{background:#000c}
-input,select,textarea{background:#14231c;color:#e6efe6;border-color:#3a5245}
-::placeholder{color:#8ea298}
-body{color:#e4f1ec;background:#14201a}
-button:hover,a:hover{color:#c0e2cb}
-nav a.active{border-color:#4e5f33}
-.outline,.btn{border:1px solid #4e5f33}
-p{color:#cfd8d2}
-.tag.demo:before{color:#0e1814}
-.tabs button:not(.on):hover{background:#18251f}
-.map{background:#17241d}
-.maplabel{color:#deeee7}
-.pin b{background:#1f1f1f;border:1px solid #4e5f33}
-.pin em{background:#1f1f1ff0}
-.zoom button{background:#1f1f1f}
-.compass{background:#1f1f1feb}
-.legend{background:#1f1f1ff5}
-.panel{background:#1f1f1f}
-.label,.tick{color:#c9d1cd}
-.panel select,select,input[type=url],input[type=text]{background:#1f1f1f}
-.feature{background:#1c2c24}
-.feature p{color:#dbebe4}
-.box{border-top:2px solid #4e5f33}
-th{background:#18261f}
-pre{background:#17241e}
-dialog{background:#14201a}
-#meter{background:#18261f}
-.muted{color:#c9d2cc}
-.guide{background:#18261f}
-.pill{background:#18261f}
-.filters label{color:#cfdbd3}
-#pair span{color:#cbd9d2}
-select,.panel select,input[type=text],input[type=url]{border:1px solid #485948;color:#ddf1e9}
-.means{color:#cedad4}
-.means strong{color:#c8ede3}
-.deck{border:1px solid #4e5f33}
-.screen .band b{color:#0e1814}
-.screen .band .hit{color:#0e1814}
-.screen .btn{color:#cfe8a8}
-.console{background:#192620}
-.dial span:before{color:#0e1814}
-.feature img.product{background:#16221c}
-#record select,#record textarea,#record input,.inputs input{border:1px solid #586758;color:#cfe8a8;background-color:#1f1f1f}
-.leftWorld{background:#17241e}
-#searchCities{border:1px solid #485948;background:#1f1f1f;color:#cfe8a8}
-.distribution>div>div{background:#17231d}
-.sample,.player{background:#18251e}
-.sample .btn{color:#cfe8a8}
-.front .fine{color:#c9d9d2}
-.trialTabs{border:1px solid #475e4b}
-.trialTabs button[aria-pressed=true]{color:#cfe8a8}
-.reading+.reading i.lit{background:#192821}
-.mission{border-top:1px solid #4e5f33}
-.planner label select,.planner label input,#actionCity{border:1px solid #55675a}
-blockquote{border-left:4px solid #4e5f33}
-@media print{.planner .guide{background:#1f1f1f}}
-.channels button,.switch4 button{border:1px solid #4e6556}
-.switch4 button[aria-pressed=true],.switch4 button:hover{color:#cfe8a8;color:#0e1814}
-.ab button{border:1px solid #4e6357}
-.track{background:#18211d}
-.pixels button{background:#1a221e}
-.pixels .current,.pixels button:hover{outline:2px solid #4e5f33;background:#1f2a24}
-.twinChart button{background:#18221e}
-.twinChart .picked,.twinChart button:hover{outline:2px solid #9cc9bf}
-#streetMap{background:#19221e}
-#streetMap .leaflet-control-zoom a{color:#cfe8a8}
-#streetMap .studyMarker span{border:2px solid #333333}
-#streetMap .leaflet-control-attribution a{color:#c4ebe2}
-.streetToolbar button{background:#1f1f1f}
-#streetState:not(:empty),#regionalDay:not(:empty){background:#1f1f1f}
-#streetMap{background-color:#17241e}
-#streetMap .atlasSquare{outline:1px solid #333333}
-.association{background:#17251e;color:#cfe8a8}
-.twinChart button:is(.picked,:hover,:focus-visible),#traces .pixels button:is(.current,:hover,:focus-visible){outline:1px solid #9cc9bd}
-.screen .band b{color:#0e1814}
-.screen .band b.hit{color:#0e1814}
-.screen .band b.hit:after{color:#0e1814}
-.aboutCity h1{color:#dff3ed}
-.aboutCity small,.entryWays>small{color:#b9e8de}
-.daySheet{background:#17241e;color:#c8ede3;border-top:3px solid #9cc9c3}
-.dayTop small{background:#1a2922;color:#d8f2eb}
-.daySelect{border-bottom:1px solid #4c6251}
-.daySelect select,.daySelect button{border:1px solid #51675a}
-.homeReading:nth-child(5){border-top:1px solid #4c6251}
-.daySheet .homeHint{color:#cee2db}
-.dayBottom{border-top:1px solid #4c6251}
-.subnav .inputLink{color:#cfe8a8}
-.subnav .inputLink:hover{background:#17241e}
-.airAsk{background:#17251e;border-top:2px solid #9cc9c4}
-.rig{border-top:1px solid #4e584b}
-#riseView{border-bottom:2px solid #9cc9c2}
-#riseView span{border-bottom:3px solid #9cc9c4}
-.windowPick,.effortLab{border-top:2px solid #9cc9c4;background:#17251e}
-.effortPair fieldset{border:1px solid #4b5e52}
-.sun2{color:#0e1814}
-.sunPick{outline:2px solid #9cc9bd}
-.libGrid article,.libNote{background:#17251e;border-top:3px solid #9cc9c4}
-.soundList button,#libRows button{border-top:1px solid #4f6255}
-.spectro b{color:#0e1814}
-#libDetail dl div{border-bottom:1px solid #4c5a4b}
-.soundList button:hover:not([aria-pressed=true]){background:#17251e}
-.soundList button[aria-pressed=true]{border-left:4px solid #566637}
-.listenBtn:before{border-left:10px solid #566637}
-.listenBtn.playing:before{border-left:4px solid #566637;border-right:4px solid #566637}
-.creditET{border-top:1px solid #485949}
-.missionET,.partsET,.kitET{border-top:2px solid #9cc9c4}
-.kitTabs button{border:1px solid #4f695c}
-#kitChoice{background:#17251e}
-.etModes button,.pinChoice,#samplesET button{border:1px solid #4e5f33;color:#cfe8a8}
-#kaunasMap{background:#18251e}
-.kPin{border:2px solid #333333}
-.kPin:after{border-top-color:#9cc9bf}
-.etBars .now{outline:2px solid #9cc9ba;color:#0e1814}
-#stationMatrix{background:#1f1f1f}
-.etCells button{color:#cfe8a8}
-.nodeLead{background:#18251e}
-.nodeLead img{background:#1f1f1f}
-.nodePlan{border-top:2px solid #9cc9bb}
-.nodeInputs label,.signalValues>div{background:#18251e}
-.stationRadio #soundCard{background:#18251e;border-top:3px solid #9cc9bb}
-.module36{border:1px solid #47594d;background:#1f1f1f}
-.module36>label{background:#18251e}
-.budget36{background:#18251e;border-top:3px solid #9cc9bf}
-.covNote{background:#18261f;border-left:3px solid #4e5f33}
-.covPick button{border:1px solid #4e5f33}
-.covPick button small{color:#c9d1cd}
-.covPick button span{color:#d4ddd8}
-.covPick button:focus-visible{outline:3px solid #9cc9b7}
-.covQuestion{border-top:2px solid #9cc9c4}
-.covQuestion small,.covVerdict small{color:#c9d1cd}
-.covWhere{color:#d4ddd8}
-.covEv>div{border-bottom:1px solid #414d33}
-.covEv dt{color:#c9d1cd}
-.covFine{color:#d4ddd8}
-.covVerdict{background:#18261f;border-left:6px solid #4e5f33}
-.covVerdict.cov-unverified{color:#0e1814}
-.covVerdict.cov-gap{color:#0e1814}
-.covRow{background:#1f1f1f}
-.covRow.cov-covered{border-left-color:#4e5f33}
-.covRow.cov-context{border-left-color:#597547}
-.covRow p b{color:#c9d1cd}
-.covPill{border:1px solid #4e5f33}
-.covPill.cov-context{background:#18261f;color:#cfe8a8}
-.covPill.cov-unverified{color:#eadfbf;color:#0e1814}
-.covPill.cov-gap{background:#1f1f1f;color:#dba693}
-.covPlan{border-top:2px solid #9cc9c4}
-.covPlan li span{color:#d4ddd8}
-.aboutCity p.homeTrust{color:#d4ddd8}
-.etInsight{background:#1f1f1f;border-left:4px solid #4e5f33}
-.etInsight b{color:#c9d1cd}
-.etSource{color:#c9d1cd}
-.wrSwitch button[aria-pressed="true"]{border-color:#9cc9ba}
-.startTile{border-top:3px solid #9cc9bd;background:#1f1f1f}
-.startTile:hover{background:#16221c}
-.startTile small{color:#c9d1cd}
-.startTile span{color:#d4ddd8}
-}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{color:#e6efe6;background:#0b1511;--line:#2f4439}
+html[data-theme="dark"] .brand img,html[data-theme="dark"] .brand svg{filter:invert(1) hue-rotate(180deg) brightness(1.5)}
+html[data-theme="dark"] .streets{filter:invert(.9) hue-rotate(180deg) brightness(.9)}
+html[data-theme="dark"] .etBase{background:#12201a}
+html[data-theme="dark"] .etBase::before{content:'';position:absolute;inset:0;background:url(map.png) center/100% 100%;filter:invert(.9) hue-rotate(180deg) brightness(.9)}
+html[data-theme="dark"] dialog::backdrop{background:#000c}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#14231c;color:#e6efe6;border-color:#3a5245}
+html[data-theme="dark"] ::placeholder{color:#8ea298}
+html[data-theme="dark"] body{color:#e4f1ec;background:#14201a}
+html[data-theme="dark"] button:hover,html[data-theme="dark"] a:hover{color:#c0e2cb}
+html[data-theme="dark"] nav a.active{border-color:#4e5f33}
+html[data-theme="dark"] .outline,html[data-theme="dark"] .btn{border:1px solid #4e5f33}
+html[data-theme="dark"] p{color:#cfd8d2}
+html[data-theme="dark"] .tag.demo:before{color:#0e1814}
+html[data-theme="dark"] .tabs button:not(.on):hover{background:#18251f}
+html[data-theme="dark"] .map{background:#17241d}
+html[data-theme="dark"] .maplabel{color:#deeee7}
+html[data-theme="dark"] .pin b{background:#1f1f1f;border:1px solid #4e5f33}
+html[data-theme="dark"] .pin em{background:#1f1f1ff0}
+html[data-theme="dark"] .zoom button{background:#1f1f1f}
+html[data-theme="dark"] .compass{background:#1f1f1feb}
+html[data-theme="dark"] .legend{background:#1f1f1ff5}
+html[data-theme="dark"] .panel{background:#1f1f1f}
+html[data-theme="dark"] .label,html[data-theme="dark"] .tick{color:#c9d1cd}
+html[data-theme="dark"] .panel select,html[data-theme="dark"] select,html[data-theme="dark"] input[type=url],html[data-theme="dark"] input[type=text]{background:#1f1f1f}
+html[data-theme="dark"] .feature{background:#1c2c24}
+html[data-theme="dark"] .feature p{color:#dbebe4}
+html[data-theme="dark"] .box{border-top:2px solid #4e5f33}
+html[data-theme="dark"] th{background:#18261f}
+html[data-theme="dark"] pre{background:#17241e}
+html[data-theme="dark"] dialog{background:#14201a}
+html[data-theme="dark"] #meter{background:#18261f}
+html[data-theme="dark"] .muted{color:#c9d2cc}
+html[data-theme="dark"] .guide{background:#18261f}
+html[data-theme="dark"] .pill{background:#18261f}
+html[data-theme="dark"] .filters label{color:#cfdbd3}
+html[data-theme="dark"] #pair span{color:#cbd9d2}
+html[data-theme="dark"] select,html[data-theme="dark"] .panel select,html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=url]{border:1px solid #485948;color:#ddf1e9}
+html[data-theme="dark"] .means{color:#cedad4}
+html[data-theme="dark"] .means strong{color:#c8ede3}
+html[data-theme="dark"] .deck{border:1px solid #4e5f33}
+html[data-theme="dark"] .screen .band b{color:#0e1814}
+html[data-theme="dark"] .screen .band .hit{color:#0e1814}
+html[data-theme="dark"] .screen .btn{color:#cfe8a8}
+html[data-theme="dark"] .console{background:#192620}
+html[data-theme="dark"] .dial span:before{color:#0e1814}
+html[data-theme="dark"] .feature img.product{background:#16221c}
+html[data-theme="dark"] #record select,html[data-theme="dark"] #record textarea,html[data-theme="dark"] #record input,html[data-theme="dark"] .inputs input{border:1px solid #586758;color:#cfe8a8;background-color:#1f1f1f}
+html[data-theme="dark"] .leftWorld{background:#17241e}
+html[data-theme="dark"] #searchCities{border:1px solid #485948;background:#1f1f1f;color:#cfe8a8}
+html[data-theme="dark"] .distribution>div>div{background:#17231d}
+html[data-theme="dark"] .sample,html[data-theme="dark"] .player{background:#18251e}
+html[data-theme="dark"] .sample .btn{color:#cfe8a8}
+html[data-theme="dark"] .front .fine{color:#c9d9d2}
+html[data-theme="dark"] .trialTabs{border:1px solid #475e4b}
+html[data-theme="dark"] .trialTabs button[aria-pressed=true]{color:#cfe8a8}
+html[data-theme="dark"] .reading+.reading i.lit{background:#192821}
+html[data-theme="dark"] .mission{border-top:1px solid #4e5f33}
+html[data-theme="dark"] .planner label select,html[data-theme="dark"] .planner label input,html[data-theme="dark"] #actionCity{border:1px solid #55675a}
+html[data-theme="dark"] blockquote{border-left:4px solid #4e5f33}
+@media print{html[data-theme="dark"] .planner .guide{background:#1f1f1f}}
+html[data-theme="dark"] .channels button,html[data-theme="dark"] .switch4 button{border:1px solid #4e6556}
+html[data-theme="dark"] .switch4 button[aria-pressed=true],html[data-theme="dark"] .switch4 button:hover{color:#cfe8a8;color:#0e1814}
+html[data-theme="dark"] .ab button{border:1px solid #4e6357}
+html[data-theme="dark"] .track{background:#18211d}
+html[data-theme="dark"] .pixels button{background:#1a221e}
+html[data-theme="dark"] .pixels .current,html[data-theme="dark"] .pixels button:hover{outline:2px solid #4e5f33;background:#1f2a24}
+html[data-theme="dark"] .twinChart button{background:#18221e}
+html[data-theme="dark"] .twinChart .picked,html[data-theme="dark"] .twinChart button:hover{outline:2px solid #9cc9bf}
+html[data-theme="dark"] #streetMap{background:#19221e}
+html[data-theme="dark"] #streetMap .leaflet-control-zoom a{color:#cfe8a8}
+html[data-theme="dark"] #streetMap .studyMarker span{border:2px solid #333333}
+html[data-theme="dark"] #streetMap .leaflet-control-attribution a{color:#c4ebe2}
+html[data-theme="dark"] .streetToolbar button{background:#1f1f1f}
+html[data-theme="dark"] #streetState:not(:empty),html[data-theme="dark"] #regionalDay:not(:empty){background:#1f1f1f}
+html[data-theme="dark"] #streetMap{background-color:#17241e}
+html[data-theme="dark"] #streetMap .atlasSquare{outline:1px solid #333333}
+html[data-theme="dark"] .association{background:#17251e;color:#cfe8a8}
+html[data-theme="dark"] .twinChart button:is(.picked,html[data-theme="dark"] :hover,html[data-theme="dark"] :focus-visible),html[data-theme="dark"] #traces .pixels button:is(.current,html[data-theme="dark"] :hover,html[data-theme="dark"] :focus-visible){outline:1px solid #9cc9bd}
+html[data-theme="dark"] .screen .band b{color:#0e1814}
+html[data-theme="dark"] .screen .band b.hit{color:#0e1814}
+html[data-theme="dark"] .screen .band b.hit:after{color:#0e1814}
+html[data-theme="dark"] .aboutCity h1{color:#dff3ed}
+html[data-theme="dark"] .aboutCity small,html[data-theme="dark"] .entryWays>small{color:#b9e8de}
+html[data-theme="dark"] .daySheet{background:#17241e;color:#c8ede3;border-top:3px solid #9cc9c3}
+html[data-theme="dark"] .dayTop small{background:#1a2922;color:#d8f2eb}
+html[data-theme="dark"] .daySelect{border-bottom:1px solid #4c6251}
+html[data-theme="dark"] .daySelect select,html[data-theme="dark"] .daySelect button{border:1px solid #51675a}
+html[data-theme="dark"] .homeReading:nth-child(5){border-top:1px solid #4c6251}
+html[data-theme="dark"] .daySheet .homeHint{color:#cee2db}
+html[data-theme="dark"] .dayBottom{border-top:1px solid #4c6251}
+html[data-theme="dark"] .subnav .inputLink{color:#cfe8a8}
+html[data-theme="dark"] .subnav .inputLink:hover{background:#17241e}
+html[data-theme="dark"] .airAsk{background:#17251e;border-top:2px solid #9cc9c4}
+html[data-theme="dark"] .rig{border-top:1px solid #4e584b}
+html[data-theme="dark"] #riseView{border-bottom:2px solid #9cc9c2}
+html[data-theme="dark"] #riseView span{border-bottom:3px solid #9cc9c4}
+html[data-theme="dark"] .windowPick,html[data-theme="dark"] .effortLab{border-top:2px solid #9cc9c4;background:#17251e}
+html[data-theme="dark"] .effortPair fieldset{border:1px solid #4b5e52}
+html[data-theme="dark"] .sun2{color:#0e1814}
+html[data-theme="dark"] .sunPick{outline:2px solid #9cc9bd}
+html[data-theme="dark"] .libGrid article,html[data-theme="dark"] .libNote{background:#17251e;border-top:3px solid #9cc9c4}
+html[data-theme="dark"] .soundList button,html[data-theme="dark"] #libRows button{border-top:1px solid #4f6255}
+html[data-theme="dark"] .spectro b{color:#0e1814}
+html[data-theme="dark"] #libDetail dl div{border-bottom:1px solid #4c5a4b}
+html[data-theme="dark"] .soundList button:hover:not([aria-pressed=true]){background:#17251e}
+html[data-theme="dark"] .soundList button[aria-pressed=true]{border-left:4px solid #566637}
+html[data-theme="dark"] .listenBtn:before{border-left:10px solid #566637}
+html[data-theme="dark"] .listenBtn.playing:before{border-left:4px solid #566637;border-right:4px solid #566637}
+html[data-theme="dark"] .creditET{border-top:1px solid #485949}
+html[data-theme="dark"] .missionET,html[data-theme="dark"] .partsET,html[data-theme="dark"] .kitET{border-top:2px solid #9cc9c4}
+html[data-theme="dark"] .kitTabs button{border:1px solid #4f695c}
+html[data-theme="dark"] #kitChoice{background:#17251e}
+html[data-theme="dark"] .etModes button,html[data-theme="dark"] .pinChoice,html[data-theme="dark"] #samplesET button{border:1px solid #4e5f33;color:#cfe8a8}
+html[data-theme="dark"] #kaunasMap{background:#18251e}
+html[data-theme="dark"] .kPin{border:2px solid #333333}
+html[data-theme="dark"] .kPin:after{border-top-color:#9cc9bf}
+html[data-theme="dark"] .etBars .now{outline:2px solid #9cc9ba;color:#0e1814}
+html[data-theme="dark"] #stationMatrix{background:#1f1f1f}
+html[data-theme="dark"] .etCells button{color:#cfe8a8}
+html[data-theme="dark"] .nodeLead{background:#18251e}
+html[data-theme="dark"] .nodeLead img{background:#1f1f1f}
+html[data-theme="dark"] .nodePlan{border-top:2px solid #9cc9bb}
+html[data-theme="dark"] .nodeInputs label,html[data-theme="dark"] .signalValues>div{background:#18251e}
+html[data-theme="dark"] .stationRadio #soundCard{background:#18251e;border-top:3px solid #9cc9bb}
+html[data-theme="dark"] .module36{border:1px solid #47594d;background:#1f1f1f}
+html[data-theme="dark"] .module36>label{background:#18251e}
+html[data-theme="dark"] .budget36{background:#18251e;border-top:3px solid #9cc9bf}
+html[data-theme="dark"] .covNote{background:#18261f;border-left:3px solid #4e5f33}
+html[data-theme="dark"] .covPick button{border:1px solid #4e5f33}
+html[data-theme="dark"] .covPick button small{color:#c9d1cd}
+html[data-theme="dark"] .covPick button span{color:#d4ddd8}
+html[data-theme="dark"] .covPick button:focus-visible{outline:3px solid #9cc9b7}
+html[data-theme="dark"] .covQuestion{border-top:2px solid #9cc9c4}
+html[data-theme="dark"] .covQuestion small,html[data-theme="dark"] .covVerdict small{color:#c9d1cd}
+html[data-theme="dark"] .covWhere{color:#d4ddd8}
+html[data-theme="dark"] .covEv>div{border-bottom:1px solid #414d33}
+html[data-theme="dark"] .covEv dt{color:#c9d1cd}
+html[data-theme="dark"] .covFine{color:#d4ddd8}
+html[data-theme="dark"] .covVerdict{background:#18261f;border-left:6px solid #4e5f33}
+html[data-theme="dark"] .covVerdict.cov-unverified{color:#0e1814}
+html[data-theme="dark"] .covVerdict.cov-gap{color:#0e1814}
+html[data-theme="dark"] .covRow{background:#1f1f1f}
+html[data-theme="dark"] .covRow.cov-covered{border-left-color:#4e5f33}
+html[data-theme="dark"] .covRow.cov-context{border-left-color:#597547}
+html[data-theme="dark"] .covRow p b{color:#c9d1cd}
+html[data-theme="dark"] .covPill{border:1px solid #4e5f33}
+html[data-theme="dark"] .covPill.cov-context{background:#18261f;color:#cfe8a8}
+html[data-theme="dark"] .covPill.cov-unverified{color:#eadfbf;color:#0e1814}
+html[data-theme="dark"] .covPill.cov-gap{background:#1f1f1f;color:#dba693}
+html[data-theme="dark"] .covPlan{border-top:2px solid #9cc9c4}
+html[data-theme="dark"] .covPlan li span{color:#d4ddd8}
+html[data-theme="dark"] .aboutCity p.homeTrust{color:#d4ddd8}
+html[data-theme="dark"] .etInsight{background:#1f1f1f;border-left:4px solid #4e5f33}
+html[data-theme="dark"] .etInsight b{color:#c9d1cd}
+html[data-theme="dark"] .etSource{color:#c9d1cd}
+html[data-theme="dark"] .wrSwitch button[aria-pressed="true"]{border-color:#9cc9ba}
+html[data-theme="dark"] .startTile{border-top:3px solid #9cc9bd;background:#1f1f1f}
+html[data-theme="dark"] .startTile:hover{background:#16221c}
+html[data-theme="dark"] .startTile small{color:#c9d1cd}
+html[data-theme="dark"] .startTile span{color:#d4ddd8}
