@@ -223,10 +223,10 @@ function obsNearby(p){
  return `<ul class="obsList nearby">${pool.map((x,i)=>`<li><button data-act="goto" data-k="${x.i.kind}" data-id="${escET(x.i.id)}"><span>${escET(x.i.name)}</span><small>${x.d<10?x.d.toFixed(1):Math.round(x.d)} km · ${x.i.kind==='bw'?'Real, listening':x.i.kind==='sck'?'Real, kit':'Simulated'}</small></button></li>`).join('')}</ul>`
 }
 async function obsAir(lat,lon){
- const [a,w]=await Promise.all([getJ(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5&past_days=2&forecast_days=1&timezone=auto`),getJ(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation,wind_speed_10m&past_days=2&forecast_days=1&timezone=auto`)])
+ const [a,w]=await Promise.all([getJ(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5&past_days=2&forecast_days=1&timezone=auto`),getJ(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation,wind_speed_10m&past_days=2&forecast_days=1&timezone=auto`).catch(()=>null)])
  const off=a.utc_offset_seconds||0,nowL=new Date(Date.now()+off*1000).toISOString().slice(0,13)
  let i=a.hourly.time.findIndex(t=>t.slice(0,13)===nowL);if(i<0)i=a.hourly.time.length-25
- return {t:a.hourly.time,pm:a.hourly.pm2_5,temp:w.hourly.temperature_2m,rain:w.hourly.precipitation,wind:w.hourly.wind_speed_10m,now:i}
+ return {t:a.hourly.time,pm:a.hourly.pm2_5,temp:w?w.hourly.temperature_2m:[],rain:w?w.hourly.precipitation:[],wind:w?w.hourly.wind_speed_10m:[],noWx:!w,now:i}
 }
 function obsChart(series,nowI,unit,label){
  const W=320,H=110,P=14,n=series[0].v.length,vals=series.flatMap(s=>s.v.filter(x=>x!=null))
@@ -237,7 +237,7 @@ function obsChart(series,nowI,unit,label){
 }
 const obsAirHtml=a=>{
  const now=a.now,pm=a.pm[now],tt=a.t
- return `<dl class="obsDl"><div><dt>PM2.5 now</dt><dd style="color:${obsPMText(pm)}">${pm==null?'–':pm.toFixed(1)} <small>µg/m³</small></dd></div><div><dt>Temperature</dt><dd>${a.temp[now]==null?'–':Math.round(a.temp[now])}<small> °C</small></dd></div><div><dt>Wind</dt><dd>${a.wind[now]==null?'–':Math.round(a.wind[now])}<small> km/h</small></dd></div><div><dt>Rain</dt><dd>${a.rain[now]==null?'–':a.rain[now]}<small> mm/h</small></dd></div></dl>`+obsChart([{v:a.pm,color:'#123e32',t0:tt[0].slice(5,10),t1:tt[tt.length-1].slice(5,10)}],now,'µg/m³','PM2.5 over three days, modelled')+'<small class="obsSrc">PM2.5: CAMS model via Open-Meteo, about 10 km grid. Weather: Open-Meteo. Past 2 days and today. These are estimates, not a street reading.</small>'
+ return `<dl class="obsDl"><div><dt>PM2.5 now</dt><dd style="color:${obsPMText(pm)}">${pm==null?'–':pm.toFixed(1)} <small>µg/m³</small></dd></div><div><dt>Temperature</dt><dd>${a.temp[now]==null?'–':Math.round(a.temp[now])}<small> °C</small></dd></div><div><dt>Wind</dt><dd>${a.wind[now]==null?'–':Math.round(a.wind[now])}<small> km/h</small></dd></div><div><dt>Rain</dt><dd>${a.rain[now]==null?'–':a.rain[now]}<small> mm/h</small></dd></div></dl>`+obsChart([{v:a.pm,color:'#123e32',t0:tt[0].slice(5,10),t1:tt[tt.length-1].slice(5,10)}],now,'µg/m³','PM2.5 over three days, modelled')+'<small class="obsSrc">PM2.5: CAMS model via Open-Meteo, about 10 km grid. Weather: Open-Meteo. Past 2 days and today. These are estimates, not a street reading.</small>'+(a.noWx?'<small class="obsSrc">Weather is unavailable now.</small>':'')
 }
 async function obsAirFill(g,p){
  try{const a=await obsAir(p.lat,p.lon);p.air=a;obsFill(g,'air',obsAirHtml(a))}catch(e){obsFill(g,'air','<p>Air and weather are unavailable now.</p>')}
