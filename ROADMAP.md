@@ -35,6 +35,7 @@ Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: n
 - Library: return to the same chart state, equal-effort week comparison, missing-day marking in charts.
 - Build: carrying a confirmed gap from Check coverage into the equipment list.
 - Municipal before and after: change date, who can approve a trial and a review date are only partly in the form.
+- Dark mode: added from the system setting (generated from the light rules, checked at desktop width for text contrast and visible map and logo). Not tested in real Safari, on phones or with printed output. Maps from Leaflet are not darkened yet.
 - Login decision, real messaging, accessibility audit of maps and charts, screen-reader chart descriptions.
 - Map depends on one CDN (Leaflet from unpkg). The offline fallback is simplified.
 - Hosting: the public prototype is now served by GitHub Pages from `main` and updates after each merge. The old chatgpt.site copy is outdated and should not be linked.
