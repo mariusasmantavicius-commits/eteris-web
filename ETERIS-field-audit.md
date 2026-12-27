@@ -1,7 +1,10 @@
-# ETERIS — independent evidence and feasibility audit
-19 December 2026 | KTU Design Workshop | Mindaugas + Marius | Monday 21 December 17:30
+# ETERIS · Evidence and feasibility notes
 
-## Decision
+KTU Design Workshop · Marius and Mindaugas · Research snapshot, 19 December 2026
+
+These notes document an early Kaunas study proposal. See the [exhibition plan](https://github.com/mariusasmantavicius-commits/eteris-web/blob/main/ROADMAP.md) for current priorities.
+
+## Initial design rationale
 Retain radio, Kaunas modernism and environmental listening. The contribution is a repeatable, openly documented way to turn local sensing and regional ecological context into a site-specific review decision. The system must not claim that RF causes bird collisions in Kaunas. The first ecological intervention to evaluate should be a building-lighting audit; RF remains an exploratory environmental layer, not a population-risk indicator.
 
 ## Actual desktop tests (not proposed work)
@@ -33,23 +36,23 @@ Two stations and two arbitrary nights cannot establish a trend or ecological ris
 - Protocol: a recurring owner-facing review. Trigger is e.g. a verified lighting audit observation coincident with an independently reviewed migration window; not a combined pollution score. Recommend inspection of unnecessary lighting and shielding; owner approves an adjustment, documents it, re-measures. Record change and follow-up. RF anomaly → technical verification request only, not public health/ecological alarm.
 - Public radio: physical tuning selects RF, light, sound, and life/context; each channel has separate scale and evidence labels. Radio is the interpretive interface. Sensors are observation infrastructure, not necessarily inside radio. Avoid audible outdoor noise/light added by the installation; use indoor/public foyer or headphones.
 
-## Practical self-run tests before Monday
-1. Compare two publicly accessible ground-level positions near Basilica and Santaka; repeat 3 times, same handset/settings, 5 minutes per position; log UTC and position, cloud, weather, traffic, nearby lights, direction, obstructions. Photograph light sources with fixed camera exposure. Phone data is exploratory, not calibrated dB/lux; use existing calibrated meter if available. No climb onto roof. December isn't autumn migration.
-2. Run a small public interface test with 3–5 volunteers who have not been briefed. Ask what is measured, what is uncertain, which action they would request, and who should take it. Record anonymous responses; consent; don't coach. Success target proposed: 4/5 identify that RF is exploratory, can distinguish archival/model data from live local data, and find a meaningful next action.
-3. Build a full-scale mock-up of radio knob + three independent scales, not electronics. Simulate query with archived numeric data, RF display labelled "no Kaunas reading yet". Test reachability, legibility, mechanism, and whether the user understands the absence of data.
-4. Create site mock-up on image/section showing sensor zone, access route, power/data route, reversible attachment concept. Roof access/structural decisions remain hypothetical; don't claim feasibility before owner and safety review.
-5. Email (team sends) a building manager and KTU EMC; ask about reversible mount, maintenance ownership, power, available instruments, calibration, measuring 50 kHz–5 MHz and 75–85 MHz, and permission. Ask ornithologists whether regional radar context has practical value; ask city GIS what DB_LOW represents and whether street lighting inventory is available. Do not claim responses unless received.
+## Questions for a field study
 
-## Minimum open-source package
-Repository structure: /hardware (existing designs, own adapter CAD, BOM, licenses), /firmware (links + patches), /atlas (code and schemas), /protocol (installation, calibration, sampling, QA, privacy, stewardship), /data (metadata + permitted derived datasets), /design (source files, assembly). Proposed licensing CERN-OHL for original hardware, MIT for original code, CC BY for original docs; verify dependency and third-party data licenses first. Publish aggregated power spectra rather than radio content; avoid raw conversation audio and sensitive species coordinates. A node has a named host and technical steward, calibration date, data quality flag, decommissioning plan.
+- Which candidate site has a willing host and a nearby comparison point? Confirm access, power, mounting constraints and maintenance responsibilities.
+- Can a microphone distinguish calls from traffic noise at this site? Record observation effort, weather, settings and missed detections. Short winter tests can assess usability and recording conditions. Autumn migration requires observations during the relevant season.
+- Who can authorise a reversible lighting trial? Record weather, traffic, illumination and wildlife activity at both sites before and after the change. Review differences with an ecologist.
 
-## Explicit gates not yet closed
+## Proposed documentation and data safeguards
+
+Record hardware, calibration, software versions, sampling, licences and data quality. Name a host and technical steward for each station. Keep private speech and sensitive species coordinates out of public releases. Check component and dataset licences separately.
+
+## Open research and installation questions
 - G1: site consent, heritage constraints, mounting load/wind/water, antenna/cable and maintenance access; building owner/qualified engineer.
 - G2: Kaunas RF baseline, antenna/frequency choice, receiver self-noise, known emissions vs broadband noise, calibration; EMC partner and instrument comparison.
 - G3: local light baseline: calibrated horizontal/vertical illuminance, upward radiance/sky brightness, colour/spectral characteristics where feasible; measure separately. Satellite radiance is not local lux. Existing municipal lighting inventory and lamp ownership unverified.
 - G4: radar ecological appropriateness, migration season/weather, validation with independent observations; ornithologist. No direct birds-over-Kaunas inference from regional radar.
 - G5: motivation / barriers / action authority; interviews with actual maintainers, building managers, city and citizen groups. Not confirmed by desktop research.
-- G6: actual conservation outcomes require pre/post evaluation against suitable comparison and adequate time; weekend prototype cannot prove them.
+- G6: actual conservation outcomes require pre/post evaluation against suitable comparison and adequate time; the exhibition prototype cannot establish them.
 - G7: site-specific total costs, access and funding/repair responsibilities. No fabricated BOM or partner commitment.
 - G8: public understanding of uncertainty, accessibility, interaction and use; perform user test.
 - G9: rights to redistribute sources and derived data, consent and privacy; check source policies prior to public release.

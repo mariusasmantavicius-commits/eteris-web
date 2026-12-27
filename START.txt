@@ -1,9 +1,30 @@
-ETERIS / OPEN URBAN ECOLOGICAL OBSERVATORY     Review package | 21 December 2026
+ETERIS / OPEN URBAN ECOLOGICAL OBSERVATORY
 
-1. Unzip the whole folder. Open index.html in Chrome, Safari or Firefox. Keep the adjacent files together. For the private demo no sign-in is needed.
-2. Choose Explore this day on Home or Compare, then 24-hour map for the simulated city map. Select a signal, wildlife channel, reference hour and two sites. Try the before and after study in Methods. Choose a role to prepare a local brief, or open Atlas. Select noise, artificial light, microwave signals or PM2.5. City centres are GeoNames locations, not operating sensors. Radio Signals and Compare use simulations. See STATION.txt for the collector and wildlife/CREDITS.txt for audio sources. An internet connection is required for street maps (Leaflet and OpenStreetMap), regional model estimates and the Smart Citizen reader. Use Contribute to plan a study in any city.
-   For the Kaunas example, open Pilot. Inside Pilot use Local atlas, Radio, Signals and Review for the fieldbook exercises. For the guided exhibit, follow page 4 of ETERIS-fieldbook.pdf. For a blind test use page 6 first. Print page 3 at actual size, no scaling, A4. ETERIS-radio.zip contains a physical control mock-up. ETERIS-Dock-04.zip includes the station kit in Field-03.zip. Fit prototypes only.
-3. Pilot / Local atlas / Archive shows a 2023 strategic noise model. Pilot simulations and Actions use invented values and do not represent site conditions. The before and after study uses a simulated school courtyard. Practice records are local. The local review log may not persist for file URLs. Download any important test records. No email or hardware command is sent.
-4. To use a microphone with local permissions, run python3 -m http.server 8765 --bind 127.0.0.1 in the extracted folder, open http://127.0.0.1:8765 and choose Contribute → Connect a sensor. Stop the input before leaving the station. Relative dBFS only. Test a new session before the review. Ctrl+C stops the server. With no microphone permission use simulated Radio. The optional weather server in ETERIS-live.zip needs internet for weather.
-5. The public feed reader needs HTTPS, internet and CORS. See feed.txt. No permanent local station is connected. External references require internet. This archive already contains the offline files.
-6. Source files: welcome.js, connect.js, world.js, cities.js, app.js, studio.js, style.css and index.html. No build dependencies. Current station designs use CadQuery. Raw regional radar files are not included. Research materials are a dated working audit. Verify licences and obtain approvals before public redistribution or field installation.
+Open the public prototype
+https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/
+
+Explore a place
+Open Atlas and search for Kaunas. Choose one of three simulated stations.
+Select noise and bird calls and move the time slider. A change in the
+number of detections may reflect how clearly a microphone could hear calls.
+Use Radio to hear independent reference recordings. Library lets you filter
+example detections and download a CSV. No permanent station is connected.
+
+Use the downloaded files
+Extract the complete folder and keep its contents together. Open index.html
+in a browser. For local editing, run the following command in that folder.
+
+python3 -m http.server 8000 --bind 127.0.0.1
+
+Open http://127.0.0.1:8000/ on the same computer. Stop with Ctrl+C.
+Use the public link above when sharing. Street maps, weather, regional
+particle estimates and external feeds require internet access.
+
+Documentation
+Read STATION.txt for the optional local recorder and wildlife/CREDITS.txt
+for recording licences. See ETERIS-NODE.zip for the proposed station kit.
+Electronics must be sourced separately. Obtain permission and professional
+advice before any outdoor installation. Do not upload private audio.
+
+Current plans
+https://github.com/mariusasmantavicius-commits/eteris-web/blob/main/ROADMAP.md
