@@ -866,7 +866,7 @@ header nav{margin-left:auto}.themeBtn{margin-left:18px!important}
 .obsChart{width:100%;height:auto;color:#425749}
 .obsList{margin:0;padding:0;list-style:none;display:grid;gap:4px}.obsList li{display:flex;justify-content:space-between;gap:8px}.obsList button{width:100%;text-align:left;display:grid;padding:7px 8px;background:#f4f7ef}.obsList small{color:#57665e}
 .obsSp{margin:0;padding:0;list-style:none;display:grid;gap:4px}.obsSp button{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;padding:5px 8px 5px 5px;background:#f4f7ef}.obsSp img{width:42px;height:42px;object-fit:cover}.obsSp span{display:grid;min-width:0}.obsSp em,.obsDet em,.latinName{font-style:italic;color:#425749;font-size:13px;overflow-wrap:anywhere}.obsSp small{color:#57665e}
-.obsFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.obsFilters label{display:grid;gap:3px;font:12px var(--mono);color:#425749}.obsFilters label:last-child{grid-column:1/-1}.obsFilters select,.obsFilters input{min-height:42px;padding:6px 8px;border:1px solid #aebdae;background:#fff;font-size:15px}
+.obsFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.obsFilters label{display:grid;gap:3px;font:12px var(--mono);color:#425749}.obsFilters select,.obsFilters input{min-height:42px;padding:6px 8px;border:1px solid #aebdae;background:#fff;font-size:15px}
 .obsDet{margin:0;padding:0;list-style:none;display:grid;gap:4px;max-height:360px;overflow:auto}.obsDet li{display:flex;gap:4px}.obsDet li>button:first-child{flex:1;min-width:0;text-align:left;display:grid;padding:7px 8px;background:#f4f7ef}.obsDet small{color:#57665e}.obsPlay{width:46px;background:#123e32;color:#fff;font-size:14px;flex:none}
 .obsCount{font-size:13px;color:#57665e}.obsWarn{padding:8px 10px;border:1px dashed #b74017;background:#fdeee6;font-size:14px}
 .obsPhoto{margin:0;display:grid;gap:4px}.obsPhoto img{width:100%;max-height:230px;object-fit:cover;background:#e8ecdf}.obsPhoto figcaption{font-size:11px;color:#57665e}
@@ -884,6 +884,13 @@ header nav{margin-left:auto}.themeBtn{margin-left:18px!important}
 .obsHits:empty{display:none}
 
 .obsTable table{table-layout:fixed}.obs .obsTable th,.obs .obsTable td{font-family:Arial,sans-serif;font-size:13px;overflow-wrap:anywhere;vertical-align:top}.obs .obsTable thead th{background:#eef3e4}
+
+/* Atlas: share, export, same time axis */
+.obsActions{display:grid;gap:8px;padding-top:8px}.obsActions .row{gap:8px}.obsActions .outline{min-height:42px;padding:6px 10px;font-size:14px}
+.obsLinkBox{width:100%;min-height:42px;padding:6px 8px;border:1px solid #aebdae;background:#fff;font:12px var(--mono);color:#14251e}
+#obsActMsg,#obsDlMsg{color:#14251e;font:12px var(--mono);min-height:1em}
+.obsNote{padding:8px 10px;border:1px solid #c9a227;background:#fff8e1;font-size:13px;line-height:1.4;margin:0}
+.obsAxis{width:100%;height:auto;display:block}
 
 /* Dark mode. Generated from the light rules above. Off by default. Turned on by the Dark mode button, which sets data-theme on html. */
 
@@ -1102,3 +1109,6 @@ html[data-theme="dark"] .obsTable th,html[data-theme="dark"] .obsTable td{border
 @media (max-width:1180px){html[data-theme="dark"] .obsPanel{border-top:1px solid #455140}}
 @media (max-width:800px){html[data-theme="dark"] .obsSide{border-bottom:1px solid #455140}}
 html[data-theme="dark"] .obs .obsTable thead th{background:#17241d}
+html[data-theme="dark"] .obsLinkBox{border:1px solid #485948;background:#1f1f1f;color:#e4f1ec}
+html[data-theme="dark"] #obsActMsg,html[data-theme="dark"] #obsDlMsg{color:#e4f1ec}
+html[data-theme="dark"] .obsNote{color:#0e1814}

@@ -162,3 +162,9 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 - Not checked live yet: audio playback, Sensor.Community at zoom 10+, compare, mobile, dark mode.
 
 - Compare checked live (27 December 2026, v63): two searched places (Berlin, Vilnius) give distance, PM2.5 chart and table. Still not checked live: audio playback, Sensor.Community at city zoom, phone layout, dark mode.
+
+### Scientist review and Atlas fixes · 27 December 2026
+- Desk review of what scientists miss in the urban air biome, from the literature and a read of the Atlas code: [docs/SCIENTIST-GAPS.md](docs/SCIENTIST-GAPS.md). It is not an interview study. Numbers come from search excerpts and need checking in the original source.
+- Added in the Atlas (v66): a link that keeps the map position, layers, date, selected place and detection filters. Download stations in the map window as CSV or GeoJSON, with source, time and a real or simulated label. Download the filtered detections of a station as CSV. A minimum confidence filter. A notice when only the newest 100 detections are loaded. A "same time axis" panel for listening stations: model PM2.5, model temperature and detections in one local time.
+- Tested with mocked responses on desktop and phone widths, and in dark mode by screenshot. Not tested with real visitors. Compare state is not in the link yet.
+- Still open: station listening time (unknown if BirdWeather gives it), noise and light on the same axis for most stations, EEA noise layer, radar layer for height, a data snapshot with a DOI.
