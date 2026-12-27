@@ -85,6 +85,12 @@ These are proposed studies. A detection alone cannot establish migration or abun
 
 To propose a study or report an issue, [open a GitHub issue](https://github.com/mariusasmantavicius-commits/eteris-web/issues). Use a broad location. Keep private contact details, unreviewed audio and sensitive species locations out of public posts.
 
+[How to contribute](CONTRIBUTING.md) · [Community conduct](CODE_OF_CONDUCT.md) · [Accessibility](ACCESSIBILITY.md) · [Security](SECURITY.md)
+
+## Licences
+
+Original ETERIS software is released under [MIT](LICENSE). Original project documentation is available under [CC BY 4.0](CC-BY-4.0.txt). See the [reuse guide](LICENSING.md) for precise scope, hardware, wildlife audio, data and brand assets.
+
 ## Run locally for editing
 
 Clone or extract the repository. In the folder containing `index.html`, run `python3 -m http.server 8000 --bind 127.0.0.1`. Open `http://127.0.0.1:8000/` on that computer while the server is running. For visitors, share the [public preview](https://eteris-kaunas-observatory.tautcoral2048.chatgpt.site/).

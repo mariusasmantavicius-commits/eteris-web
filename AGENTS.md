@@ -67,7 +67,7 @@ Keep working routes including `#home`, `#atlas`, `#city`, `#day`, `#insights`, `
 
 **Data rules.** Identify source, timestamp, time zone, units, sampling effort and gaps. Prefer live readings. Apply the tighter of the study freshness requirement and 24 hours to current readings, based on observation time. Mark older data as stale or historical. Keep sample, measured, modelled and reference data distinct. Never invent stations, timestamps or results to fill gaps. Detections do not count individuals or prove migration. Signal correlation does not establish causation.
 
-**Scope.** The exhibition uses an interaction prototype and a physical mock-up. Live public streams, automated global ingestion, real accounts and messaging need separate technical and privacy decisions. No repository-wide licence has been selected in this snapshot. Preserve credits and confirm reuse terms before distributing third-party material.
+**Scope.** The exhibition uses an interaction prototype and a physical mock-up. Live public streams, automated global ingestion, real accounts and messaging need separate technical and privacy decisions. Read [LICENSING.md](LICENSING.md) before reusing material. MIT covers original software and CC BY 4.0 covers specified original documentation. Preserve credits and confirm reuse terms before distributing third-party material.
 
 ## Hand back the work
 
