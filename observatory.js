@@ -223,15 +223,25 @@ function obsSetupUI(){
  side.onclick=top;$('#obsLayersBtn').onclick=top
 }
 // First view: Kaunas and its neighbours. The whole world is one button away.
-const obsStart={c:[55.2,23.9],z:6}
+const obsStart={c:[54.9,23.9],z:6.5}
 const obsWorldZoom=()=>Math.max(0,Math.log2($('#obsMap').clientWidth/256))
 function obsWorldLabel(){const b=$('#obsWorld');if(b&&OBS.map)b.textContent=OBS.map.getZoom()<4?'Back to Kaunas':'See the whole world'}
-function obsGapText(){
- if(!OBS.map||!obsOn('bw')||OBS.state.bw==='loading'||OBS.state.bw==='error'||!OBS.items.bw.length)return ''
- if(OBS.map.getZoom()<5||!OBS.map.getBounds().contains([54.8985,23.9036]))return ''
- const near=OBS.items.bw.filter(i=>obsRecent(i)).map(i=>({i,d:obsHaversine(54.8985,23.9036,i.lat,i.lon)})).sort((a,b)=>a.d-b.d)[0]
- if(!near||near.d<=20)return ''
- return `<b>No public bird station is reporting from Kaunas.</b> The nearest is ${Math.round(near.d)} km away: <button type="button" data-act="goto" data-k="bw" data-id="${escET(near.i.id)}">${escET(near.i.name)}</button>`
+// A small direct request, so visitors do not wait for the worldwide station list.
+async function obsNearKaunas(){
+ const el=$('#obsGap');if(!el)return
+ try{
+  const j=await bwQ('{stations(first:200,ne:{lat:57.5,lon:28},sw:{lat:52.5,lon:19.5},period:{count:1,unit:"day"}){nodes{id name country coords{lat lon} latestDetectionAt}}}')
+  const near=j.stations.nodes.filter(s=>s.coords&&Date.now()-Date.parse(s.latestDetectionAt)<864e5).map(s=>({s,d:obsHaversine(54.8985,23.9036,s.coords.lat,s.coords.lon)})).sort((a,b)=>a.d-b.d)[0]
+  OBS.gapHtml=!near||near.d<=20?'':`<b>No public bird station reported from Kaunas in the last 24 hours.</b> The nearest is ${Math.round(near.d)} km away. <button type="button" id="obsGapHear">Hear ${escET(near.s.name)}</button>`
+  OBS.gapStation=near&&{kind:'bw',id:near.s.id,name:near.s.name,lat:near.s.coords.lat,lon:near.s.coords.lon,country:near.s.country,latest:near.s.latestDetectionAt}
+  obsShowGap()
+ }catch(e){/* The station list still works without this note. */}
+}
+function obsShowGap(){
+ const el=$('#obsGap');if(!el||!OBS.map)return
+ const on=OBS.gapHtml&&OBS.map.getZoom()>=5&&OBS.map.getBounds().contains([54.8985,23.9036])
+ el.hidden=!on
+ if(on&&el.innerHTML!==OBS.gapHtml){el.innerHTML=OBS.gapHtml;$('#obsGapHear').onclick=()=>{window.radioStation=OBS.gapStation;location.hash='radio'}}
 }
 function agoET(s){
  const m=Math.round((Date.now()-Date.parse(s))/6e4)
@@ -259,7 +269,7 @@ function obsInit(){
   obsSelect(R.sel,R.view?R.view.z:undefined);OBS.tod=R.tod;OBS.conf=R.conf;OBS.q=R.q
   if(R.view)map.setView(R.view.c,R.view.z,{animate:false})
  }
- obsLegend();obsUpdateStations()
+ obsLegend();obsUpdateStations();obsNearKaunas()
  OBS.restoring=false;obsSave()
 }
 function obsMoved(){if(!OBS.map)return;if(obsOn('sc'))obsLoadSC();obsUpdateStations()}
@@ -346,7 +356,7 @@ function obsUpdateStations(){
  }
  obsDirectory()
  const el=$('#obsFreshSummary');if(el)el.textContent=obsFreshSummary()
- const gap=$('#obsGap');if(gap){const t=obsGapText();if(gap.innerHTML!==t)gap.innerHTML=t;gap.hidden=!t}
+ obsShowGap()
  const near=$('#obsSec-near .obsBody');if(near&&OBS.sel)near.innerHTML=obsNearby(OBS.sel)
 }
 function obsResetFeed(k){
@@ -463,7 +473,7 @@ const obsLoad='<p class="obsLoading">Loading…</p>'
 const obsPhoto=sp=>sp&&sp.imageUrl?`<figure class="obsPhoto"><img src="${escET(sp.imageUrl)}" alt="${escET(sp.commonName||'')}" loading="lazy"><figcaption>${escET(obsText(sp.imageCredit))} · ${escET(sp.imageLicense||'')}</figcaption></figure>`:''
 async function obsHome(){
  const g=++OBS.gen
- obsSet(`<div class="obsIntro"><span class="tag">Latest reports</span><h2>Stations in view</h2><small id="obsFreshSummary" role="status">${obsFreshSummary()}</small><p id="obsGap" class="obsGap" hidden></p></div><div id="obsDirectory"></div><details class="obsFold"><summary>BirdWeather worldwide · 24 h</summary>${obsSec('world','Automatic detections',obsLoad)}</details><div class="obsGuide">${link('Try a simulated day','#day')}${link('Data sources','#research')}</div>`)
+ obsSet(`<div class="obsIntro"><span class="tag">Public stations</span><h2>Stations in view</h2><small id="obsFreshSummary" role="status">${obsFreshSummary()}</small><p id="obsGap" class="obsGap" hidden></p></div><div id="obsDirectory"></div><details class="obsFold"><summary>BirdWeather worldwide · 24 h</summary>${obsSec('world','Automatic detections',obsLoad)}</details><div class="obsGuide">${link('Try a simulated day','#day')}${link('Data sources','#research')}</div>`)
  obsDirectory()
  try{
   const d=await bwQ('{counts(period:{count:1,unit:"day"}){detections species stations} topSpecies(limit:6,period:{count:1,unit:"day"}){count species{id commonName scientificName imageUrl imageCredit imageLicense}}}')
@@ -471,11 +481,17 @@ async function obsHome(){
   obsFill(g,'world',`<p><b>${(+d.counts.detections).toLocaleString('en')}</b> detections of <b>${(+d.counts.species).toLocaleString('en')}</b> species from <b>${(+d.counts.stations).toLocaleString('en')}</b> stations in the last 24 hours.</p><ul class="obsSp">${d.topSpecies.map((t,i)=>`<li><button data-act="topsp" data-i="${i}">${t.species.imageUrl?`<img src="${escET(t.species.imageUrl)}" alt="" loading="lazy">`:''}<span><b>${escET(t.species.commonName)}</b><em>${escET(t.species.scientificName)}</em></span><small>${(+t.count).toLocaleString('en')}</small></button></li>`).join('')}</ul><small class="obsSrc">BirdWeather, automatic species names. Not verified.</small>`)
  }catch(e){obsFill(g,'world','<p>Live counts are unavailable now.</p>')}
 }
+// Zoomed in: nearest to the map centre first. Zoomed out: latest report first.
+function obsListOrder(){
+ if(OBS.map.getZoom()<5)return (a,b)=>b.latest_report_utc.localeCompare(a.latest_report_utc)
+ const c=OBS.sel?OBS.sel:{lat:OBS.map.getCenter().lat,lon:OBS.map.getCenter().lng},d=r=>obsHaversine(c.lat,c.lon,r.lat,r.lon)
+ return (a,b)=>d(a)-d(b)
+}
 function obsDirectory(){
  const el=$('#obsDirectory')
  if(!el)return
  if(!OBS.map){el.textContent='Loading map…';return}
- const items=obsInView().filter(r=>r.layer!=='sim').sort((a,b)=>b.latest_report_utc.localeCompare(a.latest_report_utc))
+ const items=obsInView().filter(r=>r.layer!=='sim').sort(obsListOrder())
  const lead=items.find(r=>r.layer==='bw')
  const rows=(lead?[lead,...items.filter(r=>r!==lead)]:items).slice(0,6)
  el.innerHTML=rows.length?`<ul class="obsList nearby">${rows.map(r=>`<li><button data-act="goto" data-k="${r.layer}" data-id="${escET(r.id)}"><span>${escET(r.name)}<small>${escET(r.source)}${r.country?' · '+escET(r.country):''}</small></span><time datetime="${r.latest_report_utc}" title="${r.latest_report_utc.slice(0,16).replace('T',' ')} UTC">${agoET(r.latest_report_utc)}</time></button></li>`).join('')}</ul>`:'<p>No reports loaded here yet. Zoom out, or check source status in More data.</p>'
