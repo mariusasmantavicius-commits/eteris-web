@@ -1,20 +1,16 @@
 (async()=>{const out=document.getElementById('o')||document.body;const log=(n,x)=>{const p=document.createElement('pre');p.textContent=n+': '+(typeof x==='string'?x:JSON.stringify(x)).slice(0,700);out.append(p)}
 const gq=async q=>{const t=performance.now();const r=await fetch('https://app.birdweather.com/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:q})});const j=await r.json();return [Math.round(performance.now()-t)+'ms',j]}
 const T=async(n,f)=>{try{log(n,await f())}catch(e){log(n+' ERR',String(e))}}
-await T('searchSpecies',()=>gq('{searchSpecies(query:"crane",limit:4){nodes{id commonName scientificName}}}'))
-await T('searchSpecies2',()=>gq('{searchSpecies(query:"gervė",limit:4){nodes{id commonName scientificName}}}'))
-await T('stations q',()=>gq('{stations(query:"kaunas",first:5){totalCount nodes{id name country coords{lat lon} latestDetectionAt}}}'))
-await T('tod species',()=>gq('{x:species(scientificName:"Grus grus"){id} t:timeOfDayDetectionCounts(speciesId:"80",period:{count:7,unit:"day"}){count bins{key count}}}'))
-await T('sp fields',()=>gq('{__type(name:"Species"){fields{name}}}'))
 const grid=[];for(let la=-54;la<=78;la+=12){const n=Math.round(30*Math.cos(la*Math.PI/180));for(let i=0;i<n;i++)grid.push([la,+(-180+(i+.5)*360/n).toFixed(1)])}
 await T('grid n',async()=>grid.length)
 const la=grid.map(g=>g[0]).join(),lo=grid.map(g=>g[1]).join()
-await T('meteo',async()=>{const t=performance.now(),r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation&past_hours=24&forecast_hours=1&timeformat=unixtime');const x=await r.text();let j;try{j=JSON.parse(x)}catch(e){}return [r.status,Math.round(performance.now()-t),x.length,Array.isArray(j)?j.length:'',x.slice(0,500)]})
-await T('air',async()=>{const t=performance.now(),r=await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+la+'&longitude='+lo+'&hourly=pm2_5,pm10,nitrogen_dioxide&past_hours=24&forecast_hours=1&timeformat=unixtime');const x=await r.text();return [r.status,Math.round(performance.now()-t),x.length,x.slice(0,400)]})
-await T('gbif match',async()=>(await fetch('https://api.gbif.org/v1/species/match?name=Grus%20grus')).json())
-await T('gbif months',async()=>(await fetch('https://api.gbif.org/v1/occurrence/search?taxonKey=2474953&facet=month&facetLimit=12&limit=0&hasCoordinate=true')).json())
-await T('gbif near',async()=>(await fetch('https://api.gbif.org/v1/occurrence/search?geoDistance=54.9,23.9,20km&limit=0&classKey=212&year=2024,2026')).json())
-await T('gbif near animals',async()=>(await fetch('https://api.gbif.org/v1/occurrence/search?geoDistance=-12.05,-77.04,20km&limit=0&taxonKey=1&year=2021,2026')).json())
-await T('sensor',async()=>{const t=performance.now(),r=await fetch('https://data.sensor.community/airrohr/v1/filter/area=51.5,-0.12,15');const j=await r.json();return [r.status,Math.round(performance.now()-t),j.length,new Set(j.map(x=>x.location.id)).size,j[0]]})
-await T('lite day',()=>gq('{'+['733','2843','8349'].map(i=>`s${i}:station(id:"${i}"){name timezone t:timeOfDayDetectionCounts(period:{from:"2026-12-28",to:"2026-12-28",timezone:"Europe/Vilnius"}){bins{key count} species{id commonName classification}}}`).join(' ')+'}'))
+const sub=(i,n)=>{const g=grid.slice(i,i+n);return 'latitude='+g.map(x=>x[0]).join()+'&longitude='+g.map(x=>x[1]).join()}
+const V='&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation&past_hours=24&forecast_hours=1&timeformat=unixtime'
+for(const n of [90,134,200])await T('meteo '+n,async()=>{const t=performance.now(),r=await fetch('https://api.open-meteo.com/v1/forecast?'+sub(0,n)+V);const x=await r.text();return [r.status,Math.round(performance.now()-t),x.length,x.slice(0,300)]})
+await T('meteo 268 noel',async()=>{const t=performance.now(),r=await fetch('https://api.open-meteo.com/v1/forecast?'+sub(0,268)+V+'&elevation='+grid.map(()=>'nan').join());const x=await r.text();return [r.status,Math.round(performance.now()-t),x.length,x.slice(0,200)]})
+await T('gbif lt',async()=>{const j=await(await fetch('https://api.gbif.org/v1/species/search?q=gerv%C4%97&qField=VERNACULAR&rank=SPECIES&limit=6&datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c')).json();return [j.count,j.results.map(r=>[r.canonicalName,r.vernacularNames.filter(v=>v.language==='lit').map(v=>v.vernacularName)])]})
+await T('gbif lt2',async()=>{const j=await(await fetch('https://api.gbif.org/v1/species/search?q=strazdas&qField=VERNACULAR&rank=SPECIES&limit=6')).json();return [j.count,j.results.map(r=>[r.canonicalName,r.vernacularNames.filter(v=>v.language==='lit').map(v=>v.vernacularName)])]})
+await T('sp range',()=>gq('{x:species(scientificName:"Grus grus"){id range predictionArea rangeUrl stationCount}}'))
+await T('aloft',async()=>{const x=await(await fetch('https://aloftdata.s3-eu-west-1.amazonaws.com/baltrad/daily/ltlau/2026/ltlau_vpts_20261001.csv')).text();const L=x.trim().split('\n'),H=L[0].split(',');const by={};for(const l of L.slice(1)){const r=Object.fromEntries(l.split(',').map((v,i)=>[H[i],v]));const h=+r.datetime.slice(11,13);if(h<17)continue;const z=+r.height;if(z<200||z>=4000)continue;const d=r.dens===''?0:+r.dens,ff=+r.ff,dd=+r.dd;const k=r.source_file;const q=(by[h]??={});(q[k]??={m:0,u:0,v:0,n:0});if(isFinite(ff)&&isFinite(dd)&&r.ff!==''&&d>0){const f=d*ff*3.6*.2;q[k].m+=f;q[k].u+=f*Math.sin(dd*Math.PI/180);q[k].v+=f*Math.cos(dd*Math.PI/180)}}
+ return Object.entries(by).map(([h,q])=>{const l=Object.values(q),m=l.reduce((a,x)=>a+x.m,0)/l.length,u=l.reduce((a,x)=>a+x.u,0),v=l.reduce((a,x)=>a+x.v,0);return h+': '+m.toFixed(1)+' '+Math.round((Math.atan2(u,v)*180/Math.PI+360)%360)+' n'+l.length}).join(' | ')+' cols '+H.join()})
 log('done','1')})()
