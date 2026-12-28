@@ -8,6 +8,7 @@ const RMAP=['birds','sound_r','light_r','temp','wind','rain','pm']
 const MODELLED=['wind','rain','pm']
 // Names are written by station owners. Characters that could be read as markup are replaced.
 const clean=x=>obsText(x).replace(/[<>`]/g,'').replace(/"/g,'”').replace(/'/g,'’').replace(/&/g,'and').slice(0,70)
+const qt=x=>T('“'+x+'”','„'+x+'“')
 const kmTo=(a,b)=>obsHaversine(a.lat,a.lon,b.lat,b.lon)
 async function rq(q){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),25000)
