@@ -170,7 +170,8 @@ async function loadHours(s,days,step){await realMeta(s.id);await pool(days.map(d
  if(late)w.then(()=>{if(s.wx)document.dispatchEvent(new CustomEvent('eteris-weather',{detail:s.id}))})}
 // Which signals this station can really show.
 const sigsOf=s=>!s?.real?SIGS:RSIGS.filter(k=>k==='birds'||k==='species'||(k==='bats'&&s.hasBat)||(k==='insects'&&s.hasIns)||(['sound_r','light_r'].includes(k)&&(s.usual||s.sens))||(k==='temp'&&(s.usual||s.sens||s.wx))||(MODELLED.includes(k)&&s.wx&&(k!=='pm'||s.hasPm)))
-const sciName=x=>clean(x.scientificName),realName=x=>T(clean(x.commonName)||sciName(x),clean(x.translations?.[0]?.commonName||'')||sciName(x))
+// Where a species has no Lithuanian name yet, the Latin name leads and the English one stands below it.
+const sciName=x=>clean(x.scientificName),subName=x=>realName(x)===sciName(x)&&clean(x.commonName)&&clean(x.commonName)!==sciName(x)?T('','angl. ')+clean(x.commonName):sciName(x),realName=x=>T(clean(x.commonName)||sciName(x),clean(x.translations?.[0]?.commonName||'')||sciName(x))
 const spLink=(x,s)=>{const id=Object.keys(SP).find(i=>SP[i].la===x.scientificName);return `#species?${id?'id='+id:'sci='+encodeURIComponent(x.scientificName)}${s?'&from='+s.id:''}`}
 const bwPage=s=>'https://app.birdweather.com/stations/'+s.bw
 
@@ -204,7 +205,7 @@ const checkIssue=l=>ISSUE+'?title='+encodeURIComponent(l.length===1?'Recording c
 // Draws one recording into el. o.next adds a button for another one, o.place shows where it was recorded.
 function clipCard(el,d,o={}){
  clipStop();const S=realAdd(d.station),x=d.species,sc=d.soundscape,h=Date.parse(d.timestamp)/HOUR,done=checks().find(c=>c.id===d.id)
- el.innerHTML=`<div class="clip"><div class="clipH"><div><b class="h3">${realName(x)}</b><em class="lat">${sciName(x)}</em></div><button type="button" class="btn" data-play>${T('Listen','Klausyti')}</button></div>
+ el.innerHTML=`<div class="clip"><div class="clipH"><div><b class="h3">${realName(x)}</b><em class="lat">${subName(x)}</em></div><button type="button" class="btn" data-play>${T('Listen','Klausyti')}</button></div>
  <button type="button" class="spec" data-spec aria-label="${T('Picture of the sound. Tap to hear that moment.','Garso vaizdas. Paliesk ir išgirsk tą vietą.')}"><canvas width="720" height="200"></canvas><span class="mkW" hidden></span><i></i></button>
  <p class="soft" data-say role="status">${T('Loading the recording…','Įrašas kraunamas…')}</p>
  <p class="soft">${o.place?`${S.name}, ${T(S.cen,S.clt)}. `:''}${localClock(S,h)}, ${dayName(S,h)}. ${T('A computer named it','Atpažino kompiuteris')}: ${certain(d.certainty)}.</p>
