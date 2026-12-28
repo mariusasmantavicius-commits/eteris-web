@@ -24,14 +24,14 @@ const listJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+T(' and ',' ir 
 
 // Interactive block of stripes with one shared clock.
 function waves(el,{s,sigs,to=hourNow(),hours=24,at,onmove,slider=true,sh,groups}){
- const from=to-hours+1,data=sigs.map(k=>netSeries(s,k,from,to));let i=at??hours-1
+ const from=to-hours+1,data=sigs.map(k=>netSeries(s,k,from,to)),tops=sigs.map((k,j)=>topOf(k,s.real,data[j]));let i=at??hours-1
  let night='',p=[]
  for(let j=0;j<hours;j++){const n=sunHeight(s,from+j)<-1;p.push(`${n?'var(--night)':'transparent'} ${j/hours*100}% ${(j+1)/hours*100}%`)}
  night=`linear-gradient(90deg,${p.join(',')})`
  let last=''
  el.classList.add('wv');el.style.setProperty('--n',hours);if(sh)el.style.setProperty('--sh',sh+'px')
  el.innerHTML=`<div class="plot"><div class="night" style="background:${night}"></div></div><div class="plot"><div class="cur"></div></div>`+
- sigs.map((k,j)=>{const f=SIG[k].g!==last;last=SIG[k].g;return `${f&&groups?`<h3 class="gl">${T(groupOf(k).en,groupOf(k).lt)}</h3>`:''}<div class="r${f?' first':''}"><span class="n">${sigName(k)}</span><span class="sp">${stripe(k,data[j])}</span><output data-j="${j}"></output></div>`}).join('')+
+ sigs.map((k,j)=>{const f=SIG[k].g!==last;last=SIG[k].g;return `${f&&groups?`<h3 class="gl">${T(groupOf(k).en,groupOf(k).lt)}</h3>`:''}<div class="r${f?' first':''}"><span class="n">${sigName(k)}</span><span class="sp">${stripe(k,data[j],{hi:tops[j]})}</span><output data-j="${j}"></output></div>`}).join('')+
  `<div class="r x"><span class="n"></span><div class="ax">${slider?`<input class="rng" type="range" min="0" max="${hours-1}" value="${i}" aria-label="${T('Local time','Vietos laikas')}">`:''}<div aria-hidden="true"><span>${localClock(s,from)}</span><span>${localClock(s,from+Math.round(hours/2))}</span><span>${localClock(s,to)}</span></div></div><output class="clk"></output></div>`
  const outs=el.querySelectorAll('output[data-j]'),clk=el.querySelector('.clk'),r=el.querySelector('.rng')
  function set(n,silent){
@@ -139,6 +139,8 @@ const pairOf={light:'light_r',light_r:'light',sound:'sound_r',sound_r:'sound'}
 // The chosen signal, or its closest relative when this kind of station does not report it.
 function mapSig(){const k=APP.sig;return isReal()?(RMAP.includes(k)?k:RMAP.includes(pairOf[k])?pairOf[k]:'birds'):(SIGS.includes(k)||k==='life'?k:pairOf[k]||'life')}
 const mapSet=()=>isReal()?realShown():NET
+// Mark sizes on the real map: a busy station names hundreds of calls an hour.
+const mapTop=k=>isReal()&&k==='birds'?200:SIG[k].hi
 const mapVal=(s,k)=>s.real?(s.now?.[k]??null):netVal(s,k,stateHour())
 const lifeSteps=s=>LIFE.map(k=>stepOf(k,netVal(s,k,stateHour())))
 const lifeName=k=>({birds:T('Birds','Paukščiai'),bats:T('Bats','Šikšnosparniai'),insects:T('Insects','Vabzdžiai')})[k]
@@ -247,7 +249,7 @@ function drawSig(){
  const k=mapSig(),b=$('#sigB');b.className='sigB g-'+SIG[k].g;b.querySelector('b').textContent=sigName(k);b.querySelector('small').textContent=isReal()&&k==='birds'?T('In the last hour','Per paskutinę valandą'):isReal()&&MODELLED.includes(k)?T('Model estimate','Apskaičiuota modeliu'):T(...SHORT[k])
  document.querySelectorAll('.sigP [data-sig]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.sig===k)))
  const real=x=>SIG[k].log?Math.round(10**x-1):x,q=$('#mKey');q.className='key g-'+SIG[k].g+(k==='life'?' life':'')
- q.innerHTML=k==='life'?LIFE.map(x=>`<span class="tk k-${x}"><i></i>${lifeName(x)}</span>`).join(''):`<span>${fmtNum(k,real(SIG[k].lo))}</span>${[1,2,3,4,5].map(n=>`<i class="s${n}"></i>`).join('')}<span>${fmtNum(k,real(SIG[k].hi))}</span>`
+ q.innerHTML=k==='life'?LIFE.map(x=>`<span class="tk k-${x}"><i></i>${lifeName(x)}</span>`).join(''):`<span>${fmtNum(k,real(SIG[k].lo))}</span>${[1,2,3,4,5].map(n=>`<i class="s${n}"></i>`).join('')}<span>${fmtNum(k,real(mapTop(k)))}${isReal()&&k==='birds'?'+':''}</span>`
 }
 const isPicked=id=>APP.view==='card'&&(id===APP.s||id===APP.s2)
 function drawMarks(){
@@ -255,7 +257,7 @@ function drawMarks(){
  for(const s of mapSet()){
   const v=mapVal(s,lead);if(v!=null&&(!top||v>top.v))top={s,v}
   const m=nmMarks[s.id];if(!m)continue
-  const el=m.getElement(),d=el.firstChild,st=life?lifeSteps(s):null,n=life?(st.every(x=>x==null)?null:Math.max(...st.map(x=>x??0))):stepOf(k,v)
+  const el=m.getElement(),d=el.firstChild,st=life?lifeSteps(s):null,n=life?(st.every(x=>x==null)?null:Math.max(...st.map(x=>x??0))):stepOf(k,v,mapTop(k))
   d.className=`mk g-${SIG[k].g} ${n==null?'none':life?'life':'s'+n}${isPicked(s.id)?' on':''}`
   if(life&&n!=null){if(!d.querySelector('.tri'))d.firstChild.outerHTML=triMark(st);else d.querySelectorAll('.tri i').forEach((x,i)=>x.style.setProperty('--w',st[i]??0))}
   else if(d.querySelector('.tri'))d.querySelector('.tri').outerHTML='<i></i>'
@@ -264,14 +266,14 @@ function drawMarks(){
  }
  if(nmNight){const n=nightLine(h);nmNight.setLatLngs([...n.p.map(([x,y])=>[y,x]),[n.pole,300],[n.pole,-300]])}
  const b=$('#mTop');b.dataset.s=top?.v>0||(top&&SIG[lead].lo<0)?top.s.id:'';b.disabled=!b.dataset.s
- b.textContent=b.dataset.s?`${life?T('Most bird calls','Daugiausia paukščių balsų'):T('Highest','Daugiausia')}: ${cityName(top.s)} ${fmtNum(lead,top.v)}`:isReal()&&REAL.state==='loading'?'':isReal()&&MODELLED.includes(k)&&REAL.wx!=='done'?(REAL.wx==='error'?T('The weather model does not answer','Orų modelis neatsako'):T('Loading…','Kraunama…')):T('None in this hour','Šią valandą niekur')
+ b.textContent=b.dataset.s?`${life?T('Most bird calls','Daugiausia paukščių balsų'):T('Highest','Daugiausia')}: ${cityName(top.s)} ${fmtNum(lead,top.v)}`:isReal()&&!REAL.list.length?'':isReal()&&MODELLED.includes(k)&&REAL.wx!=='done'?(REAL.wx==='error'?T('The weather model does not answer','Orų modelis neatsako'):T('Loading…','Kraunama…')):T('None in this hour','Šią valandą niekur')
  placeNames()
 }
 // Names appear only where they fit: chosen stations first, then the highest values.
 function placeNames(){
  if(!NM)return
  const k=mapSig(),life=k==='life',size=NM.getSize(),busy=[{l:0,t:0,r:270,b:58},{l:size.x-54,t:0,r:size.x,b:100},{l:size.x-190,t:size.y-26,r:size.x,b:size.y}],hit=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
- const all=mapSet().filter(s=>nmMarks[s.id]).map(s=>{const p=NM.latLngToContainerPoint(nmMarks[s.id].getLatLng()),v=mapVal(s,life?'birds':k);return {s,p,v,n:life?3:stepOf(k,v)??1,on:isPicked(s.id)}}).filter(x=>x.p.x>-20&&x.p.x<size.x+20&&x.p.y>-20&&x.p.y<size.y+20)
+ const all=mapSet().filter(s=>nmMarks[s.id]).map(s=>{const p=NM.latLngToContainerPoint(nmMarks[s.id].getLatLng()),v=mapVal(s,life?'birds':k);return {s,p,v,n:life?3:stepOf(k,v,mapTop(k))??1,on:isPicked(s.id)}}).filter(x=>x.p.x>-20&&x.p.x<size.x+20&&x.p.y>-20&&x.p.y<size.y+20)
  const kk=NM.getZoom()<1.1?.85:NM.getZoom()<2.5?1:1.25,zz=[7,9,13,17,22,28];all.forEach(x=>{const w=zz[x.n]*kk/2+1;x.w=w;x.box={l:x.p.x-w,r:x.p.x+w,t:x.p.y-w,b:x.p.y+w}})
  all.sort((a,b)=>b.on-a.on||(b.s.rep||0)-(a.s.rep||0)||(b.v??-1e9)-(a.v??-1e9))
  const near=NM.getZoom()>=3,seen=size.y-(APP.view==='card'?sheetCover():0)
@@ -342,12 +344,12 @@ function pickStation(id){
 }
 // Two places, one row for each signal, the same 24 hours.
 function pairRows(el,s,t,sigs){
- const h=hourNow(),av=(x,k)=>{const v=netSeries(x,k,h-23,h).map(v=>scaled(k,v)).filter(v=>v!=null);return v.length?mean(v):null}
+ const h=hourNow(),av=(x,k)=>{const v=netSeries(x,k,h-23,h).map(v=>scaled(k,v,s.real&&SIG[k].g==='life'?topOf(k,1,netSeries(s,k,h-23,h),netSeries(t,k,h-23,h)):undefined)).filter(v=>v!=null);return v.length?mean(v):null}
  const own=s.real||t.real?['light_r','sound_r']:[]
  const diff=sigs.filter(k=>!['rlow','rvhf',...own].includes(k)).map(k=>{const a=av(s,k),b=av(t,k);return {k,d:a==null||b==null?0:a-b}}).filter(x=>Math.abs(x.d)>.06).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,3)
  const words=diff.map(x=>T(...SIG[x.k][x.d>0?'up':'down'])).join(', ')
  el.innerHTML=`<p class="cSay">${diff.length?T(`${s.en}, compared with ${t.en}: ${words}.`,`${s.lt} ir ${t.lt}. Pirmame mieste ${words}.`):T('Over 24 hours these two places are much alike.','Per parą abi vietos buvo labai panašios.')} <span class="soft">${T('24-hour average.','24 valandų vidurkis.')}</span></p>
- <div class="cmp"><div class="ch2"><b>${cityName(s)}</b><b>${cityName(t)}</b></div>${sigs.map(k=>`<div class="cr"><span>${sigName(k)}</span>${[s,t].map((x,i)=>`<div><span class="sp">${stripe(k,netSeries(x,k,h-23,h))}</span><output data-c="${i}${k}"></output></div>`).join('')}</div>`).join('')}</div>${own.length?`<p class="soft" style="margin-top:14px">${T('Sound and light sensors are not calibrated, so compare their rhythm, not their level.','Garso ir šviesos jutikliai nekalibruoti, todėl lygink jų ritmą, o ne dydį.')}</p>`:''}`
+ <div class="cmp"><div class="ch2"><b>${cityName(s)}</b><b>${cityName(t)}</b></div>${sigs.map(k=>`<div class="cr"><span>${sigName(k)}</span>${[s,t].map((x,i)=>`<div><span class="sp">${stripe(k,netSeries(x,k,h-23,h),{hi:topOf(k,s.real,netSeries(s,k,h-23,h),netSeries(t,k,h-23,h))})}</span><output data-c="${i}${k}"></output></div>`).join('')}</div>`).join('')}</div>${own.length?`<p class="soft" style="margin-top:14px">${T('Sound and light sensors are not calibrated, so compare their rhythm, not their level.','Garso ir šviesos jutikliai nekalibruoti, todėl lygink jų ritmą, o ne dydį.')}</p>`:''}`
  const set=i=>{el.style.setProperty('--at',(i+.5)/24*100+'%');[s,t].forEach((x,j)=>sigs.forEach(k=>{const v=netVal(x,k,h-23+i),o=el.querySelector(`[data-c="${j}${k}"]`);o.textContent=fmtVal(k,v);o.className=v==null?'gapT':''}))}
  set(23-APP.back);return {set}
 }

@@ -169,10 +169,12 @@ function netGap(s,k,h){
 }
 const netVal=(s,k,h)=>s.real?(s.H.get(h)?.[k]??null):netGap(s,k,h)?null:netHour(s,h)[k]
 const netSeries=(s,k,from,to)=>{const o=[];for(let h=from;h<=to;h++)o.push(netVal(s,k,h));return o}
-const scaled=(k,v)=>v==null?null:clamp(((SIG[k].log?Math.log10(1+Math.max(0,v)):v)-SIG[k].lo)/(SIG[k].hi-SIG[k].lo),0,1)
+const scaled=(k,v,hi=SIG[k].hi)=>v==null?null:clamp(((SIG[k].log?Math.log10(1+Math.max(0,v)):v)-SIG[k].lo)/(hi-SIG[k].lo),0,1)
+// Real stations differ a hundredfold in how much they hear, so counts get a round top that fits the data shown.
+const topOf=(k,real,...sets)=>{if(!real||SIG[k].g!=='life')return SIG[k].hi;const m=Math.max(0,...sets.flat().filter(v=>v!=null));return [10,20,30,50,100,200,300,500,1000,2000,3000,5000].find(x=>x>=m)||m}
 const fmtNum=(k,v)=>{if(v==null)return T('No reading','Nėra duomenų');const n=SIG[k].d?v.toFixed(1):Math.round(v*(SIG[k].log&&v<10?10:1))/(SIG[k].log&&v<10?10:1);const t=SIG[k].log&&v>=1000?Math.round(v/100)*100:n;return String(typeof t==='number'?t.toLocaleString(LANG.now==='lt'?'lt-LT':'en-US'):LANG.now==='lt'?t.replace('.',','):t).replace('-','−')}
 // Five sizes are easier to compare on a map than a continuous scale. 0 means the lowest possible value.
-const stepOf=(k,v)=>{const q=scaled(k,v);return q==null?null:q<.01?0:Math.min(5,Math.floor(q*5)+1)}
+const stepOf=(k,v,hi)=>{const q=scaled(k,v,hi);return q==null?null:q<.01?0:Math.min(5,Math.floor(q*5)+1)}
 const fmtVal=(k,v)=>v==null?fmtNum(k,v):fmtNum(k,v)+' '+T(...SIG[k].unit)
 const sigName=k=>T(SIG[k].en,SIG[k].lt)
 // One short line under the name of a signal.
@@ -184,7 +186,7 @@ const groupOf=k=>GROUPS.find(g=>g.id===SIG[k].g)
 function stripe(k,vals,o={}){
  const n=vals.length,W=1000,H=100,w=W/n
  let d=''
- vals.forEach((v,i)=>{const q=scaled(k,v);if(q==null)return;const t=Math.max(3,Math.round(q*12)/12*H);d+=`M${(i*w).toFixed(2)} ${(H-t)/2}h${(w+.6).toFixed(2)}v${t}h-${(w+.6).toFixed(2)}z`})
+ vals.forEach((v,i)=>{const q=scaled(k,v,o.hi);if(q==null)return;const t=Math.max(3,Math.round(q*12)/12*H);d+=`M${(i*w).toFixed(2)} ${(H-t)/2}h${(w+.6).toFixed(2)}v${t}h-${(w+.6).toFixed(2)}z`})
  const real=vals.filter(v=>v!=null),label=real.length?`${sigName(k)}. ${T('Lowest','Mažiausia')} ${fmtVal(k,Math.min(...real))}, ${T('highest','didžiausia')} ${fmtVal(k,Math.max(...real))}. ${n-real.length?T(n-real.length+' hours without a reading.','Be duomenų: '+(n-real.length)+' val.'):''}`:`${sigName(k)}. ${T('No readings','Duomenų nėra')}`
  return `<svg class="stripe g-${SIG[k].g} k-${k}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" ${o.quiet?'aria-hidden="true"':`role="img" aria-label="${label}"`}><path d="${d}"/></svg>`
 }
