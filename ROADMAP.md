@@ -14,17 +14,18 @@ Show a worldwide observatory of the urban air biome, seen and unseen. Kaunas is 
 
 Marius A. and Mindaugas N. own the checklist. Section 1 describes what people should be able to do in the website prototype. Section 2 covers conversations the team will arrange. Unchecked items need implementation or verification. Some already have a partial prototype. Check the current behaviour before starting.
 
-## Current prototype · 0.3.0, 28 December 2026
+## Current prototype · 0.4.0, 29 December 2026
 
 The [public website](https://mariusasmantavicius-commits.github.io/eteris-web/) follows `main`. Use this summary for the current scope, the [changelog](CHANGELOG.md) for what changed and the five workstreams below for acceptance criteria.
 
 | Section | Address | State |
 | --- | --- | --- |
-| Home | `#home` | The world over 24 hours, one city in eight signals, three links worth a look |
-| Map | `#map` | 36 demonstration stations worldwide (simulated), two places side by side, or real public stations with one switch |
-| Patterns | `#patterns` | Any two of 12 signals, daily rhythm taken away, a second city or earlier period, CSV (simulated) |
+| Home | `#home` | The world over 24 hours (demonstration, can be stopped), a live recording, one city in eight signals, three links worth a look |
+| Map | `#map`, `#map?m=demo` | Live public stations near 36 cities and around any searched place, or 36 demonstration stations with 12 signals. One station card for both |
+| Listen | `#listen` | One live recording at a time with a sound picture and a question |
+| Patterns | `#patterns`, `#example` | Two signals at a real station over 1, 7 or 14 days with a 95% range, CSV and a script that repeats the result, or a demonstration station over up to a year. A worked example with six real stations |
 | Field guide | `#learn`, `#species` | Chapters, 28 species, three reference recordings, traffic masking exercise |
-| Real recordings | `#radio` | Recent BirdWeather clips |
+| Earlier real-data map, recordings | `#layers`, `#radio` | Satellite, radar and species layers, exports, recent BirdWeather clips |
 | Take part | `#join`, `#lesson`, `#network`, `#coverage`, `#station`, `#build` | Lesson, study plan, coverage examples, station check, equipment list |
 | Data | `#research` | Sources, quality labels, methods, downloads, GIS |
 | About | `#about`, `#guide` | Story, status, licences, privacy, accessibility |
@@ -33,7 +34,7 @@ Further tools open from Take part: the example archive (`#library`), station exa
 
 **Names.** Notes written before 0.3.0 say Atlas for the Map, Compare for Patterns, Radio for Real recordings and the station examples, and Library for the example archive.
 
-**Checked** in Chrome at 360, 390, 768 and 1440 px: no page errors and no sideways scroll. Four tasks passed by script at 390 and 1440 px: find a station, play a recording, compare two signals, change the language. The live site loads real stations and plays a real recording. The offline package opens without a connection.
+**Checked** in Chrome at 360, 390, 768 and 1440 px: no page errors and no sideways scroll. TASKLINE The live site loads real stations and plays a real recording. The offline package opens without a connection.
 
 **Not checked yet**
 

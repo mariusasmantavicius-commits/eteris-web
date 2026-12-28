@@ -14,7 +14,7 @@
 html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 Host,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:break-word;caret-color:var(--life);accent-color:var(--brand)}
 ::selection{background:var(--brand);color:var(--on)}
-:focus-visible{outline:3px solid var(--life);outline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 main:focus{outline:0}
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0;border:0}
 ul,ol{list-style:none}
@@ -196,7 +196,7 @@ h2+.rows{margin-top:clamp(24px,3.4vw,56px)}
 .mk.nT b,.mk.nB b{display:block;left:50%;transform:translateX(-50%)}.mk.nT b{top:auto;bottom:calc(50% + var(--z,7px)*var(--k,1)/2 + 4px)}.mk.nB b{top:calc(50% + var(--z,7px)*var(--k,1)/2 + 4px)}
 .mk.on i{outline:2.5px solid var(--ink);outline-offset:3px;min-width:9px;min-height:9px}
 .mk.on b{font-weight:600}
-.leaflet-marker-icon:focus-visible{outline:3px solid var(--life)}
+.leaflet-marker-icon:focus-visible{outline:3px solid var(--ink)}
 .mFoot{background:var(--paper);border-top:1px solid var(--line);padding:6px 28px 10px}
 .mSay{display:flex;justify-content:space-between;align-items:center;gap:12px 24px}
 .mSay .txt{display:block;min-width:0;text-align:left;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mSay .txt:disabled{color:var(--soft);text-decoration:none;cursor:default}
@@ -330,7 +330,7 @@ body{padding-bottom:var(--bar)}
 .wv{--lab:0px;--val:0px;--cg:0px}
 .wv .r{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}
 .wv .r .sp,.wv .r .ax{grid-column:1/-1}.wv .r output{grid-row:1;grid-column:2}.wv .r.x .n,.wv .r.x output{display:none}
-.wv .plot{inset:0}.wv .cur{display:none}.wv .sp::after{content:"";position:absolute;inset:-5px auto -5px var(--at);width:2px;margin-left:-1px;background:var(--ink)}.nw{white-space:normal}
+.wv .plot{inset:0}.wv .cur{display:none}.wv .sp::after{content:"";position:absolute;inset:0 auto -5px var(--at);width:2px;margin-left:-1px;background:var(--ink)}.nw{white-space:normal}
 .toc{position:static;display:flex;flex-wrap:wrap;gap:0 24px}
 .rows a,.rows .row{grid-template-columns:minmax(0,1fr) 24px}.rows .soft{grid-column:1;grid-row:2}
 .ftG{grid-template-columns:1fr 1fr}.ftG>:first-child{grid-column:1/-1}
@@ -457,3 +457,10 @@ body{padding-bottom:var(--bar)}
 .wv .r .n small{display:inline;margin-left:8px}}
 @media(max-width:640px){.clipH{align-items:flex-start}.exB{padding:18px var(--pad);margin-inline:calc(-1*var(--pad))}.ask3 .acts{gap:8px}.ask3 .acts>.ghost{flex:1 1 0;padding-inline:8px}.wCap .key{flex-basis:100%}}
 @media(max-width:374px){.fr small{font-size:16px}}
+.creditET a{display:inline-block;padding:11px 0}
+/* The station card is narrow on every screen, so names stand above the lines and the lines get the full width. */
+.card .wv{--lab:0px;--val:0px;--cg:0px;--rg:10px}
+.card .wv .r{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}
+.card .wv .r .sp,.card .wv .r .ax{grid-column:1/-1}.card .wv .r output{grid-row:1;grid-column:2}
+.card .wv .r.x .n,.card .wv .r.x output,.card .wv .cur{display:none}.card .wv .plot{inset:0}
+.card .wv .sp::after{content:"";position:absolute;inset:0 auto -5px var(--at);width:2px;margin-left:-1px;background:var(--ink)}

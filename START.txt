@@ -4,20 +4,23 @@ Open the public prototype
 https://mariusasmantavicius-commits.github.io/eteris-web/
 
 Explore public data online
-Open Map (#map), choose Real data and search for a place. Select a
-BirdWeather station if available. Compare its automated detections with
-modelled weather and particles. Check source and time before drawing
-conclusions. A missing feed proves no absence.
-Use More data for the station CSV or GeoJSON. See docs/DATA-SOURCES.md
-in the repository for coverage, freshness and limitations.
+Open Map (#map). It starts with live BirdWeather stations near 36 cities.
+Search for any other place. Open a station to see 24 hours of birds, sound,
+light and weather, and press play to hear a recording. Open "How far can
+you trust this?" before drawing conclusions. A missing station proves no
+absence. Save the hours with 24 h CSV.
+Patterns (#patterns) compares two signals over 1, 7 or 14 days. Save the
+CSV and run ETERIS-patterns.py to repeat the calculation.
+The worked example (#example) shows every step with six stations.
+See docs/DATA-SOURCES.md in the repository for limits and terms.
 
 Try the examples
-Open https://mariusasmantavicius-commits.github.io/eteris-web/#patterns
-Pick a city and two signals, then move the hour. These data are simulated.
+Open https://mariusasmantavicius-commits.github.io/eteris-web/#map?m=demo
+and choose a signal, or #patterns?m=demo and pick a city and two signals.
+These data are simulated.
 Real recordings (#radio) play available clips from BirdWeather stations and
 need internet. The Field guide (#learn) has three reference clips that do not.
-Compare historical periods on a real station for daily PM2.5 and temperature
-estimates over completed UTC days. The daily CSV includes coverage.
+The earlier map with satellite, radar and species layers is at #layers.
 Library exports filtered sample records as CSV or GeoJSON.
 Owner accounts and messages are simulations. No permanent ETERIS station
 is broadcasting.
@@ -39,7 +42,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 Open http://127.0.0.1:8000/ on the same computer. Stop with Ctrl+C.
 Share the public link above. The offline ZIP is a demo snapshot. Use
 GitHub Code > Download ZIP for the full repository. Without internet,
-start with #patterns. Real map data and external feeds need a connection.
+start with #map?m=demo. Real map data and external feeds need a connection.
 
 Opening the station design
 Read NODE.md. Extract ETERIS-NODE-3D.zip and import Mount/rail.step

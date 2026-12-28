@@ -86,7 +86,7 @@ function homeView(){
  <div class="acts"><a class="btn" href="#map">${T('Open the map','Atverti žemėlapį')}</a><a class="txt" href="#join">${T('Take part','Prisidėti')} ${goI()}</a></div></div></div>
  <div class="world" id="world"></div></section>
 
- <section class="wrap band"><div class="two l"><div class="stack"><h2>${T('Somebody sang a moment ago','Kažkas ką tik čiulbėjo')}</h2><p class="lead">${T('A real recording from a public station. A computer named the bird. Listen and say if it is right.','Tikras įrašas iš viešos stoties. Paukštį atpažino kompiuteris. Paklausyk ir pasakyk, ar jis teisus.')}</p>${realTag()}</div><div id="homeClip" class="figure"></div></div></section>
+ <section class="wrap band"><div class="two l"><div class="stack" id="homeSay"><h2>${T('Somebody sang a moment ago','Kažkas ką tik čiulbėjo')}</h2><p class="lead">${T('A real recording from a public station. A computer named the bird. Listen and say if it is right.','Tikras įrašas iš viešos stoties. Paukštį atpažino kompiuteris. Paklausyk ir pasakyk, ar jis teisus.')}</p>${realTag()}</div><div id="homeClip" class="figure"></div></div></section>
 
  <section class="wrap band" id="homeAir" style="padding-top:0"></section>
 
@@ -104,7 +104,7 @@ function homeView(){
  <section class="wrap band tight"><div class="two l"><h2 class="h3">${T('What is real and what is not','Kas tikra, o kas ne')}</h2><div class="stack s">
  <p>${T(`Real: the public stations on the map, their recordings and the links you find with them. Other people run those stations.`,`Tikra: viešos stotys žemėlapyje, jų įrašai ir ryšiai, kuriuos su jomis randi. Tas stotis prižiūri kiti žmonės.`)}</p><p>${T(`A demonstration: the ${NET.length} ETERIS stations, which are not installed yet. Their values are simulated and show what one shared station would measure, radio waves included.`,`Demonstracija: ${NET.length} ETERIS stotys, kurių dar nėra. Jų reikšmės simuliuotos ir rodo, ką matuotų viena bendra stotis, įskaitant radijo bangas.`)}</p>
  <a class="txt" href="#about">${T('About the project','Apie projektą')} ${goI()}</a></div></div></section>`
- worldHero($('#world'));drawHomeAir();clipNow($('#homeClip'),{fallback:recFallback()})
+ worldHero($('#world'));drawHomeAir();clipNow($('#homeClip'),{fallback:recFallback(),none:()=>{$('#homeSay').innerHTML=`<h2>${T('Three voices to start with','Trys balsai pradžiai')}</h2><p class="lead">${T('Learn to tell them apart, then come back for a live recording.','Išmok juos atskirti ir vėliau grįžk paklausyti naujausių įrašų.')}</p>`}})
  finds.forEach(([a,b,,,,s],i)=>waves($('#fd'+i),{s,sigs:[a,b],to,hours:168,slider:false,sh:innerWidth<700?44:60}))
  bindPlays(main)
 }
@@ -193,7 +193,7 @@ function mapView(p){
  }
  const panel=o=>{$('#sigP').hidden=!o;$('#sigB').setAttribute('aria-expanded',String(o));root.classList.toggle('picking',o);if(o)$('#sigP [aria-pressed=true]').focus({preventScroll:true})}
  $('#sigB').onclick=()=>panel($('#sigP').hidden)
- root.onkeydown=e=>{if(e.key==='Escape'&&!$('#sigP').hidden){panel(false);$('#sigB').focus()}}
+ root.onkeydown=e=>{if(e.key==='Escape'&&!$('#sigP').hidden){panel(false);$('#sigB').focus()}else if(e.key==='Escape'&&e.target.tagName!=='SELECT')$('#cB')?.click()}
  root.querySelectorAll('.sigP [data-sig]').forEach(b=>b.onclick=()=>{APP.sig=b.dataset.sig;panel(false);$('#sigB').focus({preventScroll:true});drawSig();drawMarks();if(APP.view!=='card')drawList();saveMap();needWx()})
  $('#lstB').onclick=()=>{panel(false);APP.view=APP.view==='list'?'map':'list';drawMapView()}
  $('#mTop').onclick=()=>{const id=$('#mTop').dataset.s;if(id)pickStation(id)}
@@ -232,7 +232,7 @@ function syncMarks(){
  if(!NM)return
  const set=mapSet().filter(s=>s.lat!=null),ids=new Set(set.map(s=>s.id))
  for(const id of Object.keys(nmMarks))if(!ids.has(id)){nmMarks[id].remove();delete nmMarks[id]}
- for(const s of set)if(!nmMarks[s.id]){const m=nmMarks[s.id]=L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',iconSize:[44,44],html:'<div class="mk"><i></i><b></b></div>'}),keyboard:true,title:'',alt:cityName(s)}).addTo(NM);m.on('click',()=>pickStation(s.id));m.bindTooltip('',{direction:'top',offset:[0,-14]})}
+ for(const s of set)if(!nmMarks[s.id]){const m=nmMarks[s.id]=L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',iconSize:[44,44],html:'<div class="mk"><i></i><b></b></div>'}),keyboard:true,title:'',alt:cityName(s)}).addTo(NM);m.on('click',()=>pickStation(s.id));m.getElement()?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickStation(s.id)}});m.bindTooltip('',{direction:'top',offset:[0,-14]})}
 }
 // All stations in view, whatever the shape of the screen.
 function fitWorld(){const b=$('#netMap'),w=b.clientWidth,h=b.clientHeight;NM.setView([21,27],Math.max(.25,Math.min(3,Math.log2(w*360/(312*256)),Math.log2(h/(.47*256)))),{animate:false})}
@@ -311,14 +311,27 @@ function drawList(){
   else{
    const near=NM&&NM.getZoom()>=7&&REAL.near.length&&!q,l=(near?REAL.near:REAL.list).filter(s=>!q||inCity(s,q)).sort((a,b)=>(b.now?.[k]??-1e9)-(a.now?.[k]??-1e9)),gaps=near?[]:REAL.gaps.filter(s=>!q||inCity(s,q))
    const towns=q.length>1?cities.filter(c=>norm(c[0]).startsWith(q)).slice(0,6):[]
-   box.innerHTML=`${towns.length?`<ul class="sList">${towns.map((c,i)=>`<li><button type="button" data-go="${i}"><b>${clean(c[0])}</b><span class="v">${goI()}</span><span class="soft wide">${T(clean(c[1]),LTC[c[1]]||clean(c[1]))}. ${T('Find stations nearby','Rasti stotis netoliese')}</span></button></li>`).join('')}</ul>`:''}${l.length?`${towns.length?`<h2 class="gl">${T('Stations on the map','Stotys žemėlapyje')}</h2>`:''}<ul class="sList">${l.slice(0,60).map(row).join('')}</ul>`:''}${gaps.length?`<div class="stack s"><h2 class="gl">${T('No live BirdWeather station within 50 km','Veikiančios „BirdWeather“ stoties 50 km atstumu nėra')}</h2><p class="soft">${T('These cities are gaps on this network. Somebody may record there privately, but nothing is shared here yet.','Šių miestų šiame tinkle trūksta. Galbūt kas nors ten įrašinėja sau, bet čia dar niekas nesidalija.')}</p><div class="gapB">${gaps.map(c=>`<button type="button" class="txt" data-gap="${c.id}">${cityName(c)}</button>`).join('')}</div></div>`:''}${!l.length&&!gaps.length&&!towns.length?`<div class="stack s"><p>${T('Nothing found under this name.','Tokiu pavadinimu nieko neradome.')}</p><button type="button" class="ghost" data-net>${T('Search all places','Ieškoti visų vietovių')}</button></div>`:''}`
+   box.innerHTML=`${towns.length?`<ul class="sList">${towns.map((c,i)=>`<li><button type="button" data-go="${i}"><b>${clean(c[0])}</b><span class="v">${goI()}</span><span class="soft wide">${T(clean(c[1]),LTC[c[1]]||clean(c[1]))}. ${T('Find stations nearby','Rasti stotis netoliese')}</span></button></li>`).join('')}</ul>`:''}${l.length?`${towns.length?`<h2 class="gl">${T('Stations on the map','Stotys žemėlapyje')}</h2>`:''}<ul class="sList">${l.slice(0,60).map(row).join('')}</ul>`:''}${gaps.length?`<div class="stack s"><h2 class="gl">${T('No live BirdWeather station within 50 km','Veikiančios „BirdWeather“ stoties 50 km atstumu nėra')}</h2><p class="soft">${T('These cities are gaps on this network. Somebody may record there privately, but nothing is shared here yet.','Šių miestų šiame tinkle trūksta. Galbūt kas nors ten įrašinėja sau, bet čia dar niekas nesidalija.')}</p><div class="gapB">${gaps.map(c=>`<button type="button" class="txt" data-gap="${c.id}">${cityName(c)}</button>`).join('')}</div></div>`:''}${!l.length&&!gaps.length&&!towns.length?`<div id="mFar">${farHtml()}</div>`:''}`
    box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const c=towns[b.dataset.go];goPlace({name:clean(c[0]),lat:+c[2],lon:+c[3]})})
    box.querySelectorAll('[data-gap]').forEach(b=>b.onclick=()=>{const c=netBy(b.dataset.gap);goPlace({name:cityName(c),lat:c.lat,lon:c.lon,city:c.id})})
-   const n=box.querySelector('[data-net]');if(n)n.onclick=async()=>{n.disabled=true;try{const j=await getJ('https://geocoding-api.open-meteo.com/v1/search?count=1&language='+LANG.now+'&name='+encodeURIComponent($('#mQ').value.trim())),r=j.results?.[0];if(r)return goPlace({name:clean(r.name),lat:r.latitude,lon:r.longitude})}catch(e){}n.textContent=T('Not found','Nerasta')}
+   if($('#mFar')){bindFar();if(FAR.q!==q)farFind(q)}
   }
   const a=box.querySelector('[data-again]');if(a)a.onclick=()=>startReal(true)
  }
  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pickStation(b.dataset.s))
+}
+// Places that are not in the built-in list, such as small towns and Lithuanian names of foreign cities.
+let FAR={q:'',rows:null},farT=0
+const farHtml=()=>FAR.rows===null?`<p class="soft" role="status">${T('Looking for this place…','Ieškome šios vietovės…')}</p>`:FAR.rows.length?`<ul class="sList">${FAR.rows.map((r,i)=>`<li><button type="button" data-far="${i}"><b>${r.name}</b><span class="v">${goI()}</span><span class="soft wide">${[r.more,T('Find stations nearby','Rasti stotis netoliese')].filter(Boolean).join('. ')}</span></button></li>`).join('')}</ul>`:`<p>${T('Nothing found under this name. Try the nearest larger town.','Tokiu pavadinimu nieko neradome. Pabandyk artimiausią didesnį miestą.')}</p>`
+const bindFar=()=>document.querySelectorAll('[data-far]').forEach(b=>b.onclick=()=>goPlace(FAR.rows[b.dataset.far]))
+function farFind(q){
+ FAR={q,rows:null};$('#mFar').innerHTML=farHtml();clearTimeout(farT)
+ farT=setTimeout(async()=>{
+  let rows=[];const text=$('#mQ')?.value.trim();if(!text)return
+  try{const j=await getJ('https://geocoding-api.open-meteo.com/v1/search?count=6&language='+LANG.now+'&name='+encodeURIComponent(text));rows=(j.results||[]).map(r=>({name:clean(r.name),lat:r.latitude,lon:r.longitude,more:[r.admin1,r.country].filter(Boolean).map(clean).join(', ')}))}catch(e){}
+  if(FAR.q!==q)return
+  FAR.rows=rows;if($('#mFar')){$('#mFar').innerHTML=farHtml();bindFar()}
+ },450)
 }
 const gapText=f=>`<p>${T('We found no public listening station here. That does not mean the air is empty.','Viešos klausymosi stoties čia neradome. Tai nereiškia, kad oras tuščias.')}</p><div class="acts"><a class="btn" href="#coverage">${T('I have a place for a station','Turiu vietą stočiai')}</a>${f.city?`<button type="button" class="ghost" data-demo-city="${f.city}">${T('See how ETERIS would work here','Kaip čia veiktų ETERIS')}</button>`:''}</div>`
 async function goPlace(f){
@@ -386,7 +399,7 @@ async function drawCard(){
  APP.card=t?pairRows($('#cWv'),s,t,sigs):waves($('#cWv'),{s,sigs,at:23-APP.back,onmove:(x,i)=>{if(23-i!==APP.back)setBack(23-i)}})
  drawHeard()
 }
-function closeCard(){$('#cB').onclick=()=>{APP.view=REAL.focus&&innerWidth<=940?'list':'map';APP.s2='';cardRun++;drawMapView();if(NM&&innerWidth<=940&&!REAL.focus)fitWorld();$('#lstB').focus({preventScroll:true})}}
+function closeCard(){$('#cB').onclick=()=>{const was=APP.s;APP.view=REAL.focus&&innerWidth<=940?'list':'map';APP.s2='';cardRun++;drawMapView();if(NM&&innerWidth<=940&&!REAL.focus)fitWorld();const li=document.querySelector(`#mBody [data-s="${was}"]`);(li?.getClientRects().length?li:$('#lstB')).focus({preventScroll:true})}}
 // What an ornithologist would ask before using these numbers.
 function trustFold(s){
  const h=hourNow(),E=Array.from({length:24},(_,i)=>s.H.get(h-23+i)),on=E.filter(x=>x?.on).length,row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,puc=s.type==='puc'

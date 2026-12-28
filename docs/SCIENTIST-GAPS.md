@@ -75,9 +75,9 @@ Checked in `observatory.js` and on the live site.
 
 | Topic | Already good | Was missing | Status |
 | --- | --- | --- | --- |
-| Trust | "Real" and "Simulated" tags, source name, a warning that names are automatic | Sensor model, calibration, units and licence per record | Open |
-| Bird detections | Period, time of day, species. Confidence shown per detection | Filter by confidence. The list loads only the newest 100 and did not say so. No station listening time | Confidence filter and a "newest 100 of N" notice added. Listening time still open (the public API field is not confirmed) |
-| Compare | Two places, a 3-day PM2.5 chart (model, labelled), current values, species lists | Birds, light and air were not on one time axis. PM2.5 is a model, not a sensor | A same time axis panel was added for listening stations. Still model values, still labelled |
+| Trust | "Real" and "Simulated" tags, source name, a warning that names are automatic | Sensor model, calibration, units and licence per record | Partly done on 29 December: device, threshold and position accuracy on each station, units and data status in each CSV. Calibration is still missing at the source |
+| Bird detections | Period, time of day, species. Confidence shown per detection | Filter by confidence. The list loads only the newest 100 and did not say so. No station listening time | Confidence filter and a "newest 100 of N" notice added. Listening time solved for BirdWeather PUC stations on 29 December: their sensors report about every 48 seconds, so hours without readings are treated as not watched |
+| Compare | Two places, a 3-day PM2.5 chart (model, labelled), current values, species lists | Birds, light and air were not on one time axis. PM2.5 is a model, not a sensor | Solved for BirdWeather PUC stations on 29 December: birds, sound, light and temperature from the same device on one time axis, in the map and in Patterns. PM2.5, wind and rain are still model values and labelled |
 | Layers | Satellite light with and without clouds, aerosol, rain radar, Smart Citizen, Sensor.Community | Every satellite layer shows one date. No noise layer. Satellite light is not sky brightness | Open. The Atlas already says it is not sky brightness |
 | Export and citing | GeoJSON and CSV for the Radio archive and Research page | The Atlas could not download anything. The URL did not store layers or filters | Shareable link, stations CSV and GeoJSON, detections CSV added |
 | Height | A two-night radar archive on the Research page | No radar on the map | Open |
@@ -88,8 +88,8 @@ Checked in `observatory.js` and on the live site.
 | # | Step | Complaint it answers | Size | Risk |
 | --- | --- | --- | --- | --- |
 | 1 | Save the view: link with layers, filters and date. CSV and GeoJSON of what is visible, with source, time and licence | I cannot repeat or cite | S | Done on 27 December. Compare state is not in the link yet |
-| 2 | Confidence and effort controls: threshold, station listening hours, notice about the 100 cap | I cannot trust it | M | Threshold and notice done. Need to check whether BirdWeather gives listening time |
-| 3 | Same place, same time axis: detections by hour, PM2.5, weather and, where present, Smart Citizen noise and light. Write "no data" where there is none | One factor at a time | M | First version done for PM2.5, temperature and detections. Noise and light are missing for most stations |
+| 2 | Confidence and effort controls: threshold, station listening hours, notice about the 100 cap | I cannot trust it | M | Done on 29 December through the sensor readings |
+| 3 | Same place, same time axis: detections by hour, PM2.5, weather and, where present, Smart Citizen noise and light. Write "no data" where there is none | One factor at a time | M | Done on 29 December for stations with sensors. Sound and light are measured but not calibrated |
 | 4 | Noise layer for Europe: EEA noise contours, clearly marked as a model | No noise, no comparison | M | Access from a browser not tested (CORS, tiles) |
 | 5 | Radar layer for height: night radar values on the map, linked to ground stations | I cannot see height | M to L | Live access not tested |
 
@@ -100,7 +100,7 @@ Later: pointers to airborne eDNA and pollen data, a calibration note next to dus
 ## What we did not check
 
 - Whether EEA noise services work from a browser, and whether a live radar feed exists.
-- Whether BirdWeather gives station listening time.
+- Whether the microphone itself was recording in every hour with sensor readings. We only know that the device was on.
 - Whether the 15 to 20 percent false detection figure applies to the current BirdNET version. It comes from an earlier estimate.
 - Whether the PurpleAir limits still apply. The forum posts are from 2022 and 2023.
 - BirdWeather's "About" page mentions about 2,000 active stations, our own query returned 11,930. The page may be old, or "active" may be defined differently. Not confirmed.

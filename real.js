@@ -244,6 +244,6 @@ async function clipNow(root,o={}){
   q=d.detections.nodes.filter(x=>okClip(x)&&x.station?.id&&x.certainty!=='unlikely').sort((a,b)=>b.confidence-a.confidence).filter(x=>!seen.has(x.species.scientificName)&&seen.add(x.species.scientificName))
  }catch(e){}
  if(!root.isConnected)return
- if(!q.length){root.innerHTML=o.fallback||`<div class="stack"><p>${T('No live recording is available right now.','Šiuo metu gyvų įrašų gauti nepavyko.')}</p><button type="button" class="ghost" data-again>${T('Try again','Bandyti dar kartą')}</button></div>`;const b=root.querySelector('[data-again]');if(b)b.onclick=()=>clipNow(root,o);bindPlays(root);return}
+ if(!q.length){o.none?.();root.innerHTML=o.fallback||`<div class="stack"><p>${T('No live recording is available right now.','Šiuo metu gyvų įrašų gauti nepavyko.')}</p><button type="button" class="ghost" data-again>${T('Try again','Bandyti dar kartą')}</button></div>`;const b=root.querySelector('[data-again]');if(b)b.onclick=()=>clipNow(root,o);bindPlays(root);return}
  let i=0;const show=()=>clipCard(root,q[i],{place:1,next:()=>{i=(i+1)%q.length;show();root.querySelector('[data-next]').focus()}});show()
 }

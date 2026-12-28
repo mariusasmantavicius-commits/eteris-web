@@ -4,21 +4,42 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 
 ## Unreleased
 
-### Fixed
-- Patterns: the explanation now fits the link on the screen. It no longer explains why something falls when it rises, and it says so when a link turns around after the daily rhythm is taken away.
-- The site always opens in the light theme. It no longer follows the system setting, and the dark theme appears only after a visitor chooses it.
+Nothing yet.
+
+## 0.4.0 · 2026-12-29
+
+The website now starts from real public stations.
 
 ### Added
-- Map: compare two places side by side, day and night on the map, all life together (birds, bats and insects) as the first view.
+- Map: live BirdWeather stations near 36 cities in the same interface as the demonstration. Search for any place, open a station, read 24 hours of birds, bats, insects, sound, light, temperature and weather, hear a recording with its sound picture, compare two stations and download the hours. Cities without a station are named as gaps.
+- Listen (`#listen`): one recording from a live station, a question and a place for your answer. Answers stay in the browser until the visitor sends them as a public GitHub issue.
+- Patterns with real stations over 1, 7 or 14 whole days. Each answer has a 95% range from 500 draws of whole days. A shared link always opens the same days.
+- `ETERIS-patterns.py` repeats the result from the downloaded CSV. In five test cases it matched the website to four decimals.
+- Worked example (`#example`): do louder hours have fewer bird calls? Six stations on six continents, all results shown.
+- Species pages for any species that a real station names, with recordings from that station.
+- "How far can you trust this?" on every real station: device, working hours, confidence threshold, position accuracy.
 - Bats as a twelfth demonstration signal, with three explained links in Patterns.
+- Home: a stop button for the moving map, a live recording and a short text on what is real and what is not.
+
+### Fixed
+- Patterns used values that had been scaled and cut for the drawing. They now use the values that are written in the CSV.
+- Past days used today's UTC offset. Every hour now uses the offset of its own date, summer time included.
+- Patterns saved only the first place when two were compared. Both are now in the file.
+- Home showed links from 72 hours but opened 7 days. Both use the same period now.
+- Yearly charts skipped hours. They now use every hour.
+- Hourly bird counts are checked against repeated days, and days before a station was moved are left out. We found both problems while preparing the worked example.
+- Patterns: the explanation fits the link on the screen and says so when a link turns around after day and night are set aside.
+- The site always opens in the light theme. The dark theme appears only after a visitor chooses it.
 
 ### Changed
-- Map: one signal picker with three groups instead of a sliding strip. Marks have five sizes, names appear only where they fit, and the highest place is named under the map.
-- Home leads to the map, with the network running through 24 hours. Shorter texts on Home, Patterns, Field guide and Take part.
-- Patterns gives the answer before the chart.
-- Phones: one rule for button rows, more space above headings than below, compact tables, one typeface in every table.
-- English and Lithuanian texts rewritten in plainer language, with common Lithuanian words in place of rare ones. The Lithuanian name of the Field guide is now Žinynas.
-- README and ROADMAP describe the current worldwide website.
+- "All life together" is no longer a sum. Birds, bats and insects are three separate bars, because their counts cannot be added.
+- Orange no longer means three different things. Birds, bats and insects have their own colours, tested for colour blindness. The demonstration mark is neutral.
+- The menu has six places on a wide screen: Map, Listen, Patterns, Field guide, Take part, Data.
+- The earlier real-data map with satellite, radar and species layers moved to `#layers`. Links shared before still open it.
+- Map: one signal picker with three groups. Names appear only where they fit.
+- Shorter texts on Home, Patterns, Field guide and Take part. Patterns gives the answer before the chart.
+- Phones: one rule for button rows, more space above headings than below, compact tables.
+- English and Lithuanian texts rewritten in plainer language. 16 Lithuanian bird names added from the BirdWeather species list.
 
 ## 0.3.0 · 2026-12-28
 
