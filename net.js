@@ -26,8 +26,13 @@ const SIG={
  rain:{en:'Rain',lt:'Lietus',unit:['mm/h','mm/val.'],lo:0,hi:8,g:'air',d:1,up:['more rain','daugiau lietaus'],down:['less rain','mažiau lietaus'],what:['Rain that fell in one hour.','Lietus, iškritęs per valandą.']}
 }
 const SIGS=Object.keys(SIG)
-// Birds, bats and insects added together. Only for the map, never paired with its own parts in Patterns.
-SIG.life={en:'All life',lt:'Visa gyvybė',unit:['detections/h','kartų/val.'],lo:0,hi:60,g:'life',d:0,up:['more life','daugiau gyvybės'],down:['less life','mažiau gyvybės'],what:['Birds, bats and insects noticed in one hour, added together.','Per valandą pastebėti paukščiai, šikšnosparniai ir vabzdžiai kartu.']}
+// A way of looking at the map: three separate signals side by side. They are never added together, because a bird call, a bat pass and an insect event are not the same kind of thing.
+SIG.life={en:'All life',lt:'Visa gyvybė',unit:['',''],lo:0,hi:60,g:'life',d:0,what:['Birds, bats and insects side by side, each on its own scale.','Paukščiai, šikšnosparniai ir vabzdžiai greta, kiekvienas savo skalėje.']}
+const LIFE=['birds','bats','insects']
+// Signals that only real stations report. Their light and sound sensors are not calibrated, so they get their own entries.
+SIG.species={en:'Species',lt:'Rūšys',unit:['species/h','rūšių/val.'],lo:0,hi:20,g:'life',d:0,up:['more species','daugiau rūšių'],down:['fewer species','mažiau rūšių'],what:['How many different species the computer named in one hour. This is not how many animals there were.','Kiek skirtingų rūšių kompiuteris atpažino per valandą. Tai nėra gyvūnų skaičius.']}
+SIG.light_r={en:'Light',lt:'Šviesa',unit:['units','vnt.'],lo:0,hi:4.8,log:1,g:'waves',d:0,up:['brighter','šviesiau'],down:['darker','tamsiau'],what:['Light at the station in the sensor’s own units. Good for comparing hours at one place, not places with each other.','Šviesa prie stoties jutiklio vienetais. Tinka tos pačios vietos valandoms lyginti, bet ne vietoms tarpusavyje.']}
+SIG.sound_r={...SIG.sound,unit:['dB','dB'],what:['Mean sound level of the hour. The sensor is not calibrated, so compare hours at one place, not places with each other.','Vidutinis valandos garso lygis. Jutiklis nekalibruotas, todėl lygink tos pačios vietos valandas, o ne vietas tarpusavyje.']}
 
 // id, city EN, city LT, country EN, country LT, lat, lon, time zone, site type, busy 0..1, dust, species, yearly mean °C (when latitude alone would mislead)
 const NET=[
@@ -69,7 +74,7 @@ const NET=[
 ['auckland','Auckland','Oklandas','New Zealand','Naujoji Zelandija',-36.85,174.76,'Pacific/Auckland','school',.5,6,'tui blackbird housesp myna bee',15]
 ].map((r,i)=>({id:r[0],en:r[1],lt:r[2],cen:r[3],clt:r[4],lat:r[5],lon:r[6],tz:r[7],site:r[8],busy:r[9],dust:r[10],sp:r[11].split(' '),mean:r[12],n:i+1,seed:i*7919+31}))
 const SITES={park:['Park','Parkas'],yard:['Courtyard','Kiemas'],river:['Riverside','Prie upės'],shore:['Waterfront','Prie vandens'],roof:['Rooftop','Stogas'],street:['Street','Gatvė'],school:['School','Mokykla']}
-const netBy=id=>NET.find(s=>s.id===id)
+const netBy=id=>NET.find(s=>s.id===id)||(typeof REAL!=='undefined'?REAL.st[id]:undefined)
 const cityName=s=>T(s.en,s.lt),countryName=s=>T(s.cen,s.clt)
 
 const HOUR=36e5
@@ -77,15 +82,26 @@ const hourNow=()=>Math.floor(Date.now()/HOUR)-1 // last completed hour
 function netRnd(a,b){let t=Math.imul(a^0x9E3779B9,0x85EBCA6B)^Math.imul(b+0x7F4A7C15|0,0xC2B2AE35);t^=t>>>15;t=Math.imul(t,0x2C1B3C6D);t^=t>>>12;t=Math.imul(t,0x297A2D39);t^=t>>>15;return(t>>>0)/4294967296}
 // smooth random curve that changes over `span` hours
 function netWave(seed,h,span){const x=h/span,i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return netRnd(seed,i)*(1-u)+netRnd(seed,i+1)*u}
-const tzCache={}
-function tzOffset(s){ // hours, taken once for today
- if(tzCache[s.id]!=null)return tzCache[s.id]
- const n=new Date(Math.floor(Date.now()/6e4)*6e4)
- const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:s.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(n).map(x=>[x.type,x.value]))
- return tzCache[s.id]=(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-n)/HOUR
+// UTC offset of a place during hour h. Summer time starts and ends inside the year, so today's offset is not enough.
+const tzFmt={},tzTab={}
+function tzRaw(tz,h){
+ const f=tzFmt[tz]??=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
+ const p=Object.fromEntries(f.formatToParts(new Date(h*HOUR)).map(x=>[x.type,x.value]))
+ return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-h*HOUR)/HOUR
 }
-const localHour=(s,h)=>(((h+tzOffset(s))%24)+24)%24
-const localDate=(s,h)=>new Date((h+tzOffset(s))*HOUR)
+function tzAt(tz,h){
+ const t=tzTab[tz]??={},w=Math.floor(h/168);let a=t[w]
+ if(a===undefined){
+  const x=tzRaw(tz,w*168),y=tzRaw(tz,w*168+168)
+  if(x===y)a=x;else{let lo=w*168,hi=lo+168;while(hi-lo>1){const m=(lo+hi)>>1;tzRaw(tz,m)===x?lo=m:hi=m}a=[hi,x,y]}
+  t[w]=a
+ }
+ return typeof a==='number'?a:h>=a[0]?a[2]:a[1]
+}
+const tzOffset=(s,h)=>tzAt(s.tz,Math.floor(h))
+const localHour=(s,h)=>(((h+tzOffset(s,h))%24)+24)%24
+const localDate=(s,h)=>new Date((h+tzOffset(s,h))*HOUR)
+const localDay=(s,h)=>Math.floor((h+tzOffset(s,h))/24)
 const pad2=n=>String(n).padStart(2,'0')
 const localClock=(s,h)=>{const d=localDate(s,h);return pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes())}
 function sunHeight(s,h){ // degrees above the horizon in the middle of the hour
@@ -139,7 +155,6 @@ function netHour(s,h){
  const insects=(18*clamp(elev/35,0,1)+34*bump(elev,-7,7)*(rising?.45:1)+8*(elev<-10?1:0))*warm*clamp(1-wind/30,.05,1)*(rain>.4?.2:1)*(.8+.4*netRnd(s.seed+14,h))
  const bats=(26*bump(elev,-10,6)*(rising?.6:1)+(elev<-15?9:0))*warm*clamp(1-wind/26,.05,1)*(rain>.4?.15:1)*(.75+.5*netRnd(s.seed+15,h))
  v={birds:Math.round(birds),bats:Math.round(bats),insects:Math.round(insects),sound:Math.round(sound),light:light<10?+light.toFixed(1):Math.round(light),rlow:Math.round(rlow),rvhf:Math.round(rvhf),rwifi:Math.round(rwifi),pm:Math.round(pm),temp:+temp.toFixed(1),wind:Math.round(wind),rain}
- v.life=v.birds+v.bats+v.insects
  if(netMemo.size>60000)netMemo.clear()
  netMemo.set(key,v);return v
 }
@@ -152,16 +167,18 @@ function netGap(s,k,h){
  if(r>.13)return false
  const at=block*60+Math.floor(r*380);return h>=at&&h<at+3+Math.floor(r*60)
 }
-const netVal=(s,k,h)=>netGap(s,k,h)?null:netHour(s,h)[k]
+const netVal=(s,k,h)=>s.real?(s.H.get(h)?.[k]??null):netGap(s,k,h)?null:netHour(s,h)[k]
 const netSeries=(s,k,from,to)=>{const o=[];for(let h=from;h<=to;h++)o.push(netVal(s,k,h));return o}
-const scaled=(k,v)=>v==null?null:clamp(((SIG[k].log?Math.log10(1+Math.max(0,v)):v)-SIG[k].lo)/(SIG[k].hi-SIG[k].lo),0,1)
-const fmtNum=(k,v)=>{if(v==null)return T('No reading','Nėra duomenų');const n=SIG[k].d?v.toFixed(1):Math.round(v*(k==='light'&&v<10?10:1))/(k==='light'&&v<10?10:1);const t=k==='light'&&v>=1000?Math.round(v/100)*100:n;return String(typeof t==='number'?t.toLocaleString(LANG.now==='lt'?'lt-LT':'en-US'):LANG.now==='lt'?t.replace('.',','):t).replace('-','−')}
+const scaled=(k,v,hi=SIG[k].hi)=>v==null?null:clamp(((SIG[k].log?Math.log10(1+Math.max(0,v)):v)-SIG[k].lo)/(hi-SIG[k].lo),0,1)
+// Real stations differ a hundredfold in how much they hear, so counts get a round top that fits the data shown.
+const topOf=(k,real,...sets)=>{if(!real||SIG[k].g!=='life')return SIG[k].hi;const m=Math.max(0,...sets.flat().filter(v=>v!=null));return [10,20,30,50,100,200,300,500,1000,2000,3000,5000].find(x=>x>=m)||m}
+const fmtNum=(k,v)=>{if(v==null)return T('No reading','Nėra duomenų');const n=SIG[k].d?v.toFixed(1):Math.round(v*(SIG[k].log&&v<10?10:1))/(SIG[k].log&&v<10?10:1);const t=SIG[k].log&&v>=1000?Math.round(v/100)*100:n;return String(typeof t==='number'?t.toLocaleString(LANG.now==='lt'?'lt-LT':'en-US'):LANG.now==='lt'?t.replace('.',','):t).replace('-','−')}
 // Five sizes are easier to compare on a map than a continuous scale. 0 means the lowest possible value.
-const stepOf=(k,v)=>{const q=scaled(k,v);return q==null?null:q<.01?0:Math.min(5,Math.floor(q*5)+1)}
+const stepOf=(k,v,hi)=>{const q=scaled(k,v,hi);return q==null?null:q<.01?0:Math.min(5,Math.floor(q*5)+1)}
 const fmtVal=(k,v)=>v==null?fmtNum(k,v):fmtNum(k,v)+' '+T(...SIG[k].unit)
 const sigName=k=>T(SIG[k].en,SIG[k].lt)
 // One short line under the name of a signal.
-const SHORT={life:['Birds, bats, insects','Viskas, kas gyva ore'],birds:['Calls per hour','Balsai per valandą'],bats:['Passes per hour','Praskrido per valandą'],insects:['Heard or seen per hour','Pastebėti per valandą'],sound:['How loud it is, dB(A)','Kiek garsu, dB(A)'],light:['Daylight and lamps, lx','Diena ir lempos, lx'],rlow:['50 kHz to 5 MHz, dB','50 kHz–5 MHz, dB'],rvhf:['Just below FM, dB','Šiek tiek žemiau FM, dB'],rwifi:['Wi-Fi, Bluetooth, dB','„Wi-Fi“, „Bluetooth“, dB'],pm:['Tiny particles, µg/m³','Mažos dalelės, µg/m³'],temp:['Degrees Celsius','Celsijaus laipsniai'],wind:['Kilometres per hour','Kilometrai per valandą'],rain:['Millimetres per hour','Milimetrai per valandą']}
+const SHORT={life:['Three signals','Trys signalai greta'],species:['Species named per hour','Atpažinta rūšių per valandą'],sound_r:['How loud it is, dB','Kiek garsu, dB'],light_r:['Sensor units','Jutiklio vienetai'],birds:['Calls per hour','Balsai per valandą'],bats:['Passes per hour','Praskrido per valandą'],insects:['Heard or seen per hour','Pastebėti per valandą'],sound:['How loud it is, dB(A)','Kiek garsu, dB(A)'],light:['Daylight and lamps, lx','Diena ir lempos, lx'],rlow:['50 kHz to 5 MHz, dB','50 kHz–5 MHz, dB'],rvhf:['Just below FM, dB','Šiek tiek žemiau FM, dB'],rwifi:['Wi-Fi, Bluetooth, dB','„Wi-Fi“, „Bluetooth“, dB'],pm:['Tiny particles, µg/m³','Mažos dalelės, µg/m³'],temp:['Degrees Celsius','Celsijaus laipsniai'],wind:['Kilometres per hour','Kilometrai per valandą'],rain:['Millimetres per hour','Milimetrai per valandą']}
 const groupOf=k=>GROUPS.find(g=>g.id===SIG[k].g)
 
 // The signal stripe. One thin line that swells where the value is high, like the ETERIS lettering
@@ -169,7 +186,7 @@ const groupOf=k=>GROUPS.find(g=>g.id===SIG[k].g)
 function stripe(k,vals,o={}){
  const n=vals.length,W=1000,H=100,w=W/n
  let d=''
- vals.forEach((v,i)=>{const q=scaled(k,v);if(q==null)return;const t=Math.max(3,Math.round(q*12)/12*H);d+=`M${(i*w).toFixed(2)} ${(H-t)/2}h${(w+.6).toFixed(2)}v${t}h-${(w+.6).toFixed(2)}z`})
+ vals.forEach((v,i)=>{const q=scaled(k,v,o.hi);if(q==null)return;const t=Math.max(3,Math.round(q*12)/12*H);d+=`M${(i*w).toFixed(2)} ${(H-t)/2}h${(w+.6).toFixed(2)}v${t}h-${(w+.6).toFixed(2)}z`})
  const real=vals.filter(v=>v!=null),label=real.length?`${sigName(k)}. ${T('Lowest','Mažiausia')} ${fmtVal(k,Math.min(...real))}, ${T('highest','didžiausia')} ${fmtVal(k,Math.max(...real))}. ${n-real.length?T(n-real.length+' hours without a reading.','Be duomenų: '+(n-real.length)+' val.'):''}`:`${sigName(k)}. ${T('No readings','Duomenų nėra')}`
- return `<svg class="stripe g-${SIG[k].g}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" ${o.quiet?'aria-hidden="true"':`role="img" aria-label="${label}"`}><path d="${d}"/></svg>`
+ return `<svg class="stripe g-${SIG[k].g} k-${k}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" ${o.quiet?'aria-hidden="true"':`role="img" aria-label="${label}"`}><path d="${d}"/></svg>`
 }

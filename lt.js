@@ -451,6 +451,7 @@ const LTD={
 "Age": "Amžius",
 "Bird detections": "Paukščių aptikimai",
 "BirdWeather stations": "„BirdWeather“ stotys",
+"BirdWeather, automatic species names. Not verified.": "„BirdWeather“, automatiniai rūšių pavadinimai. Nepatikrinta.",
 "Automatic names": "Automatiniai vardai",
 "Thousands of stations, mostly Europe and North America": "Tūkstančiai stočių, daugiausia Europoje ir Šiaurės Amerikoje",
 "Minutes": "Minutės",
@@ -618,6 +619,14 @@ const LTD={
 "Status": "Būsena",
 "What you get": "Ką gauni",
 "Map, real data": "Žemėlapis, tikri duomenys",
+"GitHub Pages hosts this site. BirdWeather sends the readings and recordings of real stations, Open-Meteo the weather, and other providers the maps and images. Each of them receives a network request that can include your IP address, search terms or selected coordinates. Shared links can reveal the place you selected. Use a public place and keep private recordings and sensitive wildlife locations out of shared links and reports.": "Šią svetainę talpina GitHub Pages. Tikrų stočių duomenis ir įrašus siunčia „BirdWeather“, orų duomenis siunčia „Open-Meteo“, o žemėlapius ir vaizdus pateikia kiti. Kiekvienas jų gauna užklausą, kurioje gali būti tavo IP adresas, paieškos žodžiai arba pasirinktos koordinatės. Bendrinama nuoroda gali parodyti pasirinktą vietą. Rinkis viešą vietą, o privačių įrašų ir jautrių gyvūnų buvimo vietų nedėk į nuorodas ir pranešimus.",
+"No ETERIS account is created. Plans are generated in this browser. Station owner messages are simulated. Language, theme and your answers about recordings are kept only in this browser. An answer leaves it only when you send it to the project yourself, as a public GitHub issue. Clear browser site data to remove everything. Delete downloaded files separately.": "ETERIS paskyra nekuriama. Planai sudaromi šioje naršyklėje. Žinutės stoties savininkui simuliuotos. Kalba, tema ir tavo atsakymai apie įrašus saugomi tik šioje naršyklėje. Atsakymas iškeliauja tik tada, kai pats jį išsiunti projektui kaip viešą GitHub pranešimą. Viską pašalinsi išvalęs svetainės duomenis. Atsisiųstus failus ištrink atskirai.",
+"One question answered with real data from six stations.": "Vienas klausimas ir atsakymas iš šešių stočių tikrų duomenų.",
+"Worked example": "Išsamus pavyzdys",
+"Compare two signals at a real station over 1, 7 or 14 days, or at a demonstration station over a year. Download the data and repeat the calculation.": "Palygink du signalus tikroje stotyje per 1, 7 ar 14 dienų arba demonstracinėje stotyje per metus. Atsisiųsk duomenis ir pakartok skaičiavimą.",
+"Recordings from live stations, with a picture of the sound. Your answer stays in this browser unless you send it to the project.": "Veikiančių stočių įrašai su garso vaizdu. Tavo atsakymas lieka šioje naršyklėje, nebent pats jį išsiunti projektui.",
+"36 invented stations worldwide show how the network would look, with radio waves and other signals that real stations do not report yet.": "36 išgalvotos stotys visame pasaulyje rodo, kaip tinklas atrodytų. Čia matyti ir radijo bangos bei kiti signalai, kurių tikros stotys dar nesiunčia.",
+"Up to 36 cities at once, or any live station near a place you search for: bird, bat and insect calls, sound, light and weather. Many cities still have no station.": "Iki 36 miestų vienu metu arba bet kuri veikianti stotis prie ieškomos vietos: paukščių, šikšnosparnių ir vabzdžių balsai, garsas, šviesa ir orai. Daugelyje miestų stoties dar nėra.",
 "Works": "Veikia",
 "Public stations, their recordings, modelled weather and air quality, and satellite layers. Coverage varies.": "Viešos stotys, jų įrašai, modeliuoti orai ir oro kokybė, palydovų sluoksniai. Ne visur duomenų vienodai.",
 "Map, demonstration": "Žemėlapis, demonstracija",
@@ -1523,6 +1532,7 @@ function ltText(s){
  const lead=s.match(/^\s*/)[0],tail=s.match(/\s*$/)[0],t=s.trim(),k=t.replace(/\s+/g,' ')
  if(!k)return s
  const put=x=>lead+x+tail
+ const num=k.match(/^(\d\. )(.+)$/);if(num&&!t.includes('\n'))return put(num[1]+ltText(num[2]))
  if(LTD[k]!=null)return put(LTD[k])
  if(LTS[k]!=null)return put(LTS[k])
  if(Object.hasOwn(LTC,k))return put(LTC[k])

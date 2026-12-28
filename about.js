@@ -1,9 +1,11 @@
 // ETERIS · About page. Text follows README.md, LICENSING.md and ROADMAP.md. Keep them in step.
 const aboutRepo='https://github.com/mariusasmantavicius-commits/eteris-web'
 const aboutStatus=[
- ['Map, real data','Works','Public stations, their recordings, modelled weather and air quality, and satellite layers. Coverage varies.'],
- ['Map, demonstration','Works · simulated','36 stations worldwide show how the network would look and behave.'],
- ['Patterns','Works · simulated','Compare any two signals at any demonstration station and download them as CSV.'],
+ ['Map, real data','Works','Up to 36 cities at once, or any live station near a place you search for: bird, bat and insect calls, sound, light and weather. Many cities still have no station.'],
+ ['Map, demonstration','Works · simulated','36 invented stations worldwide show how the network would look, with radio waves and other signals that real stations do not report yet.'],
+ ['Listen','Works','Recordings from live stations, with a picture of the sound. Your answer stays in this browser unless you send it to the project.'],
+ ['Patterns','Works','Compare two signals at a real station over 1, 7 or 14 days, or at a demonstration station over a year. Download the data and repeat the calculation.'],
+ ['Worked example','Works','One question answered with real data from six stations.'],
  ['Field guide','Works','28 species, three reference recordings and today’s public recordings.'],
  ['Station files and equipment list','Works','Early frame designs and an equipment estimate. The exhibition model has no electronics.'],
  ['Live audio, accounts, messaging','Planned','Not built yet.']

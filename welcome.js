@@ -167,11 +167,11 @@ function network(){
  let bad=['#aHeight','#bHeight'].some(id=>!$(id).validity.valid)
  $('#downloadPlan').disabled=bad
  const heights=[rigA,rigB].map(x=>x===''||+x<0?null:+x),max=Math.max(1,...heights)
- const positions=heights.map((v,j)=>'AB'[j]+' · '+(v===null?'unknown':v+' m')).join(' / ')
+ const positions=heights.map((v,j)=>'AB'[j]+' · '+(v===null?T('unknown','nežinoma'):v+' m')).join(' / ')
  $('#riseView').innerHTML=heights.map((v,j)=>'<div><span style="bottom:'+(v===null?0:70*v/max)+'%">'+ 'AB'[j]+' '+(v===null?'?':v+' m')+'</span></div>').join('')
  const note=bad?'Use zero or a positive height.':heights.includes(null)?'Sensor height is unknown. Do not infer flight altitude.':+rigA===+rigB?'Heights match. Check instrument settings, exposure and weather too.':'Different heights may explain part of the difference. For a vertical study, measure at the same location and time with matched instruments.'
  $('#heightNote').textContent=note
- const setup='Sensor height above ground · '+positions+'\n'+note+'\nConditions · '+(rigContext||'Log weather, obstacles and valid observation time.')
+ const setup=T('Sensor height above ground: ','Jutiklio aukštis virš žemės: ')+positions+'\n'+note+'\n'+T('Conditions: ','Sąlygos: ')+(rigContext||T('Log weather, obstacles and valid observation time.','Užrašyk orus, kliūtis ir tinkamą stebėjimo laiką.'))
  practiceSite=null;kind=[0,2,1,3,4][planTopic]
  let [role,title,task,invite]=paths[planRole], [topic,q,first,measure,review]=topics[planTopic]
  if(airOrigin && (airOrigin.key!==JSON.stringify([chapterCity,planSpot,planReference,planWindow])||airOrigin.topic!==planTopic))airOrigin=null
@@ -195,7 +195,7 @@ function network(){
  $('#previewPlan h2').textContent=q;$('.location').textContent=[place+' · '+role,planReference&&'Reference site · '+planReference,planWindow&&'Timing · '+planWindow,setup].filter(Boolean).join('\n')
  let msg='I’d like to start a small study '+(place==='Local site'?'nearby':planSpot.trim()?'at '+place:'in '+place)+'. Our question is “'+q+'” '+invite
  $('#askHost').textContent=msg;$('#copyState').textContent='';$('#planStatus').textContent=''
- draft=['ETERIS / LOCAL STUDY DRAFT',place,q,role,task,'1 / '+first,'2 / '+measure,'3 / '+review,'Host: ____   Technical steward: ____   Reviewer: ____','Study site: '+place,'Reference: '+(planReference||'____'),'Time and time zone: '+(planWindow||'____'),setup,'Instrument / exposure / settings: ____   Gaps: ____','Approval: ____   Follow-up date: ____   Outcome and limits: ____','Invitation',msg].join('\n\n')
+ draft=[T('ETERIS, LOCAL STUDY DRAFT','ETERIS, TYRIMO PLANO JUODRAŠTIS'),place,q,role,task,'1. '+first,'2. '+measure,'3. '+review,T('Host: ____   Technical steward: ____   Reviewer: ____','Vietos šeimininkas: ____   Įrangos prižiūrėtojas: ____   Duomenų tikrintojas: ____'),T('Study site: ','Tyrimo vieta: ')+(place==='Local site'?'____':place),T('Reference: ','Palyginimo vieta: ')+(planReference||'____'),T('Time and time zone: ','Laikas ir laiko juosta: ')+(planWindow||'____'),setup,T('Instrument, exposure, settings: ____   Gaps: ____','Prietaisas, padėtis, nustatymai: ____   Trūksta duomenų: ____'),T('Approval: ____   Follow-up date: ____   Outcome and limits: ____','Leidimas: ____   Kito patikrinimo data: ____   Rezultatas ir ribos: ____'),T('Invitation','Kvietimas'),msg].join('\n\n')
  }
  all('.planner input,.planner select').forEach(el=>el.oninput=redraw);redraw()
  $('#downloadPlan').onclick=()=>{save('ETERIS-study.txt',draft);$('#planStatus').textContent='Download requested. No information was submitted.'}

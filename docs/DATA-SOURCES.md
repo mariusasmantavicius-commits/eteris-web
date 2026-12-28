@@ -1,12 +1,15 @@
 # Atlas data sources
 
-Checked on 27 December 2026 from the live site in a real browser. Layers load from the visitor's browser. Nothing is stored by ETERIS.
+Checked on 27 and 29 December 2026 from the live site in a real browser. Data load straight into the visitor's browser. ETERIS stores none of it. The only results kept in this repository are the six rows of the worked example in `example-data.js`.
+
+The main map (`#map`), Listen, Patterns and the species pages use BirdWeather and Open-Meteo. The other sources belong to the earlier map (`#layers`).
 
 ## Real layers
 
 | Layer | Source | What it is | Freshness | Limits |
 | --- | --- | --- | --- | --- |
-| Bird listening stations, detections, recordings, species photos | [BirdWeather](https://app.birdweather.com/api/) public GraphQL | Stations that name birds from sound with BirdNET | Minutes | Names are automatic and not verified. Stations cluster in Europe and North America. Check the BirdWeather terms before large or commercial use. |
+| Bird listening stations, detections, recordings, species photos | [BirdWeather](https://app.birdweather.com/api/) public GraphQL | Stations that name birds from sound with BirdNET | Minutes | Names are automatic and not verified. Stations cluster in Europe and North America. The [terms](https://www.birdweather.com/terms-of-service) limit copying, storing and redistributing. Ask support@birdweather.com before large or commercial use. |
+| Sound level, light and temperature at the same stations | BirdWeather PUC devices | Sensor readings about every 48 seconds | Minutes | Not calibrated. Good for comparing hours at one station, not decibels between stations. Home-made stations do not send them. |
 | Species records and range dots | [GBIF](https://www.gbif.org/developer/maps) map tiles and species match | Occurrence records | Days | Shows where people and sensors reported a species, not its range. |
 | Species names, photo fallback | [iNaturalist API](https://api.inaturalist.org/v1/docs/) | Taxon data with photo licences | Live | Photos carry their own licence. |
 | Species text | [Wikipedia REST API](https://en.wikipedia.org/api/rest_v1/) | Short summaries | Live | CC BY-SA. Credit is shown. |
@@ -22,7 +25,16 @@ Checked on 27 December 2026 from the live site in a real browser. Layers load fr
 
 ## Simulated
 
-ETERIS example nodes (36 dashed rings) and their curves and detections are invented. They show where a node would report and what it would add. They are never mixed with real values and they are labelled in the map, the layer list and the details panel.
+ETERIS demonstration stations (36 cities, 12 signals) and all their values are invented. They show what a full network would report. The map shows either real or demonstration stations, never both, and labels them.
+
+## How we read BirdWeather
+
+- Only what the visitor opens: the stations on the screen, one station, one period. At most three requests at a time.
+- Hourly counts come from `station { timeOfDayDetectionCounts }`. In our check on 29 December they matched the single recordings hour by hour on four station days. The field with the same name at the top level ignored the dates, and `counts` was too high for older days outside UTC, so neither is used for hours.
+- Two days that come back identical are refused.
+- An hour counts as watched when at least half of the usual sensor readings arrived. Other hours are empty, not zero.
+- Three recordings per period show where the station stood. If it was moved more than 2 km, the days up to the move are left out. One of the six stations in the worked example had been moved 736 km.
+- If the service does not answer, the page says so. Demonstration values never fill the gap.
 
 ## Gaps and why ETERIS sensors are needed
 
