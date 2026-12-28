@@ -52,10 +52,10 @@ function obsParams(){
   if(s.kind==='bw'){if(OBS.range!==1)P.set('or',OBS.range);if(OBS.tod!=='all')P.set('ot',OBS.tod);if(OBS.conf)P.set('oc',OBS.conf);if(OBS.q.trim())P.set('oq',OBS.q.trim().slice(0,60))}}
  return P
 }
-const obsLink=()=>location.href.split(/[?#]/)[0]+'?'+obsParams()+'#map'
+const obsLink=()=>location.href.split(/[?#]/)[0]+'?'+obsParams()+'#layers'
 function obsSave(){
- if(OBS.restoring||!OBS.map||location.hash!=='#map')return
- try{const q=obsParams().toString();history.replaceState(null,'',location.pathname+(q?'?'+q:'')+'#map')}catch(e){}
+ if(OBS.restoring||!OBS.map||location.hash!=='#layers')return
+ try{const q=obsParams().toString();history.replaceState(null,'',location.pathname+(q?'?'+q:'')+'#layers')}catch(e){}
 }
 function obsRestore(){
  const P=new URLSearchParams(location.search),out={}
@@ -126,7 +126,7 @@ function obsDispose(){
  try{OBS.map&&OBS.map.remove()}catch(e){};OBS.map=null;OBS.layers={};OBS.hits=null;OBS.sel_ring=null;OBS.gbif=null
  OBS.sel=null;OBS.sp=null
 }
-addEventListener('hashchange',()=>{if(location.hash!=='#map')obsDispose()})
+addEventListener('hashchange',()=>{if(location.hash!=='#layers')obsDispose()})
 
 const obsShort={bw:'Listening stations',sck:'Smart Citizen kits',sc:'Air sensors',sim:'ETERIS example nodes',nightc:'Artificial light, 2016',night:'Night lights, daily',aod:'Air haze',rain:'Rain radar'}
 function obsLayerRows(){

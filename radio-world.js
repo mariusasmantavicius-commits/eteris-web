@@ -174,10 +174,10 @@ radio=function(){
  if(location.hash==='#tune')return radioDemo()
  silence()
  const p=window.radioStation?.kind==='bw'&&window.radioStation.id!=null?window.radioStation:null
- let mapHref='?ov=23,0,2#map'
+ let mapHref='#map'
  if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)){
   const params=new URLSearchParams({ov:[p.lat,p.lon,9].join(','),ol:'bw',os:['bw',p.id,p.lat,p.lon,String(p.name||'Station').replace(/\|/g,' ')].join('|'),of:Date.now()-Date.parse(p.latest)>864e5?'168':'24'})
-  mapHref='?'+params+'#map'
+  mapHref='#map?s=bw'+p.id
  }
  main.innerHTML=`<section class="obsHero"><div><span class="tag">Radio / BirdWeather</span><h1>${p?escET(p.name||'Station '+p.id):'Listen to a station'}</h1></div><p>${p?
  'Choose a recorded call to meet the species. Audio availability varies.':
