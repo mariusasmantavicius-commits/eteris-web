@@ -1,7 +1,6 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],main=$('main'),dlg=$('dialog')
-$('.brand').innerHTML='<img src="eteris.svg" width="146" height="29" alt="ETERIS">'
 const pages=['Atlas','Radio','Insights','Actions','Research','Build','Network','Pilot'],city='https://digital.kaunas.lt/arcgis/rest/services/',gis=city+'Aplinkos_apsauga/Aplinkos_apsaugos_atviri/MapServer/16'
-function hero(k,t,p){return '<div class="hero"><span class="tag">'+k+'</span><h1>'+t+'</h1><p>'+p+'</p></div>'}
+function hero(k,t,p){return '<div class="heroO"><h1>'+t+'</h1><p>'+p+'</p></div>'}
 function link(t,l,c='link'){return '<a class="'+c+'" href="'+l+'" '+(l.startsWith('http')?'target="_blank" rel="noopener"':l.startsWith('#')?'':'download')+'>'+t+'<span aria-hidden="true" class="et-mark '+(l.startsWith('#')?'go':l.startsWith('http')?'away':'get')+'"></span></a>'}
 const box=(n,t,p,b='')=>'<section class="box"><small>'+n+'</small><h3>'+t+'</h3><p>'+p+'</p>'+b+'</section>'
 function feature(t,p,b,img){return '<div class="feature'+(img?'':' textFeature')+'"><div class="pad"><small>ETERIS / FIELD NOTES</small><h2>'+t+'</h2><p>'+p+'</p>'+b+'</div>'+(img?'<img src="'+img+'" alt="Prototype mounting system">':'')+'</div>'}
@@ -192,15 +191,3 @@ return labels.map((n,j)=>d.observations.filter(r=>r&&(r.metric===['sound','light
 }
 function wait(){}
 function silence(){document.querySelectorAll('audio').forEach(el=>el.pause())}
-function route(){if(location.hash==='#atlas'){location.replace('#map');return}stopRecording();clearInterval(pollET);stopHome();clearStreet();silence();stopDay();
-let extra={'#local':atlas,'#study':insights,'#tune':radio,'#review':actions};let n=Object.hasOwn(extra,location.hash)?7:Math.max(0,pages.findIndex(x=>'#'+x.toLowerCase()===location.hash))
-let home=!location.hash||location.hash==='#home';if(home)n=-1
-if(location.hash==='#station'||location.hash==='#coverage'||location.hash==='#account'||location.hash==='#map')n=5
-if(dlg.open)dlg.close();z=1;dx=dy=0
-;(location.hash==='#lt'?ltPage:location.hash==='#guide'?guidePage:location.hash==='#live'?liveRadio:['#library','#detections','#recorder'].includes(location.hash)?libraryET:location.hash==='#wildlife'?wildlifeET:location.hash==='#trial'?courtyard:location.hash==='#city'?periodView:location.hash==='#day'?cityView:location.hash==='#station'?stationPage:location.hash==='#coverage'?(window.coverageView||wait):location.hash==='#map'?(window.observatoryView||wait):location.hash==='#about'?(window.aboutView||wait):location.hash==='#account'?(window.acctView||wait):home?welcome:extra[location.hash]||[world,radio,insights,worldActions,research,build,network,pilot][n])()
-if(n===7)main.insertAdjacentHTML('afterbegin','<div class="pilotNav">'+[['pilot','Pilot guide'],['local','Local atlas'],['tune','Radio'],['study','Signals'],['review','Review']].map(([k,t])=>'<a class="'+(location.hash==='#'+k?'active':'')+'" href="#'+k+'">'+t+'</a>').join('')+'</div>')
-navigation()
-pageAccess()
-scrollTo(0,0)
-}
-window.onhashchange=route

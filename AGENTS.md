@@ -58,6 +58,8 @@ This sequence is a suggestion for website work. In parallel, the team needs to a
 
 ## Code and evidence
 
+**Redesign, 0.3.0.** `shell.js` holds the routes, menus and language. `air.js` is Home and Map, `air-tools.js` is Patterns, Field guide, Take part and the lesson. `net.js` generates the demonstration network and `species-data.js` its species. `air.css` is the design system. Earlier tools keep `style.css` in a lower cascade layer, restyled by `legacy.css` and translated by `lt.js`.
+
 | Area | Inspect first |
 | --- | --- |
 | Script order and routes | `index.html`, `app.js`, `evidence.js`. Later scripts can replace earlier functions. Trace the active handler before editing. |

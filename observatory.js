@@ -12,7 +12,7 @@ const obsDefs=[
  ['bw','Bird listening stations','BirdWeather','real','#1a7f5a','Acoustic stations that name birds from sound. Filter by last report. Pale dots in the archive are more than a day old.'],
  ['sck','Smart Citizen kits','Smart Citizen','real','#3b5bdb','Open kits for noise, light, air and weather. The filter uses the kit’s last report.'],
  ['sc','Air sensors (zoom in)','Sensor.Community','real','#d9480f','Dust sensors built by volunteers. Loads at city zoom.'],
- ['sim','ETERIS example nodes','ETERIS','sim','#b74017','Simulated. Shows where a node would report. No real data.']]],
+ ]],
  ['Satellite and weather',[
  ['nightc','Artificial light, cloud-free','NASA Black Marble','real','#c9a227',obsRasters.nightc.about],
  ['night','Night lights, daily','NASA VIIRS','real','#e0a100',obsRasters.night.about],
@@ -32,8 +32,8 @@ async function bwQ(query){
 const getJ=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u.split('/')[2]+' '+r.status);return r.json()}
 function obsLeaflet(){return new Promise((ok,no)=>{
  if(window.L)return ok()
- if(!document.querySelector('link[data-obs]')){const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.dataset.obs=1;document.head.append(css)}
- const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.crossOrigin='anonymous';s.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';s.onload=ok;s.onerror=()=>no(new Error('Map library did not load'));document.head.append(s)})}
+ 
+ const s=document.createElement('script');s.src='vendor/leaflet/leaflet.js';s.onload=ok;s.onerror=()=>no(new Error('Map library did not load'));document.head.append(s)})}
 
 
 // ---------- shareable view and export ----------
@@ -166,7 +166,7 @@ function observatoryView(){
  obsSetupUI()
  obsLegend()
  const host=$('#obsMap')
- obsLeaflet().then(()=>{if(host.isConnected)obsInit()}).catch(e=>{if(!host.isConnected)return;const dir=$('#obsDirectory');if(dir)dir.innerHTML='<a href="#radio">Browse stations in Radio</a>';const note=$('#obsFreshSummary');if(note)note.textContent='Map service unavailable.';const m=$('#obsMapMsg');if(m)m.innerHTML='Map unavailable. Check your connection or <a href="#day">explore a simulated day in Kaunas</a>.'})
+ obsLeaflet().then(()=>{if(host.isConnected)obsInit()}).catch(e=>{if(!host.isConnected)return;const dir=$('#obsDirectory');if(dir)dir.innerHTML='<a href="#radio">Browse stations in Radio</a>';const note=$('#obsFreshSummary');if(note)note.textContent='Map service unavailable.';const m=$('#obsMapMsg');if(m)m.innerHTML='Map unavailable. Check your connection, or switch to the demonstration.'})
 }
 function obsLegend(){
  const k=$('#obsKeyMap');if(!k)return
@@ -187,9 +187,8 @@ function obsSetupUI(){
  $('#obsReload').onclick=obsReloadStations
  $('#obsWorld').onclick=()=>{
   if(!OBS.map)return
-  const wide=OBS.map.getZoom()<4
   if(OBS.sel){OBS.sel=null;OBS.sel_ring&&OBS.map.removeLayer(OBS.sel_ring);OBS.sel_ring=null;obsHome()}
-  if(wide)OBS.map.setView(obsStart.c,obsStart.z);else OBS.map.setView([23,0],obsWorldZoom())
+  OBS.map.setView([23,0],obsWorldZoom())
  }
  let queryId=0
  $('#obsQ').oninput=()=>{queryId++;$('#obsHits').textContent=''}
@@ -227,10 +226,10 @@ function obsSetupUI(){
  }
  side.onclick=top;$('#obsLayersBtn').onclick=top
 }
-// First view: Kaunas and its neighbours. The whole world is one button away.
-const obsStart={c:[54.9,23.9],z:6.5}
+// First view: the whole world.
+const obsStart={c:[23,0],z:2}
 const obsWorldZoom=()=>Math.max(0,Math.log2($('#obsMap').clientWidth/256))
-function obsWorldLabel(){const b=$('#obsWorld');if(b&&OBS.map)b.textContent=OBS.map.getZoom()<4?'Back to Kaunas':'See the whole world'}
+function obsWorldLabel(){}
 // A small direct request, so visitors do not wait for the worldwide station list.
 function birdGap(rows,lat,lon,period,atlas=true){
  let nearest=null,d=Infinity
@@ -240,7 +239,7 @@ function birdGap(rows,lat,lon,period,atlas=true){
  }
  if(d<=50)return ''
  const next=nearest?(' Nearest in these results: '+Math.round(d)+' km. '+(atlas?'<button data-act="goto" data-k="bw" data-id="'+escET(nearest.id)+'">'+escET(nearest.name)+'</button>':'')):''
- return 'No BirdWeather report within 50 km of '+(atlas?'this point':'Kaunas')+' in the loaded results ('+period+').'+next+' <a href="#network">Plan a study</a>'
+ return 'No BirdWeather report within 50 km of '+'this point'+' in the loaded results ('+period+').'+next+' <a href="#network">Plan a study</a>'
 }
 function obsGapText(p){
  if(!obsOn('bw'))return 'Bird stations are off. Enable them in More data.'
@@ -495,8 +494,9 @@ const obsFill=(g,id,h)=>{if(g!==OBS.gen)return;const e=$('#obsSec-'+id+' .obsBod
 const obsLoad='<p class="obsLoading">Loading…</p>'
 const obsPhoto=sp=>sp&&sp.imageUrl?`<figure class="obsPhoto"><img src="${escET(sp.imageUrl)}" alt="${escET(sp.commonName||'')}" loading="lazy"><figcaption>${escET(obsText(sp.imageCredit))} · ${escET(sp.imageLicense||'')}</figcaption></figure>`:''
 async function obsHome(){
+ const wrap=$('.obs');if(wrap&&wrap.dataset.rv==='card'){wrap.dataset.rv='map';setTimeout(()=>OBS.map?.invalidateSize(),0)}
  const g=++OBS.gen
- obsSet(`<div class="obsIntro"><span class="tag">Public stations</span><h2>Stations in view</h2><small id="obsFreshSummary" role="status">${obsFreshSummary()}</small><p id="obsGap" class="obsGap" hidden></p></div><div id="obsDirectory"></div><details class="obsFold"><summary>BirdWeather worldwide · 24 h</summary>${obsSec('world','Automatic detections',obsLoad)}</details><div class="obsGuide">${link('Try a simulated day','#day')}${link('Data sources','#research')}</div>`)
+ obsSet(`<div class="obsIntro"><span class="tag">Public stations</span><h2>Stations in view</h2><small id="obsFreshSummary" role="status">${obsFreshSummary()}</small><p id="obsGap" class="obsGap" hidden></p></div><div id="obsDirectory"></div><details class="obsFold"><summary>BirdWeather worldwide · 24 h</summary>${obsSec('world','Automatic detections',obsLoad)}</details><div class="obsGuide">${link('Data sources','#research')}</div>`)
  obsDirectory()
  try{
   const d=await bwQ('{counts(period:{count:1,unit:"day"}){detections species stations} topSpecies(limit:6,period:{count:1,unit:"day"}){count species{id commonName scientificName imageUrl imageCredit imageLicense}}}')
@@ -533,16 +533,19 @@ function obsRing(p){
 const obsKindLabel={bw:'Measured audio · BirdWeather · Automatic ID',sck:'Measured · Smart Citizen kit',sc:'Measured · Sensor.Community',sim:'Example · Simulated ETERIS station',place:'Place'}
 function obsSelect(p,zoom){
  OBS.pending=null;OBS.missingStation=false
+ if(!OBS.sel&&OBS.map)OBS.prev={c:OBS.map.getCenter(),z:OBS.map.getZoom()}
  const g=++OBS.gen;OBS.sel=p;OBS.sp=null;OBS.dets=[];OBS.q='';OBS.tod='all';OBS.conf=0;OBS.detTotal=null;OBS.detsReady=false;OBS.detFailed=false
  obsRing(p)
  if(OBS.map){const z=zoom||Math.max(OBS.map.getZoom(),6);OBS.map.setView([p.lat,p.lon],z,{animate:true})}
  const cmpOn=OBS.cmp[0]&&!OBS.cmp[1]&&(OBS.cmp[0].kind+OBS.cmp[0].id+OBS.cmp[0].lat.toFixed(4)+OBS.cmp[0].lon.toFixed(4))!==(p.kind+p.id+p.lat.toFixed(4)+p.lon.toFixed(4))
- obsSet(`<div class="obsHead"><button class="obsBack" data-act="home">← All stations</button><span class="obsKind ${p.kind==='sim'?'sim':p.kind==='place'?'':'real'}">${obsKindLabel[p.kind]}</span><h2>${escET(p.name)}</h2><small>${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}${p.country?' · '+escET(p.country):''}${p.city&&p.kind!=='sim'?' · '+escET(p.city):''}</small><div class="row wrap">${p.kind==='bw'?'<button type="button" class="btn" data-act="radio">Open in Radio</button>':''}<button class="outline" data-act="cmp">${cmpOn?'Compare with '+escET(OBS.cmp[0].name):OBS.cmp[0]?'Compare':'Add to compare'}</button></div></div>`+obsCmpBar()+
-  obsSec('air','24 hours · estimated conditions',obsLoad)+historyPanel(p)+
+ obsSet(`<div class="obsHead"><button class="obsBack" data-act="home">← All stations</button><span class="obsKind ${p.kind==='sim'?'sim':p.kind==='place'?'':'real'}">${obsKindLabel[p.kind]}</span><h2>${escET(p.name)}</h2><small>${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}${p.country?' · '+escET(p.country):''}${p.city&&p.kind!=='sim'?' · '+escET(p.city):''}</small><div class="row wrap">${p.kind==='bw'?'<button type="button" class="btn" data-act="radio">Listen to this station</button>':''}<button class="outline" data-act="cmp">${cmpOn?'Compare with '+escET(OBS.cmp[0].name):OBS.cmp[0]?'Compare':'Add to compare'}</button></div></div>`+obsCmpBar()+
   (p.kind==='bw'?obsSec('bw','Listening station',obsLoad):p.kind==='sck'?obsSec('sck','Latest readings',obsLoad):p.kind==='sc'?obsSec('sc','Latest readings',obsSimple(p)):p.kind==='sim'?obsSec('sim','Simulated example','<p>Simulated.</p>'):'')+
+  obsSec('air','24 hours · estimated conditions',obsLoad)+historyPanel(p)+
   obsSec('near','Nearby stations',obsNearby(p)))
  historyBind()
- if(!OBS.restoring&&matchMedia('(max-width:900px)').matches)obsP().scrollIntoView({block:'start'})
+ $('.obs').dataset.rv='card'
+ if(!OBS.restoring&&matchMedia('(max-width:940px)').matches)$('.obs').scrollIntoView({block:'start'})
+ setTimeout(()=>OBS.map?.invalidateSize(),0)
  obsSave()
  obsAirFill(g,p)
  if(p.kind==='bw')obsStationFill(g,p)
@@ -655,7 +658,7 @@ function obsAxisUpdate(g){
  if(g!==OBS.gen||!a||!$('#obsSec-air'))return
  const offset=Math.max(0,a.now-23),epochs=a.ep.slice(offset,a.now+1)
  const vals=k=>a[k].slice(offset,a.now+1)
- const rows=[['PM2.5 (est.)',vals('pm'),' µg/m³'],['Temp.',vals('temp'),' °C'],['Wind',vals('wind'),' km/h'],['Rain',vals('rain'),' mm']]
+ const rows=[['PM2.5 (est.)',vals('pm'),' µg/m³'],['Temp.',vals('temp'),' °C'],['Wind',vals('wind'),' km/h'],['Rain',vals('rain'),' mm']].filter(r=>r[1].some(Number.isFinite))
  const birds=p.kind==='bw',capped=OBS.detTotal==null||OBS.detTotal>OBS.dets.length
  if(birds){
   const events=obsFilteredDets().map(({d})=>Date.parse(d.timestamp))
@@ -665,7 +668,7 @@ function obsAxisUpdate(g){
  const prev=$('#obsSlider')?.value
  const markup=rows.map(([name,values,unit],k)=>{
   const raw=values.filter(Number.isFinite),min=Math.min(0,...raw),max=Math.max(1,...raw)
-  return `<div class="homeReading ${k===4?'animal':''}"><span>${name}</span><div class="ribbon">${values.map((v,i)=>`<b style="height:${v==null?0:6+90*(v-min)/(max-min)}%"></b>`).join('')}</div><output></output></div>`
+  return `<div class="homeReading ${name==='Calls'?'animal':''}"><span>${name}</span><div class="ribbon">${values.map((v,i)=>`<b style="height:${v==null?0:6+90*(v-min)/(max-min)}%"></b>`).join('')}</div><output></output></div>`
  }).join('')
  obsFill(g,'air',`<div id="obsSignals"><div class="obsStamp"><span>${escET(a.zone)}</span><output id="obsAt"></output></div>${markup}<div class="homeAxis"><input type="range" id="obsSlider" aria-label="Local hour" min="0" max="${epochs.length-1}" value="${prev??epochs.length-1}"><div>${[0,epochs.length-1].map(i=>'<span>'+a.t[offset+i].slice(11,16)+'</span>').join('')}</div></div></div>
  <small class="obsSrc">Estimated · <a href="https://open-meteo.com/en/docs/air-quality-api">CAMS PM2.5</a> and <a href="https://open-meteo.com/en/docs">Open-Meteo weather</a> · local time. Each row has its own scale. Gaps mean no data.${birds?' Calls are automatic BirdWeather detections, unverified. '+(OBS.detFailed?'No detection feed.':!OBS.detsReady?'Loading calls…':capped?'Only recent records loaded.':'Current hour incomplete.'):''}</small>`)
@@ -675,7 +678,7 @@ function obsAxisUpdate(g){
   $('#obsAt').textContent=a.t[offset+i].replace('T',' ')+' / '+new Date(epochs[i]).toISOString().slice(11,16)+' UTC'
   input.setAttribute('aria-valuetext',$('#obsAt').textContent)
   $('#obsSignals').style.setProperty('--pos',100*(i+.5)/epochs.length+'%')
-  all('#obsSignals .homeReading output').forEach((el,k)=>{const v=rows[k][1][i];el.textContent=v==null?(k===4?'No coverage':'No estimate'):Math.round(v*10)/10+rows[k][2]})
+  all('#obsSignals .homeReading output').forEach((el,k)=>{const v=rows[k][1][i];el.textContent=v==null?(rows[k][0]==='Calls'?'No coverage':'No estimate'):Math.round(v*10)/10+rows[k][2]})
  }
  input.oninput=draw
  all('#obsSignals .ribbon').forEach(r=>r.onclick=e=>{const b=r.getBoundingClientRect();input.value=Math.floor((e.clientX-b.left)/b.width*epochs.length);draw()})
@@ -789,7 +792,7 @@ function obsClick(e){
  const b=e.target.closest('[data-act]');if(!b)return
  const a=b.dataset.act,p=OBS.sel
  if(a==='radio'&&p?.kind==='bw'){window.radioStation={...p};location.hash='radio';return}
- if(a==='home'){OBS.pending=null;OBS.missingStation=false;OBS.sel=null;OBS.cmp=[null,null];OBS.map?.setView([23,0],Math.max(0,Math.log2($('#obsMap').clientWidth/256)));if(innerWidth<=900)$('#obsSearch').scrollIntoView();OBS.sel_ring&&OBS.map&&OBS.map.removeLayer(OBS.sel_ring);OBS.sel_ring=null;obsSave();return obsHome()}
+ if(a==='home'){OBS.pending=null;OBS.missingStation=false;OBS.sel=null;if(OBS.prev)OBS.map?.setView(OBS.prev.c,OBS.prev.z);if(innerWidth<=900)$('#obsSearch').scrollIntoView();OBS.sel_ring&&OBS.map&&OBS.map.removeLayer(OBS.sel_ring);OBS.sel_ring=null;obsSave();return obsHome()}
  if(a==='backsel')return p?(OBS.cmp[1]&&b.textContent.includes(OBS.cmp[1].name)?obsSelectKeep():obsSelectKeep()):obsHome()
  if(a==='moreStations'){const n=OBS.directoryLimit||6;OBS.directoryLimit=n+30;obsDirectory();$('#obsDirectory').querySelectorAll('li button')[n]?.focus();return}
  if(a==='goto'){const it=OBS.items[b.dataset.k].find(x=>String(x.id)===b.dataset.id);return it&&obsSelect(it)}
@@ -812,4 +815,3 @@ function obsChange(e){
  if(t.id==='obsConf'){OBS.conf=+t.value;obsRenderDets();obsSave()}
 }
 
-route()

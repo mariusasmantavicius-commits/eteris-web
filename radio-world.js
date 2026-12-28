@@ -174,7 +174,7 @@ radio=function(){
  if(location.hash==='#tune')return radioDemo()
  silence()
  const p=window.radioStation?.kind==='bw'&&window.radioStation.id!=null?window.radioStation:null
- let mapHref='#map'
+ let mapHref='?ov=23,0,2#map'
  if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)){
   const params=new URLSearchParams({ov:[p.lat,p.lon,9].join(','),ol:'bw',os:['bw',p.id,p.lat,p.lon,String(p.name||'Station').replace(/\|/g,' ')].join('|'),of:Date.now()-Date.parse(p.latest)>864e5?'168':'24'})
   mapHref='?'+params+'#map'
@@ -182,44 +182,37 @@ radio=function(){
  main.innerHTML=`<section class="obsHero"><div><span class="tag">Radio / BirdWeather</span><h1>${p?escET(p.name||'Station '+p.id):'Listen to a station'}</h1></div><p>${p?
  'Choose a recorded call to meet the species. Audio availability varies.':
  'Listen to recent recordings from around the world. Species names are automatic and unverified.'}</p></section>`+
- (p?radioET():'')+radioStationStyle+`<section class="etAir">${p?'':'<div id="airNow"></div>'}<div class="airTools"><a class="btn" href="${escET(mapHref)}">${p?'View in Atlas':'Choose on world map'}</a>${p?'<button class="outline" id="airReset">Browse stations</button>':''}${link('Try simulated cities','#tune','outline')}</div>
- <div id="airBody"></div></section>`+(p?'':'<h2 class="airMoreH">More ways to listen</h2>'+radioET())
+ radioStationStyle+`<section class="etAir">${p?'':'<div id="airNow"></div>'}<div class="airTools"><a class="btn" href="${escET(mapHref)}">${p?'View on the map':'Choose on world map'}</a>${p?'<button class="outline" id="airReset">Browse stations</button>':''}</div>
+ <div id="airBody"></div></section>`+(p?'':'')
  const root=document.getElementById('airBody')
  if(p){
  document.getElementById('airReset').onclick=()=>airOpen(null)
  airHistory(root,p)
  }else{airNow(document.getElementById('airNow'));airBrowse(root)}
 }
-// One recording, one button. Stations near Kaunas come first, then the rest of the world.
+// One recording, one button, from anywhere in the world.
 async function airNow(root){
  root.innerHTML='<article class="airNow" aria-busy="true"><p role="status">Finding a bird to play…</p></article>'
  const fields='id timestamp confidence species{id commonName scientificName imageUrl imageCredit imageLicense} soundscape{url duration} station{id name country coords{lat lon}}'
- const km=s=>s?.coords?obsHaversine(54.8985,23.9036,s.coords.lat,s.coords.lon):Infinity
  const good=d=>Date.parse(d.timestamp)<=Date.now()&&Date.parse(d.timestamp)>=Date.now()-864e5&&airURL(d.soundscape?.url)&&d.species?.scientificName&&d.station?.id!=null&&d.confidence>=.7
  let queue=[]
  try{
- const [near,world]=await Promise.allSettled([
-  bwQ('{stations(first:200,ne:{lat:58.5,lon:29},sw:{lat:51.5,lon:18.5},period:{count:1,unit:"day"}){nodes{id coords{lat lon}}}}').then(r=>{
-   const ids=r.stations.nodes.filter(s=>s.coords).sort((a,b)=>km(a)-km(b)).slice(0,12).map(s=>JSON.stringify(String(s.id)))
-   return ids.length?bwQ(`{detections(stationIds:[${ids}],first:100,period:{count:1,unit:"day"}){nodes{${fields}}}}`):{detections:{nodes:[]}}
-  }),
-  bwQ(`{detections(first:100,period:{count:1,unit:"day"}){nodes{${fields}}}}`)])
- const rows=r=>r.status==='fulfilled'?r.value.detections.nodes.filter(good):[]
+ const d=await bwQ(`{detections(first:100,period:{count:1,unit:"day"}){nodes{${fields}}}}`)
  const seen=new Set()
- queue=[...rows(near).sort((a,b)=>km(a.station)-km(b.station)||b.confidence-a.confidence),...rows(world).sort((a,b)=>b.confidence-a.confidence)].filter(d=>!seen.has(d.species.scientificName)&&seen.add(d.species.scientificName))
+ queue=d.detections.nodes.filter(good).sort((a,b)=>b.confidence-a.confidence).filter(d=>!seen.has(d.species.scientificName)&&seen.add(d.species.scientificName))
  }catch{/* The empty queue below explains what to do. */}
  if(!root.isConnected)return
  let at=0
  function show(play){
  const d=queue[at]
  if(!d){
-  root.innerHTML=`<article class="airNow"><h2>No recordings available now</h2><p>No playable clip returned for the past 24 hours. Try again, or use a reference recording.</p><div class="row wrap"><button class="btn" id="airAgain">Try again</button>${link('Reference recordings','#wildlife','outline')}</div></article>`
+  root.innerHTML=`<article class="airNow"><h2>No recordings available now</h2><p>No playable clip returned for the past 24 hours. Try again, or use a reference recording.</p><div class="row wrap"><button class="btn" id="airAgain">Try again</button>${link('Reference recordings','#learn?to=ch-lib','outline')}</div></article>`
   root.querySelector('#airAgain').onclick=()=>airNow(root)
   return
  }
- const s=d.station,name=d.species.commonName||d.species.scientificName,far=km(s),pic=airURL(d.species.imageUrl)
+ const s=d.station,name=d.species.commonName||d.species.scientificName,pic=airURL(d.species.imageUrl)
  root.innerHTML=`<article class="airNow${pic?' hasPic':''}">${pic?`<figure><img src="${escET(pic)}" alt="${escET(name)}"><figcaption>${escET(['Photo: '+(obsText(d.species.imageCredit)||'credit not supplied'),obsText(d.species.imageLicense)].filter(Boolean).join(' · '))}</figcaption></figure>`:''}
- <div><small>${escET(s.country||'Station')}${Number.isFinite(far)&&far<1500?' · '+Math.round(far)+' km from Kaunas':''} · ${agoET(d.timestamp)}</small>
+ <div><small>${escET(s.country||'Station')} · ${agoET(d.timestamp)}</small>
  <h2>${escET(name)}</h2><em class="latinName">${escET(d.species.scientificName)}</em>
  <div class="airGo"><button class="btn airPlay" id="airPlay"><span aria-hidden="true">▶</span> <b>Listen</b></button><button class="outline" id="airNext">Another bird</button></div>
  <p class="airSay" role="status">Press Listen to load the recording.</p>
@@ -249,7 +242,7 @@ async function airBrowse(root){
  root.innerHTML=`<h2>Choose a station</h2><p>BirdWeather · Last 24 hours · Sample of up to 500 stations</p>
  <label class="countryET">Filter by country<select id="airCountry">${countryOptions(pool,'')}</select></label>
  <p id="airMatches" role="status"></p><div class="airSamples"></div><button class="outline" id="airMore">Show more stations</button>
- <p class="noticeET"><a href="?ov=54.8985,23.9036,8&amp;ol=bw#map">Check bird stations within 50 km of Kaunas</a> · <a href="#network">Plan a study</a></p>`
+ <p class="noticeET"><a href="#network">Plan a study</a></p>`
  const country=root.querySelector('#airCountry'),more=root.querySelector('#airMore'),samples=root.querySelector('.airSamples')
  function render(append=false){
  if(!append)samples.replaceChildren()
@@ -263,13 +256,13 @@ async function airBrowse(root){
  samples.append(b)
  }
  more.hidden=samples.children.length>=rows.length
- root.querySelector('#airMatches').textContent=rows.length?samples.children.length+' of '+rows.length+' stations shown. For wider coverage, open Atlas.':'No recent reports in this sample. Try Atlas.'
+ root.querySelector('#airMatches').textContent=rows.length?samples.children.length+' of '+rows.length+' stations shown. The map shows more.':'No recent reports in this sample. Try the map.'
  if(append)samples.children[from]?.focus()
  }
  country.onchange=()=>render();more.onclick=()=>render(true);render()
  }catch{
  if(!root.isConnected)return
- root.innerHTML='<p role="status">Recent reports unavailable. Try the map or the simulation.</p><button class="outline">Retry</button>'
+ root.innerHTML='<p role="status">Recent reports unavailable. Try the map.</p><button class="outline">Retry</button>'
  root.querySelector('button').onclick=()=>airBrowse(root)
  }
 }

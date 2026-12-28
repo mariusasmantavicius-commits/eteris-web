@@ -1,11 +1,11 @@
 // ETERIS · About page. Text follows README.md, LICENSING.md and ROADMAP.md. Keep them in step.
 const aboutRepo='https://github.com/mariusasmantavicius-commits/eteris-web'
 const aboutStatus=[
- ['Atlas','Works','Public stations, modelled weather and air quality, satellite layers and marked demo sites. Coverage varies.'],
- ['Coverage examples','Works · simulated','Three labelled scenarios, not a real inventory.'],
- ['Radio','Public recordings','Explore BirdWeather events and available clips. Separate city demos use reference sounds.'],
- ['Library','Works · simulated','Sample detections you can filter and download as CSV.'],
- ['Build','Works','Early frame designs and an equipment estimate. The exhibition model has no electronics.'],
+ ['Map, real data','Works','Public stations, their recordings, modelled weather and air quality, and satellite layers. Coverage varies.'],
+ ['Map, demonstration','Works · simulated','36 stations worldwide show how the network would look and behave.'],
+ ['Patterns','Works · simulated','Compare any two signals at any demonstration station and download them as CSV.'],
+ ['Field guide','Works','28 species, three reference recordings and today’s public recordings.'],
+ ['Station files and equipment list','Works','Early frame designs and an equipment estimate. The exhibition model has no electronics.'],
  ['Live audio, accounts, messaging','Planned','Not built yet.']
 ]
 const aboutUsers=[
@@ -24,11 +24,12 @@ const aboutRelease=[
  ['Reference recordings','wildlife/','Individual credits in wildlife/CREDITS.txt','Three clips, recorded elsewhere'],
  ['Offline demo','ETERIS-offline.zip','Follows the files inside','Snapshot. Not updated with the website'],
  ['Local recorder','station.py, STATION.txt','MIT and CC BY 4.0','Optional and private. Not part of the public demo'],
+ ['Map library, typeface and world outline','vendor/leaflet, fonts, land-data.js','BSD-2-Clause, SIL OFL 1.1, public domain','Leaflet, Host Grotesk, Natural Earth'],
  ['Logo and identity artwork','eteris.svg, icons','Not licensed for reuse','Give independent deployments their own identity']
 ]
 function aboutRows(rows){return rows.map(r=>'<tr>'+r.map((c,i)=>(i===0?'<th scope="row">':'<td>')+c+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')}
 function aboutView(){
- main.innerHTML=hero('About / ETERIS','About ETERIS','ETERIS is an open observatory for birds and insects. Compare what a microphone hears with sound, weather and other conditions. Anyone can explore. Anyone can host a station.')+
+ main.innerHTML=hero('About / ETERIS','About ETERIS','ETERIS is an open observatory for city air: birds and insects, sound, light and radio waves, dust and weather. It puts them on one clock so that anyone can look for patterns between them. Anyone can explore. Anyone can host a station.')+
  `<div class="aboutET"><p>KTU · Design for Sustainable Future · Student prototype. This is not an official monitoring service. <a href="#guide">Data, privacy and contact</a></p>
  <section class="aboutBlock"><small>01 / Why</small><h2>From a 1926 broadcast to a shared record</h2>
  <p>Lithuania’s first radio broadcast went out from Kaunas on 12 June 1926. Listeners abroad wrote back. A century later, ETERIS asks what we could learn by listening to cities and comparing notes.</p>
@@ -45,7 +46,7 @@ function aboutView(){
  <section class="aboutBlock"><small>03 / Idea</small><h2>Use what exists. Measure what’s missing.</h2>
  <p>First ask what you can learn with data that already exists. Borrow or reuse equipment before you buy any. For example, a noise meter alone cannot tell you which bird called. Look for an existing acoustic station first. Two signals that move together do not show a cause.</p></section>
  <section class="aboutBlock"><small>04 / Status</small><h2>This is a prototype</h2>
- <p>The Atlas draws on external public networks. ETERIS stations and their detections are simulated. No permanent ETERIS station is broadcasting.</p>
+ <p>The real-data map draws on external public networks. ETERIS stations and their readings are simulated. No permanent ETERIS station is broadcasting.</p>
  <div class="aboutTable" role="region" aria-label="Prototype status" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">What you get</th></tr></thead><tbody>${aboutRows(aboutStatus)}</tbody></table></div></section>
  <section class="aboutBlock"><small>05 / Plan a study</small><h2>Plan a study</h2>
  <ul class="aboutList"><li><b>Schools and residents</b> can plan a study. ${link('Plan a study','#network')}</li>

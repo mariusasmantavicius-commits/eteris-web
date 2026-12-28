@@ -4,6 +4,29 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 
 ## Unreleased
 
+## 0.3.0 · redesign branch
+
+### Added
+- One worldwide demonstration network: 36 stations, 11 signals in three groups (life, waves, particles and weather), regional species, realistic gaps. Always labelled, also in downloads.
+- Map: demonstration and real public data behind one switch. Choose a signal, move through 24 hours, open a station. On phones the map and the list switch.
+- Patterns: compare any two signals at any station, with the daily rhythm taken away, a second place or an earlier period, and CSV.
+- Field guide: chapters on life, waves and particles, 28 species, a sound masking exercise and a real recording from today.
+- Take part: six starting points and a 45-minute lesson in English and Lithuanian.
+- Full Lithuanian version. The language button keeps the page.
+
+### Changed
+- New visual system: Host Grotesk, one green, stripes whose thickness is always a value. Leaflet, the typeface and the world outline are now served from this repository.
+- Kaunas is one station among many and part of the history on About. The real map opens on the whole world.
+- Going back from a station keeps the map position. Recordings come before weather estimates.
+- `#day`, `#city`, `#insights` and `#study` open Patterns. `#wildlife` opens the Field guide. `#review` opens `#actions`. `#detections` opens `#library`.
+- The 2023 Kaunas noise model is labelled as a model, not as simulated data.
+
+### Not updated
+- `ETERIS-offline.zip` still holds the earlier version.
+- README, ROADMAP and AGENTS still describe Kaunas as the demonstration city.
+
+## Earlier changes on main
+
 ### Changed
 - Explain the prototype, distinguish sample data, and link to a Lithuanian classroom exercise, printable plan, privacy notes and public feedback.
 - Add a country filter, keyboard-friendly directory, a 50 km BirdWeather check against loaded reports and time zone information in exports.
