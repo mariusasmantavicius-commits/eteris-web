@@ -130,13 +130,13 @@ function realHours(s){
  s.usual=usual;s.hasIns=E.some(x=>cls(x.raw,'insect')>0);s.hasBat=/bat/.test(s.edition||'')||E.some(x=>cls(x.raw,'bat')>0)
  const dayHas={};E.forEach(x=>{if(x.raw.sp.size)dayHas[x.day]=1})
  for(const x of E){
-  const r=x.raw,on=usual?r.n>=usual*.5:!!dayHas[x.day]
+  const r=x.raw,away=!!s.moved&&x.day<=s.moved.day,on=!away&&(usual?r.n>=usual*.5:!!dayHas[x.day])
   x.on=on;x.readings=r.n
   x.birds=on?cls(r,'avian'):null;x.species=on?r.sp.size:null;x.bats=on&&s.hasBat?cls(r,'bat'):null;x.insects=on&&s.hasIns?cls(r,'insect'):null
   x.sound_r=on&&r.pn?+(10*Math.log10(r.p/r.pn)).toFixed(1):null
   x.temp=on&&r.tn?+(r.t/r.tn).toFixed(1):usual?null:x.mtemp??null
   x.light_r=on&&r.ln?+(r.l/r.ln).toFixed(1):null
-  x.list=[...r.sp.values()].sort((a,b)=>b.n-a.n)
+  x.list=away?[]:[...r.sp.values()].sort((a,b)=>b.n-a.n)
  }
 }
 async function loadWx(s,days){
@@ -149,7 +149,22 @@ async function loadWx(s,days){
   s.wx=true;s.wxDays={...s.wxDays,...Object.fromEntries(need.map(d=>[d,1]))};realHours(s)
  }catch(e){s.wxFail=true}
 }
-async function loadHours(s,days,step){await realMeta(s.id);await pool(days.map(d=>()=>loadDay(s,d)),step);await loadWx(s,days)}
+// A station keeps its number when somebody moves it, so its older days can belong to another city. The position saved with a few
+// recordings shows this. Days up to and including the day of the move are left out.
+async function loadMoved(s,days){
+ const D=[...days].sort(),P=s.placed??={},far=d=>P[d]>2
+ const ask=async L=>{const N=[...new Set(L)].filter(d=>!(d in P)).slice(0,3);if(!N.length)return
+  const d=await rq(`{${N.map((x,i)=>`d${i}:detections(first:1,stationIds:["${s.bw}"],period:{from:"${x}",to:"${x}",timezone:${JSON.stringify(s.tz)}}){nodes{coords{lat lon}}}`).join(' ')}}`)
+  N.forEach((x,i)=>{const c=d['d'+i].nodes[0]?.coords;P[x]=c?kmTo({lat:+c.lat,lon:+c.lon},s):null})}
+ await ask([D[0],D[D.length>>1],D[D.length-1]])
+ for(let i=0;i<4&&D.some(far);i++){
+  const a=D.findLastIndex(far),n=D.findIndex((d,j)=>j>a&&P[d]!=null),b=n<0?D.length:n,gap=D.slice(a+1,b).filter(d=>!(d in P))
+  if(!gap.length){s.moved={day:D[Math.min(b,D.length-1)],km:Math.round(P[D[a]])};break}
+  await ask([gap[0],gap[gap.length>>1],gap[gap.length-1]])
+ }
+}
+const movedText=(s,days)=>s.moved&&days.some(d=>d<=s.moved.day)?T(`This station was moved about ${s.moved.km} km. Its recordings up to ${s.moved.day} come from another place, so they are left out.`,`Ši stotis buvo perkelta maždaug ${s.moved.km} km. Jos įrašai iki ${s.moved.day} imtinai yra iš kitos vietos, todėl jų neskaičiuojame.`):''
+async function loadHours(s,days,step){await realMeta(s.id);await pool(days.map(d=>()=>loadDay(s,d)),step);await loadMoved(s,days);await loadWx(s,days);realHours(s)}
 // Which signals this station can really show.
 const sigsOf=s=>!s?.real?SIGS:RSIGS.filter(k=>k==='birds'||k==='species'||(k==='bats'&&s.hasBat)||(k==='insects'&&s.hasIns)||(['sound_r','light_r'].includes(k)&&(s.usual||s.sens))||(k==='temp'&&(s.usual||s.sens||s.wx))||(MODELLED.includes(k)&&s.wx&&(k!=='pm'||s.hasPm)))
 const sciName=x=>clean(x.scientificName),realName=x=>T(clean(x.commonName)||sciName(x),clean(x.translations?.[0]?.commonName||'')||sciName(x))

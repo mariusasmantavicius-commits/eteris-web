@@ -379,7 +379,7 @@ async function drawCard(){
   drawHeard()
   try{for(const x of [s,...(t?[t]:[])])await loadHours(x,lastDays(x,2,dayName(x,hourNow())))}catch(e){if(run===cardRun&&$('#cL0'))$('#cL0').textContent=T('The hours of this station could not be read now.','Šios stoties valandų dabar perskaityti nepavyko.');return}
   if(run!==cardRun||!$('#cWv'))return
-  $('#cC').disabled=false;$('#cTr').innerHTML=trustFold(s)
+  $('#cC').disabled=false;const mv=movedText(s,lastDays(s,2,dayName(s,hourNow())));$('#cTr').innerHTML=(mv?`<p class="gapT" style="margin-bottom:14px">${mv}</p>`:'')+trustFold(s)
  }
  const all=s.real?(t?sigsOf(s).filter(k=>sigsOf(t).includes(k)):sigsOf(s)):SIGS,main8=s.real?all.filter(k=>!['species','rain'].includes(k)):MAINS,sigs=APP.all?all:main8
  const bA=$('#cAll');bA.hidden=main8.length===all.length;bA.textContent=APP.all?T('Fewer signals','Mažiau signalų'):T(`All ${all.length} signals`,`Visi signalai (${all.length})`);bA.onclick=()=>{APP.all=!APP.all;drawCard();$('#cAll')?.focus()}
