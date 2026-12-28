@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>run</title><pre id=o style="white-space:pre-wrap">run</pre><iframe id=f style="width:390px;height:844px;visibility:hidden" aria-hidden="true"></iframe><script>
+const V=location.hash.slice(1),out=[],B='/mariusasmantavicius-commits/eteris-web/'+V+'/index.html',W=ms=>new Promise(r=>setTimeout(r,ms));
+const D=()=>f.contentDocument,tx=(s,n=200)=>{const e=D().querySelector(s);return e?e.innerText.replace(/\s*\n+\s*/g,' / ').slice(0,n):'(none '+s+')'},till=async(fn,ms=25000)=>{const t=Date.now();while(Date.now()-t<ms){try{if(fn())return Math.round((Date.now()-t)/100)/10}catch(e){}await W(200)}return 'TIMEOUT'};
+let k=0;const go=async h=>{f.src=B+'?lang=lt&q='+(++k)+h;await new Promise(r=>f.onload=r);f.contentWindow.addEventListener('error',e=>out.push('ERR '+e.message));await W(300)};
+const step=async(n,fn)=>{try{out.push(n+': '+await fn())}catch(e){out.push(n+' FAIL '+e.message)}o.textContent=out.join('\n')};
+(async()=>{
+await step('listen',async()=>{await go('#listen');const t=await till(()=>D().querySelector('#lsClip .clip, #lsClip .ask3, #lsClip .play'));await till(()=>D().querySelectorAll('#lsList li').length>3);return t+' s | '+tx('#lsClip',260)+' || '+tx('#lsList',160)});
+await step('home',async()=>{await go('#home');const t=await till(()=>D().querySelector('#homeClip .ask3'));return t+' s | '+tx('#homeClip',160)});
+await step('map',async()=>{await go('#map');const t=await till(()=>f.contentWindow.eval('REAL.list.length>15'));await W(4000);return t+' s | '+f.contentWindow.eval('REAL.list.length+" cities, gaps "+REAL.gaps.map(g=>g.en).join(", ")')});
+await step('search Paryžius',async()=>{D().querySelector('#lstB').click();const q=D().querySelector('#mQ');q.value='Paryžius';q.dispatchEvent(new Event('input',{bubbles:true}));await till(()=>D().querySelector('[data-far],#mFar p:not([role])'),8000);const a=tx('#mBody',200);D().querySelector('[data-far],[data-go]')?.click();await till(()=>/km|neradome/.test(tx('#mBody')),15000);await W(1500);return a+' || '+tx('#mBody',300)});
+await step('search Vilnius',async()=>{D().querySelector('[data-back]')?.click();const q=D().querySelector('#mQ');q.value='vilni';q.dispatchEvent(new Event('input',{bubbles:true}));await W(500);const a=tx('#mBody',120);D().querySelector('[data-go]')?.click();await W(5000);return a+' || '+tx('#mBody',300)});
+await step('compare',async()=>{await go('#map?s=bw3749&s2=bw17734');const t=await till(()=>/dB/.test(tx('#cWv',900)));return t+' s | '+tx('#cWv',420)});
+await step('heard',async()=>{await go('#map?s=bw3749');await till(()=>/dB/.test(tx('#cWv',900)));D().querySelector('#cBest')?.click();await W(400);const a=tx('#cSp',200);const p=D().querySelector('[data-hear]');p?.click();const t=await till(()=>/\d{4}-\d\d-\d\d/.test(tx('.clipL',400)),15000);return a+' || clip '+t+' s '+tx('.clipL',240)});
+await step('species',async()=>{const a=D().querySelector('#cSp li a');const h=a?.getAttribute('href');await go(h||'#species?sci=Fulica%20atra&from=bw3749');await W(7000);return h+' | '+tx('main',420)});
+await step('layers',async()=>{await go('#layers');await W(6000);return tx('main h1')+' | '+tx('#obsPanel',200)});
+await step('pattern compare',async()=>{await go('#patterns?s=bw3749&s2=bw19501&a=light_r&b=birds&d=7&e=2026-12-27');const t=await till(()=>D().querySelector('#pAns h2')&&!/Skaitoma/.test(tx('#pAns')),60000);return t+' s | '+tx('#pAns',500)});
+document.title='done';f.remove();o.textContent=out.join('\n')+'\nALLDONE'})()
+</script>
