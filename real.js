@@ -164,7 +164,10 @@ async function loadMoved(s,days){
  }
 }
 const movedText=(s,days)=>s.moved&&days.some(d=>d<=s.moved.day)?T(`This station was moved about ${s.moved.km} km. Its recordings up to ${s.moved.day} come from another place, so they are left out.`,`Ši stotis buvo perkelta maždaug ${s.moved.km} km. Jos įrašai iki ${s.moved.day} imtinai yra iš kitos vietos, todėl jų neskaičiuojame.`):''
-async function loadHours(s,days,step){await realMeta(s.id);await pool(days.map(d=>()=>loadDay(s,d)),step);await loadMoved(s,days);await loadWx(s,days);realHours(s)}
+async function loadHours(s,days,step){await realMeta(s.id);await pool(days.map(d=>()=>loadDay(s,d)),step);await loadMoved(s,days);realHours(s)
+ // The weather comes from another service. If it is slow, the station is shown without it and the weather is added when it arrives.
+ const w=loadWx(s,days),late=await Promise.race([w.then(()=>false),new Promise(r=>setTimeout(()=>r(true),step?6000:3500))])
+ if(late)w.then(()=>{if(s.wx)document.dispatchEvent(new CustomEvent('eteris-weather',{detail:s.id}))})}
 // Which signals this station can really show.
 const sigsOf=s=>!s?.real?SIGS:RSIGS.filter(k=>k==='birds'||k==='species'||(k==='bats'&&s.hasBat)||(k==='insects'&&s.hasIns)||(['sound_r','light_r'].includes(k)&&(s.usual||s.sens))||(k==='temp'&&(s.usual||s.sens||s.wx))||(MODELLED.includes(k)&&s.wx&&(k!=='pm'||s.hasPm)))
 const sciName=x=>clean(x.scientificName),realName=x=>T(clean(x.commonName)||sciName(x),clean(x.translations?.[0]?.commonName||'')||sciName(x))
@@ -208,9 +211,9 @@ function clipCard(el,d,o={}){
  <div class="ask3"><p><b>${T('Does the name fit what you hear?','Ar pavadinimas tinka tam, ką girdi?')}</b></p><div class="acts">${Object.entries(ANS).map(([k,t])=>`<button type="button" class="ghost" data-ans="${k}" aria-pressed="${done?.answer===k}">${T(...t)}</button>`).join('')}</div><div data-after></div></div>
  <div class="acts">${o.next?`<button type="button" class="ghost" data-next>${T('Another bird','Kitas paukštis')}</button>`:''}${o.place?`<a class="txt" href="#map?s=${S.id}">${T('Open this station','Atverti šią stotį')} ${goI()}</a>`:''}<a class="txt" href="${spLink(x,S)}">${T('About this species','Apie šią rūšį')} ${goI()}</a></div></div>`
  const b=el.querySelector('[data-play]'),say=el.querySelector('[data-say]'),sp=el.querySelector('[data-spec]'),mk=el.querySelector('.mkW'),a=new Audio(),dur=()=>a.duration&&isFinite(a.duration)?a.duration:sc.duration||9
- a.preload='none';let ready=false
+ a.preload='none';let ready=false,want=false
  const lab=()=>{b.textContent=a.paused?T('Listen','Klausyti'):T('Stop','Sustabdyti')}
- const go=t=>{if(clipOn&&clipOn!==a)clipStop();stopClip();clipOn=a;if(t!=null)try{a.currentTime=t}catch(e){}a.play().catch(()=>{say.textContent=T('This recording did not start. Try another one.','Įrašas neprasidėjo. Pabandyk kitą.')})}
+ const go=t=>{if(clipOn&&clipOn!==a)clipStop();stopClip();clipOn=a;want=!ready;if(t!=null)try{a.currentTime=t}catch(e){}a.play().catch(e=>{if(e.name==='AbortError')return;say.textContent=e.name==='NotAllowedError'?T('Ready. Press Listen.','Paruošta. Paspausk „Klausyti“.'):T('This recording did not start. Try another one.','Įrašas neprasidėjo. Pabandyk kitą.')})}
  a.onplay=a.onpause=a.onended=lab;a.ontimeupdate=()=>sp.style.setProperty('--p',a.currentTime/dur()*100+'%')
  b.onclick=()=>{a.paused?go(ready?Math.max(0,(sc.startTime||0)-.4):null):a.pause()}
  sp.onclick=e=>{const r=sp.getBoundingClientRect();go(e.clientX?clamp((e.clientX-r.left)/r.width,0,1)*dur():0)}
@@ -218,7 +221,7 @@ function clipCard(el,d,o={}){
   const u=airURL(sc.url)
   try{
    const r=await fetch(u);if(!r.ok)throw 0
-   const buf=await r.arrayBuffer();a.src=URL.createObjectURL(new Blob([buf],{type:r.headers.get('content-type')||'audio/flac'}));a.preload='auto';ready=true
+   const buf=await r.arrayBuffer();a.src=URL.createObjectURL(new Blob([buf],{type:r.headers.get('content-type')||'audio/flac'}));a.preload='auto';ready=true;if(want&&a.paused&&clipOn===a)go(null)
    const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,w=await new C(1,44100,44100).decodeAudioData(buf.slice(0))
    if(!el.isConnected)return
    paintSound(sp.querySelector('canvas'),w.getChannelData(0),w.sampleRate)

@@ -1532,6 +1532,7 @@ function ltText(s){
  const lead=s.match(/^\s*/)[0],tail=s.match(/\s*$/)[0],t=s.trim(),k=t.replace(/\s+/g,' ')
  if(!k)return s
  const put=x=>lead+x+tail
+ const num=k.match(/^(\d\. )(.+)$/);if(num&&!t.includes('\n'))return put(num[1]+ltText(num[2]))
  if(LTD[k]!=null)return put(LTD[k])
  if(LTS[k]!=null)return put(LTS[k])
  if(Object.hasOwn(LTC,k))return put(LTC[k])

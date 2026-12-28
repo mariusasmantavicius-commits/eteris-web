@@ -34,22 +34,28 @@ Further tools open from Take part: the example archive (`#library`), station exa
 
 **Names.** Notes written before 0.3.0 say Atlas for the Map, Compare for Patterns, Radio for Real recordings and the station examples, and Library for the example archive.
 
-**Checked** in Chrome at 360, 390, 768 and 1440 px: no page errors and no sideways scroll. TASKLINE The live site loads real stations and plays a real recording. The offline package opens without a connection.
+**Checked on 29 December 2026** in Chrome at 320, 390, 768 and 1440 px, in both languages and themes: no page errors, no sideways scroll, touch targets of at least 44 px in the main views. The whole path passed by script at 390, 820 and 1440 px: find a city, open a station, pick an hour, hear a recording, read about the species, compare two stations, find a pattern, save the CSV, turn a guess into a study plan, answer what you hear, change the language. The same steps were repeated against the live services. The website shows a clear message when a service does not answer. Map markers and the station card work from the keyboard. The offline package opens without a connection.
 
 **Not checked yet**
 
 - Real visitors, a real phone, Safari, a screen reader and print.
+- An ornithologist and a city team have not yet looked at the real-data views or the worked example. We need their view on hours as the unit, on the confidence thresholds and on what a useful report looks like.
+- BirdWeather has not been asked about regular use. Write to support@birdweather.com before the exhibition.
 - The simulated links between signals were built in from general knowledge. An ecologist and a radio specialist have not reviewed them.
 - Lithuanian texts and species names need a native proofread by a specialist.
 
 **Known gaps**
 
-- Only 3 of 28 species have a recording. Bats are counted in the demonstration but not named, and a real station would need an ultrasonic microphone for them.
+- 11 of the 36 cities had no live station within 50 km on 29 December, Kaunas among them: Kaunas, Cairo, Lagos, Accra, Nairobi, Mexico City, Lima, Manaus, Santiago, Mumbai and Jakarta.
+- Real stations do not measure radio waves. Sound and light sensors are not calibrated. Patterns with real data covers at most 14 days.
+- Only 3 of 28 species in the guide have a reference recording of our own.
+- Answers about recordings stay in one browser. There is no shared review system yet, only a prefilled public GitHub issue.
+- The Lithuanian name of the field cricket differs between this website and BirdWeather. An entomologist should decide.
 - The example archive, coverage scenarios and station examples still use fictional sites in Kaunas, Tokyo and New York.
 - The earlier page that subtracted one hour from another has no exact replacement. Patterns compares whole periods, and the lowest with the highest hours.
 - No permanent ETERIS station is broadcasting. Account and contact flows send no messages.
 
-**Next verification.** Follow a first-time visitor from a demonstration station to a real one. Check whether they can say which is which and name the source, the time and one limitation of each. Repeat on phone, tablet and desktop, including a failed feed. The [persona walkthrough](docs/PERSONAS.md) and [scientist review](docs/SCIENTIST-GAPS.md) are desk studies.
+**Next verification.** Give a first-time visitor one question: “What is happening in the air of this city now, and can you trust it?” Check whether they can name the source, the time and one limitation, and tell a real station from the demonstration. Repeat on phone, tablet and desktop, including a failed feed. The [persona walkthrough](docs/PERSONAS.md) and [scientist review](docs/SCIENTIST-GAPS.md) are desk studies.
 
 ## Earlier website status log · 27 December 2026
 

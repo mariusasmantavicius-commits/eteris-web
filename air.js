@@ -399,6 +399,7 @@ async function drawCard(){
  APP.card=t?pairRows($('#cWv'),s,t,sigs):waves($('#cWv'),{s,sigs,at:23-APP.back,onmove:(x,i)=>{if(23-i!==APP.back)setBack(23-i)}})
  drawHeard()
 }
+document.addEventListener('eteris-weather',e=>{if($('.mapPage')&&APP.s===e.detail&&!clipOn&&!document.querySelector('.clipL'))drawCard()})
 function closeCard(){$('#cB').onclick=()=>{const was=APP.s;APP.view=REAL.focus&&innerWidth<=940?'list':'map';APP.s2='';cardRun++;drawMapView();if(NM&&innerWidth<=940&&!REAL.focus)fitWorld();const li=document.querySelector(`#mBody [data-s="${was}"]`);(li?.getClientRects().length?li:$('#lstB')).focus({preventScroll:true})}}
 // What an ornithologist would ask before using these numbers.
 function trustFold(s){

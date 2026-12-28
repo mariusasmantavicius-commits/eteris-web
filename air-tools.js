@@ -175,6 +175,7 @@ async function showPattern(run=++ptRun){
  PT.a=fix(PT.a)||fix('sound')||fix('temp')||ok.find(k=>k!=='birds');PT.b=fix(PT.b)||'birds';if(PT.a===PT.b)PT.b=PT.a==='birds'?(fix('sound')||fix('temp')||ok[1]):'birds'
  $('#pAll').hidden=false;drawAsk();drawPattern()
 }
+document.addEventListener('eteris-weather',e=>{if($('#pAns')&&PT.s===e.detail&&!$('#ask').contains(document.activeElement))drawAsk()})
 function drawFaq(){
  const R=realP()
  $('#pFaq').innerHTML=[
@@ -247,7 +248,7 @@ function drawPattern(){
 // From a pattern to a plan: the visitor's own words go into the study plan together with the place and the question.
 let idea=''
 function drawIdea(s,m){
- const f=$('#pHyp'),q=T(`Does ${sigName(PT.a).toLowerCase()} change ${sigName(PT.b).toLowerCase()} here?`,`Ar ${sigName(PT.a).toLowerCase()} čia turi įtakos signalui „${sigName(PT.b).toLowerCase()}“?`)
+ const f=$('#pHyp'),low=k=>{const n=sigName(k);return n[0].toLowerCase()+n.slice(1)},q=T(`Do ${low(PT.a)} and ${low(PT.b)} change together here, and why?`,`Ar ${low(PT.a)} ir ${low(PT.b)} čia keičiasi kartu ir kodėl?`)
  f.innerHTML=`<p>${power(m)?sentence(PT.a,PT.b,m)+'.':q}</p><label class="f" for="pI">${T('I think this happens because…','Manau, taip yra todėl, kad…')}<textarea id="pI" rows="3" maxlength="300">${escET(idea)}</textarea></label><div class="acts"><button class="btn">${T('Make a study plan','Sudaryti tyrimo planą')}</button><a class="txt" href="#trial">${T('How to compare before and after','Kaip lyginti prieš ir po')} ${goI()}</a></div><p class="soft">${T('Your words stay in this browser until you download the plan.','Tavo tekstas lieka šioje naršyklėje, kol atsisiųsi planą.')}</p>`
  $('#pI').oninput=e=>{idea=e.target.value}
  f.onsubmit=e=>{e.preventDefault();planTopic=({sound:1,rwifi:2,rlow:2,rvhf:2,insects:3,bats:3,pm:4})[root(PT.a)]??({insects:3,bats:3,pm:4})[root(PT.b)]??1
