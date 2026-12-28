@@ -301,3 +301,4 @@ body{padding-bottom:var(--bar)}
 @media print{.top,.dock,footer,.back,.acts{display:none!important}body{padding:0}}
 .joinB{background:#2d584f;color:#fff}.joinB .lead{color:#d6e5df}.joinB .btn{background:#fff;color:#1d4138;border-color:#fff}.joinB .btn:hover{background:#152a25;color:#fff;border-color:#152a25}
 .hair{display:grid;gap:26px}.hair>div{display:grid;gap:10px}.hair i{display:block;height:64px;background:var(--soft)}.hair i.d{background:var(--air)}
+.ask .nw{display:inline-flex;align-items:baseline;max-width:100%;white-space:nowrap}.ask .nw select{min-width:0;flex:0 1 auto}

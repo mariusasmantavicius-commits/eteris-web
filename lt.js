@@ -1476,7 +1476,7 @@ const LTP=[
  [/^(-?[\d.]+) dB higher after the change\..*$/,'Po pokyčio $1 dB garsiau. Decibelai yra logaritminiai: 3 dB yra maždaug dvigubai daugiau garso energijos.'],
  [/^(\d+) detections · (\d+) species$/,'Aptikimų: $1, rūšių: $2'],[/^(\d+) of (\d+) stations shown\..*$/,'Rodoma stočių: $1 iš $2. Daugiau rasi žemėlapyje.'],
  [/^([\d.]+) events\/h$/,'$1 įvykių/val.'],[/^([\d.]+) calls\/h$/,'$1 balsų/val.'],
- [/^(\d+) min ago$/,'prieš $1 min.'],[/^(\d+) h ago$/,'prieš $1 val.'],[/^(\d+) d ago$/,'prieš $1 d.'],[/^Just now$/,'Ką tik'],[/^Photo: /,'Nuotrauka: '],[/^Public domain$/,'Viešoji nuosavybė'],[/^Loading…$/,'Kraunama…'],
+ [/^(\d+) min ago$/,'prieš $1 min.'],[/^(\d+) h ago$/,'prieš $1 val.'],[/^(\d+) d ago$/,'prieš $1 d.'],[/^Just now$/,'Ką tik'],[/· Loading/,'· kraunama'],[/^Checking bird stations…$/,'Tikrinamos stotys…'],[/^Photo: /,'Nuotrauka: '],[/^Public domain$/,'Viešoji nuosavybė'],[/^Loading…$/,'Kraunama…'],
  [/^([\d,]+) of ([\d,]+) loaded public stations in view/,'Matoma viešų stočių: $1 iš $2'],[/Last feed check: Just now/,'Atnaujinta ką tik'],[/Some feeds unavailable/,'Dalis šaltinių nepasiekiami'],[/Zoom in for air sensors/,'Priartink ir matysi oro jutiklius'],
  [/^Contact the owner of (.+)$/,'Rašyk stoties savininkui: $1'],[/^About (.+)$/,(m,a)=>'Apie: '+ltText(a)],
  [/This demo stays on this page\. Nothing is sent or saved\./,'Niekas neišsiunčiama ir nesaugoma.'],[/^Simulated detection ·$/,'Simuliuotas aptikimas ·'],
