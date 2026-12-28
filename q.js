@@ -1,24 +1,23 @@
-(async()=>{
-const t=async(n,u,f)=>{const a=performance.now();try{const r=await fetch(u);const b=await r.arrayBuffer();const ms=Math.round(performance.now()-a);out.push(n+' '+r.status+' '+(r.headers.get('content-type')||'')+' '+b.byteLength+'B '+ms+'ms '+(f?f(new TextDecoder().decode(b)):''))}catch(e){out.push(n+' ERR '+e.message)}o.textContent=out.join('\n')};
-const cut=n=>s=>s.slice(0,n).replace(/\s+/g,' ');
-await t('ofm tilejson','https://tiles.openfreemap.org/planet',s=>{const j=JSON.parse(s);return j.tiles+' max '+j.maxzoom+' '+j.vector_layers.map(l=>l.id).join()+' attr '+j.attribution});
-await t('ofm glyph','https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf');
-await t('match','https://api.gbif.org/v1/species/match?name=Cuculus%20canorus',cut(200));
-const K=2496287;
-await t('gbif density mvt','https://api.gbif.org/v2/map/occurrence/density/1/1/0.mvt?taxonKey=5231918&bin=square&squareSize=64&srs=EPSG:3857');
-await t('gbif adhoc month mvt','https://api.gbif.org/v2/map/occurrence/adhoc/1/1/0.mvt?taxonKey=5231918&month=6&bin=square&squareSize=64&srs=EPSG:3857');
-await t('gbif adhoc month mvt z3','https://api.gbif.org/v2/map/occurrence/adhoc/3/4/2.mvt?taxonKey=5231918&month=1&bin=square&squareSize=32&srs=EPSG:3857');
-await t('gbif adhoc error?','https://api.gbif.org/v2/map/occurrence/adhoc/0/0/0.mvt?taxonKey=5231918&month=1&year=2015,2026&bin=square&squareSize=64&srs=EPSG:3857',s=>/[<{]/.test(s.slice(0,2))?s.slice(0,150):'');
-await t('aloft cov','https://aloftdata.s3-eu-west-1.amazonaws.com/coverage.csv',cut(200));
-await t('aloft ltvil day','https://aloftdata.s3-eu-west-1.amazonaws.com/baltrad/daily/ltvil/2026/ltvil_vpts_20261001.csv',cut(500));
-await t('aloft radars','https://aloftdata.eu/data/OPERA_RADARS_DB.json',cut(300));
-await t('aloft radars2','https://raw.githubusercontent.com/enram/aloftdata.eu/main/_data/OPERA_RADARS_DB.json',cut(600));
-await t('zenodo','https://zenodo.org/api/records/14711024',s=>{const j=JSON.parse(s);return JSON.stringify(j.metadata.license)});
-await t('rainviewer','https://api.rainviewer.com/public/weather-maps.json',s=>{const j=JSON.parse(s);return j.radar.past.length+' '+j.radar.past[0].path+' '+j.host});
-await t('gibs','https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/1/0/1.png');
-await t('sc','https://data.sensor.community/airrohr/v1/filter/area=54.9,23.9,12',s=>{const j=JSON.parse(s);return j.length+' '+JSON.stringify(j[0]||{}).slice(0,300)});
-await t('sck','https://api.smartcitizen.me/v0/devices/world_map',s=>JSON.parse(s).length+'');
-await t('om air','https://air-quality-api.open-meteo.com/v1/air-quality?latitude=54.9&longitude=23.9&current=pm2_5,pm10,nitrogen_dioxide',cut(200));
-for(const [n,q] of [['stations q','{q:stations(query:"kaunas",first:5){nodes{id name country}} c:stations(first:1,period:{count:1,unit:"day"}){totalCount}}'],['species q','{q:searchSpecies(query:"cuckoo",limit:4){nodes{id commonName}}}'],['type','{q:__type(name:"Query"){fields{name args{name}}} s:__type(name:"Station"){fields{name}} sp:__type(name:"Species"){fields{name}} se:__type(name:"StationSensors"){fields{name}}}']]){try{const r=await gq(q);out.push(n+' '+(r.errors?JSON.stringify(r.errors).slice(0,200):n==='type'?r.data.q.fields.map(f=>f.name+'('+f.args.map(a=>a.name)+')').join(' ')+' || '+r.data.s.fields.map(f=>f.name)+' || '+r.data.sp.fields.map(f=>f.name)+' || '+r.data.se?.fields.map(f=>f.name):JSON.stringify(r.data).slice(0,500)))}catch(e){out.push(n+' ERR '+e.message)}}
-const c=document.createElement('canvas').getContext('webgl2');out.push('webgl2 '+!!c+' '+(c?c.getParameter(c.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL||c.RENDERER):''));
+(async()=>{const say=()=>{o.textContent=out.join('\n')};
+try{
+ const cells={},ctry={};let after='',n=0,pages=0,total=0;
+ while(pages<40){const r=await gq(`{stations(first:500,${after?'after:'+JSON.stringify(after)+',':''}period:{count:1,unit:"day"}){totalCount pageInfo{hasNextPage endCursor} nodes{type country coords{lat lon}}}}`);if(r.errors){out.push('ERR '+JSON.stringify(r.errors).slice(0,200));break}
+  const s=r.data.stations;total=s.totalCount;pages++;for(const x of s.nodes){if(!x.coords)continue;n++;const la=Math.floor((+x.coords.lat+90)/2),lo=Math.floor((+x.coords.lon+180)/2)%180,k=la+'.'+lo,p=x.type==='puc'?1:0;const c=cells[k]??=[0,0];c[0]++;c[1]+=p;const q=ctry[x.country||'?']??=[0,0];q[0]++;q[1]+=p}
+  if(!s.pageInfo.hasNextPage)break;after=s.pageInfo.endCursor;await new Promise(z=>setTimeout(z,150))}
+ out.push('COV '+new Date().toISOString()+' total '+total+' n '+n+' pages '+pages+' cells '+Object.keys(cells).length);
+ out.push('CELLS '+Object.entries(cells).map(([k,c])=>k+'.'+c[0]+(c[1]===c[0]?'':'.'+c[1])).join(' '));
+ out.push('CTRY '+Object.entries(ctry).sort((a,b)=>b[1][0]-a[1][0]).map(([k,c])=>k+'='+c[0]).join('|'));say();
+}catch(e){out.push('ERR '+e.message)}
+try{
+ const L=JSON.parse(await (await fetch('https://raw.githubusercontent.com/enram/aloftdata.eu/main/_data/OPERA_RADARS_DB.json')).text()),seen=new Set(),R=L.filter(x=>x.odimcode&&/^[a-z]{5}$/.test(x.odimcode)&&!seen.has(x.odimcode)&&seen.add(x.odimcode));
+ const B='https://aloftdata.s3-eu-west-1.amazonaws.com/baltrad/daily/',t0=Date.UTC(2026,9,1,17),H=13,res=[];let miss=0,bytes=0;
+ const one=async x=>{const c=x.odimcode,A=Array.from({length:H},()=>({}));let ok=0;
+  for(const d of ['20261001','20261002']){let r;try{r=await fetch(`${B}${c}/2026/${c}_vpts_${d}.csv`)}catch(e){continue}if(!r.ok)continue;ok++;const s=await r.text();bytes+=s.length;const l=s.split('\n'),h=l[0].split(','),I=n=>h.indexOf(n),it=I('datetime'),ih=I('height'),iu=I('u'),iv=I('v'),iff=I('ff'),ig=I('gap'),id=I('dens'),is=I('source_file'),ila=I('radar_latitude'),ilo=I('radar_longitude');
+   for(let i=1;i<l.length;i++){const q=l[i].split(',');if(q.length<10)continue;const hr=Math.floor((Date.parse(q[it])-t0)/36e5);if(hr<0||hr>=H)continue;const z=+q[ih];if(z<200||z>=4000)continue;x.la=+q[ila];x.lo=+q[ilo];const P=A[hr][q[is]]??={m:0,u:0,v:0,w:0,k:0};if(/^t/i.test(q[ig])||q[id]==='')continue;P.k++;const de=+q[id],f=+q[iff];if(!isFinite(de)||!isFinite(f)||q[iff]==='')continue;P.m+=de*f*3.6*.2;P.u+=de*+q[iu];P.v+=de*+q[iv];P.w+=de}}
+  if(!ok){miss++;return}
+  const v=A.map(a=>{const g=Object.values(a).filter(p=>p.k>=3);if(!g.length)return '-';const m=g.reduce((s,p)=>s+p.m,0)/g.length,u=g.reduce((s,p)=>s+p.u,0),w=g.reduce((s,p)=>s+p.v,0);return Math.round(m)+(m>=1?':'+((Math.round(Math.atan2(u,w)*180/Math.PI)+360)%360):'')});
+  res.push([c,(x.location||'').replace(/[|;]/g,' '),x.country,(+x.la).toFixed(2),(+x.lo).toFixed(2),v.join(',')].join('|'))};
+ let i=0;await Promise.all([1,2,3,4,5,6].map(async()=>{while(i<R.length){const x=R[i++];try{await one(x)}catch(e){out.push('E '+x.odimcode+' '+e.message)}}}));
+ out.push('RAD '+R.length+' miss '+miss+' ok '+res.length+' MB '+Math.round(bytes/1e6));out.push(...res.sort());
+}catch(e){out.push('ERR '+e.message)}
 o.textContent=out.join('\n')+'\nALLDONE'})()
