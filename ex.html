@@ -1,7 +1,7 @@
-<!doctype html><meta charset=utf-8><title>run</title><pre id=o style="white-space:pre-wrap">run</pre><iframe id=f style="width:900px;height:700px"></iframe><script>
+<!doctype html><meta charset=utf-8><title>run</title><pre id=o style="white-space:pre-wrap">run</pre><iframe id=f style="width:900px;height:700px;visibility:hidden" aria-hidden="true"></iframe><script>
 const C=location.hash.slice(1).split(','),v=C.shift(),out=[];
 (async()=>{
- f.src='/mariusasmantavicius-commits/eteris-web/'+v+'/index.html?lang=en#about';
+ f.src='/mariusasmantavicius-commits/eteris-web/'+v+'/index.html?lang=en#trial';
  await new Promise(r=>f.onload=r);await new Promise(r=>setTimeout(r,1500));
  const W=f.contentWindow;
  for(const id of C){
