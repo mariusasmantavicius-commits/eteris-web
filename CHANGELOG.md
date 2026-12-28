@@ -6,6 +6,7 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 
 ### Fixed
 - Patterns: the explanation now fits the link on the screen. It no longer explains why something falls when it rises, and it says so when a link turns around after the daily rhythm is taken away.
+- The site always opens in the light theme. It no longer follows the system setting, and the dark theme appears only after a visitor chooses it.
 
 ### Added
 - Map: compare two places side by side, day and night on the map, all life together (birds, bats and insects) as the first view.
@@ -16,6 +17,7 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 - Home leads to the map, with the network running through 24 hours. Shorter texts on Home, Patterns, Field guide and Take part.
 - Patterns gives the answer before the chart.
 - Phones: one rule for button rows, more space above headings than below, compact tables, one typeface in every table.
+- English and Lithuanian texts rewritten in plainer language, with common Lithuanian words in place of rare ones. The Lithuanian name of the Field guide is now Žinynas.
 - README and ROADMAP describe the current worldwide website.
 
 ## 0.3.0 · 2026-12-28

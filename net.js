@@ -12,9 +12,9 @@ const GROUPS=[
  {id:'air',en:'Particles and weather',lt:'Dalelės ir oras',signals:['pm','temp','wind','rain']}
 ]
 const SIG={
- birds:{en:'Bird calls',lt:'Paukščių balsai',unit:['calls/h','bals./val.'],lo:0,hi:60,g:'life',d:0,up:['more bird calls','daugiau paukščių balsų'],down:['fewer bird calls','mažiau paukščių balsų'],what:['Calls a microphone picked up in one hour. One bird can call many times.','Balsai, kuriuos mikrofonas užfiksavo per valandą. Vienas paukštis gali balsuoti daug kartų.']},
- bats:{en:'Bats',lt:'Šikšnosparniai',unit:['passes/h','praskr./val.'],lo:0,hi:40,g:'life',d:0,up:['more bats','daugiau šikšnosparnių'],down:['fewer bats','mažiau šikšnosparnių'],what:['Bats that flew past an ultrasonic microphone in one hour. Most of their calls are too high for people to hear.','Šikšnosparniai, per valandą praskridę pro ultragarsinį mikrofoną. Daugumos jų balsų žmogus negirdi.']},
- insects:{en:'Insects',lt:'Vabzdžiai',unit:['events/h','įv./val.'],lo:0,hi:50,g:'life',d:0,up:['more insects','daugiau vabzdžių'],down:['fewer insects','mažiau vabzdžių'],what:['Insects heard or seen by a small camera in one hour.','Vabzdžiai, kuriuos per valandą išgirdo mikrofonas arba pamatė maža kamera.']},
+ birds:{en:'Bird calls',lt:'Paukščių balsai',unit:['calls/h','balsų/val.'],lo:0,hi:60,g:'life',d:0,up:['more bird calls','daugiau paukščių balsų'],down:['fewer bird calls','mažiau paukščių balsų'],what:['Calls a microphone picked up in one hour. One bird can call many times.','Balsai, kuriuos mikrofonas užfiksavo per valandą. Vienas paukštis gali atsiliepti daug kartų.']},
+ bats:{en:'Bats',lt:'Šikšnosparniai',unit:['passes/h','kartų/val.'],lo:0,hi:40,g:'life',d:0,up:['more bats','daugiau šikšnosparnių'],down:['fewer bats','mažiau šikšnosparnių'],what:['Bats that flew past an ultrasonic microphone in one hour. Most of their calls are too high for people to hear.','Šikšnosparniai, per valandą praskridę pro ultragarsinį mikrofoną. Daugumos jų balsų žmogus negirdi.']},
+ insects:{en:'Insects',lt:'Vabzdžiai',unit:['events/h','kartų/val.'],lo:0,hi:50,g:'life',d:0,up:['more insects','daugiau vabzdžių'],down:['fewer insects','mažiau vabzdžių'],what:['Insects heard or seen by a small camera in one hour.','Vabzdžiai, kuriuos per valandą išgirdo mikrofonas arba pamatė maža kamera.']},
  sound:{en:'Sound',lt:'Garsas',unit:['dB(A)','dB(A)'],lo:30,hi:80,g:'waves',d:0,up:['louder','garsiau'],down:['quieter','tyliau'],what:['How loud the place is. Traffic, wind and people all add to it.','Kiek vietoje garsu. Prisideda eismas, vėjas ir žmonės.']},
  light:{en:'Light',lt:'Šviesa',unit:['lx','lx'],lo:0,hi:5,log:1,g:'waves',d:0,up:['brighter','šviesiau'],down:['darker','tamsiau'],what:['Daylight and lamps together. The scale is compressed, because noon is thousands of times brighter than a lit street.','Dienos šviesa ir lempos kartu. Skalė suspausta, nes vidurdienis tūkstančius kartų šviesesnis už apšviestą gatvę.']},
  rlow:{en:'Radio, low band',lt:'Radijas, žemas dažnis',short:['50 kHz to 5 MHz','50 kHz–5 MHz'],unit:['dB','dB'],lo:-100,hi:-50,g:'waves',d:0,up:['stronger low-band radio','stipresnės žemo dažnio radijo bangos'],down:['weaker low-band radio','silpnesnės žemo dažnio radijo bangos'],what:['Radio waves from 50 kHz to 5 MHz, the range of old long and medium wave stations and of electrical noise. Relative receiver level.','Radijo bangos nuo 50 kHz iki 5 MHz. Tai senųjų ilgųjų ir vidutinių bangų stočių ir elektros triukšmo sritis. Santykinis imtuvo lygis.']},
@@ -22,12 +22,12 @@ const SIG={
  rwifi:{en:'Radio, 2.4 GHz',lt:'Radijas, 2,4 GHz',short:['2.4 GHz','2,4 GHz'],unit:['dB','dB'],lo:-100,hi:-50,g:'waves',d:0,up:['stronger 2.4 GHz radio','stipresnės 2,4 GHz bangos'],down:['weaker 2.4 GHz radio','silpnesnės 2,4 GHz bangos'],what:['The band used by Wi-Fi and Bluetooth. Relative receiver level.','Juosta, kurią naudoja „Wi-Fi“ ir „Bluetooth“. Santykinis imtuvo lygis.']},
  pm:{en:'Fine dust, PM2.5',lt:'Smulkios dulkės, PM2.5',unit:['µg/m³','µg/m³'],lo:0,hi:80,g:'air',d:0,up:['more fine dust','daugiau smulkių dulkių'],down:['less fine dust','mažiau smulkių dulkių'],what:['Particles smaller than 2.5 thousandths of a millimetre. Too small to see one by one.','Dalelės, mažesnės nei 2,5 tūkstantosios milimetro. Po vieną jų nematyti.']},
  temp:{en:'Temperature',lt:'Temperatūra',unit:['°C','°C'],lo:-20,hi:42,g:'air',d:1,up:['warmer','šilčiau'],down:['colder','šalčiau'],what:['Air temperature at the station.','Oro temperatūra prie stoties.']},
- wind:{en:'Wind',lt:'Vėjas',unit:['km/h','km/h'],lo:0,hi:50,g:'air',d:0,up:['windier','vėjuočiau'],down:['calmer','ramiau'],what:['Wind speed at the station.','Vėjo greitis prie stoties.']},
+ wind:{en:'Wind',lt:'Vėjas',unit:['km/h','km/h'],lo:0,hi:50,g:'air',d:0,up:['windier','vėjuočiau'],down:['calmer','mažiau vėjo'],what:['Wind speed at the station.','Vėjo greitis prie stoties.']},
  rain:{en:'Rain',lt:'Lietus',unit:['mm/h','mm/val.'],lo:0,hi:8,g:'air',d:1,up:['more rain','daugiau lietaus'],down:['less rain','mažiau lietaus'],what:['Rain that fell in one hour.','Lietus, iškritęs per valandą.']}
 }
 const SIGS=Object.keys(SIG)
 // Birds, bats and insects added together. Only for the map, never paired with its own parts in Patterns.
-SIG.life={en:'All life',lt:'Visa gyvybė',unit:['detections/h','aptik./val.'],lo:0,hi:60,g:'life',d:0,up:['more life','daugiau gyvybės'],down:['less life','mažiau gyvybės'],what:['Birds, bats and insects noticed in one hour, added together.','Per valandą pastebėti paukščiai, šikšnosparniai ir vabzdžiai kartu.']}
+SIG.life={en:'All life',lt:'Visa gyvybė',unit:['detections/h','kartų/val.'],lo:0,hi:60,g:'life',d:0,up:['more life','daugiau gyvybės'],down:['less life','mažiau gyvybės'],what:['Birds, bats and insects noticed in one hour, added together.','Per valandą pastebėti paukščiai, šikšnosparniai ir vabzdžiai kartu.']}
 
 // id, city EN, city LT, country EN, country LT, lat, lon, time zone, site type, busy 0..1, dust, species, yearly mean °C (when latitude alone would mislead)
 const NET=[
@@ -155,7 +155,7 @@ function netGap(s,k,h){
 const netVal=(s,k,h)=>netGap(s,k,h)?null:netHour(s,h)[k]
 const netSeries=(s,k,from,to)=>{const o=[];for(let h=from;h<=to;h++)o.push(netVal(s,k,h));return o}
 const scaled=(k,v)=>v==null?null:clamp(((SIG[k].log?Math.log10(1+Math.max(0,v)):v)-SIG[k].lo)/(SIG[k].hi-SIG[k].lo),0,1)
-const fmtNum=(k,v)=>{if(v==null)return T('No reading','Nėra rodmens');const n=SIG[k].d?v.toFixed(1):Math.round(v*(k==='light'&&v<10?10:1))/(k==='light'&&v<10?10:1);const t=k==='light'&&v>=1000?Math.round(v/100)*100:n;return String(typeof t==='number'?t.toLocaleString(LANG.now==='lt'?'lt-LT':'en-US'):LANG.now==='lt'?t.replace('.',','):t).replace('-','−')}
+const fmtNum=(k,v)=>{if(v==null)return T('No reading','Nėra duomenų');const n=SIG[k].d?v.toFixed(1):Math.round(v*(k==='light'&&v<10?10:1))/(k==='light'&&v<10?10:1);const t=k==='light'&&v>=1000?Math.round(v/100)*100:n;return String(typeof t==='number'?t.toLocaleString(LANG.now==='lt'?'lt-LT':'en-US'):LANG.now==='lt'?t.replace('.',','):t).replace('-','−')}
 // Five sizes are easier to compare on a map than a continuous scale. 0 means the lowest possible value.
 const stepOf=(k,v)=>{const q=scaled(k,v);return q==null?null:q<.01?0:Math.min(5,Math.floor(q*5)+1)}
 const fmtVal=(k,v)=>v==null?fmtNum(k,v):fmtNum(k,v)+' '+T(...SIG[k].unit)
@@ -170,6 +170,6 @@ function stripe(k,vals,o={}){
  const n=vals.length,W=1000,H=100,w=W/n
  let d=''
  vals.forEach((v,i)=>{const q=scaled(k,v);if(q==null)return;const t=Math.max(3,Math.round(q*12)/12*H);d+=`M${(i*w).toFixed(2)} ${(H-t)/2}h${(w+.6).toFixed(2)}v${t}h-${(w+.6).toFixed(2)}z`})
- const real=vals.filter(v=>v!=null),label=real.length?`${sigName(k)}. ${T('Lowest','Mažiausia')} ${fmtVal(k,Math.min(...real))}, ${T('highest','didžiausia')} ${fmtVal(k,Math.max(...real))}. ${n-real.length?T(n-real.length+' hours without a reading.','Be rodmenų: '+(n-real.length)+' val.'):''}`:`${sigName(k)}. ${T('No readings','Rodmenų nėra')}`
+ const real=vals.filter(v=>v!=null),label=real.length?`${sigName(k)}. ${T('Lowest','Mažiausia')} ${fmtVal(k,Math.min(...real))}, ${T('highest','didžiausia')} ${fmtVal(k,Math.max(...real))}. ${n-real.length?T(n-real.length+' hours without a reading.','Be duomenų: '+(n-real.length)+' val.'):''}`:`${sigName(k)}. ${T('No readings','Duomenų nėra')}`
  return `<svg class="stripe g-${SIG[k].g}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" ${o.quiet?'aria-hidden="true"':`role="img" aria-label="${label}"`}><path d="${d}"/></svg>`
 }

@@ -29,11 +29,11 @@ const aboutRelease=[
 ]
 function aboutRows(rows){return rows.map(r=>'<tr>'+r.map((c,i)=>(i===0?'<th scope="row">':'<td>')+c+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')}
 function aboutView(){
- main.innerHTML=hero('About / ETERIS','About ETERIS','ETERIS is an open observatory for city air: birds, bats and insects, sound, light and radio waves, dust and weather. It puts them on one clock so that anyone can look for patterns between them. Anyone can explore. Anyone can host a station.')+
+ main.innerHTML=hero('About / ETERIS','About ETERIS','ETERIS is an open observatory for city air: birds, bats and insects, sound, light and radio waves, dust and weather. It shows them side by side, hour by hour, so that you can look for patterns between them. Anyone can explore or host a station.')+
  `<div class="aboutET"><p>KTU · Design for Sustainable Future · Student prototype. This is not an official monitoring service. <a href="#guide">Data, privacy and contact</a></p>
  <section class="aboutBlock"><small>01 / Why</small><h2>From a 1926 broadcast to a shared record</h2>
  <p>Lithuania’s first radio broadcast went out from Kaunas on 12 June 1926. Listeners abroad wrote back. A century later, ETERIS asks what we could learn by listening to cities and comparing notes.</p>
- <p>The project draws on interwar Kaunas modernism and reads freedom two ways. People share knowledge across borders. Birds and insects need space to move through a city.</p>
+ <p>Interwar Kaunas modernism inspired the project. Freedom here means two things: people share knowledge across borders, and birds and insects have space to move through a city.</p>
  <div class="row wrap">${link('Kaunas modernism · UNESCO','https://whc.unesco.org/en/list/1661/')}${link('NODE design brief',aboutRepo+'/blob/main/NODE.md')}</div></section>
  <section class="aboutBlock" id="sitkunai"><small>02 / Radio and modernism</small><h2>A station built to reach further</h2>
  <p>The first Kaunas station stood on Vytautas Hill. Its signal did not reach the whole country, so a new one was planned at Sitkūnai, 17 km from the city. Architect Jonas Kovalskis designed its functionalist building.</p>
@@ -41,9 +41,9 @@ function aboutView(){
  <li><b>1938–1940</b> The Sitkūnai building goes up. War stops some of the equipment arriving, and the station does not open as planned.</li>
  <li><b>1950</b> The station starts broadcasting, now under Soviet rule.</li>
  <li><b>January 1991</b> Soviet forces seize broadcasting in Vilnius. Sitkūnai helps keep Lithuanian radio on air.</li></ul>
- <p>Sitkūnai was built to speak. ETERIS borrows its idea of reach and turns it around, so a station listens.</p>
+ <p>Sitkūnai was built to broadcast far. An ETERIS station would listen instead.</p>
  <div class="row wrap">${link('Sitkūnai architecture · AUTC','http://tarpukaris.autc.lt/en/search/object/1979/sitkunai-radio-station')}${link('Radio history · VLE (Lithuanian)','https://www.vle.lt/straipsnis/radijo-rysys-lietuvoje/')}${link('How Sitkūnai began · LRT (Lithuanian)','https://www.lrt.lt/naujienos/kultura/12/2944322/40-sekundziu-ir-zodziai-mes-gyvi-kaip-sitkunuose-atsirado-radijo-stotis')}</div></section>
- <section class="aboutBlock"><small>03 / Idea</small><h2>Use what exists. Measure what’s missing.</h2>
+ <section class="aboutBlock"><small>03 / Idea</small><h2>Use what already exists first</h2>
  <p>First ask what you can learn with data that already exists. Borrow or reuse equipment before you buy any. For example, a noise meter alone cannot tell you which bird called. Look for an existing acoustic station first. Two signals that move together do not show a cause.</p></section>
  <section class="aboutBlock"><small>04 / Status</small><h2>This is a prototype</h2>
  <p>The real-data map draws on external public networks. ETERIS stations and their readings are simulated. No permanent ETERIS station is broadcasting.</p>

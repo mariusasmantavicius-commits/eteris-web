@@ -1,7 +1,7 @@
 /* ETERIS · one quiet page, one loud thing: the signal. Rectangles and thin lines come from the wordmark. */
 @font-face{font-family:Host;src:url(fonts/host-grotesk-latin-ext-wght-normal.woff2) format("woff2");font-weight:300 800;font-display:swap;unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20CF}
 @font-face{font-family:Host;src:url(fonts/host-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:300 800;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
-:root{color-scheme:light;
+:root{color-scheme:only light;
 --paper:#fff;--mist:#f2f4f3;--tint:#e4eae7;--ink:#152a25;--soft:#4c5f59;--brand:#2d584f;--on:#fff;--line:#c9d3cf;
 --life:#c4481f;--waves:#2d584f;--air:#5a7087;--night:#eceff0;--warn:#8a3412;--warnbg:#fbeee7;
 --pad:clamp(20px,5.2vw,88px);--gap:clamp(72px,10vw,160px);--bar:0px;

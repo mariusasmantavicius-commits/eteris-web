@@ -1,17 +1,17 @@
 // ETERIS · header, menus, footer, language, theme and routes.
-const SECT=[['map','Map','Žemėlapis','map'],['patterns','Patterns','Ryšiai','wave'],['learn','Field guide','Pažintuvas','book'],['join','Take part','Prisidėti','join'],['research','Data','Duomenys',null]]
+const SECT=[['map','Map','Žemėlapis','map'],['patterns','Patterns','Ryšiai','wave'],['learn','Field guide','Žinynas','book'],['join','Take part','Prisidėti','join'],['research','Data','Duomenys',null]]
 const NEW={home:homeView,map:mapView,patterns:patternsView,learn:learnView,species:speciesView,join:joinView,lesson:lessonView}
 // Working tools from earlier versions: view, title, section, where "back" leads.
 const OLD={
- radio:[()=>radio(),'Real recordings','Tikri įrašai','learn'],live:[()=>liveRadio(),'Your stream','Tavo srautas','learn'],
+ radio:[()=>radio(),'Real recordings','Tikri įrašai','learn'],live:[()=>liveRadio(),'Your stream','Tavo transliacija','learn'],
  network:[()=>network(),'Plan a study','Tyrimo planas','join'],coverage:[()=>coverageView(),'Is there data already?','Ar jau yra duomenų?','join'],station:[()=>stationPage(),'Check a station','Patikrinti stotį','join'],build:[()=>build(),'Build a station','Pasigaminti stotį','join'],
- recorder:[()=>libraryET(),'Connect a recorder','Prijungti įrašymo įrangą','join'],account:[()=>acctView(),'Station owner demo','Savininko demonstracija','join'],pilot:[()=>pilot(),'Pilot guide','Piloto gidas','join'],trial:[()=>courtyard(),'Test a change','Išbandyti pokytį','join'],actions:[()=>worldActions(),'Record a decision','Užrašyti sprendimą','join'],library:[()=>libraryET(),'Example archive','Pavyzdinis archyvas','join'],tune:[()=>radio(),'Station examples','Stočių pavyzdžiai','join'],
+ recorder:[()=>libraryET(),'Connect a recorder','Prijungti įrašymo įrangą','join'],account:[()=>acctView(),'Station owner demo','Savininko demonstracija','join'],pilot:[()=>pilot(),'First pilot','Bandomasis projektas','join'],trial:[()=>courtyard(),'Test a change','Išbandyti pokytį','join'],actions:[()=>worldActions(),'Record a decision','Užrašyti sprendimą','join'],library:[()=>libraryET(),'Example archive','Pavyzdinis archyvas','join'],tune:[()=>radio(),'Station examples','Stočių pavyzdžiai','join'],
  research:[()=>research(),'Data and methods','Duomenys ir metodai','research'],local:[()=>atlas(),'Kaunas noise model, 2023','Kauno triukšmo modelis, 2023','research'],
  about:[()=>aboutView(),'About ETERIS','Apie ETERIS','about'],guide:[()=>guidePage(),'Privacy and accessibility','Privatumas ir prieinamumas','about']}
 const SIMULATED=['trial','actions','library','tune','coverage','account']
 const MOVED={atlas:'map',day:'patterns?s=kaunas&d=1',city:'patterns?s=kaunas&d=30',insights:'patterns?s=kaunas',study:'patterns?s=kaunas',detections:'library',review:'actions',wildlife:'learn?to=ch-lib'}
 const PARTS={sitkunai:'about'}
-const TITLES={home:['The air is never empty','Oras niekada nėra tuščias'],map:['Map','Žemėlapis'],patterns:['Patterns','Ryšiai'],learn:['Field guide','Pažintuvas'],species:['Species','Rūšis'],join:['Take part','Prisidėti'],lesson:['School lesson','Pamoka']}
+const TITLES={home:['The air is never empty','Oras niekada nėra tuščias'],map:['Map','Žemėlapis'],patterns:['Patterns','Ryšiai'],learn:['Field guide','Žinynas'],species:['Species','Rūšis'],join:['Take part','Prisidėti'],lesson:['School lesson','Pamoka']}
 navigation=()=>{}
 let homeSub=''
 function curRoute(){const [n,q]=location.hash.slice(1).split('?');return {n:n||'home',p:Object.fromEntries(new URLSearchParams(q||''))}}
@@ -26,17 +26,17 @@ function drawShell(n){
  $('#dock').innerHTML=SECT.slice(0,4).map(([id,e,l,i])=>`<a href="#${id}"${cur(id)}>${ico(i)}${T(e,l)}</a>`).join('')
  $('#menuPage').innerHTML=[['home',T('Home','Pradžia')],...SECT.map(([id,e,l])=>[id,T(e,l)]),['about',T('About','Apie')],['guide',T('Privacy and accessibility','Privatumas ir prieinamumas')]].map(([id,t])=>`<a href="#${id}"${n===id?' aria-current="page"':''}>${t}</a>`).join('')
  $('#util .lg').onclick=()=>{setLang(T('lt','en'));const q=new URLSearchParams(location.search);LANG.now==='lt'?q.set('lang','lt'):q.delete('lang');history.replaceState(null,'',location.pathname+(q+''?'?'+q:'')+location.hash);const y=scrollY;route(true);scrollTo(0,y);$('#util .lg').focus({preventScroll:true})}
- $('#util .th').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('eteris-theme',t)}catch(e){}drawShell(n);$('#util .th').focus()}
+ $('#util .th').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0e1614':'#ffffff';try{localStorage.setItem('eteris-mode',t)}catch(e){}drawShell(n);$('#util .th').focus()}
  const mb=$('.menuBtn'),mp=$('#menuPage'),tog=o=>{mp.toggleAttribute('data-open',o);mb.setAttribute('aria-expanded',String(o));mb.innerHTML=ico(o?'close':'menu')}
  mb.onclick=()=>{const o=!mp.hasAttribute('data-open');tog(o);if(o)mp.querySelector('a').focus()};mp.onclick=e=>{if(e.target.closest('a'))tog(false)};mp.onkeydown=e=>{if(e.key==='Escape'){tog(false);mb.focus()}};tog(false)
  const R='https://github.com/mariusasmantavicius-commits/eteris-web'
- $('#foot').innerHTML=`<div class="wrap ftG" style="width:100%"><div class="stack s"><p class="h3" style="max-width:20ch">${T('An open observatory for the air we share.','Atvira oro, kuriuo dalijamės, stebykla.')}</p><p class="soft">${T('Student prototype. Marius A. and Mindaugas N., KTU Design for Sustainable Future, Kaunas, Lithuania.','Studentų prototipas. Marius A. ir Mindaugas N., KTU „Design for Sustainable Future“, Kaunas, Lietuva.')}</p></div>
+ $('#foot').innerHTML=`<div class="wrap ftG" style="width:100%"><div class="stack s"><p class="h3" style="max-width:20ch">${T('An open observatory for the air we share.','Atvira mūsų bendro oro observatorija.')}</p><p class="soft">${T('Student prototype. Marius A. and Mindaugas N., KTU Design for Sustainable Future, Kaunas, Lithuania.','Studentų prototipas. Marius A. ir Mindaugas N., KTU „Design for Sustainable Future“, Kaunas, Lietuva.')}</p></div>
  <div><h4>${T('Explore','Tyrinėk')}</h4>${SECT.slice(0,3).map(([id,e,l])=>`<a href="#${id}">${T(e,l)}</a>`).join('')}<a href="#radio">${T('Real recordings','Tikri įrašai')}</a><a href="#research">${T('Data and methods','Duomenys ir metodai')}</a></div>
- <div><h4>${T('Take part','Prisidėk')}</h4><a href="#lesson">${T('School lesson','Pamoka')}</a><a href="#network">${T('Plan a study','Tyrimo planas')}</a><a href="#coverage">${T('Host a station','Priglausti stotį')}</a><a href="#build">${T('Build a station','Pasigaminti stotį')}</a><a href="${ISSUE}" target="_blank" rel="noopener">${T('Write to the team','Parašyti komandai')}</a></div>
+ <div><h4>${T('Take part','Prisidėk')}</h4><a href="#lesson">${T('School lesson','Pamoka')}</a><a href="#network">${T('Plan a study','Tyrimo planas')}</a><a href="#coverage">${T('Host a station','Stotis pas tave')}</a><a href="#build">${T('Build a station','Pasigaminti stotį')}</a><a href="${ISSUE}" target="_blank" rel="noopener">${T('Write to the team','Parašyti komandai')}</a></div>
  <div><h4>ETERIS</h4><a href="#about">${T('About','Apie')}</a><a href="#guide">${T('Privacy and accessibility','Privatumas ir prieinamumas')}</a><a href="${R}" target="_blank" rel="noopener">GitHub</a><a href="${R}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">${T('Version','Versija')} 0.3.0</a><a href="ETERIS-offline.zip" download>${T('Offline ZIP','Versija be interneto')}</a></div></div>`
 }
 function demoDialog(){
- const m=$('#modal');m.innerHTML=`<div class="stack"><h2 class="h3">${T('This is a demonstration','Tai demonstracija')}</h2><p>${T(`You are looking at how ETERIS would work with ${NET.length} stations in place. The stations are not installed yet and every value is simulated.`,`Matai, kaip ETERIS veiktų, jei ${NET.length} stotys jau stovėtų. Stočių dar nėra, visos reikšmės simuliuotos.`)}</p><p>${T('Real public stations, run by other networks, are one tap away. The two are never mixed, and every download says which one it holds.','Tikros viešos stotys, kurias prižiūri kiti tinklai, pasiekiamos vienu paspaudimu. Jos niekada nemaišomos, o kiekviename atsisiųstame faile parašyta, kokie tai duomenys.')}</p><div class="acts"><button type="button" class="btn" id="dR">${T('Show real data','Rodyti tikrus duomenis')}</button><button type="button" class="ghost" id="dC">${T('Continue','Tęsti')}</button></div></div>`
+ const m=$('#modal');m.innerHTML=`<div class="stack"><h2 class="h3">${T('This is a demonstration','Tai demonstracija')}</h2><p>${T(`You are looking at how ETERIS would work with ${NET.length} stations in place. The stations are not installed yet and every value is simulated.`,`Čia matai, kaip ETERIS veiktų, jei ${NET.length} stotys jau stovėtų. Stočių dar nėra, visos reikšmės simuliuotos.`)}</p><p>${T('Real public stations, run by other networks, are one tap away. The two are never mixed, and every download says which one it holds.','Tikros viešos stotys, kurias prižiūri kiti tinklai, pasiekiamos vienu paspaudimu. Tikros ir demonstracinės stotys rodomos atskirai, o atsisiųstame faile parašyta, kokie tai duomenys.')}</p><div class="acts"><button type="button" class="btn" id="dR">${T('Show real data','Rodyti tikrus duomenis')}</button><button type="button" class="ghost" id="dC">${T('Continue','Tęsti')}</button></div></div>`
  $('#dC').onclick=()=>dlg.close();$('#dR').onclick=()=>{dlg.close();if(curRoute().n==='map')setMode('real');else{APP.mode='real';location.hash='map'}}
  dlg.showModal()
 }
@@ -62,7 +62,7 @@ function route(keep){
  document.getElementById('oldcss').disabled=!old;main.className=old?'old':'';document.body.dataset.page=n;ltStop()
  $('#foot').hidden=n==='map'&&!real
  drawShell(n)
- if(real){observatoryView();$('.obsHero').outerHTML=`<div class="realBar"><h1>${T('What is in the air right now','Kas ore yra dabar')}</h1>${modeSeg()}<p>${T('Real public stations, run by other networks. Species names come from a computer and may be wrong.','Tikros viešos kitų tinklų stotys. Rūšis įvardija kompiuteris, todėl jis gali klysti.')}</p></div>`
+ if(real){observatoryView();$('.obsHero').outerHTML=`<div class="realBar"><h1>${T('What is in the air right now','Kas ore yra dabar')}</h1>${modeSeg()}<p>${T('Real public stations, run by other networks. Species names come from a computer and may be wrong.','Tikros viešos kitų tinklų stotys. Rūšis atpažįsta kompiuteris, todėl gali pasitaikyti klaidų.')}</p></div>`
   $('#obsWorld').textContent=T('World','Pasaulis');$('#obsLayersBtn').firstChild.data=T('More data ','Daugiau ')
   $('#obsWorld').insertAdjacentHTML('beforebegin',`<button type="button" class="outline rvb" data-rv-to="list">${T('List','Sąrašas')}</button>`)}
  else if(NEW[n])NEW[n](p)
@@ -70,7 +70,7 @@ function route(keep){
   if(p.city!=null)chapterCity=p.city
   OLD[n][0]();pageAccess()
   if(['build','research','about','network'].includes(n))main.querySelectorAll('small').forEach(x=>{if(/^\d\d\w? \/ /.test(x.textContent)&&x.nextElementSibling)x.hidden=true})
-  const [,e,l,to]=OLD[n],b=to===n?'':`<a class="back" href="#${to}">${ico('back')} ${T(...({learn:['Field guide','Pažintuvas'],join:['Take part','Prisidėti'],research:['Data','Duomenys'],about:['About','Apie']}[to]))}</a>`
+  const [,e,l,to]=OLD[n],b=to===n?'':`<a class="back" href="#${to}">${ico('back')} ${T(...({learn:['Field guide','Žinynas'],join:['Take part','Prisidėti'],research:['Data','Duomenys'],about:['About','Apie']}[to]))}</a>`
   main.insertAdjacentHTML('afterbegin',`<div class="oldTop">${b}${SIMULATED.includes(n)?demoTag().replace('data-demo','data-demo'):''}${n==='local'?`<span class="real">${T('City model, 2023. Not a measurement.','Miesto modelis, 2023 m. Ne matavimas.')}</span>`:''}</div>`)
   const h=main.querySelector('h1');if(h)h.textContent=T(e,l)
   if(n==='local')main.querySelector('.heroO p').textContent='A night noise model published by the city of Kaunas. Two sites carry the map class.'
