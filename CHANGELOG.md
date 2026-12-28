@@ -5,6 +5,10 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 ## Unreleased
 
 ### Changed
+- Explain the prototype, distinguish sample data, and link to a Lithuanian classroom exercise, printable plan, privacy notes and public feedback.
+- Add a country filter, keyboard-friendly directory, a 50 km BirdWeather check against loaded reports and time zone information in exports.
+- Add audio loading feedback, accessible mobile navigation, responsive source tables and an owner demo with a fictional address.
+- Refresh the offline snapshot. Network sources and the large NODE kit require internet access.
 - Home starts with one action and two signals. Light, radio, air dust and insects open on request.
 - Atlas opens on Kaunas and its neighbours. One button shows the whole world. Time range, reload and layers moved to More data.
 - Atlas says when no public bird station reports from Kaunas and names the nearest one.

@@ -1,0 +1,73 @@
+.skipET{position:fixed;left:1rem;top:1rem;z-index:5000;background:#cef481;color:#123e32;padding:12px;transform:translateY(-200%)}
+.skipET:focus{transform:none}
+#content:focus{outline:none}
+.menuET{display:none}
+body header nav{gap:clamp(12px,1.9vw,36px)}
+header .langET,header .menuET{font:14px var(--mono);padding:10px 6px;min-width:36px;text-align:center}
+body footer{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;font:15px/1.35 Arial,sans-serif;gap:24px}
+body footer>div{display:grid;justify-items:start;gap:3px}
+body footer b,.exampleET{font:bold 13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+body footer b{margin-bottom:9px}
+body footer a{display:flex;align-items:center;min-height:36px}
+.opening{align-items:start}
+.aboutCity h1{max-width:14ch;letter-spacing:-.05em}
+.aboutCity p.homeTrust{font-size:16px}
+.exampleET{background:#123e32;color:#cef481;padding:9px 12px;margin-bottom:16px}
+.daySheet .dayTop{display:block}
+.startTile em:has(.et-mark){margin-top:auto}
+body :is(button,summary,select,.obsGap button,.obsI,.obsClose,.inputLink){min-height:32px;min-width:32px}
+body input[type=checkbox]{width:24px;height:24px;flex-shrink:0;accent-color:#24634e}
+body :is(.tag,small,.obsSrc,.obsTag,.obsSt,.obsKeyMap,.homeHint,.obsHelp,.homeReading output,.obsKind,.tinyNode,.wrFine){font-size:max(12px,.8rem)}
+body .obsHero p{max-width:50ch;flex:0 1 50ch}
+body .obsStamp{flex-wrap:wrap;gap:5px}
+body .obsStamp output{white-space:normal}
+body .countryET,.lessonET label{display:grid;gap:6px;margin:12px 0;font:14px/1.4 var(--mono)}
+.countryET select,.lessonET input{padding:10px;border:1px solid currentColor;width:100%;max-width:100%;min-width:0;background:transparent}
+.airSamples button,.obsList button,.airPick{overflow-wrap:anywhere;min-width:0}
+.readET{max-width:780px;padding-block:36px;line-height:1.55;font-size:17px}
+.readET h2{margin-top:32px}
+.readET p,.readET section{margin:16px 0}
+.lessonET audio{display:block;width:100%;margin:12px 0}
+.noticeET{border-left:3px solid currentColor;padding:6px 16px;margin-block:16px}
+.aboutTable .stackET{width:100%;min-width:0;table-layout:auto}
+.aboutTable .stackET :is(th,td){white-space:normal;overflow-wrap:anywhere;min-width:0}
+.aboutTable:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #df672e;outline-offset:2px}
+@media(max-width:1050px){
+ body header{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;height:auto;min-height:60px;padding-block:10px}
+ body header .themeBtn{position:static;grid-column:3;grid-row:1;margin:0!important;min-height:38px}
+ body header .langET{grid-column:2;grid-row:1}
+ body header .menuET{display:block;grid-column:4;grid-row:1}
+ body header .brand svg{max-width:100%;width:clamp(84px,27vw,132px)}
+ body header .brand{min-width:0;font-size:clamp(18px,5vw,25px)}
+ body header #mainNav{display:none}
+ body header.expandedET #mainNav{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,1fr);width:100%;height:auto;margin:0;gap:4px}
+ body header #mainNav a{display:flex;align-items:center;justify-content:center;height:auto;min-height:44px;border:1px solid var(--line);font-size:15px}
+ body footer a,body button:not(.leaflet-control *, .obsI, .obsClose),body select,body summary{min-height:40px}
+}
+@media(max-width:760px){
+ body .opening{gap:20px;padding:22px 0}
+ .aboutCity h1{font-size:clamp(36px,9vw,48px);margin:12px 0}
+ .aboutCity p.homeTrust{font-size:15px;margin:10px 0}
+ body .aboutTable table.stackET,body .aboutTable .stackET :is(tbody,tr){display:block;width:100%;min-width:0}
+ .stackET thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .stackET tbody tr{padding:12px 0;border-top:2px solid currentColor}
+ body .aboutTable .stackET tbody :is(td,th){display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px 0;font-size:15px;max-width:none;width:100%;text-align:left}
+ .stackET tbody :is(td,th):before{content:attr(data-column);font:12px var(--mono);text-transform:uppercase}
+ body footer{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ body footer>div:last-child{grid-column:1/-1;grid-template-columns:1fr 1fr}
+ body footer>div:last-child b{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+@media print{
+ body:has(.trial,.lessonET) :is(header,footer,button,audio,.switch4,.trialTabs,.skipET){display:none!important}
+ body:has(.trial,.lessonET) *{color:#111!important;background:white!important}
+ body:has(.trial,.lessonET) main{padding:0}
+ body:has(.trial) .casegrid{display:block}
+ body:has(.trial) main:before{content:"ETERIS / Example data · simulated study"}
+ .lessonET{padding:0;font-size:11pt}.lessonET p,.lessonET section,.lessonET label{margin:5px 0}.lessonET input{padding:3px}.lessonET h1{font-size:22pt}.lessonET h2{margin-top:10px;font-size:16pt}
+}
+@media(max-width:390px){body header .brand img{width:min(106px,100%)}}
+@media(min-width:1051px) and (max-width:1220px){body header nav{gap:12px}body header nav a{font-size:14px}}
+body .association strong{font:15px var(--mono)}
