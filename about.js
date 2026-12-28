@@ -34,18 +34,26 @@ function aboutView(){
  <p>Lithuania’s first radio broadcast went out from Kaunas on 12 June 1926. Listeners abroad wrote back. A century later, ETERIS asks what we could learn by listening to cities and comparing notes.</p>
  <p>The project draws on interwar Kaunas modernism and reads freedom two ways. People share knowledge across borders. Birds and insects need space to move through a city.</p>
  <div class="row wrap">${link('Kaunas modernism · UNESCO','https://whc.unesco.org/en/list/1661/')}${link('NODE design brief',aboutRepo+'/blob/main/NODE.md')}</div></section>
- <section class="aboutBlock"><small>02 / Idea</small><h2>Use what exists. Measure what’s missing.</h2>
+ <section class="aboutBlock" id="sitkunai"><small>02 / Radio and modernism</small><h2>A station built to reach further</h2>
+ <p>The first Kaunas station stood on Vytautas Hill. Its signal did not reach the whole country, so a new one was planned at Sitkūnai, 17 km from the city. Architect Jonas Kovalskis designed its functionalist building.</p>
+ <ul class="aboutList"><li><b>1926</b> The first programme goes out from Vytautas Hill.</li>
+ <li><b>1938–1940</b> The Sitkūnai building goes up. War stops some of the equipment arriving, and the station does not open as planned.</li>
+ <li><b>1950</b> The station starts broadcasting, now under Soviet rule.</li>
+ <li><b>January 1991</b> Soviet forces seize broadcasting in Vilnius. Sitkūnai helps keep Lithuanian radio on air.</li></ul>
+ <p>Sitkūnai was built to speak. ETERIS borrows its idea of reach and turns it around, so a station listens.</p>
+ <div class="row wrap">${link('Sitkūnai architecture · AUTC','http://tarpukaris.autc.lt/en/search/object/1979/sitkunai-radio-station')}${link('Radio history · VLE (Lithuanian)','https://www.vle.lt/straipsnis/radijo-rysys-lietuvoje/')}${link('How Sitkūnai began · LRT (Lithuanian)','https://www.lrt.lt/naujienos/kultura/12/2944322/40-sekundziu-ir-zodziai-mes-gyvi-kaip-sitkunuose-atsirado-radijo-stotis')}</div></section>
+ <section class="aboutBlock"><small>03 / Idea</small><h2>Use what exists. Measure what’s missing.</h2>
  <p>First ask what you can learn with data that already exists. Borrow or reuse equipment before you buy any. For example, a noise meter alone cannot tell you which bird called. Look for an existing acoustic station first. Two signals that move together do not show a cause.</p></section>
- <section class="aboutBlock"><small>03 / Status</small><h2>This is a prototype</h2>
+ <section class="aboutBlock"><small>04 / Status</small><h2>This is a prototype</h2>
  <p>The Atlas draws on external public networks. ETERIS stations and their detections are simulated. No permanent ETERIS station is broadcasting.</p>
  <div class="aboutTable" role="region" aria-label="Prototype status" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">What you get</th></tr></thead><tbody>${aboutRows(aboutStatus)}</tbody></table></div></section>
- <section class="aboutBlock"><small>04 / Take part</small><h2>Take part</h2>
+ <section class="aboutBlock"><small>05 / Take part</small><h2>Take part</h2>
  <ul class="aboutList"><li><b>Schools and residents</b> can plan a study. ${link('Plan a study','#network')}</li>
  <li><b>Station owners</b> can try the station management demo. ${link('Station owners','#account')}</li>
  <li><b>Researchers</b> can check sources and gaps. ${link('Research','#research')}</li>
  <li><b>Makers</b> can test the frame. ${link('Build','#build')}</li></ul>
  <div class="row wrap">${link('Open a GitHub issue',aboutRepo+'/issues','btn')}${link('How to contribute',aboutRepo+'/blob/main/CONTRIBUTING.md')}${link('Accessibility',aboutRepo+'/blob/main/ACCESSIBILITY.md')}</div></section>
- <section class="aboutBlock"><small>05 / Reuse</small><h2>Open and reusable</h2>
+ <section class="aboutBlock"><small>06 / Reuse</small><h2>Open and reusable</h2>
  <p>Software is MIT. Original documentation is CC BY 4.0. Recordings, maps and third-party material keep their own terms.</p>
  <details class="scope"><summary>Who could use the network</summary><div class="aboutTable" role="region" aria-label="Participants and questions" tabindex="0"><table><thead><tr><th scope="col">Participant</th><th scope="col">A question they could investigate</th></tr></thead><tbody>${aboutRows(aboutUsers)}</tbody></table></div></details>
  <details class="scope"><summary>What each file is licensed under</summary><div class="aboutTable" role="region" aria-label="Release inventory" tabindex="0"><table><thead><tr><th scope="col">Material</th><th scope="col">Files</th><th scope="col">Terms</th><th scope="col">State</th></tr></thead><tbody>${aboutRows(aboutRelease)}</tbody></table></div></details>
