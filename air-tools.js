@@ -127,6 +127,7 @@ async function patternsView(p){
  if(known(p.s))APP.s=p.s;else if(p.m==='demo')APP.s=NET.some(s=>s.id===APP.s)?APP.s:defaultStation().id
  PT.s=known(APP.s)?APP.s:null;if(PT.s)APP.mode=realP()?'real':'demo'
  if(SIG[p.a]&&p.a!=='life')PT.a=p.a;if(SIG[p.b]&&p.b!=='life')PT.b=p.b;if([1,7,14,30,365].includes(+p.d))PT.d=+p.d
+ if(p.n)openF.pN=true
  PT.end=/^\d{4}-\d\d-\d\d$/.test(p.e||'')?p.e:''
  PT.s2=p.s2!=null?(p.s2==='before'||(known(p.s2)&&p.s2!==PT.s)?p.s2:''):PT.s2
  main.innerHTML=`<section class="wrap pageHead askH"><h1 class="sr">${T('Find a pattern','Rask ryšį')}</h1><p class="soft">${T('Change any underlined word.','Pakeisk bet kurį pabrauktą žodį.')}</p>
@@ -448,7 +449,7 @@ function workedExample(){
  T('For every hour of the 14 days we took the mean sound level and the number of bird calls named by the computer. Hours when the station was not working are left out.','Kiekvienai 14 dienų valandai paėmėme vidutinį garso lygį ir kompiuterio atpažintų paukščių balsų skaičių. Valandos, kai stotis neveikė, neskaičiuojamos.'),
  T('From each value we subtracted what is usual for that clock hour at that station, and calculated Pearson’s r.','Iš kiekvienos reikšmės atėmėme tai, kas toje stotyje tą paros valandą įprasta, ir apskaičiavome Pirsono r.'),
  T('Whole days were drawn at random 500 times to get the range.','Intervalui gauti visas dienas atsitiktinai parinkome 500 kartų.')].map(t=>`<li>${t}</li>`).join('')}</ol></div>
- <ul class="rows" style="margin-top:clamp(32px,4vw,56px)">${L.map(r=>`<li><a href="#patterns?s=${r.id}&a=sound_r&b=birds&d=14&e=${E.last}"><span class="h3">${T(r.en,r.lt)}</span><span class="soft">${T(`Open the same 14 days. The station worked ${r.on} of ${r.total} hours.`,`Atverti tas pačias 14 dienų. Stotis veikė ${r.on} iš ${r.total} valandų.`)}</span>${goI()}</a></li>`).join('')}</ul>
+ <ul class="rows" style="margin-top:clamp(32px,4vw,56px)">${L.map(r=>`<li><a href="#patterns?s=${r.id}&a=sound_r&b=birds&d=14&e=${E.last}&n=1"><span class="h3">${T(r.en,r.lt)}</span><span class="soft">${T(`Open the same 14 days. The station worked ${r.on} of ${r.total} hours.`,`Atverti tas pačias 14 dienų. Stotis veikė ${r.on} iš ${r.total} valandų.`)}</span>${goI()}</a></li>`).join('')}</ul>
  <div class="acts" style="margin-top:32px"><button type="button" class="btn" id="exC">${T('Download the results, CSV','Atsisiųsti rezultatus, CSV')}</button><a class="ghost" href="ETERIS-patterns.py" download>${T('Download the script','Atsisiųsti skriptą')}</a></div>
  <p class="soft" style="margin-top:20px">${T(`Read from BirdWeather on ${E.read}. The data belongs to the station owners and BirdWeather, so only the results are kept here. Ask BirdWeather before using their data on a large scale.`,`Duomenys iš „BirdWeather“ perskaityti ${E.read}. Jie priklauso stočių savininkams ir „BirdWeather“, todėl čia saugome tik rezultatus. Prieš naudodamas daug jų duomenų, paklausk „BirdWeather“.`)}</p></div></section>`
  $('#exC').onclick=()=>save('eteris-worked-example.csv',[['station','name','city','km_from_centre','first_day','last_day','hours_worked','hours_total','hours_used','r_all_hours','r_day_night_removed','range95_low','range95_high'],...L.map(r=>[r.id.replace('bw','BirdWeather '),r.name,r.en,r.km,E.first,E.last,r.on,r.total,r.n,r.r,r.rest,r.cr[0],r.cr[1]])].map(q=>q.map(obsCsvCell).join(',')).join('\n'))
