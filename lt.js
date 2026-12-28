@@ -1476,7 +1476,7 @@ const LTP=[
  [/^(-?[\d.]+) dB higher after the change\..*$/,'Po pokyčio $1 dB garsiau. Decibelai yra logaritminiai: 3 dB yra maždaug dvigubai daugiau garso energijos.'],
  [/^(\d+) detections · (\d+) species$/,'Aptikimų: $1, rūšių: $2'],[/^(\d+) of (\d+) stations shown\..*$/,'Rodoma stočių: $1 iš $2. Daugiau rasi žemėlapyje.'],
  [/^([\d.]+) events\/h$/,'$1 įvykių/val.'],[/^([\d.]+) calls\/h$/,'$1 balsų/val.'],
- [/^(\d+) min ago$/,'prieš $1 min.'],[/^(\d+) h ago$/,'prieš $1 val.'],[/^(\d+) d ago$/,'prieš $1 d.'],[/^Just now$/,'Ką tik'],[/^Loading…$/,'Kraunama…'],
+ [/^(\d+) min ago$/,'prieš $1 min.'],[/^(\d+) h ago$/,'prieš $1 val.'],[/^(\d+) d ago$/,'prieš $1 d.'],[/^Just now$/,'Ką tik'],[/^Photo: /,'Nuotrauka: '],[/^Public domain$/,'Viešoji nuosavybė'],[/^Loading…$/,'Kraunama…'],
  [/^([\d,]+) of ([\d,]+) loaded public stations in view/,'Matoma viešų stočių: $1 iš $2'],[/Last feed check: Just now/,'Atnaujinta ką tik'],[/Some feeds unavailable/,'Dalis šaltinių nepasiekiami'],[/Zoom in for air sensors/,'Priartink ir matysi oro jutiklius'],
  [/^Contact the owner of (.+)$/,'Rašyk stoties savininkui: $1'],[/^About (.+)$/,(m,a)=>'Apie: '+ltText(a)],
  [/This demo stays on this page\. Nothing is sent or saved\./,'Niekas neišsiunčiama ir nesaugoma.'],[/^Simulated detection ·$/,'Simuliuotas aptikimas ·'],
@@ -1488,6 +1488,9 @@ const LTP=[
  [/^← All stations$/,'← Visos stotys'],[/^Listen to this station$/,'Klausytis šios stoties'],[/^Add to compare$/,'Pridėti palyginimui'],[/^Compare with (.+)$/,'Palyginti su: $1'],[/^Compare$/,'Palyginti'],[/^Clear$/,'Išvalyti'],[/^Show$/,'Rodyti'],[/^Listening station$/,'Klausymosi stotis'],[/^Detections$/,'Aptikimai'],[/^Most detected · 30 days$/,'Dažniausios rūšys per 30 dienų'],[/^24 hours · estimated conditions$/,'24 valandos, modelio įverčiai'],[/^Compare historical periods$/,'Palyginti istorinius laikotarpius'],[/^Nearby stations$/,'Artimiausios stotys'],[/^Latest readings$/,'Naujausi rodmenys'],[/^Min\. confidence$/,'Mažiausias patikimumas'],[/^(\d+)% or more$/,'$1 % ir daugiau'],[/^All day$/,'Visa para'],[/^Download these detections, CSV$/,'Atsisiųsti šiuos aptikimus, CSV'],[/^Unverified · Automatic IDs may be wrong\..*$/,'Nepatikrinta. Automatiniai vardai gali būti klaidingi, balsai gali kartotis, klausymo laikas nežinomas.'],[/^Measured audio · BirdWeather · Automatic ID$/,'Išmatuotas garsas, „BirdWeather“, automatinis vardas'],[/^Measured · Smart Citizen kit$/,'Išmatuota, „Smart Citizen“ rinkinys'],
  [/^No BirdWeather report within 50 km of this point in the loaded results \((.+)\)\. Nearest in these results: (\d+) km\.$/,'Per 50 km nuo šio taško „BirdWeather“ pranešimų nėra. Artimiausia stotis už $2 km.']
 ]
+// Country names from the browser's own language data (no invented names).
+const LTC=(()=>{const o={};try{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',e=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'}),l=new Intl.DisplayNames(['lt'],{type:'region',fallback:'none'})
+ for(const a of A)for(const b of A){const x=e.of(a+b),y=l.of(a+b);if(x&&y&&x!==y)o[x]=y}}catch{}return o})()
 let ltObs=null
 function ltText(s){
  const lead=s.match(/^\s*/)[0],tail=s.match(/\s*$/)[0],t=s.trim(),k=t.replace(/\s+/g,' ')
@@ -1495,6 +1498,7 @@ function ltText(s){
  const put=x=>lead+x+tail
  if(LTD[k]!=null)return put(LTD[k])
  if(LTS[k]!=null)return put(LTS[k])
+ if(Object.hasOwn(LTC,k))return put(LTC[k])
  if(t.includes('\n'))return put(t.split('\n').map(ltText).join('\n'))
  let q=k.match(/^I’d like to start a small study (.*?)\. Our question is “(.+?)” (.+)$/)
  if(q)return put('Norėčiau pradėti nedidelį tyrimą'+(q[1]==='nearby'?' netoliese':': '+q[1].replace(/^(at|in) /,''))+'. Mūsų klausimas: „'+ltText(q[2])+'“ '+ltText(q[3]))
@@ -1503,11 +1507,11 @@ function ltText(s){
  if(hit)return put(r)
  const parts=k.split(/(?<=[.?!])\s+/)
  if(parts.length>1){const o=parts.map(p=>LTD[p]??LTS[p]??p);if(o.some((p,i)=>p!==parts[i]))return put(o.join(' '))}
- if(k.includes(' · ')){const o=k.split(' · ').map(p=>LTD[p]??LTS[p]??p);return put(o.join(' · '))}
+ if(k.includes(' · ')){return put(k.split(' · ').map(ltText).join(' · '))}
  return s
 }
 function ltWalk(root){
- if(root.nodeType===3){const p=root.parentElement;if(!p||p.closest('script,style,[data-lt-skip]'))return;const v=ltText(root.data);if(v!==root.data)root.data=v;return}
+ if(root.nodeType===3){const p=root.parentElement;if(!p||p.closest('script,style,[data-lt-skip]'))return;if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',p.value);const v=ltText(root.data);if(v!==root.data)root.data=v;return}
  if(root.nodeType!==1||/^(SCRIPT|STYLE)$/.test(root.tagName))return
  for(const a of ['placeholder','aria-label','title']){const v=root.getAttribute(a);if(v){const n=ltText(v);if(n!==v)root.setAttribute(a,n)}}
  for(const c of [...root.childNodes])ltWalk(c)

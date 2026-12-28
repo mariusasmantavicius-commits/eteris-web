@@ -154,3 +154,6 @@ body[data-page=local] :is(.tabs,.tools,.feature,.panel .btn){display:none}
 .old .obs[data-rv=card] .obsKeyMap{display:none}
 }
 @media(max-width:940px){.old .obsBar .obsSearch{flex:1 1 100%}.old .obsKeyMap{bottom:44px}}
+.old .obsIntro h2{font-size:1.5rem;line-height:1.25}
+.old .obsPanel>*{border-top:0}
+.airNow figure img{object-position:50% 25%}
