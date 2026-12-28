@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>probe</title><pre id="o">…</pre><script>
+// Temporary check of public APIs. #q=<graphql> or #u=<url>, optional &f=<js expression of d>
+(async()=>{const P=new URLSearchParams(location.hash.slice(1)),o=document.getElementById('o');const out=[];
+for(const q of P.getAll('q')){try{const t=performance.now(),r=await fetch('https://app.birdweather.com/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:q})});const x=await r.text();let d;try{d=JSON.parse(x)}catch(e){d=x}out.push(r.status+' '+Math.round(performance.now()-t)+'ms '+x.length+'B '+JSON.stringify(P.get('f')?new Function('d','return '+P.get('f'))(d.data||d):d))}catch(e){out.push('ERR '+e)}}
+for(const u of P.getAll('u')){try{const r=await fetch(u);const x=await r.text();let d;try{d=JSON.parse(x)}catch(e){d=x}out.push(r.status+' '+x.length+'B '+JSON.stringify(P.get('f')?new Function('d','return '+P.get('f'))(d):d))}catch(e){out.push('ERR '+e)}}
+o.textContent=out.join('\n\n').slice(0,+(P.get('n')||9000));document.title='done'})()
+onhashchange=()=>location.reload()
+</script>
