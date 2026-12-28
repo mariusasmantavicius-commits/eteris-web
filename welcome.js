@@ -13,12 +13,15 @@ const topics=[
  ['Air pollution · PM2.5','When do fine particle levels rise?','Choose a roadside location and a reference away from traffic. Check both instruments side by side first.','Log particle concentrations, wind, humidity and traffic at matched times. Keep bird or insect observations separate.','Check likely sources with an air quality specialist. If appropriate, trial a no-idling period and repeat the survey.']
 ]
 let planRole=0,planTopic=1,planSpot='',exampleView=1
+// Home shows two signals first. The rest open on request.
+const homeFirst=[0,3],homeExtra=[1,2,5,4]
+let homeMore=false
 let homeClock=null,firstVisit=true,planReference='',planWindow=''
 const homeLabels=['Noise','Light','Radio · 2.4 GHz','Bird calls','Insect events','Particles · PM2.5']
 const homeUnits=['dB(A)','lx','dBFS','calls/h','events/h','µg/m³']
 function stopHome(){
  clearInterval(homeClock);homeClock=null
- if($('#runHome'))$('#runHome').textContent='Play day'
+ if($("#runHome"))$("#runHome").textContent=matchMedia("(prefers-reduced-motion: reduce)").matches?"Next hour":"Play day"
 }
 function homeDay(){
  stopHome();demo=true
@@ -30,18 +33,20 @@ function welcome(){
  homeDay()
  main.innerHTML=`<section class="opening">
  <div class="aboutCity"><small>ETERIS &nbsp; / &nbsp; Open Urban Ecological Observatory</small>
- <h1>What moves through the air we share?</h1>
- <p>Explore cities worldwide. Compare bird calls with air quality and weather, or listen to birds and insects in the sound library.</p>
- <div class="startHere">${link('Explore the atlas','#map','btn')}${link('Listen to stations','#radio','outline')}</div>
- <p class="homeTrust">Explore without an account. To contribute, check existing stations first. Add a sensor only where data is missing.</p>
+ <h1>What can you hear in a city?</h1>
+ <p>ETERIS is an open observatory where anyone can explore bird recordings worldwide and compare wildlife activity with noise and air quality.</p>
+ <p class="homeTrust">Student prototype · Kaunas is our pilot city. No ETERIS station is live there yet. <a lang="lt" href="#lt">Lietuviškai</a></p>
+ <div class="startHere">${link('Listen in Radio','#radio','btn')}${link('Open Atlas','#map')}</div>
+ <p class="homeTrust"><b>No account needed.</b> <a href="#network">Plan a study</a> or try the <a href="#account">station owner demo</a>.</p>
  </div>
  <section class="daySheet" aria-label="Interactive example of one day in Kaunas">
- <div class="dayTop"><h2>One day in Kaunas</h2><small>Simulated data</small></div>
+ <div class="exampleET">Example data · Simulated</div><div class="dayTop"><h2>One day in Kaunas</h2></div>
  <div class="daySelect"><select aria-label="Example location" id="homeSite">${options(sites.map(s=>s[0]),site)}</select><button id="runHome">Play day</button><output id="homeTime" for="homeHour"></output></div>
+ <p id="hourFinding"></p>
  <div id="homeSky"></div><div class="dayReadings" id="homeLines"></div>
  <div class="homeAxis"><input type="range" min="0" max="23" aria-label="Local time in Kaunas" id="homeHour"><div><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
- <p id="hourFinding"></p>
- <p class="homeHint">Drag to compare local hours. Thicker lines show higher values within each row. Orange marks wildlife detections.</p>
+ <p class="homeHint">Drag to change the hour. A thicker line means a higher value.</p>
+ <button type="button" class="inputLink homeMoreBtn" id="homeMoreBtn" aria-expanded="false" aria-controls="homeLines"></button>
  <details class="unitsHelp"><summary>What do these numbers mean?</summary>
  <p>The strip estimates daylight and civil twilight for an example date. It does not measure local brightness. Noise is sound level in decibels. Illuminance in lux includes daylight. The radio row shows the relative strength of a 2.4 GHz signal at a receiver. PM2.5 measures fine particles in the air.</p>
  <p>Bird calls and insect events are detections per recorded hour. One animal can be detected more than once. A gap means no reading. Compare changes along a row, since each row has its own scale.</p></details>
@@ -50,6 +55,7 @@ function welcome(){
  ${homeStart()}
  <details class="scope"><summary>What is urban airspace?</summary><p>It is the space between buildings, around trees and above rooftops. Sound travels through the air. Light and radio waves cross this space. Fine particles drift in it, and birds and insects move through it.</p><p>A sensor samples one position. A call or a camera detection tells us something was detected nearby. It cannot map a flight path or count individual animals.</p></details>
  <details class="scope"><summary>Where do the readings come from?</summary><p>The atlas combines public station reports, modelled weather and air quality, and satellite images. Each source covers different places and times. The Kaunas day above is simulated. Radio plays available station recordings. City demos use reference clips.</p><div class="row wrap">${link('Check a station','#station')}${link('Sources and limits','#research')}</div></details>`
+ $('#homeMoreBtn').onclick=()=>{homeMore=!homeMore;homeShowMore()}
  $('#homeSite').onchange=e=>{site=+e.target.value;drawHome()}
  $('#homeHour').oninput=e=>{stopHome();homeMoment(+e.target.value)}
  $('#runHome').onclick=()=>{
@@ -62,9 +68,9 @@ function welcome(){
 }
 function drawHome(){
  $('#homeSky').innerHTML=demoSky(site)
- $('#homeLines').innerHTML=measuresAll.map(k=>{
+ $('#homeLines').innerHTML=[...homeFirst,...homeExtra].map(k=>{
  const lo=[30,0,-100,0,0,0][k],hi=[80,50,-40,30,30,40][k]
- return `<div class="homeReading ${k===3||k===4?'animal':''}"><span>${homeLabels[k]}</span><div class="ribbon" data-channel="${k}">${Array.from({length:24},(_,i)=>{
+ return `<div class="homeReading ${k===3||k===4?'animal':''} ${homeExtra.includes(k)?'homeExtra':''}"><span>${homeLabels[k]}</span><div class="ribbon" data-channel="${k}">${Array.from({length:24},(_,i)=>{
  const v=val(k,site,idx(i))
  return `<b title="${clock(i)} · ${v===null?'No reading':v+' '+(v===1&&k===4?'event/h':v===1&&k===3?'call/h':homeUnits[k])}" style="height:${v===null?0:5+90*lineWidth(v,lo,hi)}%"></b>`
  }).join('')}</div><output id="instant${k}"></output></div>`
@@ -74,18 +80,25 @@ function drawHome(){
  const r=el.getBoundingClientRect()
  homeMoment(Math.max(0,Math.min(23,Math.floor((e.clientX-r.left)*24/r.width))))
  })
+ homeShowMore()
  homeMoment(idx(hour))
+}
+function homeShowMore(){
+ all('.homeExtra').forEach(el=>{el.hidden=!homeMore})
+ const b=$('#homeMoreBtn')
+ b.textContent=homeMore?'Show fewer signals':'Show light, radio, air dust and insects'
+ b.setAttribute('aria-expanded',String(homeMore))
 }
 function homeMoment(h){
  markSun('#homeSky',h)
  hour=idx(h)
  $('#homeTime').textContent=clock(h)
  const calls=val(3,site,hour), noise=val(0,site,hour)
- const delta=n=>n===0?'unchanged':Math.abs(n)+' '+(n>0?'higher':'lower')
  const diff=calls-val(3,site,idx(Math.max(0,h-1)))
- $('#hourFinding').textContent=h===0?'Midnight in Kaunas. Move forward an hour to compare sound and bird calls.':
-  'Since '+clock(h-1)+', sound is '+delta(noise-val(0,site,idx(h-1))).replace(/^(\d+) /,'$1 dB ')+
-  (diff===0?' and the bird call count is unchanged.':'. The station detected '+Math.abs(diff)+(diff>0?' more':' fewer')+' bird call'+(Math.abs(diff)===1?'':'s')+'.')
+ const quiet=noise-val(0,site,idx(Math.max(0,h-1)))
+ const sound=quiet===0?'Same noise level':Math.abs(quiet)+' dB '+(quiet>0?'louder':'quieter')
+ const birds=diff===0?'same number of bird calls':Math.abs(diff)+(diff>0?' more':' fewer')+' bird call'+(Math.abs(diff)===1?'':'s')
+ $('#hourFinding').innerHTML=h===0?'<b>Midnight in Kaunas.</b><small>Move forward an hour to compare.</small>':'<b>'+sound+', '+birds+'.</b><small>Compared with '+clock(h-1)+'. One does not prove the other.</small>'
  $('#homeHour').value=h
  $('#homeHour').setAttribute('aria-valuetext',clock(h))
  $('#homeLines').style.setProperty('--pos',(h+.5)/24*100+'%')
@@ -96,11 +109,11 @@ function homeMoment(h){
 }
 
 function courtyard(){
- main.innerHTML=hero('Practice / Simulated data','What changed after the trial?','Compare a school courtyard with a nearby reference site. Choose one change and review the result.')+`<div class="casegrid"><section class="sample trial">
+ main.innerHTML=hero('Example · Simulated data','Test a change','Compare a school courtyard with a nearby reference site. Choose one change and review the result.')+`<div class="casegrid"><section class="sample trial">
  <div class="switch4">${['Noise','Street','Microwaves','Air'].map((n,j)=>'<button onclick="studyExample='+j+';showTrial(1)">'+n+'</button>').join('')}</div><h2 id="exampleTitle"></h2>
  <div class="trialTabs"><button onclick="showTrial(0)">Before</button><button onclick="showTrial(1)">After</button></div>
  <div id="trialData" aria-live="polite"></div>
- <button class="btn" onclick="fromPair=false;practiceSite='School courtyard';kind=[2,0,1,4][studyExample];location.hash='actions'">Review this example<span aria-hidden="true" class="et-mark go"></span></button></section><div class="box"><h2>What would you check next?</h2><p>Repeat the measurements at both sites. Ask a researcher to review animal activity separately before claiming an ecological benefit.</p>${link('Plan a field study','#network','btn')}</div></div>`
+ <button class="btn" onclick="fromPair=false;practiceSite='School courtyard';kind=[2,0,1,4][studyExample];location.hash='actions'">Review this example<span aria-hidden="true" class="et-mark go"></span></button></section><div class="box"><h2>What would you check next?</h2><p>Repeat the measurements at both sites. Ask a researcher to review animal activity separately before claiming an ecological benefit.</p>${link('Plan a study','#network','btn')}</div></div>`
  showTrial(exampleView)
 }
 let studyExample=1
@@ -116,10 +129,10 @@ function showTrial(i){
  $('#exampleTitle').textContent=title
  all('.switch4 button').forEach((el,j)=>el.setAttribute('aria-pressed',String(studyExample===j)))
  all('.trialTabs button').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
- $('#trialData').innerHTML=`<p>${i?after:before}</p>`+['Courtyard','Nearby reference'].map((s,j)=>{
+ $('#trialData').innerHTML=`<p>${i?after:before}</p>`+[studyExample===1?'Study street':'Study site','Reference (unchanged)'].map((s,j)=>{
  let n=j?ref:i?b:a
  return `<div class="reading"><div class="row"><span>${s}</span><b>${n} ${u}</b></div>${levelLine(n,min,max,j)}</div>`
- }).join('')+`<small>Scale · ${min} to ${max} ${u}</small><p class="verdict">${i?a+' → '+b+' '+u+'. '+meaning:'Select After to compare the same time at both sites.'}</p>`
+ }).join('')+`<small>Example · Before ${a} → After ${b} ${u} · Scale ${min} to ${max} ${u}</small><p class="verdict">${i?meaning:'Select After to compare the same time at both sites.'}</p>`
 }
 let airOrigin=null
 let rigA='',rigB='',rigContext='',rigKey=''
@@ -127,8 +140,8 @@ function network(){
  const key=JSON.stringify([chapterCity,planSpot,planReference])
  if(key!==rigKey)rigA=rigB=rigContext=''
  if(roleChoice!==null){planRole=roleChoice;roleChoice=null}
- main.innerHTML=hero('Contribute / Any city','Plan a local study','Choose your role and download a proposal for a local host. This creates a private plan. No registration or data submission takes place.')+
- `<div class="row wrap strip">${link('Reuse a station','#station')}${link('Choose equipment','#build')}${link('Connect BirdNET-Go','#recorder')}</div><div class="casegrid planner"><section class="box"><small>01 / Your part</small>
+ main.innerHTML=hero('Contribute / Any city','Plan a study','No account needed. Download your plan, share it with a site host and agree who will check the records. Nothing is submitted.')+
+ `<p class="noticeET">Share a proposal via <a href="https://github.com/mariusasmantavicius-commits/eteris-web/issues/new">GitHub (public)</a>. Omit private details. Check public data first. Only add equipment for a confirmed gap. <a href="#lt" lang="lt">Pamoka ir tyrimo planas</a> · <a href="#guide">Privacy</a></p><div class="row wrap strip">${link('Reuse a station' ,'#station')}${link('Choose equipment','#build')}${link('Connect BirdNET-Go','#recorder')}</div><div class="casegrid planner"><section class="box"><small>01 / Your part</small>
  <label>Your role<select id="yourRole">${options(paths.map(x=>x[0]),planRole)}</select></label>
  <label>What do you want to study?<select id="topic">${options(topics.map(x=>x[0]),planTopic)}</select></label>
  <label>City or district (optional)<input id="planCity" maxlength="70" placeholder="Your area"></label>
@@ -190,11 +203,11 @@ function network(){
 }
 function homeStart(){
  const t=[
- ['Just curious','Hear the city','Hear a call and find other stations that detected the same species.','Open Radio','#radio'],
- ['Class or club','Plan a study','Pick a question, check the data that already exists and see what is missing.','Plan a study','#network'],
- ['City team','Test a change','Compare a street before and after a change, and decide whether to keep it.','Review a change','#trial'],
- ['Researcher','Check the evidence','See sources, uncertainty and gaps. Download sample records as CSV.','Open the library','#library'],
- ['Station owner','Build or connect','Check whether an existing station can answer your question before planning a build.','Check coverage','#coverage']
+ ['Just curious','Listen in Radio','Hear a call and find other stations that detected the same species.','Listen in Radio','#radio'],
+ ['Class or club','Plan a study','Choose a question and check which data already exist.','Plan a study','#network'],
+ ['City team','Test a change','Compare a street before and after a change, and decide whether to keep it.','Test a change','#trial'],
+ ['Researcher','Research','Check sources, uncertainty and reuse limits before exporting records.','Research','#research'],
+ ['Station owner','Coverage examples','Check whether an existing station can answer your question before planning a build.','Coverage examples','#coverage']
  ]
- return `<section class="startTiles" aria-labelledby="startH"><h2 id="startH">What do you want to do?</h2><div class="tileRow">${t.map(([who,h,p,a,href])=>'<a class="startTile" href="'+href+'"><small>'+who+'</small><strong>'+h+'</strong><span>'+p+'</span><em>'+a+'<i class="et-mark go" aria-hidden="true"></i></em></a>').join('')}</div></section>`
+ return `<section class="startTiles" aria-labelledby="startH"><h2 id="startH">Where to start</h2><div class="tileRow">${t.map(([who,h,p,a,href])=>'<a class="startTile" href="'+href+'"><small>'+who+'</small><strong>'+h+'</strong><span>'+p+'</span><em><i class="et-mark go" aria-hidden="true"></i></em></a>').join('')}</div></section>`
 }

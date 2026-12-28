@@ -197,9 +197,10 @@ let extra={'#local':atlas,'#study':insights,'#tune':radio,'#review':actions};let
 let home=!location.hash||location.hash==='#home';if(home)n=-1
 if(location.hash==='#station'||location.hash==='#coverage'||location.hash==='#account'||location.hash==='#map')n=5
 if(dlg.open)dlg.close();z=1;dx=dy=0
-;(location.hash==='#live'?liveRadio:['#library','#detections','#recorder'].includes(location.hash)?libraryET:location.hash==='#wildlife'?wildlifeET:location.hash==='#trial'?courtyard:location.hash==='#city'?periodView:location.hash==='#day'?cityView:location.hash==='#station'?stationPage:location.hash==='#coverage'?(window.coverageView||wait):location.hash==='#map'?(window.observatoryView||wait):location.hash==='#about'?(window.aboutView||wait):location.hash==='#account'?(window.acctView||wait):home?welcome:extra[location.hash]||[world,radio,insights,worldActions,research,build,network,pilot][n])()
+;(location.hash==='#lt'?ltPage:location.hash==='#guide'?guidePage:location.hash==='#live'?liveRadio:['#library','#detections','#recorder'].includes(location.hash)?libraryET:location.hash==='#wildlife'?wildlifeET:location.hash==='#trial'?courtyard:location.hash==='#city'?periodView:location.hash==='#day'?cityView:location.hash==='#station'?stationPage:location.hash==='#coverage'?(window.coverageView||wait):location.hash==='#map'?(window.observatoryView||wait):location.hash==='#about'?(window.aboutView||wait):location.hash==='#account'?(window.acctView||wait):home?welcome:extra[location.hash]||[world,radio,insights,worldActions,research,build,network,pilot][n])()
 if(n===7)main.insertAdjacentHTML('afterbegin','<div class="pilotNav">'+[['pilot','Pilot guide'],['local','Local atlas'],['tune','Radio'],['study','Signals'],['review','Review']].map(([k,t])=>'<a class="'+(location.hash==='#'+k?'active':'')+'" href="#'+k+'">'+t+'</a>').join('')+'</div>')
 navigation()
+pageAccess()
 scrollTo(0,0)
 }
 window.onhashchange=route

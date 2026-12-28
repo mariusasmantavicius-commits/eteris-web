@@ -2,7 +2,7 @@
 const aboutRepo='https://github.com/mariusasmantavicius-commits/eteris-web'
 const aboutStatus=[
  ['Atlas','Works','Public stations, modelled weather and air quality, satellite layers and marked demo sites. Coverage varies.'],
- ['Check coverage','Works · simulated','Three labelled scenarios, not a real inventory.'],
+ ['Coverage examples','Works · simulated','Three labelled scenarios, not a real inventory.'],
  ['Radio','Public recordings','Explore BirdWeather events and available clips. Separate city demos use reference sounds.'],
  ['Library','Works · simulated','Sample detections you can filter and download as CSV.'],
  ['Build','Works','Early frame designs and an equipment estimate. The exhibition model has no electronics.'],
@@ -28,8 +28,8 @@ const aboutRelease=[
 ]
 function aboutRows(rows){return rows.map(r=>'<tr>'+r.map((c,i)=>(i===0?'<th scope="row">':'<td>')+c+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')}
 function aboutView(){
- main.innerHTML=hero('About / ETERIS','Listen to the air in your city','ETERIS is an open observatory for birds and insects. Compare what a microphone hears with sound, weather and other conditions. Anyone can explore. Anyone can host a station.')+
- `<div class="aboutET">
+ main.innerHTML=hero('About / ETERIS','About ETERIS','ETERIS is an open observatory for birds and insects. Compare what a microphone hears with sound, weather and other conditions. Anyone can explore. Anyone can host a station.')+
+ `<div class="aboutET"><p>KTU · Design for Sustainable Future · Student prototype. This is not an official monitoring service. <a href="#guide">Data, privacy and contact</a></p>
  <section class="aboutBlock"><small>01 / Why</small><h2>From a 1926 broadcast to a shared record</h2>
  <p>Lithuania’s first radio broadcast went out from Kaunas on 12 June 1926. Listeners abroad wrote back. A century later, ETERIS asks what we could learn by listening to cities and comparing notes.</p>
  <p>The project draws on interwar Kaunas modernism and reads freedom two ways. People share knowledge across borders. Birds and insects need space to move through a city.</p>
@@ -47,9 +47,9 @@ function aboutView(){
  <section class="aboutBlock"><small>04 / Status</small><h2>This is a prototype</h2>
  <p>The Atlas draws on external public networks. ETERIS stations and their detections are simulated. No permanent ETERIS station is broadcasting.</p>
  <div class="aboutTable" role="region" aria-label="Prototype status" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">What you get</th></tr></thead><tbody>${aboutRows(aboutStatus)}</tbody></table></div></section>
- <section class="aboutBlock"><small>05 / Take part</small><h2>Take part</h2>
+ <section class="aboutBlock"><small>05 / Plan a study</small><h2>Plan a study</h2>
  <ul class="aboutList"><li><b>Schools and residents</b> can plan a study. ${link('Plan a study','#network')}</li>
- <li><b>Station owners</b> can try the station management demo. ${link('Station owners','#account')}</li>
+ <li><b>Station owners</b> can try the station management demo. ${link('Station owner demo','#account')}</li>
  <li><b>Researchers</b> can check sources and gaps. ${link('Research','#research')}</li>
  <li><b>Makers</b> can test the frame. ${link('Build','#build')}</li></ul>
  <div class="row wrap">${link('Open a GitHub issue',aboutRepo+'/issues','btn')}${link('How to contribute',aboutRepo+'/blob/main/CONTRIBUTING.md')}${link('Accessibility',aboutRepo+'/blob/main/ACCESSIBILITY.md')}</div></section>

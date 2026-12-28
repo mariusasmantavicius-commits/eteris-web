@@ -14,8 +14,8 @@ function soundET(i){
  clipET=i
  const [id,n,latin,g,place,who,file,license,duration]=soundsET[i]
  all('.soundList button').forEach((el,j)=>pressed(el,j===i))
- $('#soundCard').innerHTML=`<small>Reference audio / ${place}</small><h2>${n}</h2><em class="latinName">${latin}</em>
- <div class="spectro"><img draggable="false" src="wildlife/${id}.png" alt="Sound intensity by time and frequency"><b></b>
+ $('#soundCard').innerHTML=`<small>Reference audio / ${place}</small><h2>${n}</h2><em class="latinName">${latin}</em><span lang="lt">${ltNames[i]}</span>
+ <div class="spectro"><img draggable="false" src="wildlife/${id}.png" alt="${n}, ${duration}. Brighter marks show stronger sounds. Time runs left to right, frequency rises from 0 to 10 kHz."><b></b>
  <input id="soundSeek" aria-label="Seek through recording" type="range" min="0" max="1000" value="0" step="1"></div>
  <div class="specAxis"><span>0 s</span><span>0–10 kHz</span><span>${duration}</span></div>
  <audio preload="metadata" src="wildlife/${id}.mp3"></audio>
@@ -47,13 +47,13 @@ function soundET(i){
  update()
 }
 function soundView(){
- main.insertAdjacentHTML('beforeend',`<div class="libGrid playerET"><section><div class="soundList">${soundsET.map(([id,n,latin,g],i)=>`<button onclick="soundET(${i})"><small>0${i+1} / ${g}</small><strong>${n}</strong><em class="latinName">${latin}</em></button>`).join('')}</div>
+ main.insertAdjacentHTML('beforeend',`<div class="libGrid playerET"><section><div class="soundList">${soundsET.map(([id,n,latin,g],i)=>`<button onclick="soundET(${i})"><small>0${i+1} / ${g}</small><strong>${n}</strong><em class="latinName">${latin}</em><span lang="lt">${ltNames[i]}</span></button>`).join('')}</div>
  <p>Brighter areas show stronger sound at that frequency. These recordings come from independent contributors. They were not recorded at the simulated Kaunas stations.</p>
  ${link('View detection records','#library')}</section><article id="soundCard"></article></div>`)
  soundET(clipET)
 }
 function wildlifeET(){
- main.innerHTML=hero('Radio / Wildlife','Listen to wildlife','Learn a call by ear. Play a reference recording, slow it down or loop it. Tap the spectrogram to hear a particular moment.')+radioET()
+ main.innerHTML=hero('Radio / Wildlife','Species sounds','Learn a call by ear. Play a reference recording, slow it down or loop it. Tap the spectrogram to hear a particular moment.')+radioET()
  soundView()
 }
 function demoET(){

@@ -83,7 +83,7 @@ function covRender(k){
  :`<section class="covPlan"><h2>What next</h2><div class="row wrap">${v.tone==='covered'?link('Open the Atlas','#map','btn'):link('Check an existing station','#station','btn')}${link('Plan a study','#network','outline')}</div></section>`}`
 }
 function coverageView(){
- main.innerHTML=hero('Contribute / Check coverage','Do we already have the data?','Choose an example. ETERIS checks each layer before it suggests any equipment. The examples are labelled scenarios, not verified inventories.')+
+ main.innerHTML=hero('Contribute / Coverage examples','Do we already have the data?','Choose an example. ETERIS checks each layer before it suggests any equipment. The examples are labelled scenarios, not verified inventories.')+
  `<div class="covET"><div class="covNote" role="note"><b>Simulated scenarios.</b> Station names and times are examples. A missing feed in a catalogue does not show that no station exists.</div>
  <div class="covPick" role="group" aria-label="Choose an example">${covCases.map((c,k)=>`<button type="button" aria-pressed="${k===covCase}" onclick="covSet(${k})"><small>Example ${k+1}</small><b>${c.tab}</b><span>${c.place}</span></button>`).join('')}</div>
  <div id="covOut">${covRender(covCase)}</div>

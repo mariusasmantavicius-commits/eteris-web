@@ -9,18 +9,18 @@ const acctWho=[
  ['City team','No account to read','Needed only to post a named contact for a planned change.']
 ]
 function acctView(){
- main.innerHTML=hero('Contribute / Station owners','Manage your station','Choose what is public, answer questions and keep control of your data. This is a prototype. Nothing is sent or stored.')+
+ main.innerHTML=hero('Contribute / Station owner demo','Station owner demo','Choose what is public, answer questions and keep control of your data. This is a prototype. Nothing is sent or stored.')+
  `<div class="acctET">
- <section class="acctWho"><h2>Who needs an account?</h2>
+ <section class="acctWho"><h2>Who would need an account?</h2>
  <div class="aboutTable" role="region" aria-label="Who needs an account" tabindex="0"><table><thead><tr><th scope="col">Who</th><th scope="col">Account</th><th scope="col">Why</th></tr></thead><tbody>${acctWho.map(r=>'<tr><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')}</tbody></table></div>
- <p class="wrFine">Public browsing stays open. A sign-in link by email avoids passwords and keeps the first step short. This choice needs testing with a station owner who is not a researcher.</p></section>
+ <p class="wrFine">No account needed. These roles illustrate a proposed service. <a href="#guide">Privacy</a></p></section>
  <section id="acctBody">${acct.signed?acctDash():acctSign()}</section></div>`
 }
 function acctSign(){
- return `<form class="acctSign" onsubmit="return acctSignIn(event)"><small>Station owner sign-in · prototype</small><h2>Sign in with email</h2>
- <p>We would email a one-time link. There is no password to remember.</p>
- <label>Email<input id="acctEmail" type="email" autocomplete="email" placeholder="you@example.org" required></label>
- <button class="btn">Send sign-in link (simulated)</button>
+ return `<form class="acctSign" onsubmit="return acctSignIn(event)"><small>Station owner sign-in · prototype</small><h2>Try a fictional station</h2>
+ <p>Preview the owner controls with a fictional address.</p>
+ <label>Email<input id="acctEmail" type="email" value="owner@example.org" readonly></label>
+ <button class="btn">Open owner demo</button>
  <p class="wrFine">Nothing is sent. The demo opens a fictional owner area for station ZAL-01.</p></form>`
 }
 function acctSignIn(e){
