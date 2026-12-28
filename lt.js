@@ -1466,9 +1466,31 @@ const LTS={
 "The link keeps the map position, layers, date, selected place and filters.": "Nuoroda išsaugo žemėlapio vietą, sluoksnius, datą, pasirinktą vietą ir filtrus.",
 "Downloads hold the stations in the map window, with source, time and a source label and simulation status.": "Atsisiunčiamos matomos stotys su šaltiniu ir laiku.",
 "No reports loaded here yet.": "Pranešimų čia dar nėra.",
+"What is urban airspace?": "Kas yra miesto oro erdvė?",
+"It is the space between buildings, around trees and above rooftops. Sound travels through the air. Light and radio waves cross this space. Fine particles drift in it, and birds and insects move through it.": "Tai erdvė tarp pastatų, aplink medžius ir virš stogų. Oru sklinda garsas. Šią erdvę kerta šviesa ir radijo bangos. Joje sklando smulkios dalelės, juda paukščiai ir vabzdžiai.",
+"A sensor samples one position. A call or a camera detection tells us something was detected nearby. It cannot map a flight path or count individual animals.": "Jutiklis matuoja vieną vietą. Balsas ar kameros aptikimas rodo, kad kažkas užfiksuota netoliese. Pagal jį negalima nubrėžti skrydžio kelio ar suskaičiuoti gyvūnų.",
+"Check a sensor or microphone": "Patikrinti jutiklį arba mikrofoną",
+"See how loud it is around this device, or read a public station feed. Nothing is recorded or sent.": "Pažiūrėk, kaip garsu aplink šį įrenginį, arba nuskaityk viešos stoties srautą. Niekas neįrašoma ir neišsiunčiama.",
+"Open the check": "Atverti patikrą",
+"Data inputs / This browser": "Duomenų įvestis šioje naršyklėje",
+"Measure relative microphone level on this device. No recordings are saved or sent. The result is not calibrated street noise.": "Santykinis šio įrenginio mikrofono lygis. Įrašai nesaugomi ir nesiunčiami. Tai nėra kalibruotas gatvės triukšmo matavimas.",
+"Microphone off": "Mikrofonas išjungtas",
+"Start microphone": "Įjungti mikrofoną",
+"Stop microphone": "Išjungti mikrofoną",
+"Save levels": "Išsaugoti lygius",
+"Local levels only · up to 60 seconds": "Tik šiame įrenginyje, iki 60 sekundžių",
+"Compare a station feed": "Palyginti stoties srautą",
+"Public feed URL": "Viešo srauto adresas",
+"Read feed": "Nuskaityti srautą",
+"Format": "Formatas",
+"Stop inputs": "Sustabdyti",
+"Disconnected": "Atjungta",
+"Microphone unavailable. Check site permissions or use the local listening kit in Build.": "Mikrofonas nepasiekiamas. Patikrink svetainės leidimus arba naudok vietinį klausymosi rinkinį skiltyje „Pasigaminti stotį“.",
+"A public HTTPS feed refreshes every minute. Compare readings from the last 24 hours at matching timestamps. Nothing is added to the atlas.": "Viešas HTTPS srautas atnaujinamas kas minutę. Palygink paskutinių 24 valandų rodmenis su sutampančiu laiku. Į žemėlapį niekas nepridedama.",
 "Zoom out, or check source status in More data.": "Atitolink vaizdą arba patikrink šaltinius skiltyje „Daugiau duomenų“."
 }
 const LTP=[
+ [/^(-?[\d.]+) dBFS · last 6 s$/,'$1 dBFS, paskutinės 6 s'],[/^(\d+) local samples · uncalibrated · up to 60 s$/,'Matavimų: $1, nekalibruota, iki 60 s'],
  [/^detections of$/,'aptikimai, rūšys:'],[/^species in 7 days\. Latest: (.+?)\. Type: (.*)\.$/,'per 7 dienas. Paskutinis: $1. Tipas: $2.'],[/^species from$/,'rūšių iš'],[/^stations in the last 24 hours\.$/,'stočių per 24 valandas.'],[/^Time · /,'Laikas · '],[/^Time \(UTC\)$/,'Laikas (UTC)'],[/^(\d+) of (\d+) loaded shown.*$/,'Rodoma $1 iš $2 įkeltų.'],[/^Loaded the newest (\d+) of ([\d,]+) detections.*$/,'Įkelti naujausi $1 iš $2 aptikimų. Filtrai veikia tik juos.'],[/^No playable clip.*$/,'Tinkamo įrašo negauta.'],
  [/Simulated stations, no live feed/,'Simuliuotos stotys, tiesioginių duomenų nėra'],[/· Local time/,'· Vietos laikas'],[/· Daylight/,'· Diena'],[/^The published range does not include (.+)\. Check the record before using it\.$/,'Skelbiamas paplitimas šios šalies neapima. Prieš naudodamas įrašą, patikrink.'],[/^The published range includes .+$/,'Skelbiamas paplitimas šią šalį apima.'],
  [/^Example · Before (-?[\d.]+) → After (-?[\d.]+) (\S+) · Scale (-?\d+) to (-?\d+) (\S+)$/,'Pavyzdys. Prieš $1, po $2 $3. Skalė nuo $4 iki $5 $6'],
@@ -1519,7 +1541,7 @@ function ltWalk(root){
 function ltStart(){
  ltWalk(main)
  ltObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')ltWalk(m.target);else m.addedNodes.forEach(ltWalk)}})
- ltObs.observe(main,{childList:true,subtree:true,characterData:true})
+ for(const n of [main,dlg])ltObs.observe(n,{childList:true,subtree:true,characterData:true})
 }
 function ltStop(){ltObs?.disconnect();ltObs=null}
 // Downloaded plans follow the page language.

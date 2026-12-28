@@ -157,3 +157,4 @@ body[data-page=local] :is(.tabs,.tools,.feature,.panel .btn){display:none}
 .old .obsIntro h2{font-size:1.5rem;line-height:1.25}
 .old .obsPanel>*{border-top:0}
 .airNow figure img{object-position:50% 25%}
+#modal :is(p,small,label){font-size:16px;line-height:1.5}#modal small{text-transform:none;letter-spacing:0}#modal .row.wrap{width:auto;max-width:none;padding:0;margin:16px 0}#modal .divider p{margin-top:8px}
