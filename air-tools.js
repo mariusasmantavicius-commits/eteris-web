@@ -382,7 +382,7 @@ async function listenView(){
  try{await loadCities()}catch(e){}
  if(!box.isConnected)return
  const l=[...REAL.list].sort((a,b)=>(b.now?.birds??0)-(a.now?.birds??0))
- box.innerHTML=l.length?`<p class="soft" style="text-align:right">${T('Calls in the last hour','Balsai per paskutinę valandą')}</p><ul class="sList">${l.slice(0,12).map(s=>`<li><a class="sA" href="#map?s=${s.id}"><b>${cityName(s)}</b><span class="v">${s.now?.birds??'–'}</span><span class="soft wide">${countryName(s)}, ${localClock(s,Date.now()/HOUR)}</span></a></li>`).join('')}</ul>`:`<p class="soft">${T('The public stations do not answer now.','Viešos stotys dabar neatsako.')}</p>`
+ box.innerHTML=l.length?`<p class="soft" style="text-align:right;max-width:none">${T('Calls in the last hour','Balsai per paskutinę valandą')}</p><ul class="sList">${l.slice(0,12).map(s=>`<li><a class="sA" href="#map?s=${s.id}"><b>${cityName(s)}</b><span class="v">${s.now?.birds??'–'}</span><span class="soft wide">${countryName(s)}, ${localClock(s,Date.now()/HOUR)}</span></a></li>`).join('')}</ul>`:`<p class="soft">${T('The public stations do not answer now.','Viešos stotys dabar neatsako.')}</p>`
 }
 function rangeOnly(sp){return `<svg viewBox="0 25 1000 400" role="img" aria-label="${T('Range map','Paplitimo žemėlapis')}"><g class="rmLand">${Object.entries(worldPaths).filter(([n])=>n!=='Antarctica'&&n!=='Fr. S. Antarctic Lands').map(([,d])=>`<path d="${d}"/>`).join('')}</g>${['intro','winter','breed','native'].filter(g=>sp[g]?.length).map(g=>rangeGroup(sp[g],rmLegend[g][1])).join('')}</svg>`}
 
