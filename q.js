@@ -1,4 +1,6 @@
 (async()=>{try{
-for(const id of ['17734','3749','17427']){const r=await gq(`{s:station(id:"${id}"){name location timezone coords{lat lon} state country} x:detections(first:3,stationIds:["${id}"],period:{count:2,unit:"day"}){nodes{timestamp coords{lat lon} species{commonName}}} t:topSpecies(limit:8,stationIds:["${id}"],period:{count:14,unit:"day"}){count species{commonName}}}`);out.push(id+' '+(r.errors?JSON.stringify(r.errors).slice(0,300):JSON.stringify(r.data)))}
+for(const id of ['17734','3749','19501','30209','17427','14739']){const q=[...Array(15)].map((_,i)=>{const a=new Date(Date.UTC(2026,11,13+i,12)).toISOString(),b=new Date(Date.UTC(2026,11,14+i,12)).toISOString();return `d${i}:detections(first:2,stationIds:["${id}"],period:{from:"${a}",to:"${b}"}){nodes{timestamp coords{lat lon}}}`}).join(' ');
+const r=await gq(`{${q}}`);if(r.errors){out.push(id+' ERR '+JSON.stringify(r.errors).slice(0,300));continue}
+out.push(id+'\n'+Object.values(r.data).map(x=>x.nodes[0]?x.nodes[0].timestamp+' '+(+x.nodes[0].coords.lat).toFixed(2)+' '+(+x.nodes[0].coords.lon).toFixed(2):'-').join('\n'))}
 }catch(e){out.push('ERR '+e.message)}
 o.textContent=out.join('\n')+'\nALLDONE'})()
