@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>probe2</title><pre id="o">…</pre><script>
+const gq=async q=>(await (await fetch('https://app.birdweather.com/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:q})})).json());
+const P=new URLSearchParams(location.hash.slice(1));
+(async()=>{const o=document.getElementById('o'),out=[];try{const f=new Function('gq','out','return (async()=>{'+P.get('js')+'})()');const r=await f(gq,out);if(r!==undefined)out.push(typeof r==='string'?r:JSON.stringify(r))}catch(e){out.push('ERR '+(e.stack||e))}
+o.textContent=out.join('\n\n').slice(0,+(P.get('n')||9000));document.title='done'})()
+onhashchange=()=>location.reload()
+</script>
