@@ -100,15 +100,19 @@ async function loadDay(s,day){
  const today=day===dayName(s,Math.floor(Date.now()/HOUR))
  if(s.days[day]&&(!today||Date.now()-s.days[day]<6e5))return
  const P=`period:{from:"${day}",to:"${day}",timezone:${JSON.stringify(s.tz)}}`
- const d=await rq(`{t:timeOfDayDetectionCounts(stationIds:["${s.bw}"],${P}){bins{key count} species{id commonName scientificName classification translations(locale:"lt"){commonName}}} s:station(id:"${s.bw}"){minConfidence locationPrivacyRadius sensors{environmentHistory(first:2400,${P}){nodes{timestamp soundPressureLevel temperature}} lightHistory(first:2400,${P}){nodes{timestamp clear}}}}}`)
+ // The counts are asked for through the station. The same field at the top of the service ignores the dates.
+ const d=await rq(`{c:counts(stationIds:["${s.bw}"],${P}){detections} s:station(id:"${s.bw}"){minConfidence locationPrivacyRadius t:timeOfDayDetectionCounts(${P}){bins{key count} species{id commonName scientificName classification translations(locale:"lt"){commonName}}} sensors{environmentHistory(first:2400,${P}){nodes{timestamp soundPressureLevel temperature}} lightHistory(first:2400,${P}){nodes{timestamp clear}}}}}`)
  s.minConf=d.s.minConfidence;s.blur=d.s.locationPrivacyRadius
+ // A safeguard: the hourly counts of a finished day must add up to the total that the service gives for that day.
+ const sum=d.s.t.reduce((a,x)=>a+x.bins.reduce((q,b)=>q+b.count,0),0),all=d.c.detections
+ if(!today&&Math.abs(sum-all)>Math.max(3,all*.03))throw new Error('Counts for '+day+' do not add up: '+sum+' and '+all)
  // Where clocks differ by half an hour, one UTC hour belongs to two local days, so each day adds its own part.
  const from=localToHour(s,day,0),next=new Date(Date.parse(day+'T00:00Z')+864e5).toISOString().slice(0,10),to=Math.min(Math.ceil(localToUtc(s,next,0)-1e-6)-1,hourNow()),R={}
  for(let h=from;h<=to;h++)R[h]={n:0,p:0,pn:0,t:0,tn:0,l:0,ln:0,sp:new Map()}
  const at=x=>R[Math.floor(Date.parse(x.timestamp)/HOUR)]
  for(const x of d.s.sensors?.environmentHistory?.nodes||[]){const r=at(x);if(!r)continue;r.n++;if(x.soundPressureLevel!=null){r.p+=10**(x.soundPressureLevel/10);r.pn++}if(x.temperature!=null){r.t+=x.temperature;r.tn++}}
  for(const x of d.s.sensors?.lightHistory?.nodes||[]){const r=at(x);if(r&&x.clear!=null){r.l+=x.clear;r.ln++}}
- for(const x of d.t)for(const b of x.bins){const r=R[localToHour(s,day,+b.key)];if(r){const k=x.species.id,q=r.sp.get(k)||{sp:x.species,n:0};q.n+=b.count;r.sp.set(k,q)}}
+ for(const x of d.s.t)for(const b of x.bins){const r=R[localToHour(s,day,+b.key)];if(r){const k=x.species.id,q=r.sp.get(k)||{sp:x.species,n:0};q.n+=b.count;r.sp.set(k,q)}}
  for(const [h,r] of Object.entries(R)){
   const e=s.H.get(+h)||{part:{},day};e.part[day]=r;const P=Object.values(e.part)
   if(P.length===1)e.raw=r;else{e.raw={sp:new Map()};for(const k of ['n','p','pn','t','tn','l','ln'])e.raw[k]=P.reduce((a,x)=>a+x[k],0);P.forEach(x=>x.sp.forEach((q,k)=>{const o=e.raw.sp.get(k);e.raw.sp.set(k,{sp:q.sp,n:q.n+(o?.n||0)})}))}
