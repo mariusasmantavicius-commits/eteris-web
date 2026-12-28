@@ -1,0 +1,10 @@
+Audio examples and derived spectrograms. Mono 44.1 kHz MP3. Images show 0–10 kHz.
+Dan Stowell, Common Blackbird XC125792, first 20 s, CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Turdus_merula_-_Common_Blackbird_XC125792.ogg
+https://creativecommons.org/licenses/by-sa/3.0/
+Oona Räisänen, Great Tit, full recording, public domain
+https://commons.wikimedia.org/wiki/File:Parus_major.ogg
+Baudewijn Odé, Gryllus campestris, first 20 s, CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Gryllus_campestris_-_sound.ogg
+https://creativecommons.org/licenses/by-sa/4.0/
+Each audio adaptation and spectrogram retains its respective source licence.

@@ -1,0 +1,156 @@
+{
+ "type": "FeatureCollection",
+ "name": "ETERIS demo stations",
+ "properties": {
+  "crs": "EPSG:4326 (WGS 84), longitude then latitude",
+  "licence": "CC BY 4.0, credit ETERIS, Marius A. and Mindaugas N.",
+  "status": "SIMULATED demo data. Not measurements.",
+  "description": "Fictional example stations used by the ETERIS prototype."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.8804,
+     54.8964
+    ]
+   },
+   "properties": {
+    "station_id": "ETR-01",
+    "name": "Santaka",
+    "city": "Kaunas",
+    "country": "Lithuania",
+    "data_label": "simulated demo station",
+    "location_precision": "neighbourhood example, not a real installation"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.9002,
+     54.8957
+    ]
+   },
+   "properties": {
+    "station_id": "ETR-02",
+    "name": "Centras",
+    "city": "Kaunas",
+    "country": "Lithuania",
+    "data_label": "simulated demo station",
+    "location_precision": "neighbourhood example, not a real installation"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.9169,
+     54.9025
+    ]
+   },
+   "properties": {
+    "station_id": "ETR-03",
+    "name": "Žaliakalnis",
+    "city": "Kaunas",
+    "country": "Lithuania",
+    "data_label": "simulated demo station",
+    "location_precision": "neighbourhood example, not a real installation"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.28,
+     54.69
+    ]
+   },
+   "properties": {
+    "station_id": "VNO-01",
+    "name": "Vilnius example",
+    "city": "Vilnius",
+    "country": "Lithuania",
+    "data_label": "simulated demo station",
+    "location_precision": "city level, rounded to 0.01 degree"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.41,
+     52.52
+    ]
+   },
+   "properties": {
+    "station_id": "BER-01",
+    "name": "Berlin example",
+    "city": "Berlin",
+    "country": "Germany",
+    "data_label": "simulated demo station",
+    "location_precision": "city level, rounded to 0.01 degree"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.99,
+     53.55
+    ]
+   },
+   "properties": {
+    "station_id": "HAM-01",
+    "name": "Hamburg example",
+    "city": "Hamburg",
+    "country": "Germany",
+    "data_label": "simulated demo station",
+    "location_precision": "city level, rounded to 0.01 degree"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     139.65,
+     35.68
+    ]
+   },
+   "properties": {
+    "station_id": "TYO-01",
+    "name": "Tokyo example",
+    "city": "Tokyo",
+    "country": "Japan",
+    "data_label": "simulated demo station",
+    "location_precision": "city level, rounded to 0.01 degree"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -74.01,
+     40.71
+    ]
+   },
+   "properties": {
+    "station_id": "NYC-01",
+    "name": "New York example",
+    "city": "New York",
+    "country": "United States",
+    "data_label": "simulated demo station",
+    "location_precision": "city level, rounded to 0.01 degree"
+   }
+  }
+ ]
+}

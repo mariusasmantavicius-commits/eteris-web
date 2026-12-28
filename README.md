@@ -1,6 +1,6 @@
 # ETERIS · Open Urban Ecological Observatory
 
-[Open ETERIS in your browser](https://mariusasmantavicius-commits.github.io/eteris-web/) · [Exhibition plan](ROADMAP.md) · [Research notes](ETERIS-field-audit.md) · [What scientists miss](docs/SCIENTIST-GAPS.md)
+[Open ETERIS in your browser](https://mariusasmantavicius-commits.github.io/eteris-web/) · [Exhibition plan](ROADMAP.md) · [Research notes](ETERIS-field-audit.md) · [What scientists miss](docs/SCIENTIST-GAPS.md) · [Old version 0.2.0](https://mariusasmantavicius-commits.github.io/eteris-web/old-version-0.2.0/)
 
 **Which birds and insects can you hear in a city, and what changes around them?**
 

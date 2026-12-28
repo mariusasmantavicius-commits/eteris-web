@@ -4,9 +4,10 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 
 ## Unreleased
 
-## 0.3.0 · redesign branch
+## 0.3.0 · 2026-12-28
 
 ### Added
+- The earlier website stays available in `old-version-0.2.0/`, marked as the old version.
 - One worldwide demonstration network: 36 stations, 11 signals in three groups (life, waves, particles and weather), regional species, realistic gaps. Always labelled, also in downloads.
 - Map: demonstration and real public data behind one switch. Choose a signal, move through 24 hours, open a station. On phones the map and the list switch.
 - Patterns: compare any two signals at any station, with the daily rhythm taken away, a second place or an earlier period, and CSV.
