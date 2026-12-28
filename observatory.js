@@ -134,19 +134,19 @@ function obsLayerRows(){
 // Signal lines in the ETERIS style: thick blocks and thin lines that thin out downward. Fixed seed, so it never changes.
 function observatoryView(){
  obsDispose()
- main.innerHTML=`<section class="obsHero"><div><span class="tag">Atlas / Worldwide</span><h1>Explore the air we share</h1></div><p>Choose a station to follow the last 24 hours. Select any place to compare historical periods.</p></section>
+ main.innerHTML=`<section class="obsHero"><div><span class="tag">Atlas / Public stations</span><h1>Explore the air we share</h1></div><p>Each green dot is a station that listens for birds. Choose one to hear it.</p></section>
  <div class="obsBar" role="group" aria-label="Map tools">
   <form class="obsSearch" id="obsSearch" role="search"><label for="obsQ" class="obsSr">Go to a place</label><input id="obsQ" type="search" placeholder="City or country" autocomplete="off"><button class="btn" type="submit">Go</button><div id="obsHits"></div></form>
-  <select id="obsFresh" aria-label="Latest station report within" title="Time since last station report"><option value="1">Reports · 1 h</option><option value="24" selected>Reports · 24 h</option><option value="168">Archive · 7 days</option></select>
-  <button type="button" class="outline" id="obsReload" aria-label="Reload station reports">Reload</button>
-  <button type="button" class="outline" id="obsLayersBtn" aria-expanded="false" aria-controls="obsSide" data-top="layers">Layers <span id="obsLayerN"></span></button>
+  <button type="button" class="outline" id="obsWorld">See the whole world</button>
+  <button type="button" class="outline" id="obsLayersBtn" aria-expanded="false" aria-controls="obsSide" data-top="layers">More data <span id="obsLayerN" hidden></span></button>
  </div>
  <div class="obs">
   <div class="obsMapWrap">
    <div id="obsMap" role="region" aria-label="Interactive map. The list of nearby stations in the details panel works without the map."></div>
    <div id="obsMapMsg" class="obsMapMsg" role="status">Loading the map…</div>
-   <div class="obsSide" id="obsSide" role="dialog" aria-label="Layers and downloads" hidden>
-    <div class="obsSideHead"><b>Layers</b><button type="button" class="obsClose" data-top="close">Close</button></div>
+   <div class="obsSide" id="obsSide" role="dialog" aria-label="More data: layers, time and downloads" hidden>
+    <div class="obsSideHead"><b>More data</b><button type="button" class="obsClose" data-top="close">Close</button></div>
+    <div class="obsTime"><label for="obsFresh">Stations that reported in the last</label><select id="obsFresh"><option value="1">1 hour</option><option value="24" selected>24 hours</option><option value="168">7 days (archive)</option></select><button type="button" class="outline" id="obsReload" aria-label="Reload station reports">Reload</button></div>
     ${obsLayerRows()}
     <label class="obsDate">Satellite date only <input type="date" id="obsDate" value="${obsDay(1)}" min="${obsDay(60)}" max="${obsDay(0)}"></label>
     <details class="obsDetails"><summary>What this map cannot show yet</summary>
@@ -180,6 +180,12 @@ function obsSide(open){
 function obsSetupUI(){
  $('#obsFresh').onchange=()=>{obsRefilter();obsSave()}
  $('#obsReload').onclick=obsReloadStations
+ $('#obsWorld').onclick=()=>{
+  if(!OBS.map)return
+  const wide=OBS.map.getZoom()<4
+  if(OBS.sel){OBS.sel=null;OBS.sel_ring&&OBS.map.removeLayer(OBS.sel_ring);OBS.sel_ring=null;obsHome()}
+  if(wide)OBS.map.setView(obsStart.c,obsStart.z);else OBS.map.setView([23,0],obsWorldZoom())
+ }
  let queryId=0
  $('#obsQ').oninput=()=>{queryId++;$('#obsHits').textContent=''}
  $('#obsSearch').onsubmit=async e=>{
@@ -216,13 +222,29 @@ function obsSetupUI(){
  }
  side.onclick=top;$('#obsLayersBtn').onclick=top
 }
+// First view: Kaunas and its neighbours. The whole world is one button away.
+const obsStart={c:[55.2,23.9],z:6}
+const obsWorldZoom=()=>Math.max(0,Math.log2($('#obsMap').clientWidth/256))
+function obsWorldLabel(){const b=$('#obsWorld');if(b&&OBS.map)b.textContent=OBS.map.getZoom()<4?'Back to Kaunas':'See the whole world'}
+function obsGapText(){
+ if(!OBS.map||!obsOn('bw')||OBS.state.bw==='loading'||OBS.state.bw==='error'||!OBS.items.bw.length)return ''
+ if(OBS.map.getZoom()<5||!OBS.map.getBounds().contains([54.8985,23.9036]))return ''
+ const near=OBS.items.bw.filter(i=>obsRecent(i)).map(i=>({i,d:obsHaversine(54.8985,23.9036,i.lat,i.lon)})).sort((a,b)=>a.d-b.d)[0]
+ if(!near||near.d<=20)return ''
+ return `<b>No public bird station is reporting from Kaunas.</b> The nearest is ${Math.round(near.d)} km away: <button type="button" data-act="goto" data-k="bw" data-id="${escET(near.i.id)}">${escET(near.i.name)}</button>`
+}
+function agoET(s){
+ const m=Math.round((Date.now()-Date.parse(s))/6e4)
+ return !Number.isFinite(m)||m<0?'Time unknown':m<1?'Just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'
+}
 const obsSt=(id,t)=>{const e=$('#obsSt-'+id);if(e)e.textContent=t}
 function obsInit(){
  const el=$('#obsMap');if(!el)return
- const L=window.L,map=OBS.map=L.map(el,{preferCanvas:true,worldCopyJump:true,minZoom:0,maxZoom:18,zoomSnap:.5,zoomControl:true,attributionControl:true}).setView([23,0],Math.max(0,Math.log2(el.clientWidth/256)))
+ const L=window.L,map=OBS.map=L.map(el,{preferCanvas:true,worldCopyJump:true,minZoom:0,maxZoom:18,zoomSnap:.5,zoomControl:true,attributionControl:true}).setView(obsStart.c,obsStart.z)
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,noWrap:true,className:'obsBase',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map)
  map.createPane('obsSimPane').style.zIndex=640
  map.on('click',e=>obsPlace(e.latlng.lat,e.latlng.lng,'',Math.max(map.getZoom(),4),true))
+ map.on('zoomend',obsWorldLabel)
  map.on('moveend',()=>{clearTimeout(OBS.timer);OBS.timer=setTimeout(()=>{obsMoved();obsSave()},500)})
  $('#obsMapMsg').textContent=''
  OBS.restoring=true
@@ -324,6 +346,7 @@ function obsUpdateStations(){
  }
  obsDirectory()
  const el=$('#obsFreshSummary');if(el)el.textContent=obsFreshSummary()
+ const gap=$('#obsGap');if(gap){const t=obsGapText();if(gap.innerHTML!==t)gap.innerHTML=t;gap.hidden=!t}
  const near=$('#obsSec-near .obsBody');if(near&&OBS.sel)near.innerHTML=obsNearby(OBS.sel)
 }
 function obsResetFeed(k){
@@ -440,7 +463,7 @@ const obsLoad='<p class="obsLoading">Loading…</p>'
 const obsPhoto=sp=>sp&&sp.imageUrl?`<figure class="obsPhoto"><img src="${escET(sp.imageUrl)}" alt="${escET(sp.commonName||'')}" loading="lazy"><figcaption>${escET(obsText(sp.imageCredit))} · ${escET(sp.imageLicense||'')}</figcaption></figure>`:''
 async function obsHome(){
  const g=++OBS.gen
- obsSet(`<div class="obsIntro"><span class="tag">Latest reports</span><h2>Stations in view</h2><small id="obsFreshSummary" role="status">${obsFreshSummary()}</small><p>Choose a listening station to open Radio.</p></div><div id="obsDirectory"></div><details class="obsFold"><summary>BirdWeather worldwide · 24 h</summary>${obsSec('world','Automatic detections',obsLoad)}</details><div class="obsGuide">${link('Try a simulated day','#day')}${link('Data sources','#research')}</div>`)
+ obsSet(`<div class="obsIntro"><span class="tag">Latest reports</span><h2>Stations in view</h2><small id="obsFreshSummary" role="status">${obsFreshSummary()}</small><p id="obsGap" class="obsGap" hidden></p></div><div id="obsDirectory"></div><details class="obsFold"><summary>BirdWeather worldwide · 24 h</summary>${obsSec('world','Automatic detections',obsLoad)}</details><div class="obsGuide">${link('Try a simulated day','#day')}${link('Data sources','#research')}</div>`)
  obsDirectory()
  try{
   const d=await bwQ('{counts(period:{count:1,unit:"day"}){detections species stations} topSpecies(limit:6,period:{count:1,unit:"day"}){count species{id commonName scientificName imageUrl imageCredit imageLicense}}}')
@@ -455,7 +478,7 @@ function obsDirectory(){
  const items=obsInView().filter(r=>r.layer!=='sim').sort((a,b)=>b.latest_report_utc.localeCompare(a.latest_report_utc))
  const lead=items.find(r=>r.layer==='bw')
  const rows=(lead?[lead,...items.filter(r=>r!==lead)]:items).slice(0,6)
- el.innerHTML=rows.length?`<ul class="obsList nearby">${rows.map(r=>`<li><button data-act="goto" data-k="${r.layer}" data-id="${escET(r.id)}"><span>${escET(r.name)}<small>${escET(r.source)}${r.country?' · '+escET(r.country):''}</small></span><time>${r.latest_report_utc.slice(5,16).replace('T',' ')} UTC</time></button></li>`).join('')}</ul>`:'<p>No reports loaded here yet. Try a wider area or check Layers for source status.</p>'
+ el.innerHTML=rows.length?`<ul class="obsList nearby">${rows.map(r=>`<li><button data-act="goto" data-k="${r.layer}" data-id="${escET(r.id)}"><span>${escET(r.name)}<small>${escET(r.source)}${r.country?' · '+escET(r.country):''}</small></span><time datetime="${r.latest_report_utc}" title="${r.latest_report_utc.slice(0,16).replace('T',' ')} UTC">${agoET(r.latest_report_utc)}</time></button></li>`).join('')}</ul>`:'<p>No reports loaded here yet. Zoom out, or check source status in More data.</p>'
 }
 function obsPlace(lat,lon,name,zoom,fromClick){
  const near=obsVisible().filter(i=>i.kind!=='sim').map(i=>({i,d:obsHaversine(lat,lon,i.lat,i.lon)})).sort((a,b)=>a.d-b.d)[0]

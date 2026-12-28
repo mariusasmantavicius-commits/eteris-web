@@ -13,6 +13,9 @@ const topics=[
  ['Air pollution · PM2.5','When do fine particle levels rise?','Choose a roadside location and a reference away from traffic. Check both instruments side by side first.','Log particle concentrations, wind, humidity and traffic at matched times. Keep bird or insect observations separate.','Check likely sources with an air quality specialist. If appropriate, trial a no-idling period and repeat the survey.']
 ]
 let planRole=0,planTopic=1,planSpot='',exampleView=1
+// Home shows two signals first. The rest open on request.
+const homeFirst=[0,3],homeExtra=[1,2,5,4]
+let homeMore=false
 let homeClock=null,firstVisit=true,planReference='',planWindow=''
 const homeLabels=['Noise','Light','Radio · 2.4 GHz','Bird calls','Insect events','Particles · PM2.5']
 const homeUnits=['dB(A)','lx','dBFS','calls/h','events/h','µg/m³']
@@ -31,17 +34,17 @@ function welcome(){
  main.innerHTML=`<section class="opening">
  <div class="aboutCity"><small>ETERIS &nbsp; / &nbsp; Open Urban Ecological Observatory</small>
  <h1>What moves through the air we share?</h1>
- <p>Explore cities worldwide. Compare bird calls with air quality and weather, or listen to birds and insects in the sound library.</p>
- <div class="startHere">${link('Explore the atlas','#map','btn')}${link('Listen to stations','#radio','outline')}</div>
- <p class="homeTrust">Explore without an account. To contribute, check existing stations first. Add a sensor only where data is missing.</p>
+ <p>Hear a bird that a public station recorded today. Then see how city noise changes around it.</p>
+ <div class="startHere">${link('Hear a bird','#radio','btn')}${link('See the map','#map')}</div>
  </div>
  <section class="daySheet" aria-label="Interactive example of one day in Kaunas">
  <div class="dayTop"><h2>One day in Kaunas</h2><small>Simulated data</small></div>
  <div class="daySelect"><select aria-label="Example location" id="homeSite">${options(sites.map(s=>s[0]),site)}</select><button id="runHome">Play day</button><output id="homeTime" for="homeHour"></output></div>
+ <p id="hourFinding"></p>
  <div id="homeSky"></div><div class="dayReadings" id="homeLines"></div>
  <div class="homeAxis"><input type="range" min="0" max="23" aria-label="Local time in Kaunas" id="homeHour"><div><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
- <p id="hourFinding"></p>
- <p class="homeHint">Drag to compare local hours. Thicker lines show higher values within each row. Orange marks wildlife detections.</p>
+ <p class="homeHint">Drag to change the hour. A thicker line means a higher value.</p>
+ <button type="button" class="inputLink homeMoreBtn" id="homeMoreBtn" aria-expanded="false" aria-controls="homeLines"></button>
  <details class="unitsHelp"><summary>What do these numbers mean?</summary>
  <p>The strip estimates daylight and civil twilight for an example date. It does not measure local brightness. Noise is sound level in decibels. Illuminance in lux includes daylight. The radio row shows the relative strength of a 2.4 GHz signal at a receiver. PM2.5 measures fine particles in the air.</p>
  <p>Bird calls and insect events are detections per recorded hour. One animal can be detected more than once. A gap means no reading. Compare changes along a row, since each row has its own scale.</p></details>
@@ -50,6 +53,7 @@ function welcome(){
  ${homeStart()}
  <details class="scope"><summary>What is urban airspace?</summary><p>It is the space between buildings, around trees and above rooftops. Sound travels through the air. Light and radio waves cross this space. Fine particles drift in it, and birds and insects move through it.</p><p>A sensor samples one position. A call or a camera detection tells us something was detected nearby. It cannot map a flight path or count individual animals.</p></details>
  <details class="scope"><summary>Where do the readings come from?</summary><p>The atlas combines public station reports, modelled weather and air quality, and satellite images. Each source covers different places and times. The Kaunas day above is simulated. Radio plays available station recordings. City demos use reference clips.</p><div class="row wrap">${link('Check a station','#station')}${link('Sources and limits','#research')}</div></details>`
+ $('#homeMoreBtn').onclick=()=>{homeMore=!homeMore;homeShowMore()}
  $('#homeSite').onchange=e=>{site=+e.target.value;drawHome()}
  $('#homeHour').oninput=e=>{stopHome();homeMoment(+e.target.value)}
  $('#runHome').onclick=()=>{
@@ -62,9 +66,9 @@ function welcome(){
 }
 function drawHome(){
  $('#homeSky').innerHTML=demoSky(site)
- $('#homeLines').innerHTML=measuresAll.map(k=>{
+ $('#homeLines').innerHTML=[...homeFirst,...homeExtra].map(k=>{
  const lo=[30,0,-100,0,0,0][k],hi=[80,50,-40,30,30,40][k]
- return `<div class="homeReading ${k===3||k===4?'animal':''}"><span>${homeLabels[k]}</span><div class="ribbon" data-channel="${k}">${Array.from({length:24},(_,i)=>{
+ return `<div class="homeReading ${k===3||k===4?'animal':''} ${homeExtra.includes(k)?'homeExtra':''}"><span>${homeLabels[k]}</span><div class="ribbon" data-channel="${k}">${Array.from({length:24},(_,i)=>{
  const v=val(k,site,idx(i))
  return `<b title="${clock(i)} · ${v===null?'No reading':v+' '+(v===1&&k===4?'event/h':v===1&&k===3?'call/h':homeUnits[k])}" style="height:${v===null?0:5+90*lineWidth(v,lo,hi)}%"></b>`
  }).join('')}</div><output id="instant${k}"></output></div>`
@@ -74,18 +78,25 @@ function drawHome(){
  const r=el.getBoundingClientRect()
  homeMoment(Math.max(0,Math.min(23,Math.floor((e.clientX-r.left)*24/r.width))))
  })
+ homeShowMore()
  homeMoment(idx(hour))
+}
+function homeShowMore(){
+ all('.homeExtra').forEach(el=>{el.hidden=!homeMore})
+ const b=$('#homeMoreBtn')
+ b.textContent=homeMore?'Show fewer signals':'Show light, radio, air dust and insects'
+ b.setAttribute('aria-expanded',String(homeMore))
 }
 function homeMoment(h){
  markSun('#homeSky',h)
  hour=idx(h)
  $('#homeTime').textContent=clock(h)
  const calls=val(3,site,hour), noise=val(0,site,hour)
- const delta=n=>n===0?'unchanged':Math.abs(n)+' '+(n>0?'higher':'lower')
  const diff=calls-val(3,site,idx(Math.max(0,h-1)))
- $('#hourFinding').textContent=h===0?'Midnight in Kaunas. Move forward an hour to compare sound and bird calls.':
-  'Since '+clock(h-1)+', sound is '+delta(noise-val(0,site,idx(h-1))).replace(/^(\d+) /,'$1 dB ')+
-  (diff===0?' and the bird call count is unchanged.':'. The station detected '+Math.abs(diff)+(diff>0?' more':' fewer')+' bird call'+(Math.abs(diff)===1?'':'s')+'.')
+ const quiet=noise-val(0,site,idx(Math.max(0,h-1)))
+ const sound=quiet===0?'Same noise level':Math.abs(quiet)+' dB '+(quiet>0?'louder':'quieter')
+ const birds=diff===0?'same number of bird calls':Math.abs(diff)+(diff>0?' more':' fewer')+' bird call'+(Math.abs(diff)===1?'':'s')
+ $('#hourFinding').innerHTML=h===0?'<b>Midnight in Kaunas.</b><small>Move forward an hour to compare.</small>':'<b>'+sound+', '+birds+'.</b><small>Compared with '+clock(h-1)+'. One does not prove the other.</small>'
  $('#homeHour').value=h
  $('#homeHour').setAttribute('aria-valuetext',clock(h))
  $('#homeLines').style.setProperty('--pos',(h+.5)/24*100+'%')

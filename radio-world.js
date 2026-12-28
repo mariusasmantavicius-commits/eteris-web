@@ -181,14 +181,63 @@ radio=function(){
  }
  main.innerHTML=`<section class="obsHero"><div><span class="tag">Radio / BirdWeather</span><h1>${p?escET(p.name||'Station '+p.id):'Listen to a station'}</h1></div><p>${p?
  'Choose a recorded call to meet the species. Audio availability varies.':
- 'Pick a station to hear recent recordings and see where else each species was detected.'}</p></section>`+
- radioET()+radioStationStyle+`<section class="etAir"><div class="airTools"><a class="btn" href="${escET(mapHref)}">${p?'View in Atlas':'Choose on world map'}</a>${p?'<button class="outline" id="airReset">Browse stations</button>':''}${link('Try simulated cities','#tune','outline')}</div>
- <div id="airBody"></div></section>`
+ 'Press play. A station recorded this bird in the last 24 hours.'}</p></section>`+
+ (p?radioET():'')+radioStationStyle+`<section class="etAir">${p?'':'<div id="airNow"></div>'}<div class="airTools"><a class="btn" href="${escET(mapHref)}">${p?'View in Atlas':'Choose on world map'}</a>${p?'<button class="outline" id="airReset">Browse stations</button>':''}${link('Try simulated cities','#tune','outline')}</div>
+ <div id="airBody"></div></section>`+(p?'':'<h2 class="airMoreH">More ways to listen</h2>'+radioET())
  const root=document.getElementById('airBody')
  if(p){
  document.getElementById('airReset').onclick=()=>airOpen(null)
  airHistory(root,p)
- }else airBrowse(root)
+ }else{airNow(document.getElementById('airNow'));airBrowse(root)}
+}
+// One recording, one button. Stations near Kaunas come first, then the rest of the world.
+async function airNow(root){
+ root.innerHTML='<article class="airNow" aria-busy="true"><p role="status">Finding a bird to play…</p></article>'
+ const fields='id timestamp confidence species{id commonName scientificName imageUrl imageCredit imageLicense} soundscape{url duration} station{id name country coords{lat lon}}'
+ const km=s=>s?.coords?obsHaversine(54.8985,23.9036,s.coords.lat,s.coords.lon):Infinity
+ const good=d=>airURL(d.soundscape?.url)&&d.species?.scientificName&&d.station?.id!=null&&d.confidence>=.7
+ let queue=[]
+ try{
+ const [near,world]=await Promise.allSettled([
+  bwQ('{stations(first:200,ne:{lat:58.5,lon:29},sw:{lat:51.5,lon:18.5},period:{count:1,unit:"day"}){nodes{id coords{lat lon}}}}').then(r=>{
+   const ids=r.stations.nodes.filter(s=>s.coords).sort((a,b)=>km(a)-km(b)).slice(0,12).map(s=>JSON.stringify(String(s.id)))
+   return ids.length?bwQ(`{detections(stationIds:[${ids}],first:100,period:{count:1,unit:"day"}){nodes{${fields}}}}`):{detections:{nodes:[]}}
+  }),
+  bwQ(`{detections(first:100,period:{count:1,unit:"day"}){nodes{${fields}}}}`)])
+ const rows=r=>r.status==='fulfilled'?r.value.detections.nodes.filter(good):[]
+ const seen=new Set()
+ queue=[...rows(near).sort((a,b)=>km(a.station)-km(b.station)||b.confidence-a.confidence),...rows(world).sort((a,b)=>b.confidence-a.confidence)].filter(d=>!seen.has(d.species.scientificName)&&seen.add(d.species.scientificName))
+ }catch{/* The empty queue below explains what to do. */}
+ if(!root.isConnected)return
+ let at=0
+ function show(play){
+ const d=queue[at]
+ if(!d){
+  root.innerHTML=`<article class="airNow"><h2>No recordings available now</h2><p>The public feed did not answer. Try again, or use a reference recording.</p><div class="row wrap"><button class="btn" id="airAgain">Try again</button>${link('Reference recordings','#wildlife','outline')}</div></article>`
+  root.querySelector('#airAgain').onclick=()=>airNow(root)
+  return
+ }
+ const s=d.station,name=d.species.commonName||d.species.scientificName,far=km(s),pic=airURL(d.species.imageUrl)
+ root.innerHTML=`<article class="airNow${pic?' hasPic':''}">${pic?`<figure><img src="${escET(pic)}" alt="${escET(name)}"><figcaption>${escET(['Photo: '+(obsText(d.species.imageCredit)||'credit not supplied'),obsText(d.species.imageLicense)].filter(Boolean).join(' · '))}</figcaption></figure>`:''}
+ <div><small>${escET(s.country||'Station')}${Number.isFinite(far)&&far<1500?' · '+Math.round(far)+' km from Kaunas':''} · ${agoET(d.timestamp)}</small>
+ <h2>${escET(name)}</h2><em class="latinName">${escET(d.species.scientificName)}</em>
+ <div class="airGo"><button class="btn airPlay" id="airPlay"><span aria-hidden="true">▶</span> <b>Listen</b></button><button class="outline" id="airNext">Another bird</button></div>
+ <p class="airSay" role="status"></p>
+ <p class="airFine">A computer named this bird from sound, so it may be wrong. <button class="inputLink" id="airOpenS">More from this station</button></p>
+ <audio preload="none" src="${escET(airURL(d.soundscape.url))}"></audio></div></article>`
+ const a=root.querySelector('audio'),b=root.querySelector('#airPlay'),say=root.querySelector('.airSay')
+ const label=on=>{b.innerHTML='<span aria-hidden="true">'+(on?'■':'▶')+'</span> <b>'+(on?'Stop':'Listen')+'</b>';b.setAttribute('aria-pressed',String(on))}
+ const start=()=>{say.textContent='Loading the recording…';a.play().catch(()=>{label(false);if(!a.error)say.textContent='Press Listen to start.'})}
+ a.onplaying=()=>{label(true);say.textContent='Playing a station recording.'}
+ a.onended=()=>{label(false);say.textContent='Finished. Play it again or try another bird.'}
+ a.onerror=()=>{label(false);say.textContent='This recording did not load. Try another bird.'}
+ b.onclick=()=>{if(a.paused)start();else{a.pause();a.currentTime=0;label(false);say.textContent=''}}
+ root.querySelector('#airNext').onclick=()=>{a.pause();at=(at+1)%queue.length;show(true)}
+ root.querySelector('#airOpenS').onclick=()=>airOpen({kind:'bw',id:s.id,name:s.name,lat:s.coords?.lat,lon:s.coords?.lon,country:s.country,latest:d.timestamp})
+ const img=root.querySelector('img');if(img)img.onerror=()=>{img.closest('figure').remove();root.querySelector('.airNow').classList.remove('hasPic')}
+ if(play){start();root.querySelector('#airNext').focus()}
+ }
+ show(false)
 }
 async function airBrowse(root){
  root.innerHTML='<h2>Recent reports</h2><p role="status">Finding listening stations…</p>'
@@ -198,12 +247,12 @@ async function airBrowse(root){
  const now=Date.now(),seen=new Set()
  const pool=data.stations.nodes.filter(s=>s.id!=null&&s.coords&&Date.parse(s.latestDetectionAt)<=now&&Date.parse(s.latestDetectionAt)>=now-864e5).sort((a,b)=>Date.parse(b.latestDetectionAt)-Date.parse(a.latestDetectionAt))
  const rows=pool.filter(s=>!seen.has(s.country)&&seen.add(s.country)).slice(0,6)
- root.innerHTML='<h2>Recent stations</h2><p>BirdWeather · Reported within 24 hours</p><div class="airSamples"></div>'
+ root.innerHTML='<h2>Or choose a station</h2><p>BirdWeather · Reported within 24 hours</p><div class="airSamples"></div>'
  if(!rows.length){root.insertAdjacentHTML('beforeend','<p>No reports returned. Try the world map.</p>');return}
  rows.forEach(s=>{
  const b=document.createElement('button')
  b.className='airPick'
- b.innerHTML=`<small>${escET(s.country||'BirdWeather')} · ${airStamp(s.latestDetectionAt)}</small><b>${escET(s.name||'Station '+s.id)}</b><span>Explore recordings →</span>`
+ b.innerHTML=`<small>${escET(s.country||'BirdWeather')} · ${agoET(s.latestDetectionAt)}</small><b>${escET(s.name||'Station '+s.id)}</b><span>Explore recordings →</span>`
  b.onclick=()=>airOpen({kind:'bw',id:s.id,name:s.name,lat:s.coords.lat,lon:s.coords.lon,country:s.country,latest:s.latestDetectionAt})
  root.querySelector('.airSamples').append(b)
  })

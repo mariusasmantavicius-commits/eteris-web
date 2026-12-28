@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org/). Each release has a matching Git tag, such as `v0.2.0`.
 
+## Unreleased
+
+### Changed
+- Home starts with one action and two signals. Light, radio, air dust and insects open on request.
+- Atlas opens on Kaunas and its neighbours. One button shows the whole world. Time range, reload and layers moved to More data.
+- Atlas says when no public bird station reports from Kaunas and names the nearest one.
+- Radio opens with one recent station recording and a Listen button. Other ways to listen moved below.
+
 ## 0.2.0 · 2026-12-28
 
 ### Added
