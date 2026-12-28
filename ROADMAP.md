@@ -6,23 +6,53 @@
 
 **Working exhibition date: 16 January 2027, subject to confirmation.** This is a preparation checklist. The people and organisations below are prospective consultees. No participation or site installation is confirmed.
 
-**Can a visitor trace a local wildlife observation from the map to the species library, compare it with environmental conditions and explain how someone in another city could investigate it?**
+**Can a visitor pick a place on the map, find two signals that move together, name one reason to doubt the link and explain how someone in another city could test it?**
 
 **Design principle.** Start with reliable open data and existing infrastructure. Recommend new hardware only for a documented measurement gap. A completed study with no new equipment is a successful outcome.
 
-Use Kaunas as the demonstration site for a global urban air biome observatory. Show how station hosts, public data providers, researchers and city teams contribute to a shared record. Distinguish everyday monitoring, collaborative research and evaluation of urban interventions.
+Show a worldwide observatory of the urban air biome, seen and unseen. Kaunas is one station among many and the place where the story starts, with the broadcast of 1926. Show how station hosts, public data providers, researchers and city teams contribute to a shared record. Distinguish everyday monitoring, collaborative research and evaluation of urban interventions.
 
 Marius A. and Mindaugas N. own the checklist. Section 1 describes what people should be able to do in the website prototype. Section 2 covers conversations the team will arrange. Unchecked items need implementation or verification. Some already have a partial prototype. Check the current behaviour before starting.
 
-## Current prototype · 27 December 2026
+## Current prototype · 0.3.0, 28 December 2026
 
-The [GitHub Pages prototype](https://mariusasmantavicius-commits.github.io/eteris-web/) follows main. The entries below record earlier iterations. Use this summary for current scope and the five workstreams for acceptance criteria.
+The [public website](https://mariusasmantavicius-commits.github.io/eteris-web/) follows `main`. Use this summary for the current scope, the [changelog](CHANGELOG.md) for what changed and the five workstreams below for acceptance criteria.
 
-- **Atlas** (`#map`, formerly `#atlas`) loads public records and model estimates directly from [external providers](docs/DATA-SOURCES.md). Visitors can share a view, export visible stations as CSV or GeoJSON and download filtered station detections as CSV. Example ETERIS nodes are simulated. Check the observation time, known limits on recent records and listening effort before comparing sites.
-- **Examples** include the separate Kaunas timeline (`#day`), the separate Radio simulation (#tune) with reference audio, Library sample records and three coverage scenarios. No permanent ETERIS station is broadcasting. Account and contact flows send no messages.
-- **Next verification** should follow a visitor from a public station to a model estimate, then to a simulated example. Check whether they can name the source, time and one limitation of each. Repeat on phone, tablet and desktop, including a failed feed. Test the extracted offline snapshot separately. The [persona walkthrough](docs/PERSONAS.md) and [scientist review](docs/SCIENTIST-GAPS.md) are desk studies.
+| Section | Address | State |
+| --- | --- | --- |
+| Home | `#home` | One place, 24 hours, seven signals together |
+| Map | `#map` | 36 demonstration stations worldwide (simulated), or real public stations with one switch |
+| Patterns | `#patterns` | Any two of 11 signals, daily rhythm taken away, a second city or earlier period, CSV (simulated) |
+| Field guide | `#learn`, `#species` | Chapters, 28 species, three reference recordings, traffic masking exercise |
+| Real recordings | `#radio` | Recent BirdWeather clips |
+| Take part | `#join`, `#lesson`, `#network`, `#coverage`, `#station`, `#build` | Lesson, study plan, coverage examples, station check, equipment list |
+| Data | `#research` | Sources, quality labels, methods, downloads, GIS |
+| About | `#about`, `#guide` | Story, status, licences, privacy, accessibility |
+
+Further tools open from Take part: the example archive (`#library`), station examples (`#tune`), test a change (`#trial`), record a decision (`#actions`), owner demo (`#account`), pilot guide (`#pilot`), recorder (`#recorder`) and stream player (`#live`). The 2023 Kaunas noise model (`#local`) opens from Data. Everything works in English and Lithuanian. Earlier addresses open the matching page.
+
+**Names.** Notes written before 0.3.0 say Atlas for the Map, Compare for Patterns, Radio for Real recordings and the station examples, and Library for the example archive.
+
+**Checked** in Chrome at 360, 390, 768 and 1440 px: no page errors and no sideways scroll. Four tasks passed by script at 390 and 1440 px: find a station, play a recording, compare two signals, change the language. The live site loads real stations and plays a real recording. The offline package opens without a connection.
+
+**Not checked yet**
+
+- Real visitors, a real phone, Safari, a screen reader and print.
+- The simulated links between signals were built in from general knowledge. An ecologist and a radio specialist have not reviewed them.
+- Lithuanian texts and species names need a native proofread by a specialist.
+
+**Known gaps**
+
+- Only 3 of 28 species have a recording.
+- The example archive, coverage scenarios and station examples still use fictional sites in Kaunas, Tokyo and New York.
+- The earlier page that subtracted one hour from another has no exact replacement. Patterns compares whole periods, and the lowest with the highest hours.
+- No permanent ETERIS station is broadcasting. Account and contact flows send no messages.
+
+**Next verification.** Follow a first-time visitor from a demonstration station to a real one. Check whether they can say which is which and name the source, the time and one limitation of each. Repeat on phone, tablet and desktop, including a failed feed. The [persona walkthrough](docs/PERSONAS.md) and [scientist review](docs/SCIENTIST-GAPS.md) are desk studies.
 
 ## Earlier website status log · 27 December 2026
+
+Written before 0.3.0 and kept as a record. Some points below are already solved.
 
 Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: no page errors, no horizontal scroll). **No human test has been done**, so no checkbox below is ticked. Branch `site-polish-2026-12` was subsequently merged in `299c435`.
 
@@ -62,19 +92,19 @@ Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: n
 
 ### What each visitor should be able to do
 
-- [ ] **First visit (Home).** Show that anyone worldwide can explore public records without owning equipment or belonging to an institution. Offer Explore the Atlas and Check coverage. Show how an individual can connect an existing source or host a station if needed. Show an example before asking anyone to configure filters.
-- [ ] **Anyone worldwide (Atlas).** Choose any participating city, select a station and read one layer immediately. Add a second layer optionally. Show noise and bird detections or artificial light and insect activity on aligned charts with separate units. Selecting an hour highlights both readings, local day or night, source, data age and gaps. Explain what changed together and what remains uncertain. For example, noise can mask calls and reduce detections even if the birds are still present.
-- [ ] **School biology class (Atlas and Library).** Prototype a class following one station over a term. Filter by place, dates and species. Open a record from the map, check its evidence and return to the same chart. Compare weeks with equal recording effort and mark missing days.
-- [ ] **Environmental layers (Atlas).** Allow sound, radio-frequency readings, particles, light and weather to be inspected alongside wildlife activity where available. For radio data, show the measured band, unit and instrument. Keep reference audio separate. Show missing coverage explicitly.
-- [ ] **Individual station owner (Build).** Carry confirmed gaps and available equipment over from the Atlas. Offer one configurable NODE with an itemised list of what to reuse, borrow, print or purchase. Explain why each component is included, compatible alternatives, supplier links, estimated costs, power, mounting, software, connectivity, a first-reading check, maintenance and sharing choices. Skip the build entirely when existing sources suffice.
+- [ ] **First visit (Home).** Show that anyone worldwide can explore public records without owning equipment or belonging to an institution. Offer the map and a way to take part. Show how an individual can connect an existing source or host a station if needed. Show an example before asking anyone to configure filters.
+- [ ] **Anyone worldwide (Map and Patterns).** Choose any city, select a station and read one signal immediately. Add a second signal optionally. Show noise and bird detections or artificial light and insect activity on aligned charts with separate units. Selecting an hour highlights both readings, local day or night, source, data age and gaps. Explain what changed together and what remains uncertain. For example, noise can mask calls and reduce detections even if the birds are still present.
+- [ ] **School biology class (Lesson, Map and example archive).** Prototype a class following one station over a term. Filter by place, dates and species. Open a record from the map, check its evidence and return to the same chart. Compare weeks with equal recording effort and mark missing days.
+- [ ] **Signals side by side (Map and Patterns).** Allow sound, radio-frequency readings, particles, light and weather to be inspected alongside wildlife activity where available. For radio data, show the measured band, unit and instrument. Keep reference audio separate. Show missing coverage explicitly.
+- [ ] **Individual station owner (Build).** Carry confirmed gaps and available equipment over from the coverage check. Offer one configurable NODE with an itemised list of what to reuse, borrow, print or purchase. Explain why each component is included, compatible alternatives, supplier links, estimated costs, power, mounting, software, connectivity, a first-reading check, maintenance and sharing choices. Skip the build entirely when existing sources suffice.
 - [ ] **Open-source release plan.** Inventory editable hardware designs, printable files, source code, installation instructions, data formats and sample records. Document versions, third-party restrictions and reuse licences before release. Ask an independent builder in another country to flag missing steps or hard-to-source parts.
-- [ ] **Anyone comparing public records (Atlas and data download).** Compare sites and time windows, inspect daily, weekly, monthly and yearly summaries where coverage allows, then download the selected records as CSV. Check the file against the selected sites, layers and dates. Include units, time zone, station type, sampling effort, calibration status, source, quality flags and detection confidence where applicable. Label measured, modelled and simulated records separately.
-- [ ] **Municipalities, urban designers and environmental organisations (Atlas).** Compare neighbourhoods, locate recurring peaks and inspect events. For a street redesign, mark the change date, compare matching hours before and after at the intervention and reference sites, and check weather and missing observations. Show who can approve a trial and when to review it. Avoid claiming causation from a chart.
+- [ ] **Anyone comparing public records (Map with real data, and downloads).** Compare sites and time windows, inspect daily, weekly, monthly and yearly summaries where coverage allows, then download the selected records as CSV. Check the file against the selected sites, layers and dates. Include units, time zone, station type, sampling effort, calibration status, source, quality flags and detection confidence where applicable. Label measured, modelled and simulated records separately.
+- [ ] **Municipalities, urban designers and environmental organisations (Patterns and Test a change).** Compare neighbourhoods, locate recurring peaks and inspect events. For a street redesign, mark the change date, compare matching hours before and after at the intervention and reference sites, and check weather and missing observations. Show who can approve a trial and when to review it. Avoid claiming causation from a chart.
 - [ ] **International research partners.** Storyboard a joint study between a university and an ornithological society. Define a shared question, comparable observation periods, a species review process and how corrections reach the shared library. Show where incompatible methods prevent comparison.
 
 ### Check coverage before suggesting equipment
 
-**Prototype a decision a first-time visitor can make without knowing sensor names.** Start from the Atlas or Build. Use labelled scenarios until real feeds have been checked.
+**Prototype a decision a first-time visitor can make without knowing sensor names.** Start from the Map or Take part. Use labelled scenarios until real feeds have been checked.
 
 - [ ] **Ask a simple question.** Choose a place and time, then a goal such as “Which birds call here at dawn?” Offer a guided example for people unsure where to begin. Translate the goal into the variables, spatial scale, sampling interval and quality needed. Allow specialists to inspect and adjust these requirements.
 - [ ] **Check each source.** Show the provider, reuse terms, measured or modelled status, footprint, observation time, time zone, update interval, units, gaps, uncertainty and relevant calibration or sampling effort. Distinguish the time observed from the time retrieved. Prefer live feeds. Allow readings up to 24 hours old in the current view only when the question permits. Keep older data accessible as history.
@@ -89,20 +119,20 @@ Automated checks only (syntax check, headless browser at 390, 768 and 1440 px: n
 | Unverified | For stale readings, outages, unclear permissions or incomplete inventories, show the last check and offer to retry or ask a provider. |
 | Confirmed gap | State which observation is missing and why. Check existing, shared or repairable equipment before recommending a module. |
 
-### Radio · Prototype a live wildlife listening map
+### Prototype a live wildlife listening map
 
 **Exhibition deliverable:** a clickable listening experience using clearly labelled sample audio and simulated detections. Demonstrate the proposed live interface without broadcasting a microphone.
 
 - [ ] **Choose a station.** Let anyone browse the world map without an account. Test switching between example stations in Tokyo and New York. Stop the previous audio and update the location, local time, day or night, connection status and recent detections together.
 - [ ] **Follow what you hear.** Align detection markers with audio time, including processing delay. Show the common and scientific names, detection time and identification status for supported birds, insects and other wildlife. Allow unidentified sounds. Distinguish an automated suggestion from an expert-reviewed record.
-- [ ] **Explore a species.** Tap a marker for a short description, identifying sounds and an optional replay of a cleared clip. Show other recording sites on the Radio map, filtered by season and date. Label observed detections separately from a published range map, with source and date. Link to the filtered Library and preserve the station when returning.
+- [ ] **Explore a species.** Tap a marker for a short description, identifying sounds and an optional replay of a cleared clip. Show other recording sites on a map, filtered by season and date. Label observed detections separately from a published range map, with source and date. Link to the filtered archive and preserve the station when returning.
 - [ ] **Is it typical here?** Compare detections per monitored hour for the same area, season and time of day. Show observation effort and coverage. Use “insufficient evidence” when a comparison is unreliable. Ask a specialist to review the criteria before labelling a detection unusual. Counts alone cannot establish abundance or dominance.
 - [ ] **Handle interruptions and privacy.** Reserve Live for an active, approved stream. Distinguish delayed audio, dated station clips, reference recordings and offline stations. Never substitute an archive clip silently. Before any public stream, require host opt-in, a site privacy review, safeguards against broadcasting conversations, protection of sensitive locations and a stop control.
 - [ ] **Test with a first-time listener.** Ask them to change cities, identify what they heard, find another record of that species and explain whether the audio was live and how certain the identification was.
 
 ### Proposed worldwide contact between any participant and a station owner
 
-- [ ] **Prototype a private exchange linked to a detection.** In the wildlife library, a visitor in Peru opens an unexpected species record from Kaunas and selects Contact station owner. The request includes the station ID, time and detection. Any interested person can ask for a photo, a field note or clarification.
+- [ ] **Prototype a private exchange linked to a detection.** In the wildlife library, a visitor opens an unexpected species record from a city on another continent and selects Contact station owner. The request includes the station ID, time and detection. Any interested person can ask for a photo, a field note or clarification.
 - [ ] **Show both sides in a clickable mock-up.** An opted-in owner receives the request, can reply with a note or photo, or decline. The sender sees the response in the same thread. Hide contact details and precise private locations. Show what happens when contact is disabled.
 - [ ] **Decide what needs a login.** Compare a private email relay with verified accounts. Keep public browsing open. Test the request with an independent participant as well as a researcher. An institutional affiliation should never be required. Use fictional messages and attachments for the exhibition. A live messaging service is outside this test.
 
@@ -139,7 +169,7 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 
 - [ ] **Arrange the equipment.** Confirm the date, venue, power and internet. Borrow or reserve a large touch monitor for visitors, a computer to run the ETERIS website, a stable stand and headphones. Confirm that the computer supports touch input from this monitor. Bring power, video and touch cables as required.
 - [ ] **Install and test on site.** Place the screen beside the physical station, mounts and colour samples. Open the prototype full screen on the connected computer. Check touch accuracy, legibility, seated and standing reach, headphone playback and a reset to the starting view between visitors.
-- [ ] **Give visitors one task.** Without a presenter or mouse, select a simulated Kaunas station, compare noise with bird detections over a day, open one detection in the library and choose what evidence to request from the station owner. Clearly label reference audio. Use a simulated request with no external delivery. Show one case that needs no equipment beside one that needs a module. Let visitors attach the matching mock-up to the display rig.
+- [ ] **Give visitors one task.** Without a presenter or mouse, select a demonstration station anywhere in the world, compare two signals in Patterns, open one detection in the example archive and choose what evidence to request from the station owner. Clearly label reference audio. Use a simulated request with no external delivery. Show one case that needs no equipment beside one that needs a module. Let visitors attach the matching mock-up to the display rig.
 - [ ] **Rehearse the fallback.** Disconnect the network and verify the local demo, sample charts and audio. If the touch monitor is unavailable, use a tablet. Prepare a printed comparison and a QR link for visitors using their phones if gallery power fails.
 - [ ] **Run a trial with five people before opening.** Record who can complete the task unaided, distinguish simulated data from measurements and identify a next step. Fix the points where visitors get stuck and repeat the test.
 

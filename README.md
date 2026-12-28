@@ -1,12 +1,20 @@
-# ETERIS · Open Urban Ecological Observatory
+# ETERIS · See and hear what is in the air
 
-[Open ETERIS in your browser](https://mariusasmantavicius-commits.github.io/eteris-web/) · [Exhibition plan](ROADMAP.md) · [Research notes](ETERIS-field-audit.md) · [What scientists miss](docs/SCIENTIST-GAPS.md)
+[Open ETERIS in your browser](https://mariusasmantavicius-commits.github.io/eteris-web/) · [Lietuviškai](https://mariusasmantavicius-commits.github.io/eteris-web/?lang=lt) · [Exhibition plan](ROADMAP.md) · [Research notes](ETERIS-field-audit.md) · [What scientists miss](docs/SCIENTIST-GAPS.md)
 
-**Which birds and insects can you hear in a city, and what changes around them?**
+**What fills the air of a city, seen and unseen, and what moves together in it?**
 
-Open the Atlas to see where listening stations have detected birds. Pick a station and compare detections with estimated temperature and airborne particles over the same hours. A gap invites a question. Were fewer birds calling, did traffic mask their calls, or was the recorder offline? A [simulated day in Kaunas](https://mariusasmantavicius-commits.github.io/eteris-web/#day) lets you explore how background noise can complicate the interpretation.
+ETERIS is a prototype of an open, worldwide observatory for city air. It puts three groups of signals on one clock:
 
-We are designing a global observatory of the **urban air biome**, starting with birds and insects. Anyone should be able to explore public records from any participating station, build a station independently or work with someone on the other side of the world.
+- **Life.** Birds and insects.
+- **Waves.** Sound, light and radio waves.
+- **Particles and weather.** Fine dust, temperature, wind and rain.
+
+Things that seem unrelated often share a cause, an hour or a place. When daylight fades, low-band radio from far away grows stronger. When a street gets louder, a microphone may hear fewer birds. ETERIS helps anyone notice such a pattern, question it and test it somewhere else.
+
+It is made for scientists, urban designers, schools, city teams and curious people. Nobody needs an account, an institution or equipment to begin.
+
+**No ETERIS station is installed yet.** The website shows how the network would work with 36 demonstration stations around the world. Their values are simulated and labelled. Real public stations, run by other networks, are one switch away on the same map.
 
 ## From broadcasting to listening
 
@@ -20,30 +28,35 @@ The project celebrates the 2026 centenary of Lithuanian radio and draws on [inte
 
 A school investigating dawn activity might already have suitable weather data and a working recorder. If both cover the right place and hours, the class can start comparing. If the device logs only sound levels, it cannot identify a bird call. The next step is to look for compatible recordings or borrow a microphone before buying one.
 
-The Atlas requests data directly from [external providers](docs/DATA-SOURCES.md). Each layer has its own coverage, update schedule and terms. Weather and PM2.5 estimates describe a region. Satellite imagery can be days or years old. Our target for a current view is an observation within 24 hours, or sooner if the study requires it. Check the observation time before comparing layers.
+With real data switched on, the map requests records directly from [external providers](docs/DATA-SOURCES.md). Each layer has its own coverage, update schedule and terms. Weather and PM2.5 estimates describe a region. Satellite imagery can be days or years old. Our target for a current view is an observation within 24 hours, or sooner if the study requires it. Check the observation time before comparing layers.
 
 ## Try the prototype
 
-| Start here | What you can do today |
-| --- | --- |
-| [Atlas](https://mariusasmantavicius-commits.github.io/eteris-web/#map) | Filter by latest report (1 hour, 24 hours or a 7-day archive). Scrub the local day. Compare daily PM2.5 and temperature estimates over past weeks, months, years or custom dates. Inspect automatic identifications, filter by confidence and export detections as CSV. Export stations in view as CSV or GeoJSON. Dashed ETERIS example nodes are simulated. |
-| [Kaunas day](https://mariusasmantavicius-commits.github.io/eteris-web/#day) | Pick a study site and move the local hour slider to compare simulated signals over 24 hours. |
-| [Radio](https://mariusasmantavicius-commits.github.io/eteris-web/#radio) | Choose a BirdWeather station, hear available recordings and inspect species cards. View other reports from the last day, week or month. The separate city demos use reference audio. |
-| [Library](https://mariusasmantavicius-commits.github.io/eteris-web/#library) | Filter example detections by place or species and export CSV or GeoJSON. The public demo is separate from the Atlas feeds. |
-| [Check coverage](https://mariusasmantavicius-commits.github.io/eteris-web/#coverage) | Try three example studies to see when to reuse data, investigate a gap or consider hardware. Results are simulated. |
-| [Build](https://mariusasmantavicius-commits.github.io/eteris-web/#build) | Inspect the enclosure files and compare electronics options. Electronics are purchased separately. |
+| Start here | What you can do today | Data |
+| --- | --- | --- |
+| [Map](https://mariusasmantavicius-commits.github.io/eteris-web/#map) | Choose a signal, move through 24 hours and open any of 36 stations. | Simulated |
+| [Map, real data now](https://mariusasmantavicius-commits.github.io/eteris-web/?ov=23,0,2#map) | Search for a place, open a public station, hear its detections and filter them by time and confidence. Compare two places. Export stations as CSV or GeoJSON and detections as CSV. | Real records, automatic names. Weather and PM2.5 are model estimates |
+| [Patterns](https://mariusasmantavicius-commits.github.io/eteris-web/#patterns) | Ask how any two of 11 signals go together at a station over a day, a week, a month or a year. See what is left after the daily rhythm is taken away. Compare a second city or an earlier period. | Simulated |
+| [Field guide](https://mariusasmantavicius-commits.github.io/eteris-web/#learn) | Read short chapters on life, waves and particles, look up 28 species and hear traffic hide a blackbird. | Text and three reference recordings |
+| [Real recordings](https://mariusasmantavicius-commits.github.io/eteris-web/#radio) | Hear recent clips from BirdWeather stations and see where else a species was reported. | Real records, automatic names |
+| [Take part](https://mariusasmantavicius-commits.github.io/eteris-web/#join) | Listen for ten minutes, run a [45-minute lesson](https://mariusasmantavicius-commits.github.io/eteris-web/#lesson), [plan a study](https://mariusasmantavicius-commits.github.io/eteris-web/#network), [check whether data already exist](https://mariusasmantavicius-commits.github.io/eteris-web/#coverage) or [build a station](https://mariusasmantavicius-commits.github.io/eteris-web/#build). | Plans and examples. Coverage results are simulated |
+| [Data and methods](https://mariusasmantavicius-commits.github.io/eteris-web/#research) | See sources, quality labels, methods, downloads, GIS files and how to cite. | |
 
-**What the records mean.** BirdWeather identifications need review. Recent results may be limited to the latest 100 detections and listening time can be unknown. GBIF dots show reported occurrences. Gaps in either source cannot establish absence. Check the source field before analysing exports that include example nodes.
+The whole website works in English and Lithuanian. Links from earlier versions open the matching page.
+
+**What the records mean.** BirdWeather identifications need review. Recent results may be limited to the latest 100 detections and listening time can be unknown. GBIF dots show reported occurrences. Gaps in either source cannot establish absence. Real and simulated stations are never mixed on the map, and downloads say which is which.
+
+**What the patterns mean.** The links between simulated signals were built in from general knowledge. Finding one shows how the tool works. It is not evidence about nature.
 
 **What remains a prototype.** No permanent ETERIS station is broadcasting. Owner accounts and contact requests are simulations. No messages are delivered. Automated coverage checks for arbitrary addresses, a shared worldwide archive and automatic station publishing remain goals.
 
-**Continuing the project?** [Start with the handoff](AGENTS.md) for design direction, source files and the first test. [See the five workstreams](ROADMAP.md) for the full exhibition checklist. Use GitHub **Code → Download ZIP** for the whole project. The website’s offline download is a separate demo snapshot.
+**Continuing the project?** [Start with the handoff](AGENTS.md) for source files and working rules. [See the five workstreams](ROADMAP.md) for the full exhibition checklist and the [changelog](CHANGELOG.md) for what changed. Use GitHub **Code → Download ZIP** for the whole project. The website’s [offline package](ETERIS-offline.zip) is a separate snapshot.
 
 ## The network we want to build
 
 ### One observation, a worldwide conversation
 
-You install a station on your balcony in Kaunas. Someone in Peru notices an unexpected winter call in the Library. With your permission, they ask what changed nearby. You share a photograph showing that the microphone moved. Now you can investigate whether the recording conditions explain the pattern. Either of you could be a student, a researcher or simply curious.
+You install a station on your balcony. Someone on another continent notices an unexpected winter call in the archive. With your permission, they ask what changed nearby. You share a photograph showing that the microphone moved. Now you can investigate whether the recording conditions explain the pattern. Either of you could be a student, a researcher or simply curious.
 
 ### One adaptable station, only where needed
 
@@ -55,15 +68,15 @@ When a gap is confirmed, the [ETERIS NODE design brief](NODE.md) offers a starti
 
 We aim to publish reusable hardware designs, software, methods and data under explicit licences. Check each source’s terms before storing or redistributing observations. A publicly visible feed may have limits on reuse.
 
-### A shared record across the Atlas, Radio and Library
+### A shared record across the map, patterns and recordings
 
-A detection should carry its place, time, source and uncertainty wherever it appears. In the Atlas, compare it with sound levels, radio-frequency measurements, particles, artificial light and weather. In Radio, listen when authorised audio exists. In the Library, review the evidence and compare records across seasons or cities. A radio-frequency reading describes the electromagnetic environment. It cannot tell us what an animal sounded like or establish harm.
+A detection should carry its place, time, source and uncertainty wherever it appears. On the map, see it next to sound, light, radio waves, particles and weather. In Patterns, compare it across hours, seasons or cities. Listen when authorised audio exists, and review the evidence in the archive. A radio-frequency reading describes the electromagnetic environment. It cannot tell us what an animal sounded like or establish harm.
 
-### Radio · Listen to wildlife around the world
+### Listen to wildlife around the world
 
 **What was that sound? Is it usually heard here at this time of year?**
 
-In the Radio demo, switch from Tokyo to New York. Each station shows its local time. As you listen, tap a detection to see a suggested species name, hear a permitted replay and learn where else the network has recorded it. The illustrated range maps use hand-built examples. A future version needs dated, expert-sourced ranges alongside observed records. If there are too few observations to judge whether a call is unusual, the interface should say so.
+The field guide and the map are linked both ways. A species page shows at which stations it is heard, and a station shows whom it hears. The [station examples](https://mariusasmantavicius-commits.github.io/eteris-web/#tune) go further with fictional detections in Kaunas, Tokyo and New York: local time, delay, a suggested name and whether the call is typical there. If there are too few observations to judge, the interface says so. A future version needs dated, expert-sourced range maps alongside observed records.
 
 Live listening would require a station approved for public audio. The [current player](https://mariusasmantavicius-commits.github.io/eteris-web/#live) accepts a permitted external stream. The [reference recordings](wildlife/CREDITS.txt) have separate sources and licences.
 

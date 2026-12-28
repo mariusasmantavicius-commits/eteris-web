@@ -4,6 +4,12 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 
 ## Unreleased
 
+### Fixed
+- Patterns: the explanation now fits the link on the screen. It no longer explains why something falls when it rises, and it says so when a link turns around after the daily rhythm is taken away.
+
+### Changed
+- README and ROADMAP describe the current worldwide website.
+
 ## 0.3.0 · 2026-12-28
 
 ### Added
