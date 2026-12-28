@@ -685,7 +685,7 @@ const LTD={
 "Three clips, recorded elsewhere": "Trys įrašai, padaryti kitur",
 "Offline demo": "Demonstracija be interneto",
 "Follows the files inside": "Pagal viduje esančius failus",
-"Snapshot. Not updated with the website": "Momentinė kopija. Neatnaujinama kartu su svetaine",
+"Snapshot of version 0.3.0": "0.3.0 versijos kopija",
 "Local recorder": "Vietinė įrašymo programa",
 "MIT and CC BY 4.0": "MIT ir CC BY 4.0",
 "Optional and private. Not part of the public demo": "Nebūtina ir privati. Ne viešos demonstracijos dalis",

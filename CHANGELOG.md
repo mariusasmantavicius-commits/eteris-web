@@ -7,7 +7,7 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 ## 0.3.0 · 2026-12-28
 
 ### Added
-- The earlier website stays available in `old-version-0.2.0/`, marked as the old version.
+- The files of the 0.2.0 website are kept in `old-version-0.2.0/`. Its addresses open the current website.
 - One worldwide demonstration network: 36 stations, 11 signals in three groups (life, waves, particles and weather), regional species, realistic gaps. Always labelled, also in downloads.
 - Map: demonstration and real public data behind one switch. Choose a signal, move through 24 hours, open a station. On phones the map and the list switch.
 - Patterns: compare any two signals at any station, with the daily rhythm taken away, a second place or an earlier period, and CSV.
@@ -23,7 +23,7 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 - The 2023 Kaunas noise model is labelled as a model, not as simulated data.
 
 ### Not updated
-- `ETERIS-offline.zip` still holds the earlier version.
+- `ETERIS-offline.zip` is a snapshot of 0.3.0. Real stations, their recordings and street maps need a connection.
 - README, ROADMAP and AGENTS still describe Kaunas as the demonstration city.
 
 ## Earlier changes on main

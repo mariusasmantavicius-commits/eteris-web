@@ -10,6 +10,7 @@ const OLD={
  about:[()=>aboutView(),'About ETERIS','Apie ETERIS','about'],guide:[()=>guidePage(),'Privacy and accessibility','Privatumas ir prieinamumas','about']}
 const SIMULATED=['trial','actions','library','tune','coverage','account']
 const MOVED={atlas:'map',day:'patterns?s=kaunas&d=1',city:'patterns?s=kaunas&d=30',insights:'patterns?s=kaunas',study:'patterns?s=kaunas',detections:'library',review:'actions',wildlife:'learn?to=ch-lib'}
+const PARTS={sitkunai:'about'}
 const TITLES={home:['See and hear what is in the air','Pamatyk ir išgirsk, kas yra ore'],map:['Map','Žemėlapis'],patterns:['Patterns','Ryšiai'],learn:['Field guide','Pažintuvas'],species:['Species','Rūšis'],join:['Take part','Prisidėti'],lesson:['School lesson','Pamoka']}
 navigation=()=>{}
 let homeSub=''
@@ -32,7 +33,7 @@ function drawShell(n){
  $('#foot').innerHTML=`<div class="wrap ftG" style="width:100%"><div class="stack s"><p class="h3" style="max-width:20ch">${T('An open observatory for the air we share.','Atvira oro, kuriuo dalijamės, stebykla.')}</p><p class="soft">${T('Student prototype. Marius A. and Mindaugas N., KTU Design for Sustainable Future, Kaunas, Lithuania.','Studentų prototipas. Marius A. ir Mindaugas N., KTU „Design for Sustainable Future“, Kaunas, Lietuva.')}</p></div>
  <div><h4>${T('Explore','Tyrinėk')}</h4>${SECT.slice(0,3).map(([id,e,l])=>`<a href="#${id}">${T(e,l)}</a>`).join('')}<a href="#radio">${T('Real recordings','Tikri įrašai')}</a><a href="#research">${T('Data and methods','Duomenys ir metodai')}</a></div>
  <div><h4>${T('Take part','Prisidėk')}</h4><a href="#lesson">${T('School lesson','Pamoka')}</a><a href="#network">${T('Plan a study','Tyrimo planas')}</a><a href="#coverage">${T('Host a station','Priglausti stotį')}</a><a href="#build">${T('Build a station','Pasigaminti stotį')}</a><a href="${ISSUE}" target="_blank" rel="noopener">${T('Write to the team','Parašyti komandai')}</a></div>
- <div><h4>ETERIS</h4><a href="#about">${T('About','Apie')}</a><a href="#guide">${T('Privacy and accessibility','Privatumas ir prieinamumas')}</a><a href="${R}" target="_blank" rel="noopener">GitHub</a><a href="${R}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">${T('Version','Versija')} 0.3.0</a><a href="ETERIS-offline.zip" download>${T('Offline ZIP, earlier version','Versija be interneto, ankstesnė')}</a></div></div>`
+ <div><h4>ETERIS</h4><a href="#about">${T('About','Apie')}</a><a href="#guide">${T('Privacy and accessibility','Privatumas ir prieinamumas')}</a><a href="${R}" target="_blank" rel="noopener">GitHub</a><a href="${R}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">${T('Version','Versija')} 0.3.0</a><a href="ETERIS-offline.zip" download>${T('Offline ZIP','Versija be interneto')}</a></div></div>`
 }
 function demoDialog(){
  const m=$('#modal');m.innerHTML=`<div class="stack"><h2 class="h3">${T('This is a demonstration','Tai demonstracija')}</h2><p>${T(`You are looking at how ETERIS would work with ${NET.length} stations in place. The stations are not installed yet and every value is simulated.`,`Matai, kaip ETERIS veiktų, jei ${NET.length} stotys jau stovėtų. Stočių dar nėra, visos reikšmės simuliuotos.`)}</p><p>${T('Real public stations, run by other networks, are one tap away. The two are never mixed, and every download says which one it holds.','Tikros viešos stotys, kurias prižiūri kiti tinklai, pasiekiamos vienu paspaudimu. Jos niekada nemaišomos, o kiekviename atsisiųstame faile parašyta, kokie tai duomenys.')}</p><div class="acts"><button type="button" class="btn" id="dR">${T('Show real data','Rodyti tikrus duomenis')}</button><button type="button" class="ghost" id="dC">${T('Continue','Tęsti')}</button></div></div>`
@@ -43,6 +44,11 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-demo]');if
 let shown=''
 function route(keep){
  let {n,p}=curRoute()
+ // Links to a part of a page, and addresses from earlier versions. An unknown address opens Home.
+ const part=PARTS[n]||(n.startsWith('res-')?'research':'')
+ if(part&&part===shown){document.getElementById(n)?.scrollIntoView();return}
+ const partId=part?n:'';if(part)n=part
+ else if(!NEW[n]&&!OLD[n]&&!MOVED[n]&&n!=='lt'){const l=n.toLowerCase();n=NEW[l]||OLD[l]||MOVED[l]||l==='lt'?l:'home';history.replaceState(null,'',location.pathname+location.search+'#'+n)}
  if(n==='lt'){setLang('lt');history.replaceState(null,'',location.pathname+'?lang=lt#home');n='home'}
  if(MOVED[n]){history.replaceState(null,'',location.pathname+location.search+'#'+MOVED[n]);({n,p}=curRoute())}
  for(const f of [()=>stopRecording(),()=>clearInterval(pollET),()=>clearStreet(),()=>stopDay(),stopClip,stopMix,silence])try{f()}catch(e){}
@@ -74,6 +80,7 @@ function route(keep){
  if(keep!==true&&key!==shown&&!p.to)scrollTo(0,0)
  if(shown&&keep!==true&&key!==shown)main.focus({preventScroll:true})
  shown=key
+ if(partId)document.getElementById(partId)?.scrollIntoView()
 }
 window.onhashchange=()=>route()
 addEventListener('resize',()=>{if(NM)NM.invalidateSize()})

@@ -22,7 +22,7 @@ const aboutRelease=[
  ['Station kit, 3D files','ETERIS-NODE-3D.zip','Notices in each file. Original mechanical designs: CERN-OHL-P-2.0','Earlier fit study. Not a final enclosure'],
  ['Station kit, full','ETERIS-NODE.zip','Notices in each file','Earlier fit study. No certified load or weather rating'],
  ['Reference recordings','wildlife/','Individual credits in wildlife/CREDITS.txt','Three clips, recorded elsewhere'],
- ['Offline demo','ETERIS-offline.zip','Follows the files inside','Snapshot. Not updated with the website'],
+ ['Offline demo','ETERIS-offline.zip','Follows the files inside','Snapshot of version 0.3.0'],
  ['Local recorder','station.py, STATION.txt','MIT and CC BY 4.0','Optional and private. Not part of the public demo'],
  ['Map library, typeface and world outline','vendor/leaflet, fonts, land-data.js','BSD-2-Clause, SIL OFL 1.1, public domain','Leaflet, Host Grotesk, Natural Earth'],
  ['Logo and identity artwork','eteris.svg, icons','Not licensed for reuse','Give independent deployments their own identity']

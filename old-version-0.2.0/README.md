@@ -1,12 +1,11 @@
 # ETERIS 0.2.0, old version
 
-This is the website as it was before the December 2026 redesign (commit `7527f76`). It is kept for reference and is not updated.
+The website files as they were before the December 2026 redesign (commit `7527f76`). They are kept for reference and are not updated.
 
-- Open it: https://mariusasmantavicius-commits.github.io/eteris-web/old-version-0.2.0/
-- The current version is in the main folder: https://mariusasmantavicius-commits.github.io/eteris-web/
-
-Three things differ from the original: a notice at the top says that this is the old version, search engines are asked not to list it, and large downloads (ZIP, PDF, scripts) open from the main folder so that they are not stored twice.
+- To see it, download this folder and open `old-version.html`. The original start page was called `index.html`.
+- `index.html` in this folder only leads to the current website: https://mariusasmantavicius-commits.github.io/eteris-web/
+- Large downloads (ZIP, PDF, scripts) are linked from the main folder. The offline package of this version is here, `ETERIS-offline.zip`.
 
 ## Sena versija
 
-Tai svetainė, kokia ji buvo iki 2026 m. gruodžio atnaujinimo. Ji palikta palyginimui ir nebeatnaujinama.
+Tai svetainės failai, kokie jie buvo iki 2026 m. gruodžio atnaujinimo. Jie palikti palyginimui ir nebeatnaujinami.
