@@ -31,6 +31,19 @@ function pairStat(s,a,b,from,to,shift=0){
  if(to-from>=95){const by={};pts.forEach(p=>(by[p[2]]??=[]).push(p));const m=Object.fromEntries(Object.entries(by).map(([k,v])=>[k,[mean(v.map(p=>p[0])),mean(v.map(p=>p[1]))]]));rest=corr(pts.map(p=>[p[0]-m[p[2]][0],p[1]-m[p[2]][1]]))}
  return {r,rest,n:pts.length,total:to-from+1}
 }
+// Mean of b in the quarter of hours when a is lowest, and when it is highest.
+function quarters(s,a,b,from,to){
+ const p=[];for(let h=from;h<=to;h++){const x=netVal(s,a,h),y=netVal(s,b,h);if(x!=null&&y!=null)p.push([x,y])}
+ const k=Math.floor(p.length/4);if(k<3)return null
+ const q=[...p].sort((x,y)=>x[0]-y[0]),lo=q[k-1][0],hi=q[q.length-k][0]
+ return [p.filter(x=>x[0]<=lo),p.filter(x=>x[0]>=hi)].map((g,i)=>({n:g.length,lim:i?hi:lo,b:mean(g.map(x=>x[1]))}))
+}
+let qOpen=false
+function quarterFold(s,from,to){
+ const q=quarters(s,PT.a,PT.b,from,to);if(!q)return ''
+ const row=(t,x)=>`<tr><th scope="row">${t}</th><td>${fmtVal(PT.b,x.b)}</td><td>${x.n}</td></tr>`
+ return `<details class="fold" id="pQ"${qOpen?' open':''} style="margin-top:56px"><summary>${T('Compare the lowest and the highest hours','Palyginti žemiausias ir aukščiausias valandas')}</summary><table class="qt"><thead><tr><th scope="col">${sigName(PT.a)}</th><th scope="col">${sigName(PT.b)}, ${T('mean','vidurkis')}</th><th scope="col">${T('Hours','Valandos')}</th></tr></thead><tbody>${row(T(`Lowest quarter, up to ${fmtVal(PT.a,q[0].lim)}`,`Žemiausias ketvirtis, iki ${fmtVal(PT.a,q[0].lim)}`),q[0])}${row(T(`Highest quarter, from ${fmtVal(PT.a,q[1].lim)}`,`Aukščiausias ketvirtis, nuo ${fmtVal(PT.a,q[1].lim)}`),q[1])}</tbody></table><p class="soft">${T('Equal values are kept together, so the two groups can differ in size. This table mixes day and night, so it can say the opposite of the sentence above, which compares the same hour on different days.','Vienodos reikšmės laikomos kartu, todėl grupės gali būti nevienodo dydžio. Lentelėje susimaišo diena ir naktis, todėl ji gali rodyti priešingai nei sakinys viršuje: ten ta pati valanda lyginama skirtingomis dienomis.')}</p></details>`
+}
 const power=r=>r==null?0:Math.abs(r)<.2?0:Math.abs(r)<.45?1:Math.abs(r)<.7?2:3
 const powerWord=r=>[T('No clear link','Aiškaus ryšio nėra'),T('Weak link','Silpnas ryšys'),T('Clear link','Aiškus ryšys'),T('Strong link','Stiprus ryšys')][power(r)]
 function sentence(a,b,r){
@@ -99,7 +112,9 @@ function drawPattern(){
  const rhythm=hid?T(`At first sight nothing shows, because day and night cover it. Take away the daily rhythm and a link appears (${num(st.rest)}).`,`Iš pirmo žvilgsnio nieko nematyti, nes ryšį užgožia diena ir naktis. Atmetus paros ritmą, jis išryškėja (${num(st.rest)}).`):st.rest==null?T('Choose a week or longer to see whether more than day and night is behind it.','Pasirink savaitę ar ilgesnį laikotarpį ir pamatysi, ar už to slypi daugiau nei diena ir naktis.'):!power(st.r)&&!power(st.rest)?T('Taking away the daily rhythm does not reveal one either.','Atmetus paros ritmą, jo taip pat nematyti.'):!power(st.rest)?T('Take away the daily rhythm and it is gone. Both simply follow day and night.','Atmetus paros ritmą, ryšys dingsta. Abu tiesiog seka dieną ir naktį.'):T('Something stays even after the daily rhythm is taken away: ','Ryšys išlieka net atmetus paros ritmą: ')+powerWord(st.rest).toLowerCase()+` (${num(st.rest)}).`
  $('#pSay').innerHTML=`<div class="stack" aria-live="polite" style="margin-bottom:clamp(48px,6vw,88px)"><h2 style="max-width:22ch">${sentence(PT.a,PT.b,hid?st.rest:st.r)}</h2><p class="lead">${hid?T('Hidden link','Paslėptas ryšys'):powerWord(st.r)}${st.r!=null&&power(st.r)?` (${num(st.r)})`:''}. ${rhythm}</p>${st2?`<p class="lead">${two.name}: ${powerWord(st2.r).toLowerCase()} (${num(st2.r)}).</p>`:''}</div>
  <div class="three"><div><h3>${T('What could explain it','Kas galėtų tai paaiškinti')}</h3><p>${T(...w[0])}</p></div><div><h3>${T('What to check next','Ką tikrinti toliau')}</h3><p>${T(...w[1])}${w[2]||''}</p></div><div><h3>${T('How complete is it','Ar duomenų pakanka')}</h3><p>${T(`${st.n} of ${st.total} hours have both readings. Gaps are left out, never counted as zero.`,`Abu rodmenys yra ${st.n} iš ${st.total} valandų. Spragos praleidžiamos, jos niekada neskaičiuojamos kaip nulis.`)}</p></div></div>
+ ${quarterFold(s,from,to)}
  <div class="acts" style="margin-top:48px"><a class="btn" href="#network">${T('Test it where you live','Patikrink ten, kur gyveni')}</a><button type="button" class="ghost" id="pCsv">${T('Download CSV','Atsisiųsti CSV')}</button><button type="button" class="ghost" id="pL">${T('Copy link','Kopijuoti nuorodą')}</button><a class="txt" href="#map?s=${PT.s}&sig=${PT.a}">${T('Show on the map','Rodyti žemėlapyje')}</a><span role="status" id="pM"></span></div>`
+ $('#pQ')?.addEventListener('toggle',e=>{qOpen=e.target.open})
  $('#pCsv').onclick=()=>{csvDown(s,[PT.a,PT.b],from,to,`eteris-demonstration-${PT.s}-${PT.a}-${PT.b}.csv`);$('#pM').textContent=T('Saved.','Išsaugota.')}
  $('#pL').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#pM').textContent=T('Link copied.','Nuoroda nukopijuota.')}catch(e){$('#pM').textContent=location.href}}
  const pf=to-24*21+1,all=[]
