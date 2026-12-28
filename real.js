@@ -103,9 +103,12 @@ async function loadDay(s,day){
  // The counts are asked for through the station. The same field at the top of the service ignores the dates.
  const d=await rq(`{c:counts(stationIds:["${s.bw}"],${P}){detections} s:station(id:"${s.bw}"){minConfidence locationPrivacyRadius t:timeOfDayDetectionCounts(${P}){bins{key count} species{id commonName scientificName classification translations(locale:"lt"){commonName}}} sensors{environmentHistory(first:2400,${P}){nodes{timestamp soundPressureLevel temperature}} lightHistory(first:2400,${P}){nodes{timestamp clear}}}}}`)
  s.minConf=d.s.minConfidence;s.blur=d.s.locationPrivacyRadius
- // A safeguard: the hourly counts of a finished day must add up to the total that the service gives for that day.
- const sum=d.s.t.reduce((a,x)=>a+x.bins.reduce((q,b)=>q+b.count,0),0),all=d.c.detections
- if(!today&&Math.abs(sum-all)>Math.max(3,all*.03))throw new Error('Counts for '+day+' do not add up: '+sum+' and '+all)
+ // Two safeguards. The service once answered every date with the same day, so repeated days are refused. The hourly counts are
+ // also checked against its own total, which may be higher for older days because it is kept by UTC day, but never lower.
+ const sum=d.s.t.reduce((a,x)=>a+x.bins.reduce((q,b)=>q+b.count,0),0),print=sum>20?d.s.t.map(x=>x.species.id+':'+x.bins.map(b=>b.key+'='+b.count)).sort().join('|'):''
+ if(!today&&sum>d.c.detections*1.03+3)throw new Error('Counts for '+day+' are above the daily total')
+ s.prints??={};if(!today&&print&&Object.entries(s.prints).some(([k,v])=>k!==day&&v===print))throw new Error('Two days came back identical')
+ if(!today)s.prints[day]=print
  // Where clocks differ by half an hour, one UTC hour belongs to two local days, so each day adds its own part.
  const from=localToHour(s,day,0),next=new Date(Date.parse(day+'T00:00Z')+864e5).toISOString().slice(0,10),to=Math.min(Math.ceil(localToUtc(s,next,0)-1e-6)-1,hourNow()),R={}
  for(let h=from;h<=to;h++)R[h]={n:0,p:0,pn:0,t:0,tn:0,l:0,ln:0,sp:new Map()}
