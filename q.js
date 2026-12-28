@@ -1,12 +1,11 @@
 (async()=>{try{
-const T='type{name kind ofType{name kind ofType{name kind ofType{name}}}}',nm=t=>t.name||nm(t.ofType);
-const I=await gq(`{q:__type(name:"Query"){fields{name description args{name ${T}} ${T}}} s:__type(name:"Station"){fields{name description args{name ${T}}}} c:__type(name:"Counts"){fields{name}} d:__type(name:"InputDuration"){inputFields{name description}}}`);
-if(I.errors)out.push('INTRO '+JSON.stringify(I.errors).slice(0,300));else{
-for(const f of I.data.q.fields)if(/count|detections|topSpecies/i.test(f.name))out.push('Q.'+f.name+' ['+(f.description||'')+'] ('+f.args.map(a=>a.name+':'+nm(a.type)).join(', ')+') '+nm(f.type));
-for(const f of I.data.s.fields)if(/count|detections|topSpecies/i.test(f.name))out.push('S.'+f.name+' ['+(f.description||'')+'] ('+f.args.map(a=>a.name+':'+nm(a.type)).join(', ')+')');
-out.push('Counts '+(I.data.c?I.data.c.fields.map(f=>f.name).join(','):'-')+' Dur '+I.data.d.inputFields.map(f=>f.name+'['+(f.description||'')+']').join(', '))}
-for(const [id,d] of [['19501','2026-12-14T07:00Z'],['17734','2026-12-14T13:00Z'],['30209','2026-12-14T05:00Z']]){const t0=Date.parse(d),h=i=>new Date(t0+i*36e5).toISOString().slice(0,19)+'Z';
-const A=performance.now(),r=await gq('{'+[...Array(24)].map((_,i)=>`h${i}:counts(stationIds:["${id}"],period:{from:"${h(i)}",to:"${h(i+1)}"}){detections species}`).join(' ')+` a:counts(stationIds:["${id}"],period:{from:"${h(0)}",to:"${h(24)}"}){detections species}}`);
-if(r.errors)out.push(id+' ERR '+JSON.stringify(r.errors).slice(0,300));else{const c=[...Array(24)].map((_,i)=>r.data['h'+i].detections);out.push(id+' hourly '+c.join(' ')+' sum '+c.reduce((a,b)=>a+b,0)+' all '+r.data.a.detections+' ms '+Math.round(performance.now()-A))}}
+for(const [id,tz,d,a,b] of [['19501','America/Denver','2026-12-14','2026-12-14T07:00:00Z','2026-12-15T07:00:00Z'],['17734','Australia/Sydney','2026-12-15','2026-12-14T13:00:00Z','2026-12-15T13:00:00Z'],['14739','Asia/Shanghai','2026-12-15','2026-12-14T16:00:00Z','2026-12-15T16:00:00Z'],['19501','America/Denver','2026-12-22','2026-12-22T07:00:00Z','2026-12-23T07:00:00Z']]){
+let after='',N=[],tc=0;for(let i=0;i<6;i++){const r=await gq(`{x:detections(first:100,stationIds:["${id}"],period:{from:"${a}",to:"${b}"}${after?',after:'+JSON.stringify(after):''}){totalCount pageInfo{hasNextPage endCursor} nodes{id timestamp species{commonName}}}}`);if(r.errors){out.push('ERR '+JSON.stringify(r.errors).slice(0,200));break}
+N.push(...r.data.x.nodes);tc=r.data.x.totalCount;if(!r.data.x.pageInfo.hasNextPage)break;after=r.data.x.pageInfo.endCursor}
+const t=await gq(`{s:station(id:"${id}"){t:timeOfDayDetectionCounts(period:{from:"${d}",to:"${d}",timezone:"${tz}"}){count bins{key count}}} c:counts(stationIds:["${id}"],period:{from:"${d}",to:"${d}",timezone:"${tz}"}){detections}}`);
+const hb={};t.data.s.t.forEach(x=>x.bins.forEach(y=>{const k=Math.floor(y.key);hb[k]=(hb[k]||0)+y.count}));
+const hour=x=>+new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'}).format(new Date(x)),hn={};const S=N.filter(x=>Date.parse(x.timestamp)>=Date.parse(a)&&Date.parse(x.timestamp)<Date.parse(b));S.forEach(x=>{const k=hour(x.timestamp);hn[k]=(hn[k]||0)+1});
+const ts=N.map(x=>x.timestamp).sort();
+out.push(id+' '+d+' nodes '+N.length+' unique '+new Set(N.map(x=>x.id)).size+' inside '+S.length+' totalCount '+tc+' counts '+t.data.c.detections+' t '+Object.values(hb).reduce((a,b)=>a+b,0)+' first '+ts[0]+' last '+ts[ts.length-1]+'\n t  '+Array.from({length:24},(_,i)=>hb[i]||0).join(' ')+'\n n  '+Array.from({length:24},(_,i)=>hn[i]||0).join(' '))}
 }catch(e){out.push('ERR '+e.message)}
 o.textContent=out.join('\n')+'\nALLDONE'})()
