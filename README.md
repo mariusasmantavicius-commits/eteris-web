@@ -26,9 +26,9 @@ The Atlas requests data directly from [external providers](docs/DATA-SOURCES.md)
 
 | Start here | What you can do today |
 | --- | --- |
-| [Atlas](https://mariusasmantavicius-commits.github.io/eteris-web/#map) | Search a place, open Layers and select a BirdWeather station where available. Inspect automatic identifications, filter by confidence and export detections as CSV. Export stations in view as CSV or GeoJSON. Dashed ETERIS example nodes are simulated. |
+| [Atlas](https://mariusasmantavicius-commits.github.io/eteris-web/#map) | Filter by latest report (1 hour, 24 hours or a 7-day archive). Scrub the local day. Compare daily PM2.5 and temperature estimates over past weeks, months, years or custom dates. Inspect automatic identifications, filter by confidence and export detections as CSV. Export stations in view as CSV or GeoJSON. Dashed ETERIS example nodes are simulated. |
 | [Kaunas day](https://mariusasmantavicius-commits.github.io/eteris-web/#day) | Pick a study site and move the local hour slider to compare simulated signals over 24 hours. |
-| [Radio](https://mariusasmantavicius-commits.github.io/eteris-web/#radio) | Explore fictional detections in Kaunas, Tokyo and New York. Listen to independently recorded reference clips where available. |
+| [Radio](https://mariusasmantavicius-commits.github.io/eteris-web/#radio) | Choose a BirdWeather station, hear available recordings and inspect species cards. View other reports from the last day, week or month. The separate city demos use reference audio. |
 | [Library](https://mariusasmantavicius-commits.github.io/eteris-web/#library) | Filter example detections by place or species and export CSV or GeoJSON. The public demo is separate from the Atlas feeds. |
 | [Check coverage](https://mariusasmantavicius-commits.github.io/eteris-web/#coverage) | Try three example studies to see when to reuse data, investigate a gap or consider hardware. Results are simulated. |
 | [Build](https://mariusasmantavicius-commits.github.io/eteris-web/#build) | Inspect the enclosure files and compare electronics options. Electronics are purchased separately. |

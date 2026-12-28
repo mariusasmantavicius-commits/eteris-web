@@ -32,7 +32,7 @@ function welcome(){
  <div class="aboutCity"><small>ETERIS &nbsp; / &nbsp; Open Urban Ecological Observatory</small>
  <h1>What moves through the air we share?</h1>
  <p>Explore cities worldwide. Compare bird calls with air quality and weather, or listen to birds and insects in the sound library.</p>
- <div class="startHere">${link('Explore the atlas','#map','btn')}${link('Check coverage','#coverage','outline')}</div>
+ <div class="startHere">${link('Explore the atlas','#map','btn')}${link('Listen to stations','#radio','outline')}</div>
  <p class="homeTrust">Explore without an account. To contribute, check existing stations first. Add a sensor only where data is missing.</p>
  </div>
  <section class="daySheet" aria-label="Interactive example of one day in Kaunas">
@@ -49,7 +49,7 @@ function welcome(){
  </section></section>
  ${homeStart()}
  <details class="scope"><summary>What is urban airspace?</summary><p>It is the space between buildings, around trees and above rooftops. Sound travels through the air. Light and radio waves cross this space. Fine particles drift in it, and birds and insects move through it.</p><p>A sensor samples one position. A call or a camera detection tells us something was detected nearby. It cannot map a flight path or count individual animals.</p></details>
- <details class="scope"><summary>Where do the readings come from?</summary><p>The atlas combines public station reports, modelled weather and air quality, and satellite images. Each source covers different places and times. The Kaunas day above is simulated. Radio uses credited recordings to illustrate example detections.</p><div class="row wrap">${link('Check a station','#station')}${link('Sources and limits','#research')}</div></details>`
+ <details class="scope"><summary>Where do the readings come from?</summary><p>The atlas combines public station reports, modelled weather and air quality, and satellite images. Each source covers different places and times. The Kaunas day above is simulated. Radio plays available station recordings. City demos use reference clips.</p><div class="row wrap">${link('Check a station','#station')}${link('Sources and limits','#research')}</div></details>`
  $('#homeSite').onchange=e=>{site=+e.target.value;drawHome()}
  $('#homeHour').oninput=e=>{stopHome();homeMoment(+e.target.value)}
  $('#runHome').onclick=()=>{
@@ -190,7 +190,7 @@ function network(){
 }
 function homeStart(){
  const t=[
- ['Just curious','Hear the city','Choose a station and listen to examples of the species shown in its log.','Open Radio','#radio'],
+ ['Just curious','Hear the city','Hear a call and find other stations that detected the same species.','Open Radio','#radio'],
  ['Class or club','Plan a study','Pick a question, check the data that already exists and see what is missing.','Plan a study','#network'],
  ['City team','Test a change','Compare a street before and after a change, and decide whether to keep it.','Review a change','#trial'],
  ['Researcher','Check the evidence','See sources, uncertainty and gaps. Download sample records as CSV.','Open the library','#library'],

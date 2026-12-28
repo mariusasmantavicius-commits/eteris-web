@@ -54,7 +54,7 @@ function saveNodePlan(){
 }
 function radioET(){
  const key=location.hash.slice(1),active=key==='detections'?'library':key==='tune'?'radio':key
- return '<div class="subnav">'+[['radio','Stations'],['live','Live'],['library','Detection archive'],['wildlife','Species sounds'],['recorder','Your recorder']].map(([id,n])=>'<a href="#'+id+'" '+(active===id?'aria-current="page"':'')+'>'+n+'</a>').join('')+'</div>'
+ return '<div class="subnav">'+[['radio','Stations'],['live','Stream player'],['library','Demo archive'],['wildlife','Species sounds'],['recorder','Your recorder']].map(([id,n])=>'<a href="#'+id+'" '+(active===id?'aria-current="page"':'')+'>'+n+'</a>').join('')+'</div>'
 }
 let stationFilter=''
 function radio(){

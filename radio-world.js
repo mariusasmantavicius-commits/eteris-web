@@ -1,5 +1,5 @@
 // ETERIS · Radio demo cities (Kaunas, Tokyo, New York) and the contact prototype.
-// Every station, detection and owner reply here is fictional. Nothing is sent or stored.
+// In #tune every station, detection and owner reply here is fictional. Nothing is sent or stored.
 const radioKaunas=radio
 let radioCity=0
 const demoInstant=Date.UTC(2026,8,14,4,0,0)
@@ -63,7 +63,7 @@ function wSetCity(k){
  const first=document.querySelector('.wrSwitch button[aria-pressed="true"]')
  if(first)first.focus()
 }
-radio=function(){
+function radioDemo(){
  if(radioCity===0){
  radioKaunas()
  const st=wState(wCities[0])
@@ -123,4 +123,234 @@ function wContactSend(e){
  h+=st==='decline'?'<div class="wrMsg owner"><b>Owner · reply (simulated)</b><p>Thank you for asking. I prefer not to share more about this site.</p></div>':'<div class="wrMsg owner"><b>Owner · reply (simulated)</b><p>The microphone sits on a balcony rail, about 2 m above the street. It was moved last week. Photo attached below.</p><div class="wrPhoto" role="img" aria-label="Placeholder for a fictional photo of a microphone on a balcony rail">Fictional photo placeholder</div></div>'
  out.innerHTML=h+'<p class="wrFine">Fictional messages. A live messaging service is outside this prototype.</p>'
  return false
+}
+
+// Radio receives a public station from the Atlas. #tune keeps the separate simulations.
+const radioStationStyle=`<style>
+.etAir{padding:24px 0 42px;overflow-wrap:anywhere}
+.etAir .airTools,.etAir .airStats{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.etAir .airStats{align-items:center;justify-content:space-between}
+.etAir .airTools label{display:grid;gap:5px;font:13px var(--mono);max-width:100%;min-width:0}
+.etAir select{width:100%;max-width:22rem;padding:10px 32px 10px 10px;min-height:44px}
+.etAir .airGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(16px,4vw,70px)}
+.etAir .airSamples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px 24px}
+.etAir .airList{max-height:65vh;overflow:auto;overscroll-behavior:contain}
+.etAir .airPick{border-top:1px solid var(--line);display:grid;gap:6px;width:100%;text-align:left;padding:14px;min-height:48px}
+.etAir .airPick:focus-visible{outline-offset:-3px}
+.etAir .airPick[aria-pressed=true]{background:#123e32;color:white}
+.etAir .airPick b{font-size:18px}
+.etAir small{font:12px/1.5 var(--mono);text-transform:none;letter-spacing:0}
+.etAir .airCard{min-width:0;border-top:3px solid var(--green);padding-top:16px}
+.etAir .airCard h2{margin:8px 0 2px;font-size:clamp(25px,3vw,40px);line-height:1.13}
+.etAir .airCard audio{width:100%;display:block;margin:10px 0 16px}
+.etAir .airCard figure{margin:18px 0}
+.etAir .airCard figure img{object-fit:contain;max-height:280px;width:100%;background:#102e24}
+.etAir .airMap{position:relative;width:min(100%,480px);aspect-ratio:1;overflow:hidden;margin:12px 0}
+.etAir .airMap img{position:absolute;inset:0;width:100%;height:100%}
+.etAir .airMap img:first-child{filter:grayscale(1)}
+.etAir .airMap img+img{opacity:.9}
+.etAir .airGeo{height:275px;isolation:isolate;margin:10px 0}
+.etAir .airWhere,.etAir .airRecords{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.etAir .airWhere label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:12px 0}
+.etAir .airSites button{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+.etAir .airSummary{line-height:1.55}
+.etAir [hidden]{display:none}
+@media(max-width:720px){.etAir .airGrid{grid-template-columns:1fr}.etAir .airList{max-height:32vh}.etAir .airTools label{flex:1 1 135px}.etAir select{max-width:100%}}
+</style>`
+function airURL(s){
+ try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
+}
+function airStamp(s){
+ if(!s||!Number.isFinite(Date.parse(s)))return 'Time unavailable'
+ return new Date(s).toISOString().slice(0,16).replace('T',' ')+' UTC'
+}
+function airOpen(p){
+ window.radioStation=p
+ radio()
+ scrollTo(0,0)
+}
+radio=function(){
+ main.querySelectorAll('audio').forEach(el=>el.pause())
+ if(location.hash==='#tune')return radioDemo()
+ silence()
+ const p=window.radioStation?.kind==='bw'&&window.radioStation.id!=null?window.radioStation:null
+ let mapHref='#map'
+ if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)){
+  const params=new URLSearchParams({ov:[p.lat,p.lon,9].join(','),ol:'bw',os:['bw',p.id,p.lat,p.lon,String(p.name||'Station').replace(/\|/g,' ')].join('|'),of:Date.now()-Date.parse(p.latest)>864e5?'168':'24'})
+  mapHref='?'+params+'#map'
+ }
+ main.innerHTML=`<section class="obsHero"><div><span class="tag">Radio / BirdWeather</span><h1>${p?escET(p.name||'Station '+p.id):'Listen to a station'}</h1></div><p>${p?
+ 'Choose a recorded call to meet the species. Audio availability varies.':
+ 'Pick a station to hear recent recordings and see where else each species was detected.'}</p></section>`+
+ radioET()+radioStationStyle+`<section class="etAir"><div class="airTools"><a class="btn" href="${escET(mapHref)}">${p?'View in Atlas':'Choose on world map'}</a>${p?'<button class="outline" id="airReset">Browse stations</button>':''}${link('Try simulated cities','#tune','outline')}</div>
+ <div id="airBody"></div></section>`
+ const root=document.getElementById('airBody')
+ if(p){
+ document.getElementById('airReset').onclick=()=>airOpen(null)
+ airHistory(root,p)
+ }else airBrowse(root)
+}
+async function airBrowse(root){
+ root.innerHTML='<h2>Recent reports</h2><p role="status">Finding listening stations…</p>'
+ try{
+ const data=await bwQ('{stations(first:500,ne:{lat:85,lon:180},sw:{lat:-85,lon:-180},period:{count:1,unit:"day"}){nodes{id name country coords{lat lon} latestDetectionAt}}}')
+ if(!root.isConnected)return
+ const now=Date.now(),seen=new Set()
+ const pool=data.stations.nodes.filter(s=>s.id!=null&&s.coords&&Date.parse(s.latestDetectionAt)<=now&&Date.parse(s.latestDetectionAt)>=now-864e5).sort((a,b)=>Date.parse(b.latestDetectionAt)-Date.parse(a.latestDetectionAt))
+ const rows=pool.filter(s=>!seen.has(s.country)&&seen.add(s.country)).slice(0,6)
+ root.innerHTML='<h2>Recent stations</h2><p>BirdWeather · Reported within 24 hours</p><div class="airSamples"></div>'
+ if(!rows.length){root.insertAdjacentHTML('beforeend','<p>No reports returned. Try the world map.</p>');return}
+ rows.forEach(s=>{
+ const b=document.createElement('button')
+ b.className='airPick'
+ b.innerHTML=`<small>${escET(s.country||'BirdWeather')} · ${airStamp(s.latestDetectionAt)}</small><b>${escET(s.name||'Station '+s.id)}</b><span>Explore recordings →</span>`
+ b.onclick=()=>airOpen({kind:'bw',id:s.id,name:s.name,lat:s.coords.lat,lon:s.coords.lon,country:s.country,latest:s.latestDetectionAt})
+ root.querySelector('.airSamples').append(b)
+ })
+ }catch{
+ if(!root.isConnected)return
+ root.innerHTML='<p role="status">Recent reports unavailable. Try the map or the simulation.</p><button class="outline">Retry</button>'
+ root.querySelector('button').onclick=()=>airBrowse(root)
+ }
+}
+function airHistory(root,p){
+ root.innerHTML=`<small>BirdWeather · ${escET(p.country||'Station')} / ${escET(p.id)}${p.latest?' · Last reported '+airStamp(p.latest):''}</small>
+ <div class="airTools"><label>Period<select id="airDays"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label>
+ <label>Species<select id="airSpecies"><option value="">All species</option></select></label>
+ <label>Time (UTC)<select id="airHour"><option value="">All hours</option>${[0,6,12,18].map(h=>'<option value="'+h+'">'+String(h).padStart(2,'0')+':00 to '+String(h+6).padStart(2,'0')+':00</option>').join('')}</select></label>
+ <button class="outline" id="airRefresh">Refresh</button></div>
+ <div class="airStats"><p role="status" id="airStatus"></p><button id="airOlder" class="outline" hidden>Load earlier events</button></div><div class="airGrid"><div class="airList"></div><article class="airCard" aria-live="polite"></article></div>
+ <p>Automatic IDs may be wrong. Repeated calls can come from one bird.</p>`
+ const days=root.querySelector('#airDays'),species=root.querySelector('#airSpecies'),hour=root.querySelector('#airHour'),status=root.querySelector('#airStatus'),list=root.querySelector('.airList'),card=root.querySelector('.airCard')
+ const older=root.querySelector('#airOlder')
+ let generation=0,rows=[],total=null,cursor=null
+ function clear(){card.querySelector('audio')?.pause();card.replaceChildren();list.replaceChildren();card.hidden=true}
+ function filter(){
+ clear()
+ const shown=rows.filter(d=>(!species.value||species.value===d.species.scientificName)&&(!hour.value||Math.floor(new Date(d.timestamp).getUTCHours()/6)===Number(hour.value)/6))
+ status.textContent=shown.length+' shown · '+rows.length+' loaded'+(total==null?' · Total unknown':' of '+total)+' · Filters apply to loaded records.'
+ if(!shown.length){status.textContent+=rows.length?' Try a different species or time.':' No records returned for this period. Try a longer window.';return}
+ card.hidden=false
+ function choose(i){
+ list.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
+ card.querySelector('audio')?.pause()
+ airDetail(card,shown[i],shown.filter(r=>r.species.scientificName===shown[i].species.scientificName).length)
+ }
+ shown.forEach((d,i)=>{
+ const b=document.createElement('button')
+ b.className='airPick';b.innerHTML=`<small>${airStamp(d.timestamp)}</small><b>${escET(d.species.commonName||d.species.scientificName)}</b><small>${airURL(d.soundscape?.url)?'Station recording':'No station audio'}</small>`
+ b.onclick=()=>{choose(i);if(innerWidth<=720)card.scrollIntoView({block:'start'})}
+ list.append(b)
+ })
+ list.scrollTop=0
+ choose(0)
+ }
+ async function load(append=false){
+ const seq=++generation,id=JSON.stringify(String(p.id)),period=Number(days.value)
+ if(!append){clear();rows=[];cursor=null}
+ older.hidden=true;species.disabled=hour.disabled=true;status.textContent='Loading station history…'
+ try{
+ const query=`{detections(stationIds:[${id}],first:100,${cursor?"after:"+JSON.stringify(cursor)+",":""}period:{count:${period},unit:"day"}){pageInfo{hasNextPage endCursor} nodes{id timestamp confidence species{id commonName scientificName imageUrl imageCredit imageLicense} soundscape{url duration}}} counts(stationIds:[${id}],period:{count:${period},unit:"day"}){detections}}`
+ const data=await bwQ(query).catch(err=>{if(append)throw err;return bwQ(query.replace('pageInfo{hasNextPage endCursor}',''))})
+ if(seq!==generation||!root.isConnected)return
+ const page=data.detections.pageInfo
+ cursor=page?.hasNextPage&&page.endCursor!==cursor?page.endCursor:null
+ older.hidden=!cursor
+ rows=[...new Map([...rows,...data.detections.nodes].filter(d=>d.species?.scientificName).map(d=>[d.id,d])).values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp))
+ total=data.counts?.detections??null
+ const old=species.value
+ species.innerHTML='<option value="">All species</option>'
+ for(const [s,n] of new Map(rows.map(d=>[d.species.scientificName,d.species.commonName])))species.add(new Option(n||s,s))
+ if(rows.some(d=>d.species.scientificName===old))species.value=old
+ species.disabled=hour.disabled=false;filter()
+ }catch{
+ if(seq===generation&&root.isConnected){
+ status.textContent=append?'Earlier events unavailable. Try again.':'Station history unavailable. Refresh or try another station.'
+ if(append){older.hidden=false;species.disabled=hour.disabled=false}
+ }
+ }
+ }
+ older.onclick=()=>load(true)
+ species.onchange=hour.onchange=filter;days.onchange=root.querySelector('#airRefresh').onclick=()=>load();load()
+}
+async function airDetail(card,d,count){
+ const sp=d.species,sci=sp.scientificName,name=sp.commonName||sci
+ const ref=soundsET.findIndex(s=>s[2]===sci),clip=airURL(d.soundscape?.url)
+ const text=Object.values(speciesInfo).find(x=>x.latin===sci)
+ card.innerHTML=`<small>${airStamp(d.timestamp)} · ${d.confidence==null?'No model score':'Model score '+Math.round(d.confidence*100)+'%'}</small>
+ <h2>${escET(name)}</h2><em class="latinName">${escET(sci)}</em> · ${count} in this selection
+ <div class="airPlayback"></div>
+ <div class="airPicture">${airURL(sp.imageUrl)?obsPhoto(sp):''}</div>
+ <div class="airSummary">${text?'<p>'+escET(text.sound+' '+text.where)+'</p>':''}</div>
+ <div class="airDistribution"></div><div class="airRecords">${link('Find occurrence records','https://www.gbif.org/species/search?q='+encodeURIComponent(sci))}</div>`
+ const playback=card.querySelector('.airPlayback'),summary=card.querySelector('.airSummary'),picture=card.querySelector('.airPicture'),records=card.querySelector('.airRecords')
+ airDistribution(card.querySelector('.airDistribution'),sp)
+ function fallback(reason){
+ playback.innerHTML='<p>'+reason+'</p>'
+ if(ref<0)return
+ const [id,,,group,place,who]=soundsET[ref]
+ playback.insertAdjacentHTML('beforeend',`<small>Reference only · ${escET(who)} · ${escET(place)} · Independent of this station</small><audio controls preload="none" src="wildlife/${id}.mp3"></audio><a href="#wildlife">Recording credits and licence</a>`)
+ playback.querySelector('a').onclick=()=>{clipET=ref}
+ playback.querySelector('audio').onerror=()=>{playback.querySelector('small').textContent='Reference recording unavailable.'}
+ }
+ if(clip){
+ playback.innerHTML=`<p>Station recording · BirdWeather</p><audio controls preload="none" src="${escET(clip)}"></audio>`
+ playback.querySelector('audio').onerror=()=>fallback('The station recording could not be played.')
+ }else fallback('No public station recording for this event.')
+ try{
+ const o=await obsSpecies(sci)
+ if(!records.isConnected)return
+ if(!picture.firstChild&&airURL(o.bw?.imageUrl))picture.innerHTML=obsPhoto(o.bw)
+ const wiki=airURL(o.wiki?.content_urls?.desktop?.page)
+ if(!text&&wiki&&o.wiki?.extract&&o.inat?.name===sci)summary.innerHTML='<p>'+escET(o.wiki.extract.split(/(?<=\.)\s/)[0])+'</p><small>'+link('Wikipedia · CC BY-SA',wiki)+'</small>'
+ const key=Number(o.gbif?.usageKey)
+ if(!Number.isSafeInteger(key)||key<=0||o.gbif?.matchType!=='EXACT')return
+ records.innerHTML=`<details><summary>Worldwide observations · GBIF</summary>
+ <p>All years. Reports reflect observation effort. Station filters do not apply.</p>
+ <div class="airMap" role="img" aria-label="GBIF occurrence density for ${escET(sci)}">
+ <img loading="lazy" alt="" src="https://tile.openstreetmap.org/0/0/0.png">
+ <img loading="lazy" alt="" src="https://api.gbif.org/v2/map/occurrence/density/0/0/0@1x.png?taxonKey=${key}&amp;style=purpleYellow.poly&amp;bin=hex&amp;hexPerTile=100&amp;srs=EPSG:3857"></div>
+ <small>${link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright')} · ${link('GBIF records','https://www.gbif.org/species/'+key)}</small></details>`
+ records.querySelectorAll('img').forEach(img=>img.onerror=()=>{records.querySelector('.airMap')?.replaceWith(document.createTextNode('Map unavailable. '))})
+ }catch{/* Species metadata is optional. */}
+}
+function airDistribution(root,sp){
+ if(!/^\d+$/.test(String(sp.id)))return
+ root.innerHTML=`<details class="airWhere"><summary>Where else was it detected?</summary>
+ <label>BirdWeather reports <select><option value="1">Last 24 hours</option><option value="7">7 days</option><option value="30">30 days</option></select></label>
+ <div role="status"></div><div class="airGeo" hidden></div><div class="airSites"></div>
+ <small>Up to 500 recent events. Coverage depends on listening effort. Dots show reporting sites, not migration paths.</small></details>`
+ const details=root.querySelector('details'),sel=root.querySelector('select'),status=root.querySelector('[role=status]'),el=root.querySelector('.airGeo'),list=root.querySelector('.airSites')
+ let seq=0,map
+ async function load(){
+  const n=++seq,days=Number(sel.value)
+  if(map){map.remove();map=null}
+  el.hidden=true;list.replaceChildren();status.textContent='Looking for reports…'
+  try{
+   const data=await bwQ(`{detections(speciesId:${+sp.id},first:500,period:{count:${days},unit:"day"}){nodes{timestamp station{id name country coords{lat lon}}}}}`)
+   if(n!==seq||!root.isConnected)return
+   const stations=new Map(),now=Date.now()
+   for(const d of data.detections.nodes){
+    const t=Date.parse(d.timestamp),s=d.station
+    if(!s?.coords||!Number.isFinite(t)||t>now||t<now-days*864e5)continue
+    if(!stations.has(s.id)||t>stations.get(s.id).time)stations.set(s.id,{kind:'bw',id:s.id,name:s.name,country:s.country,lat:s.coords.lat,lon:s.coords.lon,time:t,latest:d.timestamp})
+   }
+   const rows=[...stations.values()].sort((a,b)=>b.time-a.time)
+   status.textContent=rows.length?rows.length+' stations in this sample':'No locations returned for this period.'
+   if(!rows.length)return
+   for(const s of rows.slice(0,5)){
+    const b=document.createElement('button');b.textContent=s.name+' · '+airStamp(s.latest);b.onclick=()=>airOpen(s);list.append(b)
+   }
+   await obsLeaflet()
+   if(n!==seq||!root.isConnected||!details.open)return
+   el.hidden=false
+   map=L.map(el,{scrollWheelZoom:false,zoomSnap:.25,minZoom:0})
+   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'obsBase',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)
+   const points=rows.map(s=>[s.lat,s.lon])
+   map.fitBounds(points,{maxZoom:7,padding:[18,18]})
+   rows.forEach((s,i)=>L.circleMarker(points[i],{radius:6,color:'#fff',weight:1,fillColor:'#a5421e',fillOpacity:1}).bindTooltip(escET(s.name)).on('click',()=>airOpen(s)).addTo(map))
+  }catch{if(n===seq)status.textContent=list.childElementCount?'Map unavailable. Select a station below.':'No recent location data available.'}
+ }
+ details.ontoggle=()=>{if(details.open)load();else{seq++;map?.remove();map=null}}
+ sel.onchange=load
 }

@@ -14,7 +14,10 @@ in the repository for coverage, freshness and limitations.
 Try the examples
 Open https://mariusasmantavicius-commits.github.io/eteris-web/#day
 Pick a Kaunas site and move the local hour slider. These data are simulated.
-Radio uses fictional detections with independent reference clips.
+Open Radio from a BirdWeather station for available recorded clips.
+Radio needs internet. Try simulated cities (#tune) for offline reference clips.
+Compare historical periods in Atlas for daily PM2.5 and temperature
+estimates over completed UTC days. The daily CSV includes coverage.
 Library exports filtered sample records as CSV or GeoJSON.
 Owner accounts and messages are simulations. No permanent ETERIS station
 is broadcasting.

@@ -242,4 +242,3 @@ function singleDay(a,place){
  slider.oninput()
 }
 function worldActions(){fromPair=false;actions()}
-route()

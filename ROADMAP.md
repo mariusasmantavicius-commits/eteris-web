@@ -19,7 +19,7 @@ Marius A. and Mindaugas N. own the checklist. Section 1 describes what people sh
 The [GitHub Pages prototype](https://mariusasmantavicius-commits.github.io/eteris-web/) follows main. The entries below record earlier iterations. Use this summary for current scope and the five workstreams for acceptance criteria.
 
 - **Atlas** (`#map`, formerly `#atlas`) loads public records and model estimates directly from [external providers](docs/DATA-SOURCES.md). Visitors can share a view, export visible stations as CSV or GeoJSON and download filtered station detections as CSV. Example ETERIS nodes are simulated. Check the observation time, known limits on recent records and listening effort before comparing sites.
-- **Examples** include the separate Kaunas timeline (`#day`), Radio with reference audio, Library sample records and three coverage scenarios. No permanent ETERIS station is broadcasting. Account and contact flows send no messages.
+- **Examples** include the separate Kaunas timeline (`#day`), the separate Radio simulation (#tune) with reference audio, Library sample records and three coverage scenarios. No permanent ETERIS station is broadcasting. Account and contact flows send no messages.
 - **Next verification** should follow a visitor from a public station to a model estimate, then to a simulated example. Check whether they can name the source, time and one limitation of each. Repeat on phone, tablet and desktop, including a failed feed. Test the extracted offline snapshot separately. The [persona walkthrough](docs/PERSONAS.md) and [scientist review](docs/SCIENTIST-GAPS.md) are desk studies.
 
 ## Earlier website status log · 27 December 2026
@@ -183,3 +183,9 @@ Follow the [NODE design brief and file guide](NODE.md). The gallery model is a 1
 - Map first. Layers, layer help and downloads moved into one Layers panel (bottom sheet on phones). A map key shows only the layers that are on.
 - The details panel is calmer: one section per topic, accent line on top (orange for simulated nodes).
 - Open: slot for project photos in the hero (waiting for images and credits), EEA noise layer, radar layer.
+
+### Atlas and Radio update
+
+The map filters last reports by 1 hour, 24 hours or the 7-day archive. A report timestamp does not guarantee uptime. Reload requests fresh reports. The hourly display uses local time. Historical comparisons use complete UTC days of model estimates with coverage in the CSV.
+
+Radio opens public BirdWeather reports and available clips. Its species map samples up to 500 events. GBIF occurrences are separate. Check listening effort, source terms, seasonal interpretation and station consent before promising continuous live audio, a permanent archive or migration estimates.

@@ -1160,3 +1160,62 @@ html[data-theme="dark"] .obsNote{color:#0e1814}
  body header nav a{display:flex;justify-content:center;align-items:center;font-size:14px}
  .daySheet #hourFinding{min-height:4.2em}
 }
+
+/* Atlas and Radio share the Home instrument and type scale. */
+.obsHero{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:26px 0 20px}
+.obsHero>div{min-width:0;overflow-wrap:anywhere}
+.obsHero h1{font-size:clamp(34px,4.4vw,70px)!important;letter-spacing:-.05em;line-height:1.04;margin-bottom:0}
+.obsHero p{max-width:37ch;font-size:16px;line-height:1.4;margin:0;flex-shrink:0}
+.obsBar{gap:8px;align-items:stretch}
+.obsBar .obsSearch{max-width:none}
+.obsBar #obsFresh{padding:8px 36px 8px 10px;font-size:14px;min-height:46px;border:1px solid currentColor}
+.obsBar button,#obsPanel button,.obsBar select,.obsBar input{border-radius:0}
+.obs{background:transparent;gap:20px;border:0;grid-template-columns:minmax(0,1.65fr) minmax(375px,1fr);height:clamp(510px,calc(100dvh - 262px),820px);margin-bottom:28px}
+.obsMapWrap{border-top:3px solid var(--green)}
+.obsBase{filter:grayscale(.95) contrast(.9) brightness(1.055)}
+.obsPanel{display:block;background:#edf2e7;border:0;scroll-margin-top:12px}
+.obsPanel>.obsHead,.obsPanel>.obsIntro{background:transparent;border-top:3px solid #15544e}
+.obsPanel .obsHead h2,.obsPanel .obsIntro h2{font-size:clamp(25px,2.25vw,36px);letter-spacing:-.04em;line-height:1.08;overflow-wrap:anywhere}
+.obsPanel .obsHead .row{margin-top:8px;gap:8px}
+.obsPanel .obsHead .row button{min-height:42px;padding:8px 11px;font-size:14px}
+.obsPanel>*+*{border-top:1px solid #bccabc}
+.obsPanel>.obsSec{grid-template-columns:minmax(0,1fr)}
+.obsPanel #obsDirectory{padding-block:0}
+#obsDirectory button{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;text-align:left;gap:10px;padding:13px 0;background:transparent}
+#obsDirectory button:hover{background:#15544e13}
+#obsDirectory button span{font-size:16px;line-height:1.25;overflow-wrap:anywhere;font-weight:600}
+#obsDirectory small,#obsDirectory time,#obsFreshSummary,.obsStamp{font:12px/1.5 var(--mono);letter-spacing:0;text-transform:none;display:block}
+#obsDirectory time{font-size:11px}
+#obsDirectory small{margin-top:4px}
+.obsFold summary{font-weight:600;cursor:pointer}
+.obsFold[open] summary{margin-bottom:14px}
+.obsGuide,.obsStamp{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.obsGuide a,.obsIntro p{font-size:14px}
+#obsSignals{--label:58px;--value:83px}
+#obsSignals .homeReading{min-height:36px}
+#obsSignals .ribbon{height:31px}
+#obsSignals .homeReading output{font-size:12px}
+#obsSignals .homeReading>span{font-size:13px}
+#obsSignals .homeReading:nth-child(5){border:0;margin:0;padding:0}
+#obsSignals .homeAxis input{width:100%;min-height:32px;padding:0;accent-color:var(--green);margin:0}
+#obsSignals+.obsSrc{display:block;margin-top:12px}
+html[data-theme=dark] .obsPanel{background:#17241e;border:0}
+html[data-theme=dark] .obsBar #obsFresh{background:#17241e;color:#dbefe4}
+html[data-theme=dark] #obsSignals .ribbon b{background:#89cfc1}
+html[data-theme=dark] #obsSignals .animal .ribbon b{background:#ff9868}
+html[data-theme=dark] #obsSignals .ribbon:after{background:white;box-shadow:1px 0 #123e32}
+@media(max-width:900px){
+ .obsHero{display:block;padding:18px 0 14px}.obsHero p{margin-top:10px;max-width:60ch}
+ .obs{grid-template-columns:minmax(0,1fr);height:auto;gap:12px}
+ .obsMapWrap{height:clamp(300px,47dvh,500px)}
+ .obsBar .obsSearch{flex-basis:100%}
+ .obsBar .outline,.obsBar #obsFresh{flex:auto;font-size:14px}
+}
+@media(max-width:540px){
+ .obsHero h1{font-size:34px!important}
+ .obsHero p{font-size:14px}
+ .obsBar{gap:5px}
+ .obsBar .outline,.obsBar #obsFresh{padding:6px;font-size:13px;min-width:0}
+ .obsBar #obsFresh{max-width:44%;padding-right:24px;background-position:right 6px center}
+ #obsSignals{--label:50px;--value:73px}
+}

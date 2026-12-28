@@ -3,7 +3,7 @@ const aboutRepo='https://github.com/mariusasmantavicius-commits/eteris-web'
 const aboutStatus=[
  ['Atlas','Works','Public stations, modelled weather and air quality, satellite layers and marked demo sites. Coverage varies.'],
  ['Check coverage','Works · simulated','Three labelled scenarios, not a real inventory.'],
- ['Radio','Works · simulated','Kaunas, Tokyo and New York demos with fictional detections.'],
+ ['Radio','Public recordings','Explore BirdWeather events and available clips. Separate city demos use reference sounds.'],
  ['Library','Works · simulated','Sample detections you can filter and download as CSV.'],
  ['Build','Works','Early frame designs and an equipment estimate. The exhibition model has no electronics.'],
  ['Live audio, accounts, messaging','Planned','Not built yet.']
@@ -52,5 +52,3 @@ function aboutView(){
  <div class="row wrap">${link('Reuse guide',aboutRepo+'/blob/main/LICENSING.md','btn')}${link('Recording credits','wildlife/CREDITS.txt')}${link('Source code',aboutRepo,'outline')}</div></section>
  <p class="aboutCredit">Co-creators · Marius A. &amp; Mindaugas N.<br>KTU Design Workshop · Design for Sustainable Future · Master’s Programme<br>Kaunas, Lithuania</p></div>`
 }
-// Scripts load in order, so re-run the router once for pages that exist only in the last scripts.
-route()
