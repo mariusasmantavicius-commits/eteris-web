@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><title>run</title><pre id=o style="white-space:pre-wrap">run</pre><iframe id=f style="visibility:hidden" aria-hidden="true"></iframe><script>
+(async()=>{const V=location.hash.slice(1);f.src='/mariusasmantavicius-commits/eteris-web/'+V+'/index.html?lang=en#trial';await new Promise(r=>f.onload=r);await new Promise(r=>setTimeout(r,800));
+const r=await f.contentWindow.eval(`(async()=>{const L=[],T0=performance.now(),of=window.fetch;window.fetch=async(u,x)=>{const a=performance.now();const q=x?.body?JSON.parse(x.body).query.slice(0,34):String(u).slice(8,60);try{const r=await of(u,x),h=performance.now();const c=r.clone();const t=await c.text();L.push(q+' '+r.status+' start '+Math.round(a-T0)+' head '+Math.round(h-a)+' body '+Math.round(performance.now()-h)+' kB '+Math.round(t.length/1000));return r}catch(e){L.push(q+' ERR '+e.message+' start '+Math.round(a-T0)+' '+Math.round(performance.now()-a));throw e}};for(const id of ['bw19501']){const s=await realMeta(id);await loadHours(s,lastDays(s,7,'2026-12-27'));L.push(id+' done '+Math.round(performance.now()-T0))}return L})()`);
+o.textContent=r.join('\n')+'\nALLDONE'})()
+</script>
