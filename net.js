@@ -7,12 +7,13 @@ const T=(en,lt)=>LANG.now==='lt'&&lt!=null?lt:en
 
 // Three kinds of things share the air: life, waves, and particles with weather.
 const GROUPS=[
- {id:'life',en:'Life',lt:'Gyvybė',signals:['birds','insects']},
+ {id:'life',en:'Life',lt:'Gyvybė',signals:['birds','bats','insects']},
  {id:'waves',en:'Waves',lt:'Bangos',signals:['sound','light','rlow','rvhf','rwifi']},
  {id:'air',en:'Particles and weather',lt:'Dalelės ir oras',signals:['pm','temp','wind','rain']}
 ]
 const SIG={
  birds:{en:'Bird calls',lt:'Paukščių balsai',unit:['calls/h','bals./val.'],lo:0,hi:60,g:'life',d:0,up:['more bird calls','daugiau paukščių balsų'],down:['fewer bird calls','mažiau paukščių balsų'],what:['Calls a microphone picked up in one hour. One bird can call many times.','Balsai, kuriuos mikrofonas užfiksavo per valandą. Vienas paukštis gali balsuoti daug kartų.']},
+ bats:{en:'Bats',lt:'Šikšnosparniai',unit:['passes/h','praskr./val.'],lo:0,hi:40,g:'life',d:0,up:['more bats','daugiau šikšnosparnių'],down:['fewer bats','mažiau šikšnosparnių'],what:['Bats that flew past an ultrasonic microphone in one hour. Most of their calls are too high for people to hear.','Šikšnosparniai, per valandą praskridę pro ultragarsinį mikrofoną. Daugumos jų balsų žmogus negirdi.']},
  insects:{en:'Insects',lt:'Vabzdžiai',unit:['events/h','įv./val.'],lo:0,hi:50,g:'life',d:0,up:['more insects','daugiau vabzdžių'],down:['fewer insects','mažiau vabzdžių'],what:['Insects heard or seen by a small camera in one hour.','Vabzdžiai, kuriuos per valandą išgirdo mikrofonas arba pamatė maža kamera.']},
  sound:{en:'Sound',lt:'Garsas',unit:['dB(A)','dB(A)'],lo:30,hi:80,g:'waves',d:0,up:['louder','garsiau'],down:['quieter','tyliau'],what:['How loud the place is. Traffic, wind and people all add to it.','Kiek vietoje garsu. Prisideda eismas, vėjas ir žmonės.']},
  light:{en:'Light',lt:'Šviesa',unit:['lx','lx'],lo:0,hi:5,log:1,g:'waves',d:0,up:['brighter','šviesiau'],down:['darker','tamsiau'],what:['Daylight and lamps together. The scale is compressed, because noon is thousands of times brighter than a lit street.','Dienos šviesa ir lempos kartu. Skalė suspausta, nes vidurdienis tūkstančius kartų šviesesnis už apšviestą gatvę.']},
@@ -25,6 +26,8 @@ const SIG={
  rain:{en:'Rain',lt:'Lietus',unit:['mm/h','mm/val.'],lo:0,hi:8,g:'air',d:1,up:['more rain','daugiau lietaus'],down:['less rain','mažiau lietaus'],what:['Rain that fell in one hour.','Lietus, iškritęs per valandą.']}
 }
 const SIGS=Object.keys(SIG)
+// Birds, bats and insects added together. Only for the map, never paired with its own parts in Patterns.
+SIG.life={en:'All life',lt:'Visa gyvybė',unit:['detections/h','aptik./val.'],lo:0,hi:60,g:'life',d:0,up:['more life','daugiau gyvybės'],down:['less life','mažiau gyvybės'],what:['Birds, bats and insects noticed in one hour, added together.','Per valandą pastebėti paukščiai, šikšnosparniai ir vabzdžiai kartu.']}
 
 // id, city EN, city LT, country EN, country LT, lat, lon, time zone, site type, busy 0..1, dust, species, yearly mean °C (when latitude alone would mislead)
 const NET=[
@@ -90,6 +93,13 @@ function sunHeight(s,h){ // degrees above the horizon in the middle of the hour
  const dec=-23.44*Math.cos(2*Math.PI*(day+10)/365)*r,ha=(((h+.5)%24)*15+s.lon-180)*r
  return Math.asin(Math.sin(s.lat*r)*Math.sin(dec)+Math.cos(s.lat*r)*Math.cos(dec)*Math.cos(ha))/r
 }
+// Where day meets night at hour h, as [lon, lat] points, and the pole that is dark.
+function nightLine(h){
+ const r=Math.PI/180,d=new Date(h*HOUR),day=(d-Date.UTC(d.getUTCFullYear(),0,0))/864e5
+ let dec=-23.44*Math.cos(2*Math.PI*(day+10)/365);if(Math.abs(dec)<.6)dec=.6*(dec<0?-1:1)
+ const p=[];for(let x=-300;x<=300;x+=3)p.push([x,Math.atan(-Math.cos((((h+.5)%24)*15+x-180)*r)/Math.tan(dec*r))/r])
+ return {p,pole:dec>0?-85:85}
+}
 const bump=(x,c,w)=>Math.exp(-((x-c)**2)/(2*w*w))
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const netMemo=new Map()
@@ -127,7 +137,9 @@ function netHour(s,h){
  const birds=(3+54*dawn+17*dusk+(elev>4?9:0))*breeding*mask*(rain>.5?.45:1)*clamp(1-(wind-20)/40,.4,1)*(.82+.36*netRnd(s.seed+13,h))*(elev<-12?.16:1)
  const warm=clamp((temp-8)/14,0,1)
  const insects=(18*clamp(elev/35,0,1)+34*bump(elev,-7,7)*(rising?.45:1)+8*(elev<-10?1:0))*warm*clamp(1-wind/30,.05,1)*(rain>.4?.2:1)*(.8+.4*netRnd(s.seed+14,h))
- v={birds:Math.round(birds),insects:Math.round(insects),sound:Math.round(sound),light:light<10?+light.toFixed(1):Math.round(light),rlow:Math.round(rlow),rvhf:Math.round(rvhf),rwifi:Math.round(rwifi),pm:Math.round(pm),temp:+temp.toFixed(1),wind:Math.round(wind),rain}
+ const bats=(26*bump(elev,-10,6)*(rising?.6:1)+(elev<-15?9:0))*warm*clamp(1-wind/26,.05,1)*(rain>.4?.15:1)*(.75+.5*netRnd(s.seed+15,h))
+ v={birds:Math.round(birds),bats:Math.round(bats),insects:Math.round(insects),sound:Math.round(sound),light:light<10?+light.toFixed(1):Math.round(light),rlow:Math.round(rlow),rvhf:Math.round(rvhf),rwifi:Math.round(rwifi),pm:Math.round(pm),temp:+temp.toFixed(1),wind:Math.round(wind),rain}
+ v.life=v.birds+v.bats+v.insects
  if(netMemo.size>60000)netMemo.clear()
  netMemo.set(key,v);return v
 }
@@ -144,8 +156,12 @@ const netVal=(s,k,h)=>netGap(s,k,h)?null:netHour(s,h)[k]
 const netSeries=(s,k,from,to)=>{const o=[];for(let h=from;h<=to;h++)o.push(netVal(s,k,h));return o}
 const scaled=(k,v)=>v==null?null:clamp(((SIG[k].log?Math.log10(1+Math.max(0,v)):v)-SIG[k].lo)/(SIG[k].hi-SIG[k].lo),0,1)
 const fmtNum=(k,v)=>{if(v==null)return T('No reading','Nėra rodmens');const n=SIG[k].d?v.toFixed(1):Math.round(v*(k==='light'&&v<10?10:1))/(k==='light'&&v<10?10:1);const t=k==='light'&&v>=1000?Math.round(v/100)*100:n;return String(typeof t==='number'?t.toLocaleString(LANG.now==='lt'?'lt-LT':'en-US'):LANG.now==='lt'?t.replace('.',','):t).replace('-','−')}
+// Five sizes are easier to compare on a map than a continuous scale. 0 means the lowest possible value.
+const stepOf=(k,v)=>{const q=scaled(k,v);return q==null?null:q<.01?0:Math.min(5,Math.floor(q*5)+1)}
 const fmtVal=(k,v)=>v==null?fmtNum(k,v):fmtNum(k,v)+' '+T(...SIG[k].unit)
 const sigName=k=>T(SIG[k].en,SIG[k].lt)
+// One short line under the name of a signal.
+const SHORT={life:['Birds, bats, insects','Viskas, kas gyva ore'],birds:['Calls per hour','Balsai per valandą'],bats:['Passes per hour','Praskrido per valandą'],insects:['Heard or seen per hour','Pastebėti per valandą'],sound:['How loud it is, dB(A)','Kiek garsu, dB(A)'],light:['Daylight and lamps, lx','Diena ir lempos, lx'],rlow:['50 kHz to 5 MHz, dB','50 kHz–5 MHz, dB'],rvhf:['Just below FM, dB','Šiek tiek žemiau FM, dB'],rwifi:['Wi-Fi, Bluetooth, dB','„Wi-Fi“, „Bluetooth“, dB'],pm:['Tiny particles, µg/m³','Mažos dalelės, µg/m³'],temp:['Degrees Celsius','Celsijaus laipsniai'],wind:['Kilometres per hour','Kilometrai per valandą'],rain:['Millimetres per hour','Milimetrai per valandą']}
 const groupOf=k=>GROUPS.find(g=>g.id===SIG[k].g)
 
 // The signal stripe. One thin line that swells where the value is high, like the ETERIS lettering

@@ -145,9 +145,9 @@ body[data-page=local] :is(.tabs,.tools,.feature,.panel .btn){display:none}
 .old .heroO+div a,.old .heroO+nav a{display:inline-flex;align-items:center;min-height:44px}
 .old :is(table,thead,tbody,tr,td,th,code){font-family:inherit}
 .old select:not(#_){padding-right:40px;text-overflow:ellipsis}
-.rvs{display:none}
+.old .rvb.rvb{display:none}
 @media(max-width:940px){
-.rvs{display:inline-flex}.realBar p{order:9}
+.old .rvb.rvb{display:inline-flex}
 .old .obsBar #obsWorld,.old .obsBar #obsLayersBtn{flex:1 1 0;padding-inline:10px}
 .old .obs[data-rv=card] .obsMapWrap{height:34dvh;min-height:220px}
 .old .obs[data-rv=list] .obsMapWrap{display:none}
@@ -158,3 +158,49 @@ body[data-page=local] :is(.tabs,.tools,.feature,.panel .btn){display:none}
 .old .obsPanel>*{border-top:0}
 .airNow figure img{object-position:50% 25%}
 #modal :is(p,small,label){font-size:16px;line-height:1.5}#modal small{text-transform:none;letter-spacing:0}#modal .row.wrap{width:auto;max-width:none;padding:0;margin:16px 0}#modal .divider p{margin-top:8px}
+
+/* one font everywhere, also in the tables of the data page */
+main.old :is(.aboutTable,.table,.obsTable,.gisUrl),main.old :is(.aboutTable,.table,.obsTable) *{font-family:Host,"Helvetica Neue",Arial,sans-serif;text-transform:none;letter-spacing:0}
+/* more space above a heading than below it */
+.old .guide>*+h2,.old .guide>*+h3,.old .section>*+h2,.old .section>*+h3,.old .box>*+h2,.old .box>*+h3,.old section>*+h2:not(:first-child),.old article>*+h3:not(:first-child),.old .resBlock+.resBlock,.old .planStep>*+h3{margin-top:clamp(36px,4vw,56px)}
+.old :is(.guide,.section,.box,section)>:is(small:first-child[hidden],small:first-child)+:is(h2,h3){margin-top:0}
+@media(max-width:640px){
+main.old{padding-bottom:64px}
+.old h1{font-size:clamp(34px,9.4vw,40px)}.old h2{font-size:26px}.old h3{font-size:20px}
+.old .heroO{padding-bottom:28px;gap:14px}
+/* button rows: the main one fills the line, the others share it */
+.old .row:has(>:is(.btn,.outline)),.airNow :is(.airGo,.row){display:flex;flex-wrap:wrap;gap:12px;width:100%}
+.old .row>:is(.btn,.outline),.airNow :is(.airGo,.row)>:is(.btn,.outline){flex:1 1 calc(50% - 6px);min-height:50px;padding:10px 14px;text-align:center}
+.old .row>.btn{flex-basis:100%}
+.old :is(.guide,.section,.box,section,form:not(.obsSearch))>:is(.btn,button.outline,a.outline){width:100%}
+.old .obsSearch .btn{flex:none;padding-inline:18px}
+.old td>:is(.btn,.outline),.old td>button.outline{width:calc(50% - 8px);min-height:48px;padding:8px 10px;margin-top:10px}
+.old .aboutTable td,.old .aboutTable th{padding-block:12px}
+.old .feature .pad{padding:24px 20px}
+/* real map: switch, search, map */
+.realBar{display:block;padding:12px 0}
+.realBar .mode{display:grid;grid-template-columns:1fr 1fr}
+.old .realBar h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.realBar p{display:none}
+.old .obsBar{margin-bottom:12px;gap:8px}
+.old .obsBar .outline{flex:1 1 0;min-height:44px;padding:8px 6px}
+.old .obsMapWrap{margin-inline:calc(-1*var(--pad));border-inline:0;height:calc(100dvh - 64px - var(--bar) - 236px);min-height:280px}
+}
+
+.old .readET>*+h2,.old #previewPlan>*+h3,.old .acctSign>*+h3,.old .contactET>*+h3{margin-top:36px}
+.old .stackET :is(th,td){font-family:Host,"Helvetica Neue",Arial,sans-serif}
+@media(max-width:700px){
+/* a table row becomes one short record: name on top, facts below in two columns */
+body main.old .stackET tbody tr{border-top:1px solid var(--line);padding:16px 0}
+body main.old .stackET tbody :is(td,th){display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 12px;padding:2px 0;border:0;font-size:16px;line-height:1.5}
+body main.old .stackET tbody th{display:block;font-weight:600;font-size:18px;padding-bottom:4px}
+body main.old .stackET tbody th:before{display:none}
+body main.old .stackET tbody td:before{font:400 16px/1.5 Host,Arial,sans-serif;color:var(--soft);text-transform:none;letter-spacing:0}
+body main.old .stackET td:has(.gisCopy){grid-template-columns:1fr 1fr;gap:10px;padding-top:6px}
+body main.old .stackET td:has(.gisCopy):before{display:none}
+body main.old .stackET td:has(.gisCopy) .gisUrl{grid-column:1/-1}
+body main.old .stackET td:has(.gisCopy) :is(button,a){width:100%;margin:0}
+.old .effortLab p+div,.old .effortLab fieldset{margin-top:14px}
+.old .resNav{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0 20px}
+}
+.old .obsPanel :is(.obsHead,.obsIntro,#obsDirectory,.obsGuide,.obsFold){padding-inline:0;margin-inline:0}

@@ -20,9 +20,9 @@ The [public website](https://mariusasmantavicius-commits.github.io/eteris-web/) 
 
 | Section | Address | State |
 | --- | --- | --- |
-| Home | `#home` | One place, 24 hours, seven signals together |
-| Map | `#map` | 36 demonstration stations worldwide (simulated), or real public stations with one switch |
-| Patterns | `#patterns` | Any two of 11 signals, daily rhythm taken away, a second city or earlier period, CSV (simulated) |
+| Home | `#home` | The world over 24 hours, one city in eight signals, three links worth a look |
+| Map | `#map` | 36 demonstration stations worldwide (simulated), two places side by side, or real public stations with one switch |
+| Patterns | `#patterns` | Any two of 12 signals, daily rhythm taken away, a second city or earlier period, CSV (simulated) |
 | Field guide | `#learn`, `#species` | Chapters, 28 species, three reference recordings, traffic masking exercise |
 | Real recordings | `#radio` | Recent BirdWeather clips |
 | Take part | `#join`, `#lesson`, `#network`, `#coverage`, `#station`, `#build` | Lesson, study plan, coverage examples, station check, equipment list |
@@ -43,7 +43,7 @@ Further tools open from Take part: the example archive (`#library`), station exa
 
 **Known gaps**
 
-- Only 3 of 28 species have a recording.
+- Only 3 of 28 species have a recording. Bats are counted in the demonstration but not named, and a real station would need an ultrasonic microphone for them.
 - The example archive, coverage scenarios and station examples still use fictional sites in Kaunas, Tokyo and New York.
 - The earlier page that subtracted one hour from another has no exact replacement. Patterns compares whole periods, and the lowest with the highest hours.
 - No permanent ETERIS station is broadcasting. Account and contact flows send no messages.

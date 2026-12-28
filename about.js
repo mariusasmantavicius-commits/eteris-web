@@ -29,7 +29,7 @@ const aboutRelease=[
 ]
 function aboutRows(rows){return rows.map(r=>'<tr>'+r.map((c,i)=>(i===0?'<th scope="row">':'<td>')+c+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')}
 function aboutView(){
- main.innerHTML=hero('About / ETERIS','About ETERIS','ETERIS is an open observatory for city air: birds and insects, sound, light and radio waves, dust and weather. It puts them on one clock so that anyone can look for patterns between them. Anyone can explore. Anyone can host a station.')+
+ main.innerHTML=hero('About / ETERIS','About ETERIS','ETERIS is an open observatory for city air: birds, bats and insects, sound, light and radio waves, dust and weather. It puts them on one clock so that anyone can look for patterns between them. Anyone can explore. Anyone can host a station.')+
  `<div class="aboutET"><p>KTU · Design for Sustainable Future · Student prototype. This is not an official monitoring service. <a href="#guide">Data, privacy and contact</a></p>
  <section class="aboutBlock"><small>01 / Why</small><h2>From a 1926 broadcast to a shared record</h2>
  <p>Lithuania’s first radio broadcast went out from Kaunas on 12 June 1926. Listeners abroad wrote back. A century later, ETERIS asks what we could learn by listening to cities and comparing notes.</p>

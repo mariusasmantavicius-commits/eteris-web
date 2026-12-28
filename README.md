@@ -1,4 +1,4 @@
-# ETERIS · See and hear what is in the air
+# ETERIS · The air is never empty
 
 [Open ETERIS in your browser](https://mariusasmantavicius-commits.github.io/eteris-web/) · [Lietuviškai](https://mariusasmantavicius-commits.github.io/eteris-web/?lang=lt) · [Exhibition plan](ROADMAP.md) · [Research notes](ETERIS-field-audit.md) · [What scientists miss](docs/SCIENTIST-GAPS.md)
 
@@ -6,7 +6,7 @@
 
 ETERIS is a prototype of an open, worldwide observatory for city air. It puts three groups of signals on one clock:
 
-- **Life.** Birds and insects.
+- **Life.** Birds, bats and insects.
 - **Waves.** Sound, light and radio waves.
 - **Particles and weather.** Fine dust, temperature, wind and rain.
 
@@ -34,9 +34,9 @@ With real data switched on, the map requests records directly from [external pro
 
 | Start here | What you can do today | Data |
 | --- | --- | --- |
-| [Map](https://mariusasmantavicius-commits.github.io/eteris-web/#map) | Choose a signal, move through 24 hours and open any of 36 stations. | Simulated |
+| [Map](https://mariusasmantavicius-commits.github.io/eteris-web/#map) | Choose one of 12 signals or all life together, move through 24 hours, open any of 36 stations and compare two of them. | Simulated |
 | [Map, real data now](https://mariusasmantavicius-commits.github.io/eteris-web/?ov=23,0,2#map) | Search for a place, open a public station, hear its detections and filter them by time and confidence. Compare two places. Export stations as CSV or GeoJSON and detections as CSV. | Real records, automatic names. Weather and PM2.5 are model estimates |
-| [Patterns](https://mariusasmantavicius-commits.github.io/eteris-web/#patterns) | Ask how any two of 11 signals go together at a station over a day, a week, a month or a year. See what is left after the daily rhythm is taken away. Compare a second city or an earlier period. | Simulated |
+| [Patterns](https://mariusasmantavicius-commits.github.io/eteris-web/#patterns) | Ask how any two of 12 signals go together at a station over a day, a week, a month or a year. See what is left after the daily rhythm is taken away. Compare a second city or an earlier period. | Simulated |
 | [Field guide](https://mariusasmantavicius-commits.github.io/eteris-web/#learn) | Read short chapters on life, waves and particles, look up 28 species and hear traffic hide a blackbird. | Text and three reference recordings |
 | [Real recordings](https://mariusasmantavicius-commits.github.io/eteris-web/#radio) | Hear recent clips from BirdWeather stations and see where else a species was reported. | Real records, automatic names |
 | [Take part](https://mariusasmantavicius-commits.github.io/eteris-web/#join) | Listen for ten minutes, run a [45-minute lesson](https://mariusasmantavicius-commits.github.io/eteris-web/#lesson), [plan a study](https://mariusasmantavicius-commits.github.io/eteris-web/#network), [check whether data already exist](https://mariusasmantavicius-commits.github.io/eteris-web/#coverage) or [build a station](https://mariusasmantavicius-commits.github.io/eteris-web/#build). | Plans and examples. Coverage results are simulated |
@@ -45,6 +45,8 @@ With real data switched on, the map requests records directly from [external pro
 The whole website works in English and Lithuanian. Links from earlier versions open the matching page.
 
 **What the records mean.** BirdWeather identifications need review. Recent results may be limited to the latest 100 detections and listening time can be unknown. GBIF dots show reported occurrences. Gaps in either source cannot establish absence. Real and simulated stations are never mixed on the map, and downloads say which is which.
+
+**Bats** are part of the demonstration. A real station would need an ultrasonic microphone to notice them.
 
 **What the patterns mean.** The links between simulated signals were built in from general knowledge. Finding one shows how the tool works. It is not evidence about nature.
 

@@ -11,7 +11,7 @@ const OLD={
 const SIMULATED=['trial','actions','library','tune','coverage','account']
 const MOVED={atlas:'map',day:'patterns?s=kaunas&d=1',city:'patterns?s=kaunas&d=30',insights:'patterns?s=kaunas',study:'patterns?s=kaunas',detections:'library',review:'actions',wildlife:'learn?to=ch-lib'}
 const PARTS={sitkunai:'about'}
-const TITLES={home:['See and hear what is in the air','Pamatyk ir išgirsk, kas yra ore'],map:['Map','Žemėlapis'],patterns:['Patterns','Ryšiai'],learn:['Field guide','Pažintuvas'],species:['Species','Rūšis'],join:['Take part','Prisidėti'],lesson:['School lesson','Pamoka']}
+const TITLES={home:['The air is never empty','Oras niekada nėra tuščias'],map:['Map','Žemėlapis'],patterns:['Patterns','Ryšiai'],learn:['Field guide','Pažintuvas'],species:['Species','Rūšis'],join:['Take part','Prisidėti'],lesson:['School lesson','Pamoka']}
 navigation=()=>{}
 let homeSub=''
 function curRoute(){const [n,q]=location.hash.slice(1).split('?');return {n:n||'home',p:Object.fromEntries(new URLSearchParams(q||''))}}
@@ -40,7 +40,7 @@ function demoDialog(){
  $('#dC').onclick=()=>dlg.close();$('#dR').onclick=()=>{dlg.close();if(curRoute().n==='map')setMode('real');else{APP.mode='real';location.hash='map'}}
  dlg.showModal()
 }
-document.addEventListener('click',e=>{const d=e.target.closest('[data-demo]');if(d)return demoDialog();const v=e.target.closest('[data-rv-to]');if(v){$('.obs').dataset.rv=v.dataset.rvTo;document.querySelectorAll('[data-rv-to]').forEach(b=>b.setAttribute('aria-pressed',String(b===v)));OBS.map?.invalidateSize();return}const m=e.target.closest('[data-mode]');if(m)setMode(m.dataset.mode)})
+document.addEventListener('click',e=>{const d=e.target.closest('[data-demo]');if(d)return demoDialog();const v=e.target.closest('[data-rv-to]');if(v){const to=v.dataset.rvTo;$('.obs').dataset.rv=to;v.dataset.rvTo=to==='list'?'map':'list';v.textContent=to==='list'?T('Map','Žemėlapis'):T('List','Sąrašas');OBS.map?.invalidateSize();return}const m=e.target.closest('[data-mode]');if(m)setMode(m.dataset.mode)})
 let shown=''
 function route(keep){
  let {n,p}=curRoute()
@@ -62,7 +62,9 @@ function route(keep){
  document.getElementById('oldcss').disabled=!old;main.className=old?'old':'';document.body.dataset.page=n;ltStop()
  $('#foot').hidden=n==='map'&&!real
  drawShell(n)
- if(real){observatoryView();$('.obsHero').outerHTML=`<div class="realBar"><h1>${T('What is in the air right now','Kas ore yra dabar')}</h1>${modeSeg()}<div class="seg rvs" role="group" aria-label="${T('View','Vaizdas')}"><button type="button" data-rv-to="map" aria-pressed="true">${T('Map','Žemėlapis')}</button><button type="button" data-rv-to="list" aria-pressed="false">${T('List','Sąrašas')}</button></div><p>${T('Real public stations, run by other networks. Species names come from a computer and may be wrong.','Tikros viešos kitų tinklų stotys. Rūšis įvardija kompiuteris, todėl jis gali klysti.')}</p></div>`}
+ if(real){observatoryView();$('.obsHero').outerHTML=`<div class="realBar"><h1>${T('What is in the air right now','Kas ore yra dabar')}</h1>${modeSeg()}<p>${T('Real public stations, run by other networks. Species names come from a computer and may be wrong.','Tikros viešos kitų tinklų stotys. Rūšis įvardija kompiuteris, todėl jis gali klysti.')}</p></div>`
+  $('#obsWorld').textContent=T('World','Pasaulis');$('#obsLayersBtn').firstChild.data=T('More data ','Daugiau ')
+  $('#obsWorld').insertAdjacentHTML('beforebegin',`<button type="button" class="outline rvb" data-rv-to="list">${T('List','Sąrašas')}</button>`)}
  else if(NEW[n])NEW[n](p)
  else if(OLD[n]){
   if(p.city!=null)chapterCity=p.city

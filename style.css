@@ -831,7 +831,7 @@ main>section,main>.guide{scroll-margin-top:90px}
 .resBlock h2{margin:0}.resBlock .aboutTable{overflow-x:auto;max-width:100%}
 .resBlock table{border-collapse:collapse;width:100%;min-width:560px}.resBlock th,.resBlock td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid rgba(128,128,128,.4);font:inherit;font-size:.95rem;letter-spacing:0;text-transform:none}
 .resDl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 24px;margin:0}.resDl dt{font-weight:600}.resDl dd{margin:2px 0 0}
-.resBlock th,.resBlock td{font-family:Arial,sans-serif!important}.resBlock table{min-width:640px}
+.resBlock th,.resBlock td{font-family:inherit}.resBlock table{min-width:640px}
 header nav{margin-left:auto}.themeBtn{margin-left:18px!important}
 .gisUrl{display:block;word-break:break-all;font:12px var(--mono);margin-bottom:6px}.gisHow{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}.gisHow code,.resBlock p code{font:12px var(--mono);background:var(--mist);padding:1px 5px}
 .gisUrl{white-space:normal!important;overflow-wrap:anywhere;word-break:break-all;max-width:420px}.resBlock td:last-child{min-width:260px}

@@ -585,7 +585,7 @@ const LTD={
 "Streets ·": "Gatvės ·",
 "Rivers ·": "Upės ·",
 "Methods & downloads": "Metodai ir atsisiuntimai",
-"ETERIS is an open observatory for city air: birds and insects, sound, light and radio waves, dust and weather. It puts them on one clock so that anyone can look for patterns between them. Anyone can explore. Anyone can host a station.": "ETERIS yra atvira miesto oro stebykla: paukščiai ir vabzdžiai, garsas, šviesa ir radijo bangos, dulkės ir orai. Viskas rodoma vienoje laiko ašyje, kad kiekvienas galėtų ieškoti ryšių. Tyrinėti gali kiekvienas. Priglausti stotį taip pat.",
+"ETERIS is an open observatory for city air: birds, bats and insects, sound, light and radio waves, dust and weather. It puts them on one clock so that anyone can look for patterns between them. Anyone can explore. Anyone can host a station.": "ETERIS yra atvira miesto oro stebykla: paukščiai, šikšnosparniai ir vabzdžiai, garsas, šviesa ir radijo bangos, dulkės ir orai. Viskas rodoma vienoje laiko ašyje, kad kiekvienas galėtų ieškoti ryšių. Tyrinėti gali kiekvienas. Priglausti stotį taip pat.",
 "KTU · Design for Sustainable Future · Student prototype. This is not an official monitoring service.": "KTU, „Design for Sustainable Future“. Studentų prototipas. Tai nėra oficiali stebėsenos tarnyba.",
 "Data, privacy and contact": "Duomenys, privatumas ir kontaktas",
 "01 / Why": "Kodėl",
@@ -1245,7 +1245,7 @@ const LTS={
 "This is a map code, not a sensor reading.": "Tai žemėlapio kodas, ne jutiklio rodmuo.",
 "Measure both sites at the same hour.": "Išmatuok abi vietas tą pačią valandą.",
 "Do their sound levels and bird calls differ?": "Ar skiriasi garso lygis ir paukščių balsai?",
-"ETERIS is an open observatory for city air: birds and insects, sound, light and radio waves, dust and weather.": "ETERIS yra atvira miesto oro stebykla: paukščiai ir vabzdžiai, garsas, šviesa ir radijo bangos, dulkės ir orai.",
+"ETERIS is an open observatory for city air: birds, bats and insects, sound, light and radio waves, dust and weather.": "ETERIS yra atvira miesto oro stebykla: paukščiai, šikšnosparniai ir vabzdžiai, garsas, šviesa ir radijo bangos, dulkės ir orai.",
 "It puts them on one clock so that anyone can look for patterns between them.": "Viskas rodoma vienoje laiko ašyje, kad kiekvienas galėtų ieškoti ryšių.",
 "Anyone can explore.": "Tyrinėti gali kiekvienas.",
 "Anyone can host a station.": "Priglausti stotį taip pat.",
@@ -1538,7 +1538,7 @@ function ltText(s){
 function ltWalk(root){
  if(root.nodeType===3){const p=root.parentElement;if(!p||p.closest('script,style,[data-lt-skip]'))return;if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',p.value);const v=ltText(root.data);if(v!==root.data)root.data=v;return}
  if(root.nodeType!==1||/^(SCRIPT|STYLE)$/.test(root.tagName))return
- for(const a of ['placeholder','aria-label','title']){const v=root.getAttribute(a);if(v){const n=ltText(v);if(n!==v)root.setAttribute(a,n)}}
+ for(const a of ['placeholder','aria-label','title','data-column']){const v=root.getAttribute(a);if(v){const n=ltText(v);if(n!==v)root.setAttribute(a,n)}}
  for(const c of [...root.childNodes])ltWalk(c)
 }
 function ltStart(){

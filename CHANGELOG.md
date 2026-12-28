@@ -7,7 +7,15 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 ### Fixed
 - Patterns: the explanation now fits the link on the screen. It no longer explains why something falls when it rises, and it says so when a link turns around after the daily rhythm is taken away.
 
+### Added
+- Map: compare two places side by side, day and night on the map, all life together (birds, bats and insects) as the first view.
+- Bats as a twelfth demonstration signal, with three explained links in Patterns.
+
 ### Changed
+- Map: one signal picker with three groups instead of a sliding strip. Marks have five sizes, names appear only where they fit, and the highest place is named under the map.
+- Home leads to the map, with the network running through 24 hours. Shorter texts on Home, Patterns, Field guide and Take part.
+- Patterns gives the answer before the chart.
+- Phones: one rule for button rows, more space above headings than below, compact tables, one typeface in every table.
 - README and ROADMAP describe the current worldwide website.
 
 ## 0.3.0 · 2026-12-28

@@ -4,7 +4,7 @@ Open the public prototype
 https://mariusasmantavicius-commits.github.io/eteris-web/
 
 Explore public data online
-Open Map (#map), choose Real data now and search for a place. Select a
+Open Map (#map), choose Real data and search for a place. Select a
 BirdWeather station if available. Compare its automated detections with
 modelled weather and particles. Check source and time before drawing
 conclusions. A missing feed proves no absence.
