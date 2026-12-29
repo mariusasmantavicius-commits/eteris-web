@@ -17,6 +17,8 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 - Take part shows three choices first. The rest is under "More ways to help".
 
 ### Fixed
+- Pictures are WebP: the station picture is 27 KB or 10 KB on a phone (was 93 KB), the three sound pictures 63 KB (were 466 KB), the Kaunas noise model layers far smaller.
+- The demonstration dialog has a proper close button and a shorter text. The footer is dark, so it no longer merges with the section above.
 - Patterns no longer says "clear link" when the link disappears once day and night are set aside.
 - Pages say that sending an answer needs a GitHub account.
 - The menu button has a name on phones.

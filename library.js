@@ -15,7 +15,7 @@ function soundET(i){
  const [id,n,latin,g,place,who,file,license,duration]=soundsET[i]
  all('.soundList button').forEach((el,j)=>pressed(el,j===i))
  $('#soundCard').innerHTML=`<small>Reference audio / ${place}</small><h2>${n}</h2><em class="latinName">${latin}</em><span lang="lt">${ltNames[i]}</span>
- <div class="spectro"><img draggable="false" src="wildlife/${id}.png" alt="${n}, ${duration}. Brighter marks show stronger sounds. Time runs left to right, frequency rises from 0 to 10 kHz."><b></b>
+ <div class="spectro"><img draggable="false" decoding="async" src="wildlife/${id}.webp" alt="${n}, ${duration}. Brighter marks show stronger sounds. Time runs left to right, frequency rises from 0 to 10 kHz."><b></b>
  <input id="soundSeek" aria-label="Seek through recording" type="range" min="0" max="1000" value="0" step="1"></div>
  <div class="specAxis"><span>0 s</span><span>0–10 kHz</span><span>${duration}</span></div>
  <audio preload="metadata" src="wildlife/${id}.mp3"></audio>

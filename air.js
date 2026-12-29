@@ -9,6 +9,8 @@ const I={
  menu:'<path d="M3 7h18M3 12h18M3 17h18"/>',close:'<path d="M5 5l14 14M19 5L5 19"/>',
  sun:'<path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4 8.500 8.500 0 1020 14.500z"/>'}
 const ico=(n,c='icon')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`
+// The station picture in two sizes. A blurred trace of it shows while the file arrives.
+const dockImg=(alt,sizes='(max-width:940px) 100vw, 50vw')=>`<img class="dockI" src="dock.webp" srcset="dock-640.webp 640w, dock.webp 1100w" sizes="${sizes}" width="1100" height="787" decoding="async" fetchpriority="low" alt="${alt}">`
 const goI=()=>ico('go','icon go')
 const PLAY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg>',STOP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg>'
 const demoTag=short=>`<button type="button" class="demo" data-demo>${short?T('Demonstration','Demonstracija'):T('Demonstration data','Demonstraciniai duomenys')}</button>`

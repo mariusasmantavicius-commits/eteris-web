@@ -9,7 +9,7 @@ function build(){
  const schoolGap=nodeSchoolGap
  nodeSchoolGap=false
  main.innerHTML=hero('Build / Open hardware prototype','Build a station','ETERIS Node · Print the frame locally. Borrow, reuse or buy the electronics for your study.')+
- `<section class="nodeLead"><img src="dock.jpg" alt="Example assembly with separately sourced instrument on a post"><div><small>01 / What you get</small><h2>Free design files</h2>
+ `<section class="nodeLead">${dockImg('Example assembly with separately sourced instrument on a post')}<div><small>01 / What you get</small><h2>Free design files</h2>
  <p><b>Download</b> · CAD and STL files, assembly notes and recorder software.</p><p><b>Print</b> · The frame and one mount for a post, rail or flat surface. Check dimensions first.</p><p><b>Source separately</b> · Sensors, fasteners, power and outdoor protection. The printed frame alone collects no data.</p>
  <div class="row wrap">${link('Download files · ZIP','ETERIS-NODE.zip','btn')}<button class="outline" onclick="document.querySelector('.nodePlan').scrollIntoView()">Estimate cost</button></div>
  <p class="tinyNode">Prototype shown with electronics. No physical parts included.</p>${link('Use an existing station','#station')}</div></section>
