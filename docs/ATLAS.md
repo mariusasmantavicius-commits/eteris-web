@@ -53,7 +53,7 @@ Chrome in a cloud machine with 2 processor cores and no graphics card, 1440 × 9
 | Home, this branch | 701 kB | 0.3 s | 0.9 s |
 | Atlas, this branch | about 1.05 MB | 0.3 s | 0.9 s, globe after 1.6 s |
 
-Home globe while dragging: 60 frames a second. The full globe drawn by the processor alone reached 3 frames a second, which is why such browsers get the light one. **Not measured:** the full globe on a real graphics card. External tiles, sounds and photos come on top of the sizes above.
+Home globe while dragging: 60 frames a second. The full globe drawn by the processor alone reached 3 to 8 frames a second in two runs, which is why such browsers get the light one. **Not measured:** the full globe on a real graphics card. External tiles, sounds and photos come on top of the sizes above.
 
 ## Not done yet
 
