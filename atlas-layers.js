@@ -202,7 +202,8 @@ function overLayer(id,o,op){
 }
 function atOver(){
  if(!EN)return;const o=overSpec()
- if(EN.lite){EN.raster(o?o.png||o.tiles[0]:null,o?.max,o?.op??.8);return}
+ if(EN.lite){if(o&&AT.v==='globe'){atView('2d');EN.go({world:1,lat:24,lon:10})} // the light globe has no pictures, the flat map does
+  EN.raster(o?o.png||o.tiles[0]:null,o?.max,o?.op??.8);return}
  const m=EN.map;if(!m.isStyleLoaded()&&!m.getSource('cells'))return
  if(o?.key===EN.ov?.key)return
  const old=EN.ov;EN.ov=o?{...o,id:'ov'+(++ovN)}:null
