@@ -397,7 +397,7 @@ function joinView(){
  ${row(T('I have two minutes','Turiu dvi minutes'),T('Listen to one recording and say whether the computer is right.','Paklausyk vieno įrašo ir pasakyk, ar kompiuteris teisus.'),'#listen')}
  ${row(T('I teach a class','Mokau klasę'),T('A 45-minute lesson, ready to print.','45 minučių pamoka, paruošta spausdinti.'),'#lesson')}
  ${row(T('I have a question about a place','Turiu klausimą apie vietą'),T('Turn it into a small study plan to share.','Sudaryk nedidelį tyrimo planą ir juo pasidalyk.'),'#network')}
- ${row(T('I have a place for a station','Turiu vietą stočiai'),T('A balcony or a schoolyard is enough. See first what data exists.','Užtenka balkono ar mokyklos kiemo. Pirmiausia pažiūrėk, kokių duomenų jau yra.'),'#coverage')}
+ ${row(T('I have a place for a station','Turiu vietą stočiai'),T('A balcony or a schoolyard is enough. See first what data exists.','Užtenka balkono ar mokyklos kiemo. Pirmiausia pažiūrėk, kokių duomenų jau yra.'),'#host')}
  ${row(T('I like to build things','Mėgstu gaminti pats'),T('Print the case, choose sensors, see the cost.','Atsispausdink korpusą, išsirink jutiklius, pamatyk kainą.'),'#build')}
  ${row(T('I work for a city, a museum or a fund','Dirbu savivaldybėje, muziejuje ar fonde'),T('What a first pilot needs, and who does what.','Ko reikia pirmam bandymui ir kas už ką atsako.'),'#pilot')}
  </ul></section>

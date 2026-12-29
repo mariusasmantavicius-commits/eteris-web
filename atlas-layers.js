@@ -214,7 +214,8 @@ function atOver(){
 function extraLayers(st){const o=EN?.ov;if(!o)return;st.sources[o.id]={type:o.type,tiles:o.tiles,maxzoom:o.max,...(o.type==='raster'?{tileSize:256}:{})};st.layers.splice(st.layers.findIndex(l=>l.id==='night'),0,overLayer(o.id,o,true))}
 // Parks, water, buildings and streets are part of the map itself: choosing one only changes how strongly it is drawn.
 function atBase(){
- if(!EN||EN.lite)return;const m=EN.map,st=atStyle()
+ if(!EN||EN.lite)return;if(EN.tiles!==atTiles()){loadGeo().then(()=>EN?.paint());return}
+ const m=EN.map,st=atStyle()
  for(const l of st.layers)if(['grass','park','water','river','house','r1','r2','r3','land'].includes(l.id)&&m.getLayer(l.id))for(const [k,v] of Object.entries(l.paint))m.setPaintProperty(l.id,k,v)
 }
 

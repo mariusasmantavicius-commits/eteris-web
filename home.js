@@ -13,7 +13,7 @@ function homeView(){
 
  <section class="mist"><div class="wrap band" id="hP"></div></section>
 
- <section class="wrap band"><h2 style="max-width:15ch">${T('How the network works','Kaip veikia tinklas')}</h2><ol class="steps hmN">
+ <section class="wrap band"><h2 style="max-width:15ch">${T('How the network works','Kaip veikia tinklas')}</h2><ol class="steps">
  <li><h3>${T('Somebody lends a place','Kažkas suteikia vietą')}</h3><p class="soft">${T('A balcony, a school roof or a garden with a microphone and a few sensors. Most stations you see today belong to volunteers of BirdWeather.','Balkoną, mokyklos stogą ar sodą, kuriame stovi mikrofonas ir keli jutikliai. Dauguma šiandien matomų stočių priklauso „BirdWeather“ savanoriams.')}</p></li>
  <li><h3>${T('A computer suggests a name','Kompiuteris pasiūlo pavadinimą')}</h3><p class="soft">${T('It can be wrong. People listen again and agree, disagree or say they are not sure.','Jis gali klysti. Žmonės paklauso dar kartą ir sutinka, nesutinka arba pasako, kad nėra tikri.')}</p></li>
  <li><h3>${T('Anybody can ask a question','Klausti gali kiekvienas')}</h3><p class="soft">${T('A pupil in Japan and a researcher in Peru open the same hours, the same sounds and the same file.','Mokinys Japonijoje ir tyrėjas Peru atveria tas pačias valandas, tuos pačius garsus ir tą patį failą.')}</p></li></ol></section>
@@ -35,7 +35,7 @@ function homeView(){
 function homeGlobe(cam){
  const cv=$('#hG'),tip=$('#hT');HG?.dispose()
  const show=q=>{tip.hidden=!q;if(q){tip.innerHTML=q.h;tip.style.transform=`translate(${q.at[0]+14}px,${q.at[1]-44}px)`}}
- HG=pixGlobe(cv,{lon:cam.lon,lat:cam.lat,drag:true,hour:Math.floor(Date.now()/HOUR),onhover:show,onmove:g=>{AT.cam=null;show();HG.moved=1},onpick:q=>{if(q?.id)location.hash=(atlasFits()?'atlas':'map')+'?s='+q.id}})
+ HG=pixGlobe(cv,{lon:cam.lon,lat:cam.lat,drag:true,scroll:true,hour:Math.floor(Date.now()/HOUR),onhover:show,onmove:g=>{AT.cam=null;show();HG.moved=1},onpick:q=>{if(q?.id)location.hash=(atlasFits()?'atlas':'map')+'?s='+q.id}})
  const g=HG,mark=()=>{const l=REAL.list.filter(s=>s.lat!=null);g.marks(l.map(s=>{const v=s.now?.birds,st=stepOf('birds',v,200);return {id:s.id,lon:s.lon,lat:s.lat,w:[6,8,11,14,18,22][st??0],h:`<b>${cityName(s)}</b><span>${v==null?T('No reading','Nėra duomenų'):T(`${fmtInt(v)} bird calls in an hour`,`Paukščių balsų per valandą: ${fmtInt(v)}`)}</span>`}}))
   const c=$('#hC');if(c)c.innerHTML=l.length?T(`Bird calls in the last hour at ${l.length} public stations. Drag to turn.`,`Paukščių balsai per paskutinę valandą, viešų stočių: ${l.length}. Pasuk gaublį.`):T('The public stations do not answer now. Drag to turn.','Viešos stotys dabar neatsako. Pasuk gaublį.')}
  loadCities().catch(()=>{}).finally(()=>{if(cv.isConnected){mark();homeWave();homePair()}})
@@ -63,7 +63,7 @@ async function homePair(first){
  try{await loadHours(s,lastDays(s,8))}catch(e){return}
  if(!box.isConnected)return
  const to=hourNow(),from=to-167,st=pairStat(s,'sound_r','birds',from,to,1),r=st.rest!=null?st.rests:st.rs,p=power(r)
- const say=p?(r<0?T('Here, yes: in louder hours it hears fewer birds.','Čia taip: garsesnėmis valandomis girdėti mažiau paukščių.'):T('Not here: louder hours also have more bird calls. Sometimes the birds are the loud ones.','Čia ne: garsesnėmis valandomis paukščių balsų daugiau. Kartais garsą kelia patys paukščiai.')):T('Here you cannot tell. In this week the two do not move together.','Čia pasakyti negalima. Šią savaitę šie du signalai kartu nesikeitė.')
+ const say=p?(r<0?T('Here, yes: in louder hours it picks up fewer bird calls.','Čia taip: garsesnėmis valandomis užfiksuojama mažiau paukščių balsų.'):T('Not here: louder hours also have more bird calls. Sometimes the birds are the loud ones.','Čia ne: garsesnėmis valandomis paukščių balsų daugiau. Kartais garsą kelia patys paukščiai.')):T('Here you cannot tell. In this week the two do not move together.','Čia pasakyti negalima. Šią savaitę šie du signalai kartu nesikeitė.')
  box.innerHTML=`<div class="two l"><div class="stack"><h2>${T('Do birds stop when it gets loud?','Ar paukščiai nutyla, kai triukšminga?')}</h2><p class="lead">${say}</p><p class="soft">${T(`One station in ${s.en}, seven days, with day and night set aside. A link does not show what caused it: loud hours can also hide calls from the microphone.`,`Viena stotis, ${s.lt}, septynios dienos, atmetus dienos ir nakties skirtumus. Ryšys neparodo priežasties: triukšmas gali ir paslėpti balsus nuo mikrofono.`)}</p><a class="txt" href="#atlas?v=data&s=${s.id}&a=sound_r&b=birds&d=7">${T('Look closer','Pažiūrėti iš arčiau')} ${goI()}</a></div><div id="hPw"></div></div>`
  waves($('#hPw'),{s,sigs:['birds','sound_r'],to,hours:24,sh:84})
 }

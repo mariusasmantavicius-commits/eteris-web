@@ -37,14 +37,14 @@ function pixGlobe(cv,o={}){
    }
   }
   g.strokeStyle=col.rim;g.lineWidth=1;g.beginPath();g.arc(cx,cy,R-.5,0,7);g.stroke()
-  for(const q of marks){const p=put(m,...vec(q.lon,q.lat));q.at=p[2]>.05?[cx+p[0]*R,cy-p[1]*R]:null;if(!q.at)continue;const w=(q.w??9)*(.6+.4*p[2]);g.fillStyle=q.c||col.life;g.fillRect(q.at[0]-w/2,q.at[1]-w/2,w,w);if(q.on){g.strokeStyle=col.ink;g.lineWidth=2;const r=w/2+5;g.strokeRect(q.at[0]-r,q.at[1]-r,r*2,r*2)}}
+  for(const q of marks){const p=put(m,...vec(q.lon,q.lat));q.at=p[2]>.05?[cx+p[0]*R,cy-p[1]*R]:null;if(!q.at)continue;const w=(q.w??9)*(.6+.4*p[2]);if(q.hollow){g.strokeStyle=q.c||col.life;g.lineWidth=1.5;g.strokeRect(q.at[0]-w/2,q.at[1]-w/2,w,w)}else{g.fillStyle=q.c||col.life;g.fillRect(q.at[0]-w/2,q.at[1]-w/2,w,w)}if(q.on){g.strokeStyle=col.ink;g.lineWidth=2;const r=w/2+5;g.strokeRect(q.at[0]-r,q.at[1]-r,r*2,r*2)}}
   o.ondraw?.(api)
  }
  const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)}
  const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
  function glide(){if(down||Math.hypot(vx,vy)<.02){vx=vy=0;return}lon-=vx;lat=clamp(lat+vy,-70,75);vx*=.94;vy*=.94;ask();requestAnimationFrame(glide)}
  if(o.drag){
-  cv.style.touchAction='none';cv.style.cursor='grab'
+  cv.style.touchAction=o.scroll?'pan-y':'none';cv.style.cursor='grab'
   cv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};moved=0;vx=vy=0;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'}
   cv.onpointermove=e=>{if(!down){const h=hit(e);cv.style.cursor=h?'pointer':'grab';o.onhover?.(h);return}const k=57.3/R,dx=(e.clientX-down.x)*k,dy=(e.clientY-down.y)*k;moved+=Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y);lon-=dx;lat=clamp(lat+dy,-70,75);vx=dx*.7;vy=dy*.7;down.x=e.clientX;down.y=e.clientY;down.t=performance.now();ask();o.onmove?.(api)}
   const up=e=>{if(!down)return;const quiet=performance.now()-down.t>60;down=null;cv.style.cursor='grab';if(moved<5){const h=hit(e);o.onpick?.(h,api);return}if(!quiet&&!still())glide()}
