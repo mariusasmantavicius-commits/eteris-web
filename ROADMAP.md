@@ -21,6 +21,7 @@ The [public website](https://mariusasmantavicius-commits.github.io/eteris-web/) 
 | Section | Address | State |
 | --- | --- | --- |
 | Home | `#home` | The world over 24 hours (demonstration, can be stopped), a live recording, one city in eight signals, three links worth a look |
+| Atlas, in review on branch `atlas-observatory` | `#atlas` | Globe, flat map and data workspace over one state, see [how it is built](docs/ATLAS.md). Wide screens only. It takes over Map, Listen and Patterns |
 | Map | `#map`, `#map?m=demo` | Live public stations near 36 cities and around any searched place, or 36 demonstration stations with 12 signals. One station card for both |
 | Listen | `#listen` | One live recording at a time with a sound picture and a question |
 | Patterns | `#patterns`, `#example` | Two signals at a real station over 1, 7 or 14 days with a 95% range, CSV and a script that repeats the result, or a demonstration station over up to a year. A worked example with six real stations |

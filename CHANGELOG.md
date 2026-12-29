@@ -2,9 +2,28 @@
 
 Versions follow [semantic versioning](https://semver.org/). Each release has a matching Git tag, such as `v0.2.0`.
 
-## Unreleased
+## Unreleased · branch `atlas-observatory`, for review
 
-Nothing yet.
+A preview of 0.5.0. It is not on the public website. [How the Atlas is built](docs/ATLAS.md).
+
+### Added
+- Atlas (`#atlas`) for wide screens: an interactive globe, a flat map and a data workspace over the same place, time and layers. Five scales from the world to the street, search for cities, countries, stations and species, one timeline with playback.
+- Layers in six groups, with a second one as an outline. New: one species by month (GBIF), one night of migration from 64 weather radars with a height profile (Aloft), PM10, NO₂, humidity and wind arrows (Open-Meteo), all listening stations and the land without any.
+- Listening as a tuning dial: recordings of the last three hours ordered from west to east, with volume, previous and next.
+- Species panel with distribution by month and a way back to the same recording.
+- Two globes when compared cities lie on opposite sides of the Earth. Equal areas A and B with their stations and limits.
+- "What is known here" for any place, with three outcomes: usable data, uncertain, or a gap that the visitor has checked.
+- Tables of hours and species with CSV, and a list of sources with the kind of evidence.
+- Host a station (`#host`) and a button for it in the header.
+- Settings: less motion, save data, simpler picture. Reset for the next visitor, and `?expo=1` for exhibitions.
+
+### Changed
+- Home opens with a globe of live stations and both main actions. It shows one real recording and one real pair of signals.
+- Menu: Home, Atlas, Field guide, Take part, Data & methods. Map, Listen and Patterns live inside the Atlas and their old addresses still work.
+- Every recording says whether it is recent or historical, and where an answer goes before it is given.
+
+### Fixed
+- A request to a slow service ends after 12 seconds instead of waiting without a message.
 
 ## 0.4.0 · 2026-12-29
 

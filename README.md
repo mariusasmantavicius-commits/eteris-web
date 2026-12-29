@@ -14,7 +14,7 @@ Things that seem unrelated often share a cause, an hour or a place. When dayligh
 
 It is made for scientists, urban designers, schools, city teams and curious people. Nobody needs an account, an institution or equipment to begin.
 
-**No ETERIS station is installed yet.** The map opens with real public stations run by volunteers on the BirdWeather network. A second view, one switch away on the same map, shows 36 demonstration stations with every signal ETERIS hopes to measure. Their values are simulated and labelled.
+**No ETERIS station is installed yet.** The Atlas opens with real public stations run by volunteers on the BirdWeather network. A second set, one choice away, shows 36 demonstration stations with every signal ETERIS hopes to measure. Their values are simulated and labelled.
 
 ## From broadcasting to listening
 
@@ -34,14 +34,14 @@ The map requests records directly from [external providers](docs/DATA-SOURCES.md
 
 | Start here | What you can do today | Data |
 | --- | --- | --- |
-| [Map](https://mariusasmantavicius-commits.github.io/eteris-web/#map) | See birds, sound, light, temperature and weather at live public stations near 36 cities, or search for any other place. Open a station, hear what it recorded, compare it with another one and download 24 hours. | Real records, automatic names. Wind, rain and fine dust are model estimates |
-| [Map, demonstration](https://mariusasmantavicius-commits.github.io/eteris-web/#map?m=demo) | The same map with 36 invented stations and 12 signals, radio waves included. | Simulated |
-| [Listen](https://mariusasmantavicius-commits.github.io/eteris-web/#listen) | Hear one recording from a live station, look at its sound picture and say whether you hear the bird that the computer named. | Real records, automatic names |
-| [Patterns](https://mariusasmantavicius-commits.github.io/eteris-web/#patterns) | Ask how two signals go together at a real station over 1, 7 or 14 days, or at a demonstration station over a year. See what is left after day and night are set aside, download the data and repeat the calculation with [a short script](ETERIS-patterns.py). | Real or simulated, always labelled |
+| [Atlas](https://mariusasmantavicius-commits.github.io/eteris-web/#atlas) | Turn a globe of live public stations, zoom to a street, switch to a flat map or to data without losing your place. Birds, sound, light, air, weather, migration by radar and species by month. Open a station, run its last hours, hear what it recorded and compare it with a place on the other side of the Earth. Needs a wide screen; phones get the earlier map. | Real records, automatic names. Air and weather are model estimates |
+| [Atlas, demonstration](https://mariusasmantavicius-commits.github.io/eteris-web/#atlas?l=eteris) | The same globe with 36 invented stations and 12 signals, radio waves included. | Simulated |
+| [Listen](https://mariusasmantavicius-commits.github.io/eteris-web/#atlas?p=listen) | Tune through fresh recordings from west to east and say whether you hear the animal that the computer named. | Real records, automatic names |
+| [Patterns](https://mariusasmantavicius-commits.github.io/eteris-web/#atlas?v=data) | Ask how two signals go together at a real station over 1, 7 or 14 days, or at a demonstration station over a year. See what is left after day and night are set aside, download the data and repeat the calculation with [a short script](ETERIS-patterns.py). | Real or simulated, always labelled |
 | [Worked example](https://mariusasmantavicius-commits.github.io/eteris-web/#example) | Do louder hours have fewer bird calls? Six stations on six continents, 14 days, every step open to checking. | Real records, automatic names |
 | [Field guide](https://mariusasmantavicius-commits.github.io/eteris-web/#learn) | Read short chapters on life, waves and particles, look up 28 species and hear traffic hide a blackbird. | Text and three reference recordings |
 | [Earlier real-data map](https://mariusasmantavicius-commits.github.io/eteris-web/#layers) and [recordings](https://mariusasmantavicius-commits.github.io/eteris-web/#radio) | Satellite, radar and species layers, GeoJSON export, and an archive of recent BirdWeather clips. | Real records, automatic names |
-| [Take part](https://mariusasmantavicius-commits.github.io/eteris-web/#join) | Listen for ten minutes, run a [45-minute lesson](https://mariusasmantavicius-commits.github.io/eteris-web/#lesson), [plan a study](https://mariusasmantavicius-commits.github.io/eteris-web/#network), [check whether data already exist](https://mariusasmantavicius-commits.github.io/eteris-web/#coverage) or [build a station](https://mariusasmantavicius-commits.github.io/eteris-web/#build). | Plans and examples. Coverage results are simulated |
+| [Take part](https://mariusasmantavicius-commits.github.io/eteris-web/#join) | Listen for ten minutes, run a [45-minute lesson](https://mariusasmantavicius-commits.github.io/eteris-web/#lesson), [plan a study](https://mariusasmantavicius-commits.github.io/eteris-web/#network), [check whether data already exist](https://mariusasmantavicius-commits.github.io/eteris-web/#coverage), [host a station](https://mariusasmantavicius-commits.github.io/eteris-web/#host) or [build one](https://mariusasmantavicius-commits.github.io/eteris-web/#build). | Plans and examples. Coverage results are simulated |
 | [Data and methods](https://mariusasmantavicius-commits.github.io/eteris-web/#research) | See sources, quality labels, methods, downloads, GIS files and how to cite. | |
 
 The whole website works in English and Lithuanian. Links from earlier versions open the matching page.

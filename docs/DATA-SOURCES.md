@@ -1,8 +1,8 @@
 # Atlas data sources
 
-Checked on 27 and 29 December 2026 from the live site in a real browser. Data load straight into the visitor's browser. ETERIS stores none of it. The only results kept in this repository are the six rows of the worked example in `example-data.js`.
+Checked on 27 and 29 December 2026 from the live site in a real browser. Data load straight into the visitor's browser. ETERIS stores none of it. Results kept in this repository: the six rows of the worked example in `example-data.js`, and in `atlas-data.js` the number of BirdWeather stations per 2° cell on 28 December 2026 (counts only) and hourly summaries of one radar night.
 
-The main map (`#map`), Listen, Patterns and the species pages use BirdWeather and Open-Meteo. The other sources belong to the earlier map (`#layers`).
+The Atlas (`#atlas`) uses the sources below except where a row says otherwise. The earlier map (`#layers`) keeps Smart Citizen and Sensor.Community.
 
 ## Real layers
 
@@ -21,7 +21,12 @@ The main map (`#map`), Listen, Patterns and the species pages use BirdWeather an
 | Open kits | [Smart Citizen](https://developer.smartcitizen.me/) | Kits for noise, light, air and weather | Minutes | Not calibrated like reference instruments. |
 | Open dust sensors | [Sensor.Community](https://github.com/opendata-stuttgart/meta/wiki/EN-APIs) | Volunteer particle sensors | Minutes | Not calibrated. Loads at city zoom. |
 | Place search | [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api) | Place names | Live | |
-| Base map | OpenStreetMap | Streets | Live | © OpenStreetMap contributors. |
+| Base map | OpenStreetMap | Streets | Live | © OpenStreetMap contributors. Earlier map and fallback. |
+| Base map of the Atlas | [OpenFreeMap](https://openfreemap.org) | Vector tiles from OpenStreetMap, OpenMapTiles schema | Weekly | Free, no key. © OpenStreetMap contributors. |
+| Species by month | [GBIF](https://www.gbif.org) map tiles and counts | Documented records in squares, all years together | Days | More observers give more records. Not a range and not a route. |
+| Night migration, 1 to 2 October 2026 | [Aloft](https://aloftdata.eu), CC0 | Vertical profiles of 64 weather radars made with vol2bird. Mean animals per km and hour between 200 and 4000 m | Historical | Species unknown, bats and insects included, radars not calibrated with each other. The height profile is read live from the archive. |
+| PM10, NO₂, humidity, wind direction | [Open-Meteo](https://open-meteo.com) and CAMS | Model estimate | Hourly | One value per grid point. The free service has a daily limit per connection. |
+| Land pixels and countries | [Natural Earth](https://www.naturalearthdata.com), public domain | 1:50m and 1:110m shapes | Static | In `atlas-countries.json` Crimea belongs to Ukraine, northern Cyprus to Cyprus and Somaliland to Somalia. The source draws them differently. |
 
 ## Simulated
 

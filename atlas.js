@@ -129,7 +129,7 @@ function atOut(){
  const el=$('#atO');if(!el)return
  const L=LAYS[AT.lay],l=AT.lvl,t=!L?'':l<L.lv[0]?T(`Available at ${['','region','country','city','street'][L.lv[0]]} level. Zoom in to see it.`,`Matoma priartinus iki ${['','regiono','šalies','miesto','gatvės'][L.lv[0]]}.`):l>L.lv[1]?T('Too coarse for this scale. Zoom out to see it.','Šiam masteliui per stambu. Nutolink ir pamatysi.'):''
  el.hidden=!t||AT.v==='data';el.innerHTML=t?`<b>${T(L.n[0],L.n[1])}.</b> ${t} <button type="button" class="txt">${l<L.lv[0]?T('Take me there','Priartinti'):T('Zoom out','Nutolinti')}</button>`:''
- const b=el.querySelector('button');if(b)b.onclick=()=>{const s=atSteps(),v=EN.view();const spot=L.spot&&l<L.lv[0]&&!AT.s&&!AT.at?L.spot:v;atGo({lon:spot.lon,lat:spot.lat,gz:l<L.lv[0]?s[L.lv[0]-1]+.6:s[L.lv[1]]-.5})}
+ const b=el.querySelector('button');if(b)b.onclick=()=>{const s=atSteps(),v=EN.view();const town=()=>[...NET].sort((a,b)=>kmTo(v,a)-kmTo(v,b))[0],spot=l<L.lv[0]&&!AT.s&&!AT.at?L.spot||(L.lv[0]>2&&!AT.where?.city?town():v):v;atGo({lon:spot.lon,lat:spot.lat,gz:l<L.lv[0]?s[L.lv[0]-1]+.6:s[L.lv[1]]-.5})}
 }
 
 // ---------- where are we ----------
