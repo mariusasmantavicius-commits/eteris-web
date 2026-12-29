@@ -97,7 +97,8 @@ async function load24(){
  const step=(a,b)=>{L24.done=a;L24.all=b;if(run===AT.run)atLegend()}
  try{
   if(sens)await pool(jobs.map(([s,d])=>()=>loadDay(s,d).catch(()=>{})),step)
-  else{const G=[];for(let i=0;i<jobs.length;i+=6)G.push(jobs.slice(i,i+6));await pool(G.map(g=>()=>liteDays(g).catch(()=>{})),step)}
+  else{const G=[];let bad=0;for(let i=0;i<jobs.length;i+=3)G.push(jobs.slice(i,i+3)) // the service answers at most three such questions in one request
+   await pool(G.map(g=>()=>liteDays(g).catch(()=>{bad++})),step);if(bad>G.length/2)throw new Error('24 h')}
   L24[key]=Date.now();L24.state=''
  }catch(e){L24.state='error'}
  if(run===AT.run){atDraw();atTime();atLegend();atPanelTime()}
@@ -266,7 +267,7 @@ function atDraw(){
  if(AT.at&&AT.panel==='place')mark({lon:AT.at.lon,lat:AT.at.lat,w:34,c:'ink',sh:'pick',k:96,t:AT.lvl>2?'':AT.at.name||''})
  if(AT.panel==='listen'&&LS.on)for(const [i,d] of LS.list.entries()){const c=d.station.coords;if(!c)continue;const on=i===LS.i;mark({q:'ls'+i,lon:+c.lon,lat:+c.lat,w:on?16:9,c:'life',sh:'sq',o:on?1:.75,k:on?98:2,t:on?clean(d.station.name):'',h:`<b>${realName(d.species)}</b><span>${clean(d.station.name)}</span>`});if(on)mark({q:'ls'+i,lon:+c.lon,lat:+c.lat,w:40,c:'ink',sh:'pick',k:99})}
  if(AT.panel==='species'&&AT.sp?.recs)for(const d of AT.sp.recs){const s=realAdd(d.station);if(s.lat==null)continue;mark({id:s.id,lon:s.lon,lat:s.lat,w:11,c:'ink',sh:'sq',k:60,h:`<b>${s.name}</b><span>${T('Recorded this week','Įrašyta šią savaitę')}</span>`})}
- const f=FC(F);f.lite=lite;EN.data('marks',f);if(!EN.lite){EN.data('cells',FC(C));EN.data('area',FC(areaF()))}
+ if(EN.lite)EN.dim(!!L);const f=FC(F);f.lite=lite;EN.data('marks',f);if(!EN.lite){EN.data('cells',FC(C));EN.data('area',FC(areaF()))}
  atLead()
 }
 let sgT=0
@@ -299,6 +300,7 @@ function atLegend(){
  if(L.k==='net'){
   if(!real)st=demoTag(1)
   else if(L24.state==='loading')st=T(`Reading the last 24 hours, ${L24.done} of ${L24.all||'…'}`,`Skaitoma paskutinė para, ${L24.done} iš ${L24.all||'…'}`)
+  else if(L24.state==='error'&&AT.h!=null)st=T('The last 24 hours could not be read now.','Paskutinės paros dabar perskaityti nepavyko.')
   else if(REAL.state==='loading')st=T('Asking public stations…','Klausiame viešų stočių…')
   else if(REAL.state==='error'&&!REAL.list.length)st=T('The public stations do not answer now.','Viešos stotys dabar neatsako.')
   else{const P=atPlaces(),n=P.filter(s=>atVal(s,AT.lay)!=null).length;st=n?T(`Real detections and sensors, ${n} stations`,`Tikri aptikimai ir matavimai, stočių: ${n}`):T('No station has this reading for this hour.','Nė viena stotis šią valandą to nematavo.')}

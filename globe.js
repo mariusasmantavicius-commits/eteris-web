@@ -12,7 +12,7 @@ const css=(n,el=document.documentElement)=>getComputedStyle(el).getPropertyValue
 function pixGlobe(cv,o={}){
  const g=cv.getContext('2d'),L=pixLand(),V=new Float32Array(L.length*3)
  L.forEach(([x,y],i)=>{const c=Math.cos(y*RAD);V[i*3]=c*Math.sin(x*RAD);V[i*3+1]=Math.sin(y*RAD);V[i*3+2]=c*Math.cos(x*RAD)})
- let lon=o.lon??15,lat=o.lat??28,W=0,H=0,R=0,dpr=1,vx=0,vy=0,raf=0,marks=o.marks||[],down=null,moved=0,col={},hour=o.hour
+ let lon=o.lon??15,lat=o.lat??28,W=0,H=0,R=0,dpr=1,vx=0,vy=0,raf=0,marks=o.marks||[],pale=1,down=null,moved=0,col={},hour=o.hour
  const paint=()=>{const r=cv.closest('[data-page],body');col={sea:css('--sea',r),land:css('--land',r),dark:css('--landN',r),grid:css('--grid',r),rim:css('--rim',r),life:css('--life',r),ink:css('--ink',r)}}
  const size=()=>{const b=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=W*dpr;cv.height=H*dpr;R=Math.min(W,H)/2*(o.fill??.96)}
  const turn=()=>{const a=lon*RAD,b=lat*RAD;return [Math.cos(a),Math.sin(a),Math.cos(b),Math.sin(b)]}
@@ -28,6 +28,7 @@ function pixGlobe(cv,o={}){
   for(let x=-180;x<180;x+=30)line(t=>[x,-84+t*168]);for(let y=-60;y<=60;y+=30)line(t=>[-180+t*360,y])
   g.stroke()
   const s0=R*PIXSTEP*RAD*(o.pixel??.66),s=hour!=null?sunAt(hour):null,sv=s?vec(s.lon,s.dec):null
+  g.globalAlpha=pale
   for(const night of [0,1]){
    g.fillStyle=night?col.dark:col.land
    for(let i=0;i<V.length;i+=3){
@@ -36,7 +37,7 @@ function pixGlobe(cv,o={}){
     const w=s0*(.5+.5*zz),yy=y*m[2]-Z*m[3];g.fillRect(cx+X*R-w/2,cy-yy*R-w/2,w,w)
    }
   }
-  g.strokeStyle=col.rim;g.lineWidth=1;g.beginPath();g.arc(cx,cy,R-.5,0,7);g.stroke()
+  g.globalAlpha=1;g.strokeStyle=col.rim;g.lineWidth=1;g.beginPath();g.arc(cx,cy,R-.5,0,7);g.stroke()
   for(const q of marks){const p=put(m,...vec(q.lon,q.lat));q.at=p[2]>.05?[cx+p[0]*R,cy-p[1]*R]:null;if(!q.at)continue;const w=(q.w??9)*(.6+.4*p[2]);if(q.hollow){g.strokeStyle=q.c||col.life;g.lineWidth=1.5;g.strokeRect(q.at[0]-w/2,q.at[1]-w/2,w,w)}else{g.fillStyle=q.c||col.life;g.fillRect(q.at[0]-w/2,q.at[1]-w/2,w,w)}if(q.on){g.strokeStyle=col.ink;g.lineWidth=2;const r=w/2+5;g.strokeRect(q.at[0]-r,q.at[1]-r,r*2,r*2)}}
   o.ondraw?.(api)
  }
@@ -55,7 +56,7 @@ function pixGlobe(cv,o={}){
  const ro=new ResizeObserver(()=>{size();ask()});ro.observe(cv)
  const mo=new MutationObserver(()=>{paint();ask()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
  const api={
-  set(x,y){lon=x;lat=clamp(y,-70,75);ask()},marks(l){marks=l;ask()},hour(h){hour=h;ask()},get lon(){return ((lon+540)%360)-180},get lat(){return lat},get r(){return R},
+  set(x,y){lon=x;lat=clamp(y,-70,75);ask()},marks(l){marks=l;ask()},hour(h){hour=h;ask()},dim(v){const p=v?.5:1;if(p!==pale){pale=p;ask()}},get lon(){return ((lon+540)%360)-180},get lat(){return lat},get r(){return R},
   // Turns to a place along the shorter way.
   go(x,y,ms=900){if(still()){api.set(x,y);return}const a=lon,b=lat,d=((x-a+540)%360)-180,t0=performance.now(),step=t=>{const q=Math.min(1,(t-t0)/ms),k=1-(1-q)**4;lon=a+d*k;lat=b+(clamp(y,-70,75)-b)*k;ask();if(q<1&&!down)requestAnimationFrame(step)};vx=vy=0;requestAnimationFrame(step)},
   dispose(){ro.disconnect();mo.disconnect();cancelAnimationFrame(raf)}

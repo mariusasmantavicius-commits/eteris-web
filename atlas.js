@@ -324,7 +324,7 @@ function liteEngine(){
   go(o){lz=o.gz;if(flat)L2.setView([o.world?24:o.lat,o.lon],o.world?1.75:zOf(o.gz??3,o.lat)+1,{animate:!atCalm()});else if((o.gz??0)>fitGZ()+.8){AT.cam={lon:o.lon,lat:o.lat,gz:o.gz};G.set(o.lon,o.lat);atView('2d')}else G.go(o.lon,o.lat)},
   by(d){if(flat)L2.setZoom(L2.getZoom()+d);else if(d>0)atView('2d')},
   mode(){const v=api.view();flat=AT.v==='2d';if(flat){flatOn();L2.setView([v.lat,v.lon],Math.max(2,zOf(lz??2,v.lat)+1),{animate:false})}else{cv.hidden=false;lf.hidden=true;G.set(v.lon,v.lat)}moved()},
-  paint(){},data(k,f){if(k!=='marks')return;ms=f.lite||[];G.marks(ms.map(q=>({...q,c:col(q.c)})));draw2()},night(h){G.hour(h)},images(){},raster(u,max,op){if(over){over.remove();over=null}if(u&&L2)over=L.tileLayer(u,{maxNativeZoom:max,maxZoom:19,opacity:op}).addTo(L2)},
+  paint(){},data(k,f){if(k!=='marks')return;ms=f.lite||[];G.marks(ms.map(q=>({...q,c:col(q.c)})));draw2()},night(h){G.hour(h)},dim(v){G.dim(v)},images(){},raster(u,max,op){if(over){over.remove();over=null}if(u&&L2)over=L.tileLayer(u,{maxNativeZoom:max,maxZoom:19,opacity:op}).addTo(L2)},
   size(){place()},kill(){ro.disconnect();G.dispose();L2?.remove()}
  }
  G=pixGlobe(cv,{lon:start.lon,lat:start.lat,drag:true,hour:atHour(),onpick:q=>q&&atPick(pick(q)),onmove:()=>{atDid('move');moved()},onhover:q=>{const p=q&&api.xy(q.lon,q.lat);atTip(q?{h:q.h}:null,p?{x:p[0],y:p[1]}:null)},ondraw:()=>{if(EN===api)atLead()}})
