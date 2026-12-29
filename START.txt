@@ -44,6 +44,13 @@ Share the public link above. The offline ZIP is a demo snapshot. Use
 GitHub Code > Download ZIP for the full repository. Without internet,
 start with #map?m=demo. Real map data and external feeds need a connection.
 
+Exhibition screen
+Add ?kiosk=1 to the address (?kiosk=1&lang=lt starts in Lithuanian) and open
+the browser full screen. After 2 minutes without touch the page asks whether
+someone is there and returns to the beginning. Add &idle=60 to change the
+seconds. End with ?kiosk=0. Load the page once while online. A page already
+open keeps working without internet, but it cannot be loaded again.
+
 Opening the station design
 Read NODE.md. Extract ETERIS-NODE-3D.zip and import Mount/rail.step
 in CAD for an early assembly study. The exhibition print is unpowered.
