@@ -31,7 +31,7 @@ document.addEventListener('eteris-pattern',()=>{if(!AT.on||AT.v!=='data')return
 document.addEventListener('input',e=>{if(e.target.id==='pT'&&AT.on&&AT.v==='data')dataMoment(+e.target.value)})
 document.addEventListener('pointermove',e=>{if(AT.on&&AT.v==='data'&&e.target.closest?.('#pFig .stripe')&&ptAt!=null)dataMoment(ptAt)},{passive:true})
 function dataMoment(i){const s=netBy(PT.s);if(!s||PT.avg||PT.d>14)return;AT.h=Math.min(windowOf(s).from+i,hourNow());WK.seen=AT.h;WK.g?.hour(AT.h);const t=$('#dT');if(t)t.textContent=dataWhen(s)}
-const dataWhen=s=>{const h=AT.h??hourNow();return `${dayName(s,h)}, ${localClock(s,h)}, ${dayWords(s,h).toLowerCase()}`}
+const dataWhen=s=>{const h=AT.h??(WK.tab==='link'&&ptAt!=null&&PT.d<=14&&!PT.avg?Math.min(windowOf(s).from+ptAt,hourNow()):hourNow());return `${dayName(s,h)}, ${localClock(s,h)}, ${dayWords(s,h).toLowerCase()}`}
 function dataSide(){
  const el=$('#dI'),s=netBy(PT.s);if(!el||!s)return
  const t=PT.s2&&PT.s2!=='before'?netBy(PT.s2):null

@@ -62,7 +62,7 @@ async function atStart(){
  AT.lite=EN.lite;$('#at').classList.remove('wait');$('#at').classList.toggle('lite',!!EN.lite)
  atSize(1);atNeed();atDraw();atHint();if(EN.lite)atPanel();if(AT.panel==='listen')atListen();else if(!AT.cam)atFocus()
  loadGeo().then(()=>{if(run===AT.run)atMoved()})
- if(atMode()==='real')loadCities().catch(()=>{}).finally(()=>{if(run!==AT.run)return;atNeed();atDraw();atLegend();if(!AT.s)atPanel();else if(P().dataset.kind==='station'&&netBy(AT.s)?.lat!=null){P().querySelector('h2').textContent=cityName(netBy(AT.s));stTime()}})
+ if(atMode()==='real')loadCities().catch(()=>{}).finally(()=>{if(run!==AT.run)return;atNeed();atDraw();atLegend();if(!AT.s&&!AT.panel)atPanel();else if(P().dataset.kind==='station'&&netBy(AT.s)?.lat!=null){P().querySelector('h2').textContent=cityName(netBy(AT.s));stTime()}})
 }
 // An address without a camera position: look at what it names.
 async function atFocus(){
