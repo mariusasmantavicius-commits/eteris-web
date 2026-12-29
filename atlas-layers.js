@@ -99,6 +99,8 @@ async function load24(){
   if(sens)await pool(jobs.map(([s,d])=>()=>loadDay(s,d).catch(()=>{})),step)
   else{const G=[];let bad=0;for(let i=0;i<jobs.length;i+=3)G.push(jobs.slice(i,i+3)) // the service answers at most three such questions in one request
    await pool(G.map(g=>()=>liteDays(g).catch(()=>{bad++})),step);if(bad>G.length/2)throw new Error('24 h')}
+  // A microphone that never named a bat or an insect probably cannot hear them. That is no reading, not a zero.
+  if(!sens)for(const s of list)if(s.B?.size){const E=[...s.B.values()];for(const [f,can] of [['bats',/bat/.test(s.edition||'')],['insects',false]])if(!can&&!E.some(e=>e[f]>0))E.forEach(e=>{e[f]=null})}
   L24[key]=Date.now();L24.state=''
  }catch(e){L24.state='error'}
  if(run===AT.run){atDraw();atTime();atLegend();atPanelTime()}
@@ -303,7 +305,7 @@ function atLegend(){
   else if(L24.state==='error'&&AT.h!=null)st=T('The last 24 hours could not be read now.','Paskutinės paros dabar perskaityti nepavyko.')
   else if(REAL.state==='loading')st=T('Asking public stations…','Klausiame viešų stočių…')
   else if(REAL.state==='error'&&!REAL.list.length)st=T('The public stations do not answer now.','Viešos stotys dabar neatsako.')
-  else{const P=atPlaces(),n=P.filter(s=>atVal(s,AT.lay)!=null).length;st=n?T(`Real detections and sensors, ${n} stations`,`Tikri aptikimai ir matavimai, stočių: ${n}`):T('No station has this reading for this hour.','Nė viena stotis šią valandą to nematavo.')}
+  else{const P=atPlaces(),n=P.filter(s=>atVal(s,AT.lay)!=null).length;st=n?T(`Real detections and sensors, ${n} ${n===1?'station':'stations'}`,`Tikri aptikimai ir matavimai, stočių: ${n}`):AT.lay==='bats'||AT.lay==='insects'?T('None of these stations named one in the last 24 hours.','Per paskutinę parą nė viena iš šių stočių jų neatpažino.'):T('No station has this reading for this hour.','Nė viena stotis šią valandą to nematavo.')}
  }
  if(L.k==='mod')st=GRD.lim?T('The free weather service has reached its daily limit for this connection.','Nemokama orų paslauga šiam ryšiui šiandien pasiekė dienos ribą.'):GRD.state==='loading'?T('Reading the model…','Skaitomas modelis…'):GRD.state==='error'?T('The model does not answer now.','Modelis dabar neatsako.'):T(`Model estimate, one value every ${GRD.step}°`,`Modelio įvertis, viena reikšmė kas ${String(GRD.step).replace('.',',')}°`)
  if(L.k==='cov')st=AT.lvl>1&&LV.state==='done'?T(`${LV.more?REAL.near.length+' of '+LV.n:LV.n} stations here now`,`Dabar čia stočių: ${LV.more?REAL.near.length+' iš '+LV.n:LV.n}`):LV.state==='loading'&&AT.lvl>1?T('Asking for the stations here…','Ieškome čia veikiančių stočių…'):T(`Counted on 28 December 2026, ${fmtInt(COVALL)} stations`,`Suskaičiuota 2026 m. gruodžio 28 d., stočių: ${fmtInt(COVALL)}`)
