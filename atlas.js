@@ -213,28 +213,29 @@ function atStyle(){
  const road=(id,cls,z,w)=>src('transportation',id,'line',{minzoom:z,filter:['match',['get','class'],cls,true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':on('roads')?c('ink'):c('road'),'line-width':f(w),'line-opacity':on('roads')?.75:1}})
  return {version:8,projection:{type:AT.v==='2d'?'mercator':'globe'},transition:{duration:0},
  sources:{land:{type:'geojson',data:pixelLand(),tolerance:0,buffer:8,maxzoom:4},grat:{type:'geojson',data:gratF()},night:{type:'geojson',data:nightF(atHour()),tolerance:.1},
-  ...(v?{map:{type:'vector',url:'https://tiles.openfreemap.org/planet'}}:GEO?{lands:{type:'geojson',data:GEO.raw}}:{}),
+  ...(GEO?{lands:{type:'geojson',data:GEO.raw}}:{}),...(v?{map:{type:'vector',url:'https://tiles.openfreemap.org/planet'}}:{}),
   cells:{type:'geojson',data:FC([]),tolerance:0},marks:{type:'geojson',data:FC([])},area:{type:'geojson',data:FC([])}},
  layers:[
-  {id:'bg',type:'background',paint:{'background-color':v?f([2.4,c('sea'),3.2,c('ground')]):f([2.4,c('sea'),3.2,c('water')])}},
+  {id:'bg',type:'background',paint:{'background-color':v?f([2.4,c('sea'),3.1,c(GEO?'water':'ground'),4.4,c(GEO?'water':'ground'),5,c('ground')]):f([2.4,c('sea'),3.1,c('water')])}},
+  ...(GEO?[{id:'lands',type:'fill',source:'lands',minzoom:2.3,...(v?{maxzoom:5.2}:{}),paint:{'fill-color':c('ground'),'fill-opacity':f([2.4,0,3,1]),...(v?{}:{'fill-outline-color':c('bord')})}}]:[]),
   ...(v?[
   src('landcover','grass','fill',{minzoom:6,filter:['match',['get','class'],['grass','wood','farmland'],true,false],paint:{'fill-color':park,'fill-opacity':on('parks')?.7:['match',['get','class'],'farmland',.25,.6]}}),
   src('park','park','fill',{minzoom:6,paint:{'fill-color':park,'fill-opacity':on('parks')?.35:.4}}),
-  src('water','water','fill',{minzoom:2.3,paint:{'fill-color':wat,'fill-opacity':f([2.4,0,3.1,1])}}),
+  src('water','water','fill',{minzoom:3,paint:{'fill-color':wat}}),
   src('waterway','river','line',{minzoom:8,paint:{'line-color':wat,'line-width':f([8,.6,14,3])}}),
   src('building','house','fill',{minzoom:13,paint:{'fill-color':on('built')?c('ink'):c('built'),'fill-opacity':on('built')?.75:f([13,0,14,.9])}}),
   road('r3',['minor','service','track'],12.4,[12,.5,16,5]),road('r2',['secondary','tertiary'],9.5,[9,.5,16,9]),road('r1',['motorway','trunk','primary'],6,[6,.5,10,1.6,16,13])
-  ]:GEO?[{id:'lands',type:'fill',source:'lands',paint:{'fill-color':c('ground'),'fill-opacity':f([2.4,0,3.1,1]),'fill-outline-color':c('land')}}]:[]),
+  ]:[]),
   {id:'land',type:'fill',source:'land',maxzoom:3.4,paint:{'fill-color':c('land'),'fill-antialias':false,'fill-opacity':f([2.5,quiet?.6:1,3.3,0])}},
   {id:'grat',type:'line',source:'grat',maxzoom:8,paint:{'line-color':c('grid'),'line-width':1,'line-opacity':f([5,1,8,0])}},
-  ...(v?[src('boundary','bord','line',{minzoom:2.6,filter:['all',['<=',['get','admin_level'],2],['!=',['get','maritime'],1],['!=',['get','disputed'],1]],paint:{'line-color':c('bord'),'line-width':f([3,.6,8,1.4]),'line-opacity':f([2.4,0,3.2,1])}}),
+  ...(v?[src('boundary','bord','line',{minzoom:3,filter:['all',['<=',['get','admin_level'],2],['!=',['get','maritime'],1],['!=',['get','disputed'],1]],paint:{'line-color':c('bord'),'line-width':f([3,.6,8,1.4]),'line-opacity':f([3,0,3.3,1])}}),
    src('boundary','bord2','line',{minzoom:5.5,filter:['all',['any',['all',['>',['get','admin_level'],2],['<=',['get','admin_level'],4]],['==',['get','disputed'],1]],['!=',['get','maritime'],1]],paint:{'line-color':c('bord'),'line-width':.7,'line-dasharray':[3,3]}})]:[]),
   {id:'night',type:'fill',source:'night',paint:{'fill-color':dark?'#000':c('ink'),'fill-opacity':f([2.6,dark?.11:AT.v==='2d'?.02:.027,3.6,dark?.07:.012,9,0]),'fill-antialias':false}},
   {id:'cells',type:'fill',source:'cells',paint:{'fill-color':['get','c'],'fill-opacity':['get','o'],'fill-antialias':true}},
   {id:'area',type:'fill',source:'area',paint:{'fill-color':c('ink'),'fill-opacity':.06}},{id:'areaL',type:'line',source:'area',paint:{'line-color':c('ink'),'line-width':1.6}},
   ...(v?[src('transportation_name','street','symbol',{minzoom:14,filter:['match',['get','class'],['motorway','trunk','primary','secondary','tertiary','minor'],true,false],layout:{'symbol-placement':'line','text-field':lab,'text-font':['Host'],'text-size':12},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.4}}),
   src('place','towns','symbol',{minzoom:5,filter:['match',['get','class'],['city','town','suburb'],true,false],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([5,12,12,16]),'symbol-sort-key':['get','rank'],'text-padding':12,'text-max-width':8,'text-variable-anchor':['top','bottom','left','right'],'text-radial-offset':.6},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6}}),
-...[['lands2',2.7,1,2],['lands3',4,3,4]].map(([id,z,r1,r2])=>src('place',id,'symbol',{minzoom:z,maxzoom:6,filter:['all',['==',['get','class'],'country'],['>=',['get','rank'],r1],['<=',['get','rank'],r2]],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([3,12,6,16]),'symbol-sort-key':['get','rank'],'text-padding':14,'text-max-width':7},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6,'text-opacity':f([z,0,z+.5,1])}}))]:[]),
+...[['lands2',3,1,2],['lands3',4,3,4]].map(([id,z,r1,r2])=>src('place',id,'symbol',{minzoom:z,maxzoom:6,filter:['all',['==',['get','class'],'country'],['>=',['get','rank'],r1],['<=',['get','rank'],r2]],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([3,12,6,16]),'symbol-sort-key':['get','rank'],'text-padding':14,'text-max-width':7},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6,'text-opacity':f([z,0,z+.5,1])}}))]:[]),
   {id:'arrows',type:'symbol',source:'marks',filter:['has','a'],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
   {id:'marks',type:'symbol',source:'marks',filter:['!',['has','a']],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotation-alignment':'viewport','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
   {id:'names',type:'symbol',source:'marks',filter:['has','t'],layout:{'text-field':['get','t'],'text-font':['Host'],'text-size':14,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':['get','d'],'text-justify':'auto','text-optional':true,'symbol-sort-key':['-',0,['get','k']],'text-padding':4},paint:{'text-color':c('ink'),'text-halo-color':c('sea'),'text-halo-width':1.8}}
@@ -251,7 +252,7 @@ function markImage(id){
  return g.getImageData(0,0,n,n)
 }
 async function glEngine(){
- const M=await mlLoad(),box=$('#atMap');if(!atTiles())await loadGeo()
+ const [M]=await Promise.all([mlLoad(),loadGeo()]),box=$('#atMap')
  const spot=LAYS[AT.lay]?.spot,start=AT.cam||(spot&&!AT.s?spot:{...HOMEV,gz:fitGZ()})
  const m=new M.Map({container:box,style:atStyle(),center:[start.lon,start.lat],zoom:Math.max(0,zOf(start.gz,start.lat)),minZoom:-1,maxZoom:17.5,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:atCalm()?0:200,reduceMotion:atCalm(),canvasContextAttributes:{antialias:!ASET.low,preserveDrawingBuffer:false},pixelRatio:ASET.low||ASET.plain?1:Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(5e6/(box.clientWidth*box.clientHeight||1)))),localIdeographFontFamily:'Host, sans-serif'})
  m.touchZoomRotate.disableRotation?.();m.keyboard.disableRotation?.()

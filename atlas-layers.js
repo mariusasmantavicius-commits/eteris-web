@@ -162,7 +162,7 @@ async function gridLoad(pts,apis){
   need.forEach(p=>M.set(gKey(p),null));GRD.state='loading';atLegend()
   for(let i=0;i<need.length;i+=140){const g=need.slice(i,i+140)
    try{
-    const r=await fetch(GU[a]+`latitude=${g.map(p=>p.lat).join()}&longitude=${g.map(p=>p.lon).join()}&hourly=${GF[a]}&past_hours=24&forecast_hours=1&timeformat=unixtime`);if(r.status===429)GRD.lim=true;if(!r.ok)throw 0
+    const r=await fetch(GU[a]+`latitude=${g.map(p=>p.lat).join()}&longitude=${g.map(p=>p.lon).join()}&hourly=${GF[a]}&past_hours=24&forecast_hours=1&timeformat=unixtime`,{signal:AbortSignal.timeout?.(15000)});if(r.status===429)GRD.lim=true;if(!r.ok)throw 0
     const j=[].concat(await r.json());j.forEach((q,n)=>M.set(gKey(g[n]),{from:q.hourly.time[0]/3600,v:q.hourly}));GRD.state='done';GRD.lim=false
    }catch(e){g.forEach(p=>M.delete(gKey(p)));GRD.state='error'}
    if(run!==AT.run)return;atDraw();atLegend();if(AT.lay&&!AT.s&&!AT.panel)atPanel();if(GRD.state==='error')break

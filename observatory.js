@@ -29,7 +29,7 @@ async function bwQ(query){
  if(!r.ok)throw new Error('BirdWeather '+r.status)
  const j=await r.json();if(!j.data&&j.errors)throw new Error(j.errors[0].message);return j.data
 }
-const getJ=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u.split('/')[2]+' '+r.status);return r.json()}
+const getJ=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(12000)});if(!r.ok)throw new Error(u.split('/')[2]+' '+r.status);return r.json()}
 function obsLeaflet(){return new Promise((ok,no)=>{
  if(window.L)return ok()
  
