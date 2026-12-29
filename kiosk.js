@@ -1,7 +1,8 @@
 // ETERIS · exhibition screen. Off by default. Open index.html?kiosk=1 (Lithuanian: ?kiosk=1&lang=lt), end with ?kiosk=0.
 // Optional: &idle=60 sets the seconds without touch before the question appears (15 to 900, default 120).
 (function(){
- const KEY='eteris-kiosk',WARN=15,q=new URLSearchParams(location.search),clamp=n=>Math.min(900,Math.max(15,n))
+ // The address as it was opened: the map has already rewritten location by now.
+ const KEY='eteris-kiosk',WARN=15,q=new URL(performance.getEntriesByType('navigation')[0]?.name||location.href).searchParams,clamp=n=>Math.min(900,Math.max(15,n))
  const keep=v=>{try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}}
  let cfg=null
  if(q.get('kiosk')==='0')return keep(null)
