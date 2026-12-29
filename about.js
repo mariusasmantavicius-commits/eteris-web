@@ -33,6 +33,7 @@ function aboutRows(rows){return rows.map(r=>'<tr>'+r.map((c,i)=>(i===0?'<th scop
 function aboutView(){
  main.innerHTML=hero('About / ETERIS','About ETERIS','ETERIS is an open observatory for city air: birds, bats and insects, sound, light and radio waves, dust and weather. It shows them side by side, hour by hour, so that you can look for patterns between them. Anyone can explore or host a station.')+
  `<div class="aboutET"><p>KTU · Design for Sustainable Future · Student prototype. This is not an official monitoring service. <a href="#guide">Data, privacy and contact</a></p>
+ ${eraBand(0)}
  <section class="aboutBlock"><small>01 / Why</small><h2>From a 1926 broadcast to a shared record</h2>
  <p>Lithuania’s first radio broadcast went out from Kaunas on 12 June 1926. Listeners abroad wrote back. A century later, ETERIS asks what we could learn by listening to cities and comparing notes.</p>
  <p>Interwar Kaunas modernism inspired the project. Freedom here means two things: people share knowledge across borders, and birds and insects have space to move through a city.</p>
@@ -46,7 +47,7 @@ function aboutView(){
  <p>Sitkūnai was built to broadcast far. An ETERIS station would listen instead.</p>
  <div class="row wrap">${link('Sitkūnai architecture · AUTC','http://tarpukaris.autc.lt/en/search/object/1979/sitkunai-radio-station')}${link('Radio history · VLE (Lithuanian)','https://www.vle.lt/straipsnis/radijo-rysys-lietuvoje/')}${link('How Sitkūnai began · LRT (Lithuanian)','https://www.lrt.lt/naujienos/kultura/12/2944322/40-sekundziu-ir-zodziai-mes-gyvi-kaip-sitkunuose-atsirado-radijo-stotis')}</div></section>
  <section class="aboutBlock"><small>03 / Idea</small><h2>Use what already exists first</h2>
- <p>First ask what you can learn with data that already exists. Borrow or reuse equipment before you buy any. For example, a noise meter alone cannot tell you which bird called. Look for an existing acoustic station first. Two signals that move together do not show a cause.</p></section>
+ <p>First ask what you can learn with data that already exists. Borrow or reuse equipment before you buy any. For example, a noise meter alone cannot tell you which bird called. Look for an existing acoustic station first. Two signals that move together do not show a cause.</p><figure><img src="dock.jpg" width="1100" height="787" loading="lazy" alt="${T('Early ETERIS station on a post','Ankstyvas ETERIS stotelės variantas ant stulpo')}"><figcaption class="soft">${T('An early design study. Its grille and proportions are being developed from interwar Kaunas radios and buildings.','Ankstyvas dizaino variantas. Jo grotelės ir proporcijos kuriamos remiantis tarpukario Kauno radijo aparatais ir pastatais.')}</figcaption></figure></section>
  <section class="aboutBlock"><small>04 / Status</small><h2>This is a prototype</h2>
  <p>The real-data map draws on external public networks. ETERIS stations and their readings are simulated. No permanent ETERIS station is broadcasting.</p>
  <div class="aboutTable" role="region" aria-label="Prototype status" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">What you get</th></tr></thead><tbody>${aboutRows(aboutStatus)}</tbody></table></div></section>

@@ -5,7 +5,9 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 ## Unreleased
 
 ### Added
-- Guided start (`#start`): four screens, one question and one large button on each. Listen to a recent recording, answer, see where the microphone stands, choose what to do next. If the stations do not answer, it says so and plays a reference recording.
+- Guided start (`#start`): five screens, one question and one large button on each. Listen to a recent recording, answer, see where the microphone stands, choose what to do next. If the stations do not answer, it says so and plays a reference recording.
+- Home now explains the idea: what ETERIS is, one Kaunas day with four signals (demonstration), 1926 and 2026, and the station. The guide has a fifth screen about it.
+- `#host` checks a Lithuanian town against the public stations that worked in the last 24 hours.
 - Lithuania first: Home, Map and Listen start with the public stations in Lithuania and name the towns that have none within 50 km. "World" on the map opens all cities.
 
 ### Changed
@@ -13,6 +15,11 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 - The main menu has three items: Listen, Map, Take part. Patterns, Field guide, Data and About are under More.
 - Home is shorter. The moving demonstration map, the example day and the three example links are no longer there. The demonstration is still at `#map?m=demo`.
 - Take part shows three choices first. The rest is under "More ways to help".
+
+### Fixed
+- Patterns no longer says "clear link" when the link disappears once day and night are set aside.
+- Pages say that sending an answer needs a GitHub account.
+- The menu button has a name on phones.
 
 ### Added for the exhibition
 - Exhibition screen (`?kiosk=1`, off for everyone else). It asks "Are you still here?" after 2 minutes without touch and then returns to the beginning, clearing the previous visitor's answers and settings. A bar says when live data is missing and offers the labelled demonstration. Links to other websites and downloads do not leave the page. Tested in Chromium with simulated touch and a cut connection. Not yet tested on a touch monitor, with live stations or with visitors.

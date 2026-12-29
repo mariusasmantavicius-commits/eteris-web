@@ -40,23 +40,61 @@ function ltMap(el,pick){
 const ltKey=()=>`<p class="ltKey"><span><i class="on"></i>${T('working station','veikianti stotis')}</span><span><i></i>${T('no public station within 50 km','viešos stoties 50 km atstumu nėra')}</span></p>`
 
 // ---------- Home ----------
+// A century as one picture: the signal leaves the 1926 transmitter and fades, then grows again towards a microphone.
+function eraArt(){
+ const n=58,bar=i=>{const x=i/(n-1),out=x<.5,k=out?1-x*2:x*2-1,h=Math.max(2,Math.round((.16+.84*Math.abs(Math.sin(i*1.7)*.6+Math.sin(i*.63)*.4))*k**1.25*150/6)*6);return `<rect class="${out?'o':'n'}" x="${34+i*19.5}" y="${90-h/2}" width="13" height="${h}"/>`}
+ return `<svg class="eraA" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true"><rect class="o" x="0" y="72" width="22" height="36"/>${Array.from({length:n},(_,i)=>bar(i)).join('')}<rect class="n" x="1174" y="72" width="26" height="36"/></svg>`
+}
+const eraBand=link=>`<section class="era"><div class="eraIn"><h2>${T('Kaunas spoke to the world. Now we listen.','Kaunas kalbėjo pasauliui. Dabar klausomės.')}</h2>${eraArt()}<div class="eraT"><div><b>1926</b><p>${T('On 12 June the first Lithuanian radio broadcast went out from Kaunas. Listeners abroad wrote back.','Birželio 12 d. iš Kauno nuskambėjo pirmoji Lietuvos radijo laida. Klausytojai iš užsienio atsiliepė laiškais.')}</p></div><div><b>2026</b><p>${T('A century later we turn the direction around. What does the city air say, and can we learn from one another’s cities?','Po šimto metų apsukame kryptį. Ką sako miesto oras ir ko galime pasimokyti vieni iš kitų miestų?')}</p>${link?`<a class="txt" href="#sitkunai">${T('The story of the station','Radijo stoties istorija')} ${goI()}</a>`:''}</div></div></div></section>`
+const DAY4=['birds','sound','wind','pm']
+// Starts at the hour with most bird calls, so that the first look already shows something.
+const kaunasDay=(el,sigs=DAY4)=>{const s=NET.find(c=>c.id==='kaunas'),h=hourNow(),v=netSeries(s,'birds',h-23,h).map(x=>x??-1);return waves(el,{s,sigs,at:v.indexOf(Math.max(...v)),sh:innerWidth<700?38:52})}
 function homeView(){
  const step=(n,t,p,h)=>`<li><a href="${h}"><span class="nr">${n}</span><span><span class="h3">${t}</span><span class="soft">${p}</span></span>${goI()}</a></li>`
- main.innerHTML=`<section class="wrap ltHero"><div class="stack"><h1>${T('Hear who lives in Lithuania’s air','Išgirsk, kas gyvena Lietuvos ore')}</h1>
- <p class="lead">${T('Microphones listen to birds and other animals all day. Come, we will show you.','Mikrofonai visą parą klausosi paukščių ir kitų gyvūnų. Eime, parodysime.')}</p>
+ main.innerHTML=`<section class="wrap ltHero"><div class="stack"><h1>${T('Hear what sounds in Lithuania’s air','Išgirsk, kas skamba Lietuvos ore')}</h1>
+ <p class="lead">${T('ETERIS puts bird calls, noise, wind and dust side by side, so that anyone can see what changes together in a city.','ETERIS greta sudeda paukščių balsus, triukšmą, vėją ir dulkes, kad kiekvienas matytų, kas mieste keičiasi kartu.')}</p>
  <div class="acts"><a class="btn xl" href="#start">${T('Start here','Pradėk čia')} ${goI()}</a><a class="txt" href="#map">${T('I will look around myself','Apsižvalgysiu pats')}</a></div></div>
  <a class="ltBox" href="#map" aria-label="${T('Open the map of Lithuania','Atverti Lietuvos žemėlapį')}"><div id="ltM"></div><p id="ltS" role="status"></p>${ltKey()}</a></section>
- <section class="wrap band tight"><h2 class="h3">${T('Three things you can do','Trys dalykai, kuriuos gali padaryti')}</h2><ol class="go3">
+
+ <section class="wrap band tight day4"><div class="two l"><h2>${T('One day in Kaunas, four things at once','Viena para Kaune, keturi dalykai greta')}</h2><div class="stack s"><p class="lead">${T('Drag the square through the day. When do the birds begin? How loud is it then?','Stumk kvadratėlį per parą. Kada prabyla paukščiai? Ar tada triukšminga?')}</p>${demoTag()}</div></div><div id="hDay"></div>
+ <div class="acts"><a class="ghost" href="#patterns?m=demo&s=kaunas&a=sound&b=birds&d=7">${T('Compare any two','Palyginti bet kuriuos du')}</a><p class="soft">${T('A thicker line means more. Grey is night.','Storesnė linija reiškia daugiau. Pilka yra naktis.')}</p></div></section>
+
+ ${eraBand(1)}
+
+ <section class="wrap band tight"><div class="gapS"><figure><img src="dock.jpg" width="1100" height="787" loading="lazy" alt="${T('A light grey box with a square sound grille on an orange mount, strapped to a post','Šviesiai pilka dėžutė su kvadratėlių grotelėmis ant oranžinio laikiklio, pritvirtinto prie stulpo')}"><figcaption class="soft">${T('An early design study, not a finished product.','Ankstyvas dizaino variantas, ne galutinis gaminys.')}</figcaption></figure>
+ <div class="stack"><h2>${T('First use what exists. Add a station only where one is missing.','Pirmiausia naudojame tai, kas yra. Stotelę statome tik ten, kur jos trūksta.')}</h2><p class="lead">${T('Other people already run public stations, so we begin with theirs. Where nobody listens, one small shared station could.','Viešas stotis jau prižiūri kiti žmonės, todėl pradedame nuo jų. Kur niekas neklauso, galėtų klausytis viena maža bendra stotelė.')}</p><div class="acts"><a class="btn" href="#host">${T('Is one missing near me?','Ar jos trūksta šalia manęs?')}</a><a class="txt" href="#build">${T('See the station','Apžiūrėti stotelę')} ${goI()}</a></div></div></div></section>
+
+ <section class="wrap band tight" style="padding-top:0"><h2>${T('What you can do now','Ką gali padaryti dabar')}</h2><ol class="go3">
  ${step(1,T('Listen','Paklausyk'),T('Press one button and hear a real bird.','Paspausk vieną mygtuką ir išgirsk tikrą paukštį.'),'#listen')}
  ${step(2,T('Find your town','Rask savo miestą'),T('See whether anybody is listening near you.','Pamatyk, ar kas nors klausosi šalia tavęs.'),'#map')}
- ${step(3,T('Help','Padėk'),T('Two minutes are enough. No account needed.','Užtenka dviejų minučių. Paskyros nereikia.'),'#join')}</ol></section>
- <section class="mist"><div class="wrap band tight"><div class="two l"><h2 class="h3">${T('Is this real?','Ar tai tikra?')}</h2><div class="stack s"><p>${T('Yes. The recordings come from public BirdWeather stations that other people look after. A computer names the species, so it can be wrong.','Taip. Įrašai yra iš viešų „BirdWeather“ stočių, kurias prižiūri kiti žmonės. Rūšis atpažįsta kompiuteris, todėl jis gali suklysti.')}</p><p>${T('Our own ETERIS stations do not exist yet. Wherever we show how they would work, it says demonstration.','Mūsų pačių ETERIS stočių dar nėra. Kur rodome, kaip jos veiktų, visada parašyta „demonstracija“.')}</p><a class="txt" href="#about">${T('About the project','Apie projektą')} ${goI()}</a></div></div></div></section>`
+ ${step(3,T('Help','Padėk'),T('Two minutes are enough to check one recording.','Vienam įrašui patikrinti užtenka dviejų minučių.'),'#join')}</ol></section>
+ <section class="mist"><div class="wrap band tight"><div class="two l"><h2 class="h3">${T('What is real here?','Kas čia tikra?')}</h2><div class="stack s"><p>${T('Real: the recordings and the map. They come from public BirdWeather stations. A computer names the species, so it can be wrong.','Tikra: įrašai ir žemėlapis. Jie iš viešų „BirdWeather“ stočių. Rūšis atpažįsta kompiuteris, todėl gali suklysti.')}</p><p>${T('Not yet: our own ETERIS stations. Wherever we show how they would work, it says demonstration.','Dar ne: mūsų pačių ETERIS stotys. Kur rodome, kaip jos veiktų, parašyta „demonstracija“.')}</p><a class="txt" href="#about">${T('About the project','Apie projektą')} ${goI()}</a></div></div></div></section>`
+ kaunasDay($('#hDay'))
  const draw=()=>{if($('#ltM')){ltMap($('#ltM'));$('#ltS').textContent=ltSay()}}
  const run=loadLT();draw();run.then(draw,draw)
 }
 
+// ---------- A place for a station: a real check against the stations that work today ----------
+function hostView(){
+ const li=(n,t,p)=>`<li><h3>${t}</h3><p class="soft">${p}</p></li>`
+ main.innerHTML=`<div class="wrap" style="padding-top:20px"><a class="back" href="#join">${ico('back')} ${T('Take part','Prisidėti')}</a></div><section class="wrap pageHead" style="padding-top:12px"><h1 class="page">${T('Is a station missing near you?','Ar šalia tavęs trūksta stotelės?')}</h1><p class="lead">${T('Choose the nearest town. We check the public stations that worked in the last 24 hours.','Pasirink artimiausią miestą. Patikrinsime viešas stotis, kurios veikė per pastarąją parą.')}</p></section>
+ <section class="wrap"><div class="hostB"><label class="f" for="hT">${T('Nearest town','Artimiausias miestas')}<select id="hT">${opt('',T('Choose…','Pasirink…'))}${[...LT_TOWNS].sort((a,b)=>a.lt.localeCompare(b.lt,'lt')).map(t=>opt(t.lt,t.lt)).join('')}</select></label><div id="hR" role="status"><p class="soft">${T('The answer will appear here.','Atsakymas atsiras čia.')}</p></div></div></section>
+ <section class="wrap band"><h2>${T('What a place needs','Ko reikia vietai')}</h2><ol class="steps" style="margin-top:clamp(28px,4vw,56px)">${li(1,T('Permission','Leidimas'),T('The owner of the balcony, yard or roof agrees.','Balkono, kiemo ar stogo šeimininkas sutinka.'))}${li(2,T('Power and shelter','Elektra ir pastogė'),T('A socket nearby and cover from rain.','Netoliese yra lizdas ir apsauga nuo lietaus.'))}${li(3,T('Privacy','Privatumas'),T('The microphone does not face windows or a place where people talk.','Mikrofonas nenukreiptas į langus ar vietą, kur žmonės kalbasi.'))}</ol></section>
+ <section class="joinB"><div class="wrap band tight"><div class="two l"><h2>${T('Do you have such a place?','Turi tokią vietą?')}</h2><div class="stack"><p class="lead">${T('We are students and there is no station to give out yet. Tell us about the place and we will know where it is needed. Writing needs a free GitHub account and is public, so name only the town.','Esame studentai ir stotelių dar neturime. Parašyk apie vietą, kad žinotume, kur jos reikia. Rašyti reikia nemokamos „GitHub“ paskyros, o žinutė vieša, todėl nurodyk tik miestą.')}</p><div class="acts"><a class="btn" href="${ISSUE}" target="_blank" rel="noopener">${T('Write to the team','Parašyti komandai')}</a><a class="txt" style="color:#fff" href="#build">${T('Or build one yourself','Arba pasigamink pats')}</a></div></div></div></div></section>
+ <section class="wrap band tight"><a class="txt" href="#coverage">${T('Examples of how we decide, demonstration','Pavyzdžiai, kaip sprendžiame, demonstracija')} ${goI()}</a></section>`
+ const say=async()=>{
+  const t=LT_TOWNS.find(t=>t.lt===$('#hT').value),box=$('#hR');if(!t)return
+  box.innerHTML=`<p class="soft">${T('Checking…','Tikriname…')}</p>`;try{await loadLT()}catch(e){}
+  if(!box.isConnected||$('#hT').value!==t.lt)return
+  if(LTNOW.state!=='done'){box.innerHTML=`<p>${T('The public stations do not answer now, so we cannot say. Try again in a minute.','Viešos stotys dabar neatsako, todėl pasakyti negalime. Pabandyk po minutės.')}</p>`;return}
+  const n=[...LTNOW.live].map(s=>({s,km:kmTo(s,t)})).sort((a,b)=>a.km-b.km)[0],gap=!n||n.km>=LT_FAR
+  box.innerHTML=`<p class="h3">${gap?T(`Yes. Nobody is listening near ${t.lt}.`,`Taip. Prie ${t.near} niekas neklauso.`):T(`A station already works near ${t.lt}.`,`Prie ${t.near} viena stotis jau veikia.`)}</p><p class="soft">${n?T(`The nearest working public station in Lithuania is ${Math.round(n.km)} km away.`,`Artimiausia veikianti vieša stotis Lietuvoje yra už ${Math.round(n.km)} km.`):ltSay()} ${gap?'':T('Listen to it first. One microphone hears only its own surroundings, so another spot may still be useful.','Pirmiausia paklausyk jos. Vienas mikrofonas girdi tik savo aplinką, todėl kita vieta vis tiek gali būti naudinga.')} ${T('We check the BirdWeather network only.','Tikriname tik „BirdWeather“ tinklą.')}</p>${n&&!gap?`<a class="ghost" href="#map?s=${n.s.id}">${T('Open this station','Atverti šią stotį')}</a>`:''}`
+ }
+ $('#hT').onchange=say
+}
+
 // ---------- The guided start: one thing at a time ----------
-const GO={i:0,d:null,ref:false,ans:'',n:4}
+const GO={i:0,d:null,ref:false,ans:'',n:5}
 let goAudio=null
 function guideStart(p){
  GO.i=clamp((+p.z||1)-1,0,GO.n-1);if(GO.i===0){GO.d=null;GO.ref=false;GO.ans='';goClip()}
@@ -77,12 +115,14 @@ function drawGuide(){
   ()=>`<h1 id="gH" tabindex="-1">${T('Hello. Come with me.','Labas. Eime kartu.')}</h1><p class="lead">${T('I will play you one bird and show where it sounded. It takes about two minutes, and you cannot do anything wrong.','Paleisiu vieną paukščio balsą ir parodysiu, kur jis skambėjo. Užtruksime apie dvi minutes, o suklysti čia neįmanoma.')}</p><div class="acts gNx">${next(T('Let’s go','Eime'))}</div>`,
   ()=>`<h1 id="gH" tabindex="-1">${T('First, just listen','Pirmiausia tik paklausyk')}</h1><div id="gP"><p class="lead" role="status">${T('One moment, I am looking for a fresh recording…','Palauk akimirką, ieškau naujo įrašo…')}</p></div>`,
   ()=>`<h1 id="gH" tabindex="-1">${GO.ref?T('This is who listens in Lithuania','Štai kas klausosi Lietuvoje'):home?T('It sounded right here','Skambėjo štai čia'):T('This one sounded far away','Šis skambėjo toli')}</h1>
-   <p class="lead">${GO.ref?'':home?T(`${who()}, ${goWhen(S)}. The microphone is ${ltPlace(home)}.`,`${who()}, ${goWhen(S)}. Mikrofonas stovi ${ltPlace(home)}.`)+' ':T(`${who()} was heard in ${S.cen}. No fresh recording came from Lithuania.`,`${who()}: ${S.clt}. Iš Lietuvos dabar naujo įrašo nėra.`)+' '}${ltSay()}</p><div id="gM" class="gMap"></div>${ltKey()}<div class="acts gNx">${next(T('And now?','O kas toliau?'))}</div>`,
+   <p class="lead">${GO.ref?'':home?T(`${who()}, ${goWhen(S)}. The microphone is ${ltPlace(home)}.`,`${who()}, ${goWhen(S)}. Mikrofonas stovi ${ltPlace(home)}.`)+' ':T(`${who()} was heard in ${S.cen}. No fresh recording came from Lithuania.`,`${who()}: ${S.clt}. Iš Lietuvos dabar naujo įrašo nėra.`)+' '}${ltSay()}</p><div id="gM" class="gMap"></div>${ltKey()}<div class="acts gNx">${next(T('What was happening around it?','O kas vyko aplink?'))}</div>`,
+  ()=>`<h1 id="gH" tabindex="-1">${T('This is why ETERIS exists','Štai kam yra ETERIS')}</h1><p class="lead">${T('A bird is half of the story. Put noise next to it and ask: do they change together? Drag the square.','Paukštis yra pusė istorijos. Padėk greta triukšmą ir klausk: ar jie keičiasi kartu? Pastumk kvadratėlį.')}</p><div class="gDt"><b>${T('Kaunas, one day','Kaunas, viena para')}</b>${demoTag(1)}</div><div id="gD"></div><div class="acts gNx">${next(T('What next?','Kas toliau?'))}</div>`,
   ()=>`<h1 id="gH" tabindex="-1">${T('Now you know the way','Dabar kelią jau žinai')}</h1><p class="lead">${T('Choose what you would like next. If you get lost, press the ETERIS name at the top and you are back at the start.','Pasirink, ką nori daryti toliau. Jei pasiklysi, paspausk ETERIS viršuje ir grįši į pradžią.')}</p><ul class="go3">${[[T('Find my town','Rasti savo miestą'),T('Is anybody listening near me?','Ar kas nors klausosi šalia manęs?'),'#map'],[T('Hear another bird','Išgirsti kitą paukštį'),T('New recordings every hour.','Naujų įrašų atsiranda kas valandą.'),'#listen'],[T('Help fill the map','Padėti užpildyti žemėlapį'),T('Most of Lithuania is still silent on it.','Didžioji Lietuvos dalis jame dar tyli.'),'#join']].map(([t,s,h])=>`<li><a href="${h}"><span><span class="h3">${t}</span><span class="soft">${s}</span></span>${goI()}</a></li>`).join('')}</ul>`]
  main.innerHTML=`<section class="wrap guide"><div class="gTop"><button type="button" class="back" id="gB"${i?'':' hidden'}>${ico('back')} ${T('Back','Atgal')}</button><p class="soft">${T(`Step ${i+1} of ${GO.n}`,`${i+1} žingsnis iš ${GO.n}`)}</p><a class="txt" href="#home">${T('Leave','Išeiti')}</a></div><div class="gBar" aria-hidden="true">${Array.from({length:GO.n},(_,k)=>`<i${k<=i?' class="f"':''}></i>`).join('')}</div><div class="gBody">${body[i]()}</div></section>`
  $('#gB').onclick=()=>goTo(i-1);const n=$('#gN');if(n)n.onclick=()=>goTo(i+1)
  if(i===1){if(GO.d||GO.ref)drawListen();else goClip().then(()=>{if(GO.i===1&&$('#gP'))drawListen()})}
  if(i===2)ltMap($('#gM'),home?.id)
+ if(i===3)kaunasDay($('#gD'),['birds','sound'])
 }
 const goWhen=s=>{const h=Date.parse(GO.d.timestamp)/HOUR,t=dayName(s,h)===dayName(s,Date.now()/HOUR);return (t?T('today at ','šiandien '):T('yesterday at ','vakar '))+localClock(s,h)}
 // One button. The name appears only after the visitor has started to listen.

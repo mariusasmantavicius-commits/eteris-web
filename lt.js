@@ -989,6 +989,12 @@ const LTD={
 "Demonstration data": "Demonstraciniai duomenys"
 }
 const LTS={
+"When the street gets louder, do we hear fewer birds?": "Kai gatvėje garsiau, ar girdime mažiau paukščių?",
+"Explore a paired observation and see what an acoustic survey could miss.": "Palygink du stebėjimus greta ir pamatyk, ko klausantis galima nepastebėti.",
+"Explore the question": "Panagrinėti klausimą",
+"Example assembly with separately sourced instrument on a post": "Stotelės pavyzdys ant stulpo su atskirai įsigytu prietaisu",
+"Proposed elevated and street positions on a conceptual building section": "Siūlomos vietos aukštai ir prie gatvės, parodytos pastato pjūvyje",
+"World map. Southern and central Europe and north Africa. Very patchy.": "Pasaulio žemėlapis. Pietų ir Vidurio Europa, Šiaurės Afrika. Labai išsibarstę.",
 "Listen to recent recordings from around the world.": "Naujausi įrašai iš viso pasaulio.",
 "Species names are automatic and unverified.": "Rūšis atpažįsta kompiuteris, žmogus jų netikrino.",
 "No playable clip returned for the past 24 hours.": "Per paskutines 24 valandas tinkamo įrašo negauta.",
@@ -1500,6 +1506,7 @@ const LTS={
 "Zoom out, or check source status in More data.": "Atitolink vaizdą arba patikrink šaltinius skiltyje „Daugiau duomenų“."
 }
 const LTP=[
+ [/Brighter marks show stronger sounds\. Time runs left to right, frequency rises from 0 to 10 kHz\./,'Šviesesnės žymės rodo stipresnius garsus. Laikas eina iš kairės į dešinę, dažnis kyla nuo 0 iki 10 kHz.'],
  [/^(\d\d:\d\d) local$/,'$1 vietos laiku'],[/^Simulated events · (.+?) · 14 Sep 2026$/,'Simuliuoti įvykiai. $1, 2026-09-14'],
  [/^(\d\d:\d\d) local · /,'$1 vietos laiku · '],[/^(\d\d:\d\d) to (\d\d:\d\d)$/,'$1–$2'],[/^PM2\.5 \(est\.\)$/,'PM2.5 (apskaičiuota)'],[/^Calls$/,'Balsai'],[/^Measured audio$/,'Išmatuotas garsas'],[/^Automatic ID$/,'Automatinis vardas'],
  [/^Last (\d+)$/,'Paskutinės $1 d.'],[/^Custom dates$/,'Savos datos'],[/^Estimated ·$/,'Apskaičiuota ·'],[/^Open-Meteo weather$/,'„Open-Meteo“ orai'],[/^Local hour$/,'Vietos valanda'],[/^Play recording of (.+)$/,'Paleisti įrašą: $1'],
@@ -1550,7 +1557,7 @@ function ltText(s){
 function ltWalk(root){
  if(root.nodeType===3){const p=root.parentElement;if(!p||p.closest('script,style,[data-lt-skip]'))return;if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',p.value);const v=ltText(root.data);if(v!==root.data)root.data=v;return}
  if(root.nodeType!==1||/^(SCRIPT|STYLE)$/.test(root.tagName))return
- for(const a of ['placeholder','aria-label','title','data-column']){const v=root.getAttribute(a);if(v){const n=ltText(v);if(n!==v)root.setAttribute(a,n)}}
+ for(const a of ['placeholder','aria-label','alt','title','data-column']){const v=root.getAttribute(a);if(v){const n=ltText(v);if(n!==v)root.setAttribute(a,n)}}
  for(const c of [...root.childNodes])ltWalk(c)
 }
 function ltStart(){
