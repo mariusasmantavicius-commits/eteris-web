@@ -1,4 +1,4 @@
-// ETERIS · exhibition screen. Off by default. Open index.html?kiosk=1 (Lithuanian: ?kiosk=1&lang=lt), end with ?kiosk=0.
+// ETERIS · exhibition screen. Off by default. Open index.html?kiosk=1 (English: ?kiosk=1&lang=en), end with ?kiosk=0.
 // Optional: &idle=60 sets the seconds without touch before the question appears (15 to 900, default 120).
 (function(){
  // The address as it was opened: the map has already rewritten location by now.
@@ -7,7 +7,7 @@
  let cfg=null
  if(q.get('kiosk')==='0')return keep(null)
  // The app rewrites its own address, so the setting is also kept for this browser tab.
- if(q.get('kiosk')==='1')keep(cfg={idle:clamp(+q.get('idle')||120),lang:q.get('lang')==='lt'?'lt':'en'})
+ if(q.get('kiosk')==='1')keep(cfg={idle:clamp(+q.get('idle')||120),lang:q.get('lang')==='en'?'en':'lt'})
  else try{cfg=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
  if(!cfg)return
  document.documentElement.dataset.kiosk=''
@@ -34,24 +34,25 @@
   if(busy)return;busy=true
   // Answers and settings of the previous visitor do not stay on a shared screen.
   try{for(const k of Object.keys(localStorage))if(k.startsWith('eteris-'))localStorage.removeItem(k)}catch(e){}
-  const home=location.pathname+(cfg.lang==='lt'?'?lang=lt':'')+'#home'
+  const home=location.pathname+(cfg.lang==='en'?'?lang=en':'')+'#home'
   let ok=false
   try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);ok=(await fetch(location.pathname,{method:'HEAD',cache:'no-store',signal:c.signal})).ok;clearTimeout(t)}catch(e){}
   history.replaceState(null,'',home)
   // A full reload is the cleanest start. Without a connection it would show the browser's error page, so the open page is reused.
   if(ok)return location.reload()
   for(const d of document.querySelectorAll('dialog[open]'))d.close()
-  Object.assign(APP,{s:null,s2:'',sig:'life',back:0,mode:'real',view:'map',all:false,sp:0,c:null,z:null})
+  Object.assign(APP,{s:null,s2:'',sig:'life',back:0,mode:'real',view:'map',all:false,sp:0,c:null,z:null,scope:'lt'})
   document.documentElement.dataset.theme='light'
   setLang(cfg.lang,false);route();scrollTo(0,0)
   used=false;asked=0;last=Date.now();busy=false
  }
 
+ const netBad=()=>(APP.scope==='lt'?LTNOW:REAL).state==='error',loadHere=f=>APP.scope==='lt'?loadLT(f):loadCities(f)
  // 2. Say so when live data is missing. Demonstration data is offered, never swapped in silently.
  let barKey='',tried=0
  function network(){
-  const off=!navigator.onLine,bad=off||REAL.state==='error',demo=curRoute().n==='map'&&APP.mode==='demo',key=bad?[off,demo,LANG.now].join():''
-  if(bad&&navigator.onLine&&Date.now()-tried>6e4){tried=Date.now();loadCities(true).then(redraw,()=>{})}
+  const off=!navigator.onLine,bad=off||netBad(),demo=curRoute().n==='map'&&APP.mode==='demo',key=bad?[off,demo,LANG.now].join():''
+  if(bad&&navigator.onLine&&Date.now()-tried>6e4){tried=Date.now();loadHere(true).then(redraw,()=>{})}
   if(key===barKey)return
   barKey=key;bar.hidden=!bad;document.documentElement.toggleAttribute('data-kiosk-off',bad)
   if(!bad)return
@@ -60,7 +61,7 @@
  }
  const redraw=()=>{if(['home','map'].includes(curRoute().n)&&APP.mode==='real'&&APP.view!=='card'&&!document.querySelector('dialog[open]'))route(true)}
  addEventListener('offline',network)
- addEventListener('online',()=>{network();loadCities(true).then(redraw,()=>{})})
+ addEventListener('online',()=>{network();loadHere(true).then(redraw,()=>{})})
 
  // 3. Keep the browser on ETERIS: other websites, mail and downloads open on the visitor's own phone instead.
  const leaves=a=>a.hasAttribute('download')||a.target==='_blank'||a.origin!==location.origin||a.pathname!==location.pathname

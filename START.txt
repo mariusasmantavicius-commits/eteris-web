@@ -4,7 +4,10 @@ Open the public prototype
 https://mariusasmantavicius-commits.github.io/eteris-web/
 
 Explore public data online
-Open Map (#map). It starts with live BirdWeather stations near 36 cities.
+The website opens in Lithuanian. Add ?lang=en for English.
+New here? Open #start, a guided tour of about two minutes.
+Open Map (#map). It starts with public BirdWeather stations in Lithuania.
+Choose World for live stations near 36 cities.
 Search for any other place. Open a station to see 24 hours of birds, sound,
 light and weather, and press play to hear a recording. Open "How far can
 you trust this?" before drawing conclusions. A missing station proves no
@@ -45,7 +48,7 @@ GitHub Code > Download ZIP for the full repository. Without internet,
 start with #map?m=demo. Real map data and external feeds need a connection.
 
 Exhibition screen
-Add ?kiosk=1 to the address (?kiosk=1&lang=lt starts in Lithuanian) and open
+Add ?kiosk=1 to the address (?kiosk=1&lang=en starts in English) and open
 the browser full screen. After 2 minutes without touch the page asks whether
 someone is there and returns to the beginning. Add &idle=60 to change the
 seconds. End with ?kiosk=0. Load the page once while online. A page already

@@ -2,7 +2,7 @@
 // Every station and value in this file is simulated. No ETERIS station is installed yet.
 // Values follow simple, published relationships (sun height, rush hours, wind, season) so the
 // interface can be tried as if the network were running. They are not evidence.
-const LANG={now:'en'}
+const LANG={now:'lt'}
 const T=(en,lt)=>LANG.now==='lt'&&lt!=null?lt:en
 
 // Three kinds of things share the air: life, waves, and particles with weather.

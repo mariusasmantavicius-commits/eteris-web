@@ -1,6 +1,6 @@
 # ETERIS · The air is never empty
 
-[Open ETERIS in your browser](https://mariusasmantavicius-commits.github.io/eteris-web/) · [Lietuviškai](https://mariusasmantavicius-commits.github.io/eteris-web/?lang=lt) · [Exhibition plan](ROADMAP.md) · [Research notes](ETERIS-field-audit.md) · [What scientists miss](docs/SCIENTIST-GAPS.md)
+[Open ETERIS in your browser](https://mariusasmantavicius-commits.github.io/eteris-web/?lang=en) · [Lietuviškai](https://mariusasmantavicius-commits.github.io/eteris-web/) · [Exhibition plan](ROADMAP.md) · [Research notes](ETERIS-field-audit.md) · [What scientists miss](docs/SCIENTIST-GAPS.md)
 
 **What fills the air of a city, seen and unseen, and what moves together in it?**
 

@@ -26,7 +26,7 @@ function realAdd(n){
  const name=clean(n.name)||'BirdWeather '+n.id,country=clean(n.country||'')
  Object.assign(s,{name,cen:country||s.cen||'',clt:(typeof LTC!=='undefined'&&LTC[n.country])||country||s.clt||'',tz:n.timezone||s.tz||'UTC',type:n.type||s.type,edition:n.edition||s.edition||''})
  if(n.coords){s.lat=+n.coords.lat;s.lon=+n.coords.lon}
- if(!s.rep){s.en=s.lt=name}
+ if(!s.rep&&!s.town){s.en=s.lt=name}
  s.latest=n.latestDetectionAt||s.latest
  if(n.sensors!==undefined||n.counts){
   const e=n.sensors?.environment,l=n.sensors?.light,fresh=x=>x&&Date.now()-Date.parse(x.timestamp)<72e5
@@ -54,7 +54,7 @@ function loadCities(force){
   }
   const all=Object.values(pick).flat()
   if(all.length){const v=await rq('{'+all.map(q=>`s${q.x.id}:station(id:"${q.x.id}"){${NOWQ}}`).join(' ')+'}');all.forEach(q=>Object.assign(q.x,v['s'+q.x.id]||{}))}
-  Object.values(REAL.st).forEach(s=>{if(s.rep){s.rep=0;s.en=s.lt=s.name}})
+  Object.values(REAL.st).forEach(s=>{if(s.rep){s.rep=0;s.en=s.lt=s.name;delete s.town}})
   REAL.list=[];REAL.gaps=[]
   for(const c of NET){
    const q=pick[c.id].map(q=>({s:realAdd(q.x),km:q.km})),best=q.find(o=>o.s.sens)||q[0]
@@ -88,7 +88,7 @@ async function loadNowWx(){
   l.forEach((s,i)=>{s.now={...s.now,wind:arr(w)[i]?.current?.wind_speed_10m??null,rain:arr(w)[i]?.current?.precipitation??null,pm:arr(a)[i]?.current?.pm2_5??null}});REAL.wx='done'
  }catch(e){REAL.wx='error'}
 }
-const realShown=()=>{const m=new Map(REAL.list.map(s=>[s.id,s]));REAL.near.forEach(s=>m.set(s.id,s));for(const id of [APP.s,APP.s2]){const s=REAL.st[id];if(s?.lat!=null)m.set(id,s)}return [...m.values()]}
+const realShown=()=>{const m=new Map((APP.scope==='lt'?LTNOW.live:REAL.list).map(s=>[s.id,s]));REAL.near.forEach(s=>m.set(s.id,s));for(const id of [APP.s,APP.s2]){const s=REAL.st[id];if(s?.lat!=null)m.set(id,s)}return [...m.values()]}
 
 // ---------- hours of one station ----------
 const dayName=(s,h)=>localDate(s,h).toISOString().slice(0,10)
@@ -202,6 +202,7 @@ const saveChecks=l=>{try{localStorage.setItem(CHK,JSON.stringify(l.slice(-200)))
 const ANS={yes:['Yes','Taip'],no:['No','Ne'],unsure:['Not sure','Nesu tikras']}
 const checkText=c=>[`Recording: ${c.url}`,`Computer's name: ${c.name} (${c.sci}), ${c.certainty}`,`My answer: ${ANS[c.answer][0]}`,`Station: ${c.stationName}, BirdWeather ${c.station}, https://app.birdweather.com/stations/${c.station}`,`Time: ${c.when}`,`Detection id: ${c.id}`].join('\n')
 const checkIssue=l=>ISSUE+'?title='+encodeURIComponent(l.length===1?'Recording check: '+l[0].name:l.length+' recording checks')+'&body='+encodeURIComponent(l.slice(-12).map(checkText).join('\n\n')+'\n\nWhat I noticed:\n')
+function noteAnswer(d,answer){const S=realAdd(d.station),x=d.species,l=checks().filter(c=>c.id!==d.id);l.push({id:d.id,url:airURL(d.soundscape.url),station:S.bw,stationName:S.name,when:d.timestamp,sci:x.scientificName,name:clean(x.commonName)||sciName(x),certainty:String(d.certainty||''),answer,at:new Date().toISOString()});return saveChecks(l)}
 // Draws one recording into el. o.next adds a button for another one, o.place shows where it was recorded.
 function clipCard(el,d,o={}){
  clipStop();const S=realAdd(d.station),x=d.species,sc=d.soundscape,h=Date.parse(d.timestamp)/HOUR,done=checks().find(c=>c.id===d.id)
@@ -233,21 +234,25 @@ function clipCard(el,d,o={}){
  const after=()=>{const c=checks().find(c=>c.id===d.id),box=el.querySelector('[data-after]');if(!c){box.innerHTML='';return}
   box.innerHTML=`<p class="soft">${T('Saved on this device.','Išsaugota šiame įrenginyje.')} ${c.answer==='yes'?T('One more pair of ears agrees with the computer.','Dar vienas žmogus sutinka su kompiuteriu.'):T('Such answers show where the computer makes mistakes.','Tokie atsakymai parodo, kur kompiuteris klysta.')}</p><div class="acts"><a class="txt" href="${checkIssue([c])}" target="_blank" rel="noopener">${T('Send it to the team','Siųsti komandai')} ${goI()}</a><a class="txt" href="#join?to=mine">${T('All my answers','Visi mano atsakymai')} (${checks().length})</a></div>`}
  el.querySelectorAll('[data-ans]').forEach(q=>q.onclick=()=>{
-  const l=checks().filter(c=>c.id!==d.id);l.push({id:d.id,url:airURL(sc.url),station:S.bw,stationName:S.name,when:d.timestamp,sci:x.scientificName,name:clean(x.commonName)||sciName(x),certainty:String(d.certainty||''),answer:q.dataset.ans,at:new Date().toISOString()})
-  saveChecks(l);el.querySelectorAll('[data-ans]').forEach(z=>z.setAttribute('aria-pressed',String(z===q)));after()
+  noteAnswer(d,q.dataset.ans);el.querySelectorAll('[data-ans]').forEach(z=>z.setAttribute('aria-pressed',String(z===q)));after()
  })
  after();const n=el.querySelector('[data-next]');if(n)n.onclick=o.next
  return {play:go}
 }
 // A recent recording from anywhere in the world, one species at a time.
+// With stations given, only theirs from the last 24 hours.
+async function freshClips(from){
+ const d=await rq(`{detections(first:120,validSoundscape:true,${from?`stationIds:[${from.map(s=>`"${s.bw}"`).join()}],period:{count:24,unit:"hour"}`:'period:{count:3,unit:"hour"}'},confidenceGte:0.7){nodes{${CLIPQ}}}}`),seen=new Set()
+ return d.detections.nodes.filter(x=>okClip(x)&&x.station?.id&&x.certainty!=='unlikely').sort((a,b)=>b.confidence-a.confidence).filter(x=>!seen.has(x.species.scientificName)&&seen.add(x.species.scientificName))
+}
 async function clipNow(root,o={}){
  root.innerHTML=`<p class="soft" role="status">${T('Looking for a fresh recording…','Ieškome naujo įrašo…')}</p>`
  let q=[]
  try{
-  const d=await rq(`{detections(first:120,validSoundscape:true,period:{count:3,unit:"hour"},confidenceGte:0.7){nodes{${CLIPQ}}}}`),seen=new Set()
-  q=d.detections.nodes.filter(x=>okClip(x)&&x.station?.id&&x.certainty!=='unlikely').sort((a,b)=>b.confidence-a.confidence).filter(x=>!seen.has(x.species.scientificName)&&seen.add(x.species.scientificName))
+  if(o.lt){await loadLT();if(LTNOW.live.length)q=await freshClips(LTNOW.live)}
+  if(!q.length&&!o.only)q=await freshClips()
  }catch(e){}
  if(!root.isConnected)return
  if(!q.length){o.none?.();root.innerHTML=o.fallback||`<div class="stack"><p>${T('No live recording is available right now.','Šiuo metu gyvų įrašų gauti nepavyko.')}</p><button type="button" class="ghost" data-again>${T('Try again','Bandyti dar kartą')}</button></div>`;const b=root.querySelector('[data-again]');if(b)b.onclick=()=>clipNow(root,o);bindPlays(root);return}
- let i=0;const show=()=>clipCard(root,q[i],{place:1,next:()=>{i=(i+1)%q.length;show();root.querySelector('[data-next]').focus()}});show()
+ o.found?.(q);let i=0;const show=()=>clipCard(root,q[i],{place:1,next:()=>{i=(i+1)%q.length;show();root.querySelector('[data-next]').focus()}});show()
 }
