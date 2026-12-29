@@ -233,7 +233,7 @@ function atDraw(){
  const F=[],C=[],lite=[],L=LAYS[AT.lay],col=L?.g
  const mark=(q)=>{ // id lon lat w colour shape opacity order label hint rotation
   const w=q.w;F.push({type:'Feature',properties:{id:q.id??'',q:q.q,i:q.sh+'|'+q.c,z:w/24,r:q.r||0,k:q.k||0,o:q.o??1,h:q.h||'',d:(w/2+7)/14,...(q.sh==='arr'?{a:1}:{}),...(q.t?{t:q.t}:{})},geometry:{type:'Point',coordinates:[q.lon,q.lat]}})
-  lite.push({id:q.id??q.q,lon:q.lon,lat:q.lat,w,c:q.c,hollow:q.sh!=='sq'&&q.sh!=='arr',h:q.h,on:q.sh==='pick'})
+  lite.push({id:q.id??q.q,lon:q.lon,lat:q.lat,w,c:q.c,hollow:q.sh!=='sq'&&q.sh!=='arr',h:q.h})
  }
  const cell=(p,k,c,o,x={})=>{C.push(boxF(p.lon,p.lat,p.w*k,p.h*k,{c:css('--'+c),o,...x}));lite.push({lon:p.lon,lat:p.lat,w:Math.max(3,k*10),c,h:x.h})}
  const many=AT.lvl===0

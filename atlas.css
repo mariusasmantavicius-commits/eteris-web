@@ -10,7 +10,7 @@ body[data-page=atlas]{overflow:hidden}
 body[data-page=atlas] main{min-height:0}
 /* stage */
 .at{--pl:264px;--pr:264px;--pt:68px;--pb:132px;position:relative;height:calc(100dvh - 64px);min-height:560px;overflow:hidden;background:var(--paper);font-size:15px;line-height:1.45}
-.at .atMap{position:absolute;inset:0;opacity:1;transition:opacity .6s var(--ease)}
+.at .atMap{position:absolute;isolation:isolate;inset:0;opacity:1;transition:opacity .6s var(--ease)}
 .at.wait .atMap{opacity:0}
 .atMap canvas:focus-visible{outline:0}
 .atMap:has(canvas:focus-visible)::after{content:"";position:absolute;inset:var(--pt) var(--pr) var(--pb) var(--pl);border:2px solid var(--ink);pointer-events:none}

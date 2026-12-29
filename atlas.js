@@ -306,7 +306,7 @@ function liteEngine(){
  const box=$('#atMap');box.innerHTML='<canvas class="atCv" tabindex="0"></canvas><div class="atLf" hidden></div>'
  const cv=box.firstChild,lf=box.lastChild,start=AT.cam||HOMEV;let G=null,L2=null,ms=[],grp=null,over=null,flat=AT.v==='2d',lz=AT.cam?.gz
  cv.setAttribute('aria-label',T('Globe. Arrow keys turn it.','Gaublys. Rodyklės jį suka.'))
- const moved=()=>{atMove();clearTimeout(atMoveT);atMoveT=setTimeout(()=>EN===api&&atMoved(),160)}
+ const moved=()=>{if(EN!==api)return;atMove();clearTimeout(atMoveT);atMoveT=setTimeout(()=>EN===api&&atMoved(),160)}
  const pick=q=>q?{id:q.id,h:q.h}:null
  const place=()=>{const f=atFree(),r=fitR();Object.assign(cv.style,{left:f.left+f.w/2-r-8+'px',top:f.top+f.h/2-r-8+'px',width:r*2+16+'px',height:r*2+16+'px'});Object.assign(lf.style,{left:f.left+'px',right:f.right+'px',top:f.top+'px',bottom:f.bottom+'px'})}
  const flatOn=()=>{
@@ -328,7 +328,7 @@ function liteEngine(){
   size(){place()},kill(){ro.disconnect();G.dispose();L2?.remove()}
  }
  G=pixGlobe(cv,{lon:start.lon,lat:start.lat,drag:true,hour:atHour(),onpick:q=>q&&atPick(pick(q)),onmove:()=>{atDid('move');moved()},onhover:q=>{const p=q&&api.xy(q.lon,q.lat);atTip(q?{h:q.h}:null,p?{x:p[0],y:p[1]}:null)},ondraw:()=>{if(EN===api)atLead()}})
- const ro=new ResizeObserver(()=>{place();if(EN===api)atPlace()});ro.observe(box);place();if(flat)setTimeout(()=>EN===api&&flatOn(),0)
+ const ro=new ResizeObserver(()=>{place();if(EN===api)atPlace()});ro.observe(box);place();if(flat)flatOn()
  return api
 }
 new MutationObserver(()=>{if(AT.on&&EN){EN.images();EN.paint();atDraw()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
