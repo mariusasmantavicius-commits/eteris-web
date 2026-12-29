@@ -4,6 +4,8 @@ const I={
  go:'<path d="M4 12h15M13 6l6 6-6 6"/>',back:'<path d="M20 12H5M11 6l-6 6 6 6"/>',
  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',wave:'<path d="M2 12h4M6 7v10M10 3v18M14 8v8M18 10v4M18 12h4"/>',
  book:'<path d="M12 6c-2-1.600-5-2-9-2v14c4 0 7 .4 9 2 2-1.600 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/>',join:'<path d="M12 4v16M4 12h16"/>',
+ find:'<path d="M10.500 4a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM15.500 15.500L21 21"/>',globe:'<path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9M12 3c-3 2.500-4 5.500-4 9s1 6.500 4 9"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',
+ ear:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',home:'<path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9zM16 9c1.500 1.800 1.500 4.200 0 6M18.500 6.500c3 3.200 3 7.800 0 11"/>',
  list:'<path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10"/>',
  menu:'<path d="M3 7h18M3 12h18M3 17h18"/>',close:'<path d="M5 5l14 14M19 5L5 19"/>',
  sun:'<path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4 8.500 8.500 0 1020 14.500z"/>'}
@@ -47,77 +49,7 @@ function waves(el,{s,sigs,to=hourNow(),hours=24,at,onmove,slider=true,sh,groups}
 }
 function dayWords(s,h){const e=sunHeight(s,h),r=sunHeight(s,h+1)>e;return e>6?T('Day','Diena'):e>-6?(r?T('Sunrise','Aušra'):T('Sunset','Sutemos')):T('Night','Naktis')}
 
-// ---------- Home ----------
-const WX=x=>((x+180)*2.6).toFixed(1),WY=y=>((84-y)*2.9).toFixed(1)
-let worldPath='',worldTimer=0
-function worldStop(){clearInterval(worldTimer);worldTimer=0}
-// The whole network as one picture that runs through the last 24 hours. A tap opens the map. The motion can be stopped.
-let worldOff=false
-function worldHero(el){
- if(!worldPath)worldPath=landET.map(p=>p.map(r=>'M'+r.map(([x,y])=>((x+180)*2.6).toFixed(0)+' '+((84-y)*2.9).toFixed(0)).join('L')+'z').join('')).join('')
- const f=innerWidth<700?1.9:1.1,now=hourNow()
- el.innerHTML=`<a href="#map?m=demo" aria-label="${T(`World map, ${NET.length} demonstration stations. Open the map.`,`Pasaulio žemėlapis, ${NET.length} demonstracinės stotys. Atverti žemėlapį.`)}"><svg class="dots" viewBox="96 30 880 372" aria-hidden="true"><path class="land" d="${worldPath}"/><path class="dark"/>${NET.map(s=>`<g data-w="${s.id}" transform="translate(${WX(s.lon)} ${WY(s.lat)})">${`<path d="M${-9*f} ${-8.4*f}h${1.6*f}v${17*f}h${-1.6*f}z"/>`}${LIFE.map((k,i)=>`<rect class="k-${k}" x="${-7*f}" y="${(-8.4+i*6)*f}" height="${5*f}"/>`).join('')}</g>`).join('')}</svg><output></output></a>
- <div class="wCap"><p class="key life">${LIFE.map(k=>`<span class="tk k-${k}"><i></i>${lifeName(k)}</span>`).join('')}</p><button type="button" class="txt" id="wPause"></button>${demoTag()}</div>`
- const G=[...el.querySelectorAll('g')].map(g=>[...g.querySelectorAll('rect')]),dark=el.querySelector('.dark'),out=el.querySelector('output'),btn=el.querySelector('#wPause')
- const draw=b=>{
-  const h=now-b,n=nightLine(h);dark.setAttribute('d','M'+n.p.map(([x,y])=>WX(x)+' '+WY(y)).join('L')+`L${WX(300)} ${WY(n.pole)}L${WX(-300)} ${WY(n.pole)}z`)
-  NET.forEach((s,i)=>LIFE.forEach((k,j)=>{const q=stepOf(k,netVal(s,k,h));G[i][j].setAttribute('width',q==null?0:q*3.6*f)}))
-  out.textContent=b?T(b+' h ago','prieš '+b+' val.'):T('Now','Dabar')
- }
- let b=0,rest=3;draw(0);worldStop()
- const run=()=>{worldStop();if(worldOff)return;worldTimer=setInterval(()=>{if(!el.isConnected)return worldStop();const r=el.getBoundingClientRect();if(document.hidden||r.bottom<0||r.top>innerHeight)return;if(rest-->0)return;b=b?b-1:23;if(!b)rest=5;draw(b)},480)}
- const lab=()=>{btn.textContent=worldOff?T('Play 24 hours','Paleisti 24 valandas'):T('Stop the motion','Sustabdyti judėjimą');btn.setAttribute('aria-pressed',String(worldOff))}
- if(calm())worldOff=true
- btn.onclick=()=>{worldOff=!worldOff;rest=0;if(worldOff){worldStop();b=0;draw(0)}else run();lab()};lab();run()
-}
-// The station where a link between two signals shows best, so that the example on Home is true to its picture.
-function bestPlace(a,b,way,hours){
- const to=hourNow(),range=(s,k)=>{const v=netSeries(s,k,to-hours+1,to).map(x=>scaled(k,x)??0);return Math.max(...v)-Math.min(...v)}
- return NET.filter(s=>!NETSTATE[s.id]).map(s=>({s,r:pairStat(s,a,b,to-hours+1,to)})).filter(x=>x.r.n===x.r.total&&x.r.r!=null).map(x=>({s:x.s,w:x.r.r*way*Math.min(range(x.s,a),range(x.s,b),.5)})).sort((x,y)=>y.w-x.w)[0].s
-}
-function homeView(){
- const to=hourNow()
- const finds=[['light','rlow',-1,T('After dark, distant radio gets stronger','Sutemus geriau girdėti tolimas radijo stotis'),T('At night the upper air bounces these waves back to the ground.','Naktį viršutiniai oro sluoksniai šias bangas atspindi atgal į žemę.')],
-  ['insects','bats',1,T('More insects, more bats','Daugiau vabzdžių, daugiau šikšnosparnių'),T('Bats eat flying insects, so they go where the food is.','Šikšnosparniai minta skraidančiais vabzdžiais, todėl skrenda ten, kur yra maisto.')],
-  ['wind','pm',-1,T('Wind clears the dust','Vėjas išpučia dulkes'),T('A school could pick a cleaner hour to go outside.','Mokykla galėtų eiti į lauką tada, kai oras švaresnis.')]].map(x=>[...x,bestPlace(x[0],x[1],x[2],168)])
- const row=(t,p,h)=>`<li><a href="${h}"><span class="h3">${t}</span><span class="soft">${p}</span>${goI()}</a></li>`
- main.innerHTML=`<section class="wrap hero"><div class="say"><h1>${T('The air is never empty','Oras niekada nėra tuščias')}</h1>
- <div><p class="lead">${T('Birds, bats, insects, sound, light, radio waves and dust share the same air. ETERIS shows them on one map, hour by hour, so you can see which ones change together.','Ore yra paukščių, šikšnosparnių, vabzdžių, garso, šviesos, radijo bangų ir dulkių. ETERIS viską rodo viename žemėlapyje, valanda po valandos, kad matytum, kas su kuo susiję.')}</p>
- <div class="acts"><a class="btn" href="#map">${T('Open the map','Atverti žemėlapį')}</a><a class="txt" href="#join">${T('Take part','Prisidėti')} ${goI()}</a></div></div></div>
- <div class="world" id="world"></div></section>
-
- <section class="wrap band"><div class="two l"><div class="stack" id="homeSay"><h2>${T('Somebody sang a moment ago','Kažkas ką tik čiulbėjo')}</h2><p class="lead">${T('A real recording from a public station. A computer named the bird. Listen and say if it is right.','Tikras įrašas iš viešos stoties. Paukštį atpažino kompiuteris. Paklausyk ir pasakyk, ar jis teisus.')}</p>${realTag()}</div><div id="homeClip" class="figure"></div></div></section>
-
- <section class="wrap band" id="homeAir" style="padding-top:0"></section>
-
- <section class="mist"><div class="wrap band"><h2 style="max-width:16ch">${T('What changes together','Kas keičiasi kartu')}</h2><div style="margin-top:20px">${demoTag()}</div>
- <div class="finds">${finds.map(([a,b,,t,p,s],i)=>`<article><div id="fd${i}"></div><h3>${t}</h3><p class="soft">${p} ${T(`${s.en}, last 7 days.`,`${s.lt}, paskutinės 7 dienos.`)}</p><a class="txt" href="#patterns?s=${s.id}&a=${a}&b=${b}&d=7">${T('Look closer','Pažiūrėti iš arčiau')} ${goI()}</a></article>`).join('')}</div></div></section>
-
- <section class="wrap band"><h2 style="max-width:14ch">${T('Where would you start?','Nuo ko pradėtum?')}</h2><ul class="rows">
- ${row(T('Out of curiosity','Iš smalsumo'),T('Find the live station closest to you and hear what it noticed today.','Rask arčiausiai tavęs veikiančią stotį ir išgirsk, ką ji šiandien pastebėjo.'),'#map')}
- ${row(T('At school','Mokykloje'),T('Run a 45-minute lesson. You only need paper and a clock.','Pravesk 45 minučių pamoką. Reikia tik popieriaus ir laikrodžio.'),'#lesson')}
- ${row(T('For a city','Miestui'),T('Compare a street before and after a change.','Palygink, kaip pasikeitė gatvė po pertvarkos.'),'#trial')}
- ${row(T('In research','Tyrimui'),T('Compare real bird calls with sound, light and weather, and download the data.','Palygink tikrus paukščių balsus su garsu, šviesa ir orais ir atsisiųsk duomenis.'),'#patterns')}</ul></section>
-
- ${joinBand()}
-
- <section class="wrap band tight"><div class="two l"><h2 class="h3">${T('What is real and what is not','Kas tikra, o kas ne')}</h2><div class="stack s">
- <p>${T(`Real: the public stations on the map, their recordings and the links you find with them. Other people run those stations.`,`Tikra: viešos stotys žemėlapyje, jų įrašai ir ryšiai, kuriuos su jomis randi. Tas stotis prižiūri kiti žmonės.`)}</p><p>${T(`A demonstration: the ${NET.length} ETERIS stations, which are not installed yet. Their values are simulated and show what one shared station would measure, radio waves included.`,`Demonstracija: ${NET.length} ETERIS stotys, kurių dar nėra. Jų reikšmės simuliuotos ir rodo, ką matuotų viena bendra stotis, įskaitant radijo bangas.`)}</p>
- <a class="txt" href="#about">${T('About the project','Apie projektą')} ${goI()}</a></div></div></section>`
- worldHero($('#world'));drawHomeAir();clipNow($('#homeClip'),{fallback:recFallback(),none:()=>{$('#homeSay').innerHTML=`<h2>${T('Three voices to start with','Trys balsai pradžiai')}</h2><p class="lead">${T('Learn to tell them apart, then come back for a live recording.','Išmok juos atskirti ir vėliau grįžk paklausyti naujausių įrašų.')}</p>`}})
- finds.forEach(([a,b,,,,s],i)=>waves($('#fd'+i),{s,sigs:[a,b],to,hours:168,slider:false,sh:innerWidth<700?44:60}))
- bindPlays(main)
-}
-function drawHomeAir(){
- const s=curStation(),box=$('#homeAir')
- box.innerHTML=`<div class="airHead"><h2>${T('One day in ','Viena para: ')}${cityName(s)}</h2><button type="button" class="txt" id="homeNext">${T('Another city','Kitas miestas')}</button></div><div id="homeW"></div>
- <p class="soft" style="margin-top:20px">${T('A thicker line means more. Grey is night. Drag the square to change the hour. Demonstration data.','Kuo storesnė linija, tuo daugiau. Pilka spalva reiškia naktį. Stumk kvadratėlį ir pakeisk valandą. Duomenys demonstraciniai.')}</p>
- <details class="fold" style="margin-top:20px"><summary>${T('What do these numbers mean?','Ką reiškia šie skaičiai?')}</summary><p>${T('For birds, bats and insects we show how many times they were noticed in an hour, so one animal can count several times. Sound is in decibels. Light is in lux and includes daylight. Radio is the relative strength at a receiver. PM2.5 is fine dust. A gap means there is no data. Each row has its own scale.','Prie paukščių, šikšnosparnių ir vabzdžių rodome, kiek kartų jie pastebėti per valandą, todėl tas pats gyvūnas gali būti suskaičiuotas kelis kartus. Garsas matuojamas decibelais, o šviesa (kartu su dienos šviesa) liuksais. Prie radijo rodoma, kokio stiprumo signalą gauna imtuvas. PM2.5 yra smulkios dulkės. Tarpas reiškia, kad duomenų nėra. Kiekviena eilutė turi savo skalę.')}</p></details>`
- waves($('#homeW'),{s,sigs:MAINS,at:23-APP.back,sh:innerWidth<700?26:44,groups:true,onmove:(h,i)=>{APP.back=23-i}})
- $('#homeNext').onclick=()=>{let i=NET.indexOf(s);do i=(i+7)%NET.length;while(NETSTATE[NET[i].id]);APP.s=NET[i].id;drawHomeAir();$('#homeNext').focus()}
-}
 const recFallback=()=>`<div class="stack s" style="justify-items:stretch"><p>${T('No live recording is available right now. Here are three reference recordings made elsewhere.','Šiuo metu gyvų įrašų gauti nepavyko. Štai trys pavyzdiniai įrašai, padaryti kitur.')}</p><ul class="spRow">${RECS.map((r,i)=>`<li>${playBtn(i)}<a href="#species?id=${r[0]}"><b>${spName(r[0])}</b><br><em>${SP[r[0]].la}</em></a></li>`).join('')}</ul></div>`
-function joinBand(){return `<section class="joinB"><div class="wrap band"><div class="two l"><h2>${T('Your street is not on this map yet','Tavo gatvės šiame žemėlapyje dar nėra')}</h2><div class="stack"><p class="lead">${T('You can start without an account or any equipment. Ten minutes of listening is enough.','Pradėti gali be paskyros ir be įrangos. Užtenka dešimt minučių paklausyti.')}</p><div class="acts"><a class="btn" href="#join">${T('Take part','Prisidėti')}</a></div></div></div></div></section>`}
 
 // ---------- short reference recordings ----------
 let clipA=null,clipB=null
@@ -145,7 +77,7 @@ const mapVal=(s,k)=>s.real?(s.now?.[k]??null):netVal(s,k,stateHour())
 const lifeSteps=s=>LIFE.map(k=>stepOf(k,netVal(s,k,stateHour())))
 const lifeName=k=>({birds:T('Birds','Paukščiai'),bats:T('Bats','Šikšnosparniai'),insects:T('Insects','Vabzdžiai')})[k]
 const triMark=st=>`<span class="tri">${LIFE.map((k,i)=>`<i class="k-${k}" style="--w:${st[i]??0}"></i>`).join('')}</span>`
-function mapDispose(){worldStop();clearInterval(nmTimer);nmTimer=0;clearTimeout(nmMove);if(NM){try{NM.remove()}catch(e){}NM=null;nmMarks={};nmNight=null}}
+function mapDispose(){clearInterval(nmTimer);nmTimer=0;clearTimeout(nmMove);if(NM){try{NM.remove()}catch(e){}NM=null;nmMarks={};nmNight=null}}
 function setMode(m){
  if(m===APP.mode)return
  if(NM){const c=NM.getCenter();APP.c=[c.lat,c.lng];APP.z=NM.getZoom()}
@@ -349,7 +281,7 @@ function centreOn(s,animate){
  if(s2?.lat!=null){NM.fitBounds([[s.lat,s.lon],[s2.lat,s2.lon]],{paddingTopLeft:[40,72],paddingBottomRight:[40,low+18],maxZoom:4,animate});return}
  const z=Math.max(NM.getZoom(),3.25),p=NM.project([s.lat,s.lon],z);p.y+=low*.5-(low?26:0);NM.setView(NM.unproject(p,z),z,{animate})
 }
-const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||(typeof ASET!=='undefined'&&ASET.still)
 function pickStation(id){
  stopPlayDay();if(APP.s2===id)APP.s2='';if(APP.s!==id&&isReal())APP.back=0;APP.s=id;APP.view='card';drawMapView();$('.mSide').scrollTop=0
  if(NM&&netBy(id)?.lat!=null)centreOn(netBy(id),!calm())

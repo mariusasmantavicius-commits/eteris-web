@@ -122,7 +122,9 @@ function placeOpts(c,only){
 const realP=()=>/^bw/.test(PT.s||'')
 const spans=()=>realP()?[[1,T('one day','vieną dieną')],[7,T('7 days','7 dienas')],[14,T('14 days','14 dienų')]]:[[1,T('the last day','paskutinę parą')],[7,T('the last week','paskutinę savaitę')],[30,T('the last month','paskutinį mėnesį')],[365,T('the last year','paskutinius metus')]]
 let ptRun=0
-async function patternsView(p){
+// The question, the answer and the figures. They fill the page, or the data workspace of the Atlas.
+const ptUrl=e=>{if(typeof AT!=='undefined'&&AT.on){const w=PT.end;if(e)PT.end=e;atSave();if(e)PT.end=w}else keepUrl('patterns',{s:PT.s,a:PT.a,b:PT.b,d:PT.d,s2:PT.s2||null,e:e||PT.end||null})}
+async function patternsView(p,host=main){
  const run=++ptRun,known=id=>/^bw\d+$/.test(id||'')||NET.some(s=>s.id===id)
  if(known(p.s))APP.s=p.s;else if(p.m==='demo')APP.s=NET.some(s=>s.id===APP.s)?APP.s:defaultStation().id
  PT.s=known(APP.s)?APP.s:null;if(PT.s)APP.mode=realP()?'real':'demo'
@@ -130,7 +132,7 @@ async function patternsView(p){
  if(p.n)openF.pN=true
  PT.end=/^\d{4}-\d\d-\d\d$/.test(p.e||'')?p.e:''
  PT.s2=p.s2!=null?(p.s2==='before'||(known(p.s2)&&p.s2!==PT.s)?p.s2:''):PT.s2
- main.innerHTML=`<section class="wrap pageHead askH"><h1 class="sr">${T('Find a pattern','Rask ryšį')}</h1><p class="soft">${T('Change any underlined word.','Pakeisk bet kurį pabrauktą žodį.')}</p>
+ host.innerHTML=`<section class="wrap pageHead askH"><h1 class="sr">${T('Find a pattern','Rask ryšį')}</h1><p class="soft">${T('Change any underlined word.','Pakeisk bet kurį pabrauktą žodį.')}</p>
  <p class="ask" id="ask"></p></section>
  <section class="wrap ans" id="pAns" aria-live="polite"></section>
  <div id="pAll"><section class="wrap fig" id="pFig"></section>
@@ -173,7 +175,7 @@ async function showPattern(run=++ptRun){
  }else{if(PT.d===14)PT.d=7;if(/^bw/.test(PT.s2))PT.s2=''}
  const S=netBy(PT.s),ok=sigsOf(S),fix=k=>ok.includes(k)?k:ok.includes(pairOf[k])?pairOf[k]:null
  PT.a=fix(PT.a)||fix('sound')||fix('temp')||ok.find(k=>k!=='birds');PT.b=fix(PT.b)||'birds';if(PT.a===PT.b)PT.b=PT.a==='birds'?(fix('sound')||fix('temp')||ok[1]):'birds'
- $('#pAll').hidden=false;drawAsk();drawPattern()
+ $('#pAll').hidden=false;drawAsk();drawPattern();document.dispatchEvent(new CustomEvent('eteris-pattern'))
 }
 document.addEventListener('eteris-weather',e=>{if($('#pAns')&&PT.s===e.detail&&!$('#ask').contains(document.activeElement))drawAsk()})
 function drawFaq(){
@@ -208,7 +210,7 @@ const TRIV=new Set(['birds|species','species|birds','species|bats','species|inse
 const scaleTxt=(k,hi)=>{const real=x=>SIG[k].log?Math.round(10**x-1):x;return `${fmtNum(k,real(SIG[k].lo))}–${fmtNum(k,real(hi))}${SIG[k].log?', log':''}`}
 function drawPattern(){
  const s=netBy(PT.s),{from,to,first,last}=windowOf(s),before=PT.s2==='before',o=PT.s2&&!before?netBy(PT.s2):null,w2=before?windowOf(s,1):o?windowOf(o):null
- keepUrl('patterns',{s:PT.s,a:PT.a,b:PT.b,d:PT.d,s2:PT.s2||null,e:PT.end||null})
+ ptUrl()
  const places=[{s,from,to,name:before?T('This period','Šis laikotarpis'):longName(s)},...(w2?[{s:o||s,from:w2.from,to:w2.to,name:before?T('The period before','Ankstesnis laikotarpis'):longName(o)}]:[])],two=places[1]
  const sets=places.map(p=>[PT.a,PT.b].map(k=>({k,p,b:bins(p.s,k,p.from,p.to)}))),n=Math.min(...sets.map(q=>q[0].b.length));sets.forEach(q=>q.forEach(x=>{x.b=x.b.slice(0,n)}));const tops=[0,1].map(j=>topOf(sets[0][j].k,s.real,...sets.map(q=>q[j].b.map(y=>y.v))));let at=Math.min(ptAt??Math.floor(n*.7),n-1)
  const block=PT.avg&&PT.d>1?T('Each block is the mean of that clock hour.','Kiekvienas stulpelis yra tos paros valandos vidurkis.'):{1:T('Each block is one hour.','Kiekvienas stulpelis yra viena valanda.'),6:T('Each block is the mean of six hours.','Kiekvienas stulpelis yra šešių valandų vidurkis.'),168:T('Each block is the mean of one week.','Kiekvienas stulpelis yra savaitės vidurkis.')}[stepH()]
@@ -231,13 +233,13 @@ function drawPattern(){
  $('#pNow')?.addEventListener('click',()=>{PT.end='';showPattern()})
  $('#pSay').innerHTML=`<div class="two"><div class="stack s"><h3>${T('What could explain it','Kas galėtų tai paaiškinti')}</h3><p class="soft">${reasonOf(PT.a,PT.b,r,rest,hid)}</p></div><div class="stack s"><h3>${T('How to check','Kaip patikrinti')}</h3><p class="soft">${T(...w[1])}${w[2]||''}</p></div></div>
  <div class="folds">${numbersFold(s,st,from,to)}${quarterFold(s,from,to)}</div>
- <div class="acts" style="margin-top:28px"><button type="button" class="btn" id="pCsv">${T('Download the data, CSV','Atsisiųsti duomenis, CSV')}</button><button type="button" class="ghost" id="pL">${T('Copy link','Kopijuoti nuorodą')}</button><a class="ghost" href="#map?s=${PT.s}&s2=${o?PT.s2:''}">${T('Open on the map','Atverti žemėlapyje')}</a><span role="status" id="pM"></span></div>`
+ <div class="acts" style="margin-top:28px"><button type="button" class="btn" id="pCsv">${T('Download the data, CSV','Atsisiųsti duomenis, CSV')}</button><button type="button" class="ghost" id="pL">${T('Copy link','Kopijuoti nuorodą')}</button>${typeof AT!=='undefined'&&AT.on?'':`<a class="ghost" href="#map?s=${PT.s}&s2=${o?PT.s2:''}">${T('Open on the map','Atverti žemėlapyje')}</a>`}<span role="status" id="pM"></span></div>`
  for(const id of ['pQ','pN'])$('#'+id)?.addEventListener('toggle',e=>{openF[id]=e.target.open})
  $('#pCsv').onclick=()=>{
   const logs=[PT.a,PT.b].filter(k=>SIG[k].log),sg=[PT.a,PT.b,...sigsOf(s).filter(k=>k!==PT.a&&k!==PT.b)]
   csvDown(places.map((p,i)=>({...p,label:i?(before?'period before':'comparison place'):'main'})),sg,0,0,`eteris-${s.real?'real':'demonstration'}-${PT.s}-${root(PT.a)}-${root(PT.b)}.csv`,(x,h)=>({...Object.fromEntries(logs.map(k=>{const v=calc(k,netVal(x.s,k,h));return ['log10_1p_'+root(k),v==null?'':+v.toFixed(6)]})),['used_in_r '+root(PT.a)+' x '+root(PT.b)]:netVal(x.s,PT.a,h)!=null&&netVal(x.s,PT.b,h)!=null?1:0}))
   $('#pM').textContent=two?T('Saved. Both parts are in the file.','Išsaugota. Faile yra abi dalys.'):T('Saved.','Išsaugota.')}
- $('#pL').onclick=async()=>{keepUrl('patterns',{s:PT.s,a:PT.a,b:PT.b,d:PT.d,s2:PT.s2||null,e:PT.end||last||null});const u=location.href;try{await navigator.clipboard.writeText(u);$('#pM').textContent=s.real?T('Link copied. It always opens these same days.','Nuoroda nukopijuota. Ji visada atvers tas pačias dienas.'):T('Link copied.','Nuoroda nukopijuota.')}catch(e){$('#pM').textContent=u}}
+ $('#pL').onclick=async()=>{ptUrl(PT.end||last||null);const u=location.href;try{await navigator.clipboard.writeText(u);$('#pM').textContent=s.real?T('Link copied. It always opens these same days.','Nuoroda nukopijuota. Ji visada atvers tas pačias dienas.'):T('Link copied.','Nuoroda nukopijuota.')}catch(e){$('#pM').textContent=u}}
  drawIdea(s,m)
  const pf=s.real?from:to-24*21+1,all=[],l=sigsOf(s)
  l.forEach((a,i)=>l.slice(i+1).forEach(b=>{if(TRIV.has(a+'|'+b))return;const q=pairStat(s,a,b,pf,to);if(power(q.rest))all.push({a,b,...q})}))

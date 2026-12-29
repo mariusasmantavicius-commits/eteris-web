@@ -1,0 +1,313 @@
+// ETERIS · Atlas layers: what each one shows, where it comes from, at which scales, and how it is drawn.
+SIG.pm10={en:'Dust, PM10',lt:'Dulkės, PM10',unit:['µg/m³','µg/m³'],lo:0,hi:120,g:'air',d:0,what:['Particles smaller than 10 thousandths of a millimetre.','Dalelės, mažesnės nei 10 tūkstantųjų milimetro.']}
+SIG.no2={en:'Nitrogen dioxide, NO₂',lt:'Azoto dioksidas, NO₂',unit:['µg/m³','µg/m³'],lo:0,hi:80,g:'air',d:0,what:['A gas made mostly by engines and burning fuel.','Dujos, kurių daugiausia išmeta varikliai ir deginamas kuras.']}
+SIG.hum={en:'Humidity',lt:'Drėgmė',unit:['%','%'],lo:0,hi:100,g:'air',d:0,what:['How much water the air holds, compared with the most it could hold.','Kiek vandens yra ore, palyginti su didžiausiu galimu kiekiu.']}
+const CATS=[['life','Life','Gyvybė'],['waves','Waves','Bangos'],['air','Air','Oras'],['weather','Weather','Orai'],['city','City','Miestas'],['net','Network','Tinklas']]
+const BWS=['BirdWeather','https://www.birdweather.com'],OMS=['Open-Meteo','https://open-meteo.com']
+// k is how a layer is drawn. net: marks at stations. mod: values of a model on a grid. ras: pictures from satellites or radars.
+// lv is the range of scales where it says something, t the kind of time it has.
+const LAYS={
+ birds:{c:'life',k:'net',g:'life',sig:'birds',n:['Birds','Paukščiai'],d:['Bird calls that listening stations picked up in one hour. One bird can call many times.','Paukščių balsai, kuriuos stotys užfiksavo per valandą. Vienas paukštis gali atsiliepti daug kartų.'],lv:[0,4]},
+ species:{c:'life',k:'net',g:'life',sig:'species',n:['Number of species','Rūšių skaičius'],d:['How many different species a computer named in one hour.','Kiek skirtingų rūšių kompiuteris atpažino per valandą.'],lv:[0,4]},
+ one:{c:'life',k:'gbif',g:'life',t:'month',n:['One species, by month','Viena rūšis pagal mėnesius'],d:['Where people and institutions have documented this species. More records can also mean more observers.','Kur žmonės ir institucijos užfiksavo šią rūšį. Daugiau įrašų gali reikšti ir tai, kad ten daugiau stebėtojų.'],lv:[0,3]},
+ bats:{c:'life',k:'net',g:'life',sig:'bats',n:['Bats','Šikšnosparniai'],d:['Bats that flew past an ultrasonic microphone in one hour. Few public stations can hear them.','Šikšnosparniai, per valandą praskridę pro ultragarsinį mikrofoną. Juos girdi nedaug viešų stočių.'],lv:[0,4]},
+ insects:{c:'life',k:'net',g:'life',sig:'insects',n:['Insects','Vabzdžiai'],d:['Singing insects, such as crickets, that a station heard in one hour.','Čirpiantys vabzdžiai, pavyzdžiui, svirpliai, kuriuos stotis išgirdo per valandą.'],lv:[0,4]},
+ move:{c:'life',k:'rad',g:'life',t:'radar',n:['Night migration by radar','Naktinė migracija, radarai'],d:['Animals in the air above 64 weather radars during one autumn night. The arrow shows where they flew, its size how many. Radars cannot tell species apart.','Gyvūnai ore virš 64 orų radarų vieną rudens naktį. Rodyklė rodo, kur jie skrido, o jos dydis, kiek jų buvo. Radaras rūšių neatskiria.'],lv:[0,3],spot:{lon:16,lat:49.5,gz:3.6}},
+ sound:{c:'waves',k:'net',g:'waves',sig:'sound_r',dsig:'sound',n:['Sound','Garsas'],d:['How loud it is around a station. The sensors are not calibrated, so compare hours at one place, not places with each other.','Kiek garsu aplink stotį. Jutikliai nekalibruoti, todėl lygink tos pačios vietos valandas, o ne vietas tarpusavyje.'],lv:[0,4]},
+ light:{c:'waves',k:'net',g:'waves',sig:'light_r',dsig:'light',n:['Light at stations','Šviesa prie stočių'],d:['Light that reaches the sensor, day and night together, in the sensor’s own units.','Šviesa, pasiekianti jutiklį dieną ir naktį, paties jutiklio vienetais.'],lv:[0,4]},
+ glow:{c:'waves',k:'ras',g:'waves',t:'none',n:['City lights from space','Miestų šviesos iš kosmoso'],d:['Lamps and buildings seen by a satellite, clouds and moonlight removed. One picture from 2016. It is not the brightness on the ground.','Palydovo matomos lempos ir pastatai be debesų ir mėnesienos. Viena 2016 m. nuotrauka. Tai nėra šviesumas prie žemės.'],lv:[0,3],ras:()=>['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png',8,.9],src:[['NASA Black Marble','https://earthdata.nasa.gov']]},
+ radio:{c:'waves',k:'net',g:'waves',sig:'none',dsig:'rwifi',demo:1,n:['Radio waves','Radijo bangos'],d:['The strength of the 2.4 GHz band used by Wi-Fi and Bluetooth, relative to the receiver.','2,4 GHz juostos, kurią naudoja „Wi-Fi“ ir „Bluetooth“, stiprumas imtuvo atžvilgiu.'],lv:[0,4]},
+ pm:{c:'air',k:'mod',g:'air',sig:'pm',api:'a',f:'pm2_5',n:['Fine dust, PM2.5','Smulkios dulkės, PM2.5'],d:['Fine dust near the ground, calculated by the Copernicus air quality model.','Smulkios dulkės prie žemės, apskaičiuotos „Copernicus“ oro kokybės modeliu.'],lv:[0,3]},
+ pm10:{c:'air',k:'mod',g:'air',sig:'pm10',api:'a',f:'pm10',n:['Dust, PM10','Dulkės, PM10'],d:['Coarser dust, including desert dust, calculated by the Copernicus air quality model.','Stambesnės dulkės, tarp jų ir dykumų, apskaičiuotos „Copernicus“ oro kokybės modeliu.'],lv:[0,3]},
+ no2:{c:'air',k:'mod',g:'air',sig:'no2',api:'a',f:'nitrogen_dioxide',n:['Nitrogen dioxide, NO₂','Azoto dioksidas, NO₂'],d:['A gas from engines and burning fuel, calculated by the Copernicus air quality model.','Variklių ir deginamo kuro dujos, apskaičiuotos „Copernicus“ oro kokybės modeliu.'],lv:[0,3]},
+ haze:{c:'air',k:'ras',g:'air',t:'day',n:['Haze from space','Migla iš kosmoso'],d:['Particles in the whole column of air, measured by a satellite in daylight. This is different from dust at street level.','Dalelės visame oro stulpe, kurias dieną išmatuoja palydovas. Tai ne tas pats, kas dulkės gatvėje.'],lv:[0,2],ras:()=>[`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Combined_Value_Added_AOD/default/${obsDay(AT.dd)}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`,6,.85],src:[['NASA MODIS','https://earthdata.nasa.gov']]},
+ temp:{c:'weather',k:'mod',g:'air',sig:'temp',api:'w',f:'temperature_2m',n:['Temperature','Temperatūra'],d:['Air temperature two metres above the ground, from weather models. Orange is above zero, blue below.','Oro temperatūra dviejų metrų aukštyje pagal orų modelius. Oranžinė rodo šilumą, mėlyna šaltį.'],lv:[0,3]},
+ wind:{c:'weather',k:'mod',g:'air',sig:'wind',api:'w',f:'wind_speed_10m',n:['Wind','Vėjas'],d:['Wind ten metres above the ground, from weather models. The arrow points where the air is going.','Vėjas dešimties metrų aukštyje pagal orų modelius. Rodyklė rodo, kur oras juda.'],lv:[0,3]},
+ hum:{c:'weather',k:'mod',g:'air',sig:'hum',api:'w',f:'relative_humidity_2m',n:['Humidity','Drėgmė'],d:['Relative humidity two metres above the ground, from weather models.','Santykinė drėgmė dviejų metrų aukštyje pagal orų modelius.'],lv:[0,3]},
+ rain:{c:'weather',k:'ras',g:'air',t:'rain',n:['Rain radar','Lietaus radaras'],d:['Rain and snow seen by weather radars in the last two hours. Large parts of the world have no radar.','Lietus ir sniegas, kuriuos per paskutines dvi valandas matė orų radarai. Daug kur pasaulyje radarų nėra.'],lv:[0,3],ras:()=>RAINF?.length?[RAINH+RAINF[AT.rf??RAINF.length-1].path+'/256/{z}/{x}/{y}/2/1_1.png',7,.8]:null,src:[['RainViewer','https://www.rainviewer.com']]},
+ parks:{c:'city',k:'base',g:'waves',t:'none',n:['Parks and trees','Parkai ir medžiai'],d:['Green places drawn by OpenStreetMap volunteers.','Žaliosios vietos, kurias pažymėjo „OpenStreetMap“ savanoriai.'],lv:[3,4]},
+ water:{c:'city',k:'base',g:'air',t:'none',n:['Water','Vanduo'],d:['Rivers, lakes and the sea.','Upės, ežerai ir jūra.'],lv:[2,4]},
+ built:{c:'city',k:'base',g:'ink',t:'none',n:['Buildings','Pastatai'],d:['How densely a place is built.','Kiek tankiai vieta užstatyta.'],lv:[4,4]},
+ roads:{c:'city',k:'base',g:'ink',t:'none',n:['Streets','Gatvės'],d:['Main and local streets, where most traffic noise begins.','Pagrindinės ir vietinės gatvės, iš kurių sklinda daugiausia eismo triukšmo.'],lv:[3,4]},
+ stations:{c:'net',k:'cov',g:'waves',t:'none',n:['Listening stations','Klausymosi stotys'],d:['Every public BirdWeather station that reported within a day. Zoom in to see them one by one.','Visos viešos „BirdWeather“ stotys, kurios per parą atsiuntė duomenų. Priartink ir pamatysi kiekvieną.'],lv:[0,4]},
+ gaps:{c:'net',k:'gap',g:'life',t:'none',n:['Where nobody listens','Kur niekas neklauso'],d:['Land without a single BirdWeather station. Other networks may still work there.','Sausuma be nė vienos „BirdWeather“ stoties. Ten gali veikti kiti tinklai.'],lv:[0,2]},
+ eteris:{c:'net',k:'net',g:'life',sig:'none',dsig:'birds',demo:1,n:['ETERIS stations (planned)','ETERIS stotys (planuojamos)'],d:[`The ${NET.length} stations of the ETERIS idea. None of them stands yet, every value is simulated.`,`ETERIS idėjos stotys: ${NET.length}. Nė viena dar nestovi, visos reikšmės simuliuotos.`],lv:[0,4]}
+}
+const outlineOk=k=>['net','mod'].includes(LAYS[k]?.k)&&!LAYS[k].demo
+const laySig=(k,real)=>{const L=LAYS[k];return real?L.sig:L.dsig||L.sig}
+const layReal=k=>LAYS[k]?.demo?false:atMode()==='real'
+const layName=k=>T(LAYS[k].n[0],LAYS[k].n[1])
+const PXS=[6,9,13,17,22,27],PXR=[10,15,20,25,31,38]
+
+// ---------- choosing ----------
+function atLay(k,o={}){
+ atDid('look');atStop();const L=LAYS[k]
+ if(k&&k===AT.lay&&!o.on){AT.lay=AT.lay2;AT.lay2=''}else if(k===AT.lay2&&k)AT.lay2='';else{AT.lay=k;if(AT.lay2===k)AT.lay2='';if(k&&!(L.k==='net'||L.k==='mod'||L.k==='ras'||L.k==='base'))AT.lay2=AT.lay2}
+ if(AT.lay)AT.cat=LAYS[AT.lay].c
+ if(L?.demo&&AT.lay===k){APP.mode='demo';if(AT.s&&/^bw/.test(AT.s))AT.s=AT.s2=''}
+ if(k==='one'&&!AT.sp){AT.panel='species'}else if(AT.panel==='species'&&k!=='one'||AT.panel==='listen'||AT.panel==='help')AT.panel=''
+ if(!AT.lay){AT.h=null;AT.rf=null}
+ AT.right=true;atAll()
+ if(L?.spot&&AT.lay===k&&AT.lvl<1&&AT.v!=='data')atGo(L.spot)
+}
+function atLay2(k){atStop();AT.lay2=AT.lay2===k?'':k;atAll()}
+function atClear(){atStop();clipStop();Object.assign(AT,{lay:'',lay2:'',s:'',s2:'',at:null,panel:'',sp:null,mon:null,h:null,area:null,cat:''});APP.mode='real';atTwinOff();atAll();atSize()}
+function atAll(){atLeft();atPanel();atTime();atBase();atNeed();atDraw();atLegend();atOut();atSave()}
+function atSource(m){if(m===atMode())return;atStop();APP.mode=m;AT.s=AT.s2='';AT.h=null;if(m==='real'&&LAYS[AT.lay]?.demo)AT.lay='';atAll()}
+
+// ---------- the list on the left ----------
+function atLeft(){
+ const el=$('#atL');if(!el)return
+ if(!AT.left){el.innerHTML=`<button type="button" class="opL" id="lO">${T('Layers','Sluoksniai')}</button>`;el.dataset.shut=1;$('#lO').onclick=()=>{AT.left=true;atLeft();atSize();$('#atL [data-cat]').focus()};return}
+ delete el.dataset.shut
+ const row=k=>{const L=LAYS[k],on=k===AT.lay,two=k===AT.lay2,far=AT.lvl<L.lv[0]||AT.lvl>L.lv[1],add=AT.lay&&!on&&!two&&outlineOk(k)&&outlineOk(AT.lay)
+  return `<li class="g-${L.g}${far?' far':''}"><button type="button" data-lay="${k}" aria-pressed="${on||two}"><i class="${on?'on':two?'two':''}"></i><span>${layName(k)}${k==='one'&&AT.sp?`<small>${AT.sp.name||AT.sp.sci}</small>`:far?`<small>${AT.lvl<L.lv[0]?T('closer in','priartinus'):T('further out','nutolinus')}</small>`:''}</span></button>${add?`<button type="button" class="ad" data-add="${k}" title="${T('Add as an outline to compare','Pridėti kaip kontūrą palyginimui')}" aria-label="${T('Compare with','Palyginti su')} ${layName(k)}">+</button>`:''}</li>`}
+ el.innerHTML=`<div class="lH"><button type="button" class="lX" id="lX" aria-label="${T('Hide the layers','Slėpti sluoksnius')}">${ico('left')}</button></div>
+ <ul class="cats">${CATS.map(([c,e,l])=>{const open=AT.cat===c,has=[AT.lay,AT.lay2].some(k=>LAYS[k]?.c===c);return `<li${open?' class="open"':''}><button type="button" class="cat" data-cat="${c}" aria-expanded="${open}">${T(e,l)}${has&&!open?'<i></i>':''}</button>${open?`<ul class="lays">${Object.keys(LAYS).filter(k=>LAYS[k].c===c).map(row).join('')}</ul>`:''}</li>`}).join('')}</ul>
+ <div class="lF"><button type="button" class="cat${AT.panel==='listen'?' on':''}" id="lL">${T('Listen','Klausyk')} ${ico('ear')}</button>${AT.lay||AT.s||AT.at?`<button type="button" class="txt" id="lC">${T('Clear all','Išvalyti viską')}</button>`:''}</div>`
+ el.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{AT.cat=AT.cat===b.dataset.cat?'':b.dataset.cat;atLeft();$(`#atL [data-cat="${b.dataset.cat}"]`).focus()})
+ el.querySelectorAll('[data-lay]').forEach(b=>b.onclick=()=>{atLay(b.dataset.lay);$(`#atL [data-lay="${b.dataset.lay}"]`)?.focus()})
+ el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{atLay2(b.dataset.add);$(`#atL [data-lay="${b.dataset.add}"]`)?.focus()})
+ $('#lX').onclick=()=>{AT.left=false;atLeft();atSize();$('#lO').focus()}
+ $('#lL').onclick=()=>atListen();const c=$('#lC');if(c)c.onclick=()=>{atClear();$('#atL [data-cat]').focus()}
+}
+
+// ---------- data on request ----------
+const atSet_=()=>atMode()==='demo'?NET:REAL.list
+function atPlaces(k=AT.lay){ // the stations a layer is drawn at
+ if(LAYS[k]?.demo||atMode()==='demo')return NET
+ const m=new Map(REAL.list.map(s=>[s.id,s]));if(AT.lvl>1)REAL.near.forEach(s=>m.set(s.id,s));for(const id of [AT.s,AT.s2])if(REAL.st[id]?.lat!=null)m.set(id,REAL.st[id]);return [...m.values()]
+}
+function atVal(s,k){ // the value of a layer at a station in the hour under the needle
+ const L=LAYS[k];if(!L)return null
+ if(L.k==='mod')return gridAt(L,s)
+ const sig=laySig(k,!!s.real),h=AT.h
+ if(!s.real){if(sig==='species')return netVal(s,'birds',h??hourNow())==null?null:heardAt(s,h??hourNow()).length;return SIG[sig]?netVal(s,sig,h??hourNow()):null}
+ if(h==null&&!['bats','insects'].includes(sig))return s.now?.[sig]??null
+ const H=s.H.get(h??hourNow());if(H?.on!=null)return H[sig]??null
+ return s.B?.get(h??hourNow())?.[sig]??null
+}
+const atTop=(k,real)=>{const g=laySig(k,real);return real&&g==='birds'?200:real&&g==='bats'?60:real&&g==='insects'?200:SIG[g]?.hi}
+// Counts of many stations at once, for running the last day over the globe. Only started by the visitor.
+const L24={state:'',done:0,all:0,at:0}
+async function load24(){
+ const k=laySig(AT.lay,true),sens=['sound_r','light_r'].includes(k),key=sens?'s':'b';if(L24.state==='loading')return false
+ const list=REAL.list.filter(s=>!sens||s.sens);if(L24[key]&&Date.now()-L24[key]<18e5)return true
+ const jobs=list.flatMap(s=>lastDays(s,2,dayName(s,hourNow())).map(d=>[s,d])).filter(([s,d])=>!s.days[d]),run=AT.run;L24.state='loading';L24.done=0
+ const step=(a,b)=>{L24.done=a;L24.all=b;if(run===AT.run)atLegend()}
+ try{
+  if(sens)await pool(jobs.map(([s,d])=>()=>loadDay(s,d).catch(()=>{})),step)
+  else{const G=[];for(let i=0;i<jobs.length;i+=6)G.push(jobs.slice(i,i+6));await pool(G.map(g=>()=>liteDays(g).catch(()=>{})),step)}
+  L24[key]=Date.now();L24.state=''
+ }catch(e){L24.state='error'}
+ if(run===AT.run){atDraw();atTime();atLegend();atPanelTime()}
+ return L24.state!=='error'
+}
+async function liteDays(g){
+ const d=await rq('{'+g.map(([s,x],i)=>`a${i}:station(id:"${s.bw}"){t:timeOfDayDetectionCounts(period:{from:"${x}",to:"${x}",timezone:${JSON.stringify(s.tz)}}){bins{key count} species{id commonName scientificName classification translations(locale:"lt"){commonName}}}}`).join(' ')+'}')
+ g.forEach(([s,x],i)=>{const t=d['a'+i]?.t||[];s.B??=new Map();if(!t.length)return // a day without any detection says nothing about whether the station was on
+  const from=localToHour(s,x,0),to=Math.min(from+24,hourNow());for(let h=from;h<=to;h++)if(dayName(s,h)===x&&!s.B.has(h))s.B.set(h,{birds:0,bats:0,insects:0,species:0,list:[]})
+  for(const q of t)for(const b of q.bins){const e=s.B.get(localToHour(s,x,+b.key));if(!e)continue;const c=q.species.classification||'avian',f=c==='avian'?'birds':c==='bat'?'bats':c==='insect'?'insects':'';if(f)e[f]+=b.count;const o=e.list.find(z=>z.sp.id===q.species.id);if(o)o.n+=b.count;else{e.list.push({sp:q.species,n:b.count});e.species++}}
+ })
+}
+async function atReady(){
+ const L=LAYS[AT.lay];if(!L||AT.s||L.k!=='net'||atMode()==='demo'||L.demo)return true
+ if(!REAL.list.length){try{await loadCities()}catch(e){return false}}
+ return load24()
+}
+let needT=0
+function atNeedTime(){
+ const L=LAYS[AT.lay];if(L?.k==='net'&&AT.h!=null&&atMode()==='real'&&!AT.s&&!L.demo){clearTimeout(needT);needT=setTimeout(()=>atReady(),350)}
+ if(L?.k==='ras'||L?.k==='gbif')atOver()
+}
+function atNeed(){
+ if(!EN)return;const L=LAYS[AT.lay],L2=LAYS[AT.lay2]
+ if(L?.k==='mod'||L2?.k==='mod')gridView()
+ if(L?.k==='net'&&['bats','insects'].includes(L.sig)&&atMode()==='real'&&REAL.list.length)load24()
+ if(atMode()==='real'&&AT.lvl>1&&(L?.k==='net'||L?.k==='cov'))liveView()
+ if(AT.lay==='rain'&&!RAINF)loadRain()
+ if(L?.k==='gbif'&&AT.sp&&!AT.sp.key)gbifKey()
+ atOver()
+}
+// Live stations inside the frame, once the frame is small enough for the service to list them.
+const LV={key:'',n:0,more:false,state:''}
+async function liveView(){
+ const b=EN.bounds(),w=b[2]-b[0],h=b[3]-b[1];if(h>14||w>26||!(w>0)){LV.state='far';atLegend();return}
+ const key=b.map(v=>v.toFixed(h>2?0:1)).join();if(key===LV.key)return;LV.key=key;LV.state='loading';atLegend();const run=AT.run
+ try{
+  const d=await rq(`{q:stations(first:120,ne:{lat:${b[3].toFixed(3)},lon:${b[2].toFixed(3)}},sw:{lat:${b[1].toFixed(3)},lon:${b[0].toFixed(3)}},period:{count:1,unit:"day"}){totalCount nodes{${METAQ} ${NOWQ}}}}`)
+  if(key!==LV.key)return
+  const c={lat:(b[1]+b[3])/2,lon:(b[0]+b[2])/2},l=d.q.nodes.filter(n=>n.coords).map(realAdd);l.forEach(s=>{s.away=kmTo(c,s)});REAL.near=l.sort((x,y)=>x.away-y.away);LV.n=Math.max(d.q.totalCount??0,l.length);LV.more=LV.n>l.length;LV.state='done'
+ }catch(e){LV.state='error';LV.key=''}
+ if(run===AT.run){atDraw();atLegend();if(!AT.s&&!AT.panel)atPanel()}
+}
+// Model values. The world is read once on a coarse grid, smaller frames on a finer one. Every point is asked for once.
+const GRD={a:new Map(),w:new Map(),pts:[],step:0,state:'',lim:false}
+const WG=(()=>{const g=[];for(let la=-54;la<=78;la+=12){const n=Math.round(30*Math.cos(la*RAD));for(let i=0;i<n;i++)g.push({lat:la,lon:+(-180+(i+.5)*360/n).toFixed(1),w:180/n,h:6})}return g})()
+const gKey=p=>p.lat.toFixed(2)+','+p.lon.toFixed(2)
+function gridView(){
+ let pts=WG,step=12
+ if(AT.lvl>0||AT.v==='2d'&&AT.gz>fitGZ()+1){const b=EN.bounds(),w=Math.min(360,b[2]-b[0]),h=b[3]-b[1];step=[8,6,4,2,1,.5,.25,.1].filter(s=>w/s*h/s<=190).pop()||12
+  if(step<12){pts=[];for(let la=Math.ceil(Math.max(-84,b[1])/step)*step;la<=Math.min(84,b[3]);la+=step)for(let lo=Math.ceil(b[0]/step)*step;lo<=b[2];lo+=step){let x=((lo+540)%360)-180;pts.push({lat:+la.toFixed(2),lon:+x.toFixed(2),w:step/2,h:step/2})}}}
+ GRD.pts=pts;GRD.step=step;gridLoad(pts)
+}
+const GF={a:'pm2_5,pm10,nitrogen_dioxide',w:'temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation'},GU={a:'https://air-quality-api.open-meteo.com/v1/air-quality?',w:'https://api.open-meteo.com/v1/forecast?'}
+async function gridLoad(pts,apis){
+ const run=AT.run
+ for(const a of apis||[...new Set([AT.lay,AT.lay2].map(k=>LAYS[k]).filter(L=>L?.k==='mod').map(L=>L.api))]){
+  const M=GRD[a],need=pts.filter(p=>!M.has(gKey(p)));if(!need.length)continue
+  need.forEach(p=>M.set(gKey(p),null));GRD.state='loading';atLegend()
+  for(let i=0;i<need.length;i+=140){const g=need.slice(i,i+140)
+   try{
+    const r=await fetch(GU[a]+`latitude=${g.map(p=>p.lat).join()}&longitude=${g.map(p=>p.lon).join()}&hourly=${GF[a]}&past_hours=24&forecast_hours=1&timeformat=unixtime`);if(r.status===429)GRD.lim=true;if(!r.ok)throw 0
+    const j=[].concat(await r.json());j.forEach((q,n)=>M.set(gKey(g[n]),{from:q.hourly.time[0]/3600,v:q.hourly}));GRD.state='done';GRD.lim=false
+   }catch(e){g.forEach(p=>M.delete(gKey(p)));GRD.state='error'}
+   if(run!==AT.run)return;atDraw();atLegend();if(AT.lay&&!AT.s&&!AT.panel)atPanel();if(GRD.state==='error')break
+  }
+ }
+ atTicks_()
+}
+const atTicks_=()=>{if($('#atB')&&!AT.play)atTime()}
+function gridVal(L,p,h,f=L.f){const q=GRD[L.api].get(gKey(p));if(!q)return null;const i=Math.min((h??hourNow()+1)-q.from,q.v.time.length-1);return i<0?null:q.v[f][i]??null}
+// The nearest model point to a place. Wide steps would mislead, so a place gets its own point.
+function gridAt(L,s){const p={lat:+s.lat.toFixed(2),lon:+s.lon.toFixed(2)};return gridVal(L,p,AT.h)}
+
+// Rain radar frames.
+let RAINF=null,RAINH=''
+async function loadRain(){RAINF=[];try{const j=await getJ('https://api.rainviewer.com/public/weather-maps.json');RAINF=j.radar.past;RAINH=j.host}catch(e){RAINF=null;AT.rainFail=true}if(AT.on){atTime();atOver();atLegend()}}
+
+// Species: the key GBIF uses, and how many records each month has.
+async function gbifKey(){
+ const q=AT.sp;if(!q||q.wait)return;q.wait=1
+ try{const m=await getJ('https://api.gbif.org/v1/species/match?name='+encodeURIComponent(q.sci));q.key=m.speciesKey||m.usageKey
+  if(q.key){if(AT.sp===q)atOver();const c=await getJ(`https://api.gbif.org/v1/occurrence/search?taxonKey=${q.key}&facet=month&facetLimit=12&limit=0&hasCoordinate=true`),n=Array(12).fill(0);c.facets?.[0]?.counts.forEach(x=>{n[x.name-1]=x.count});q.n=n}else q.none=1
+ }catch(e){q.fail=1}
+ q.wait=0;if(AT.on&&AT.sp===q){atTime();atLegend();atPanelTime()}
+}
+
+// ---------- pictures and tiles from elsewhere, one above the land ----------
+let ovN=0
+function overSpec(){
+ const L=LAYS[AT.lay];if(!L||AT.v==='data')return null
+ if(L.k==='ras'){const r=L.ras();return r&&{key:r[0],type:'raster',tiles:[r[0]],max:r[1],op:r[2]}}
+ if(L.k==='gbif'&&AT.sp?.key){const u=`https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}.mvt?taxonKey=${AT.sp.key}&bin=square&squareSize=64&srs=EPSG%3A3857${AT.mon==null?'':'&month='+(AT.mon+1)}`;return {key:u,type:'vector',tiles:[u],max:12,png:u.replace('.mvt','@1x.png').replace('&bin=square&squareSize=64','&bin=square&squareSize=32&style=classic.poly')}}
+ return null
+}
+function overLayer(id,o,op){
+ return o.type==='raster'?{id,type:'raster',source:id,paint:{'raster-opacity':op?o.op:0,'raster-fade-duration':0,'raster-resampling':'nearest'}}
+ :{id,type:'fill',source:id,'source-layer':'occurrence',paint:{'fill-color':css('--life'),'fill-antialias':false,'fill-opacity':op?['step',['to-number',['get','total'],1],.28,10,.45,100,.62,1000,.8,10000,.95]:0}}
+}
+function atOver(){
+ if(!EN)return;const o=overSpec()
+ if(EN.lite){EN.raster(o?o.png||o.tiles[0]:null,o?.max,o?.op??.8);return}
+ const m=EN.map;if(!m.isStyleLoaded()&&!m.getSource('cells'))return
+ if(o?.key===EN.ov?.key)return
+ const old=EN.ov;EN.ov=o?{...o,id:'ov'+(++ovN)}:null
+ const drop=q=>{if(!q)return;try{if(m.getLayer(q.id))m.removeLayer(q.id);if(m.getSource(q.id))m.removeSource(q.id)}catch(e){}}
+ // Older pictures that never became visible are dropped at once.
+ (EN.olds??=[]).forEach(drop);EN.olds=[]
+ if(!o){drop(old);return}
+ const n=EN.ov;m.addSource(n.id,{type:n.type,tiles:n.tiles,maxzoom:n.max,...(n.type==='raster'?{tileSize:256}:{})});m.addLayer(overLayer(n.id,n,true),'night')
+ if(old){EN.olds=[old];const t0=Date.now(),chk=()=>{if(EN?.map!==m||!EN.olds.includes(old))return;if(m.isSourceLoaded(n.id)||Date.now()-t0>2500){drop(old);EN.olds=[]}else setTimeout(chk,80)};setTimeout(chk,80)}
+}
+// Called when the whole style is built again, for example after a change of theme.
+function extraLayers(st){const o=EN?.ov;if(!o)return;st.sources[o.id]={type:o.type,tiles:o.tiles,maxzoom:o.max,...(o.type==='raster'?{tileSize:256}:{})};st.layers.splice(st.layers.findIndex(l=>l.id==='night'),0,overLayer(o.id,o,true))}
+// Parks, water, buildings and streets are part of the map itself: choosing one only changes how strongly it is drawn.
+function atBase(){
+ if(!EN||EN.lite)return;const m=EN.map,st=atStyle()
+ for(const l of st.layers)if(['grass','park','water','river','house','r1','r2','r3','land'].includes(l.id)&&m.getLayer(l.id))for(const [k,v] of Object.entries(l.paint))m.setPaintProperty(l.id,k,v)
+}
+
+// ---------- drawing ----------
+const CELLS=(()=>{let c=null;return()=>c??=COVCELLS.split(' ').map(x=>{const [r,k,n,s]=x.split('.').map(Number);return {lat:-89+r*2,lon:-179+k*2,n,s:s??n}})})()
+const covStep=n=>n>99?5:n>29?4:n>9?3:n>2?2:1
+const GAPS=(()=>{let g=null;return()=>{if(g)return g;const h=new Set(CELLS().map(c=>Math.floor((c.lat+90)/2)+'.'+Math.floor((c.lon+180)/2)));return g=pixLand().filter(([x,y])=>y>-60&&!h.has(Math.floor((y+90)/2)+'.'+Math.floor((x+180)/2)))}})()
+// Share of land pixels without a station, weighed by area.
+const gapShare=()=>{const w=l=>l.reduce((a,p)=>a+Math.cos(p[1]*RAD),0);return Math.round(w(GAPS())/w(pixLand().filter(p=>p[1]>-60))*100)}
+function atDraw(){
+ if(!EN||!$('#at'))return
+ const F=[],C=[],lite=[],L=LAYS[AT.lay],col=L?.g
+ const mark=(q)=>{ // id lon lat w colour shape opacity order label hint rotation
+  const w=q.w;F.push({type:'Feature',properties:{id:q.id??'',q:q.q,i:q.sh+'|'+q.c,z:w/24,r:q.r||0,k:q.k||0,o:q.o??1,h:q.h||'',d:(w/2+7)/14,...(q.sh==='arr'?{a:1}:{}),...(q.t?{t:q.t}:{})},geometry:{type:'Point',coordinates:[q.lon,q.lat]}})
+  lite.push({id:q.id??q.q,lon:q.lon,lat:q.lat,w,c:q.c,hollow:q.sh!=='sq'&&q.sh!=='arr',h:q.h,on:q.sh==='pick'})
+ }
+ const cell=(p,k,c,o,x={})=>{C.push(boxF(p.lon,p.lat,p.w*k,p.h*k,{c:css('--'+c),o,...x}));lite.push({lon:p.lon,lat:p.lat,w:Math.max(3,k*10),c,h:x.h})}
+ const many=AT.lvl===0
+ if(L?.k==='net'){
+  const P=atPlaces(),V=P.map(s=>({s,v:atVal(s,AT.lay)})),real=!!P[0]?.real,top=V.filter(x=>x.v!=null).sort((a,b)=>b.v-a.v).slice(0,many?3:99).map(x=>x.s.id)
+  for(const {s,v} of V){const g=laySig(AT.lay,!!s.real),st=v==null?null:stepOf(g,v,atTop(AT.lay,!!s.real)),sel=s.id===AT.s||s.id===AT.s2
+   mark({id:s.id,lon:s.lon,lat:s.lat,w:st==null?8:st===0?9:PXS[st],c:st==null?'soft':col,sh:st==null?'dash':st===0?'ring':'sq',o:st==null?.7:1,k:sel?90:st??-1,t:sel?'':(top.includes(s.id)||AT.lvl>0&&(s.rep||!s.real))?cityName(s):'',h:`<b>${cityName(s)}</b><span>${v==null?T('No reading','Nėra duomenų'):fmtVal(g,v)}</span>`})}
+  if(real&&AT.lvl<2)for(const c of REAL.gaps)mark({id:'',lon:c.lon,lat:c.lat,w:7,c:'soft',sh:'dash',o:.45,k:-5,h:`<b>${cityName(c)}</b><span>${T('No live public station found','Veikiančios viešos stoties nerasta')}</span>`})
+ }
+ if(L?.k==='mod'){
+  for(const p of GRD.pts){const v=gridVal(L,p,AT.h);if(v==null)continue
+   const h=`<b>${fmtVal(L.sig,v)}</b><span>${T('Model estimate','Modelio įvertis')}</span>`
+   if(L.f==='wind_speed_10m'){const d=gridVal(L,p,AT.h,'wind_direction_10m');mark({lon:p.lon,lat:p.lat,w:11+clamp(v/50,0,1)*26,c:'air',sh:'arr',r:(d+180)%360,o:.45+clamp(v/40,0,.55),k:v,h});continue}
+   if(L.sig==='temp'){const q=clamp(Math.abs(v)/36,0,1);cell(p,.16+q*.62,v<0?'air':'life',.9,{h});continue}
+   const q=clamp(v/SIG[L.sig].hi,0,1);if(q>.012)cell(p,.12+Math.sqrt(q)*.68,'air',.92,{h})
+  }
+ }
+ if(L?.k==='cov'){
+  const near=AT.lvl>1&&LV.state==='done'
+  if(!near)for(const c of CELLS()){const st=covStep(c.n);cell({...c,w:1,h:1},[0,.42,.55,.68,.82,.94][st],'waves',[0,.75,.8,.85,.92,1][st],{h:`<b>${T(`${fmtInt(c.n)} stations`,`Stočių: ${fmtInt(c.n)}`)}</b><span>${T(`${fmtInt(c.s)} also measure sound`,`Garso lygį matuoja: ${fmtInt(c.s)}`)}</span>`,q:c.lon+','+c.lat})}
+  else for(const s of REAL.near){const old=Date.now()-Date.parse(s.latest)>108e5;mark({id:s.id,lon:s.lon,lat:s.lat,w:AT.lvl>2?14:10,c:'waves',sh:old?'ring':'sq',k:1,t:AT.lvl>3?s.name:'',h:`<b>${s.name}</b><span>${old?T('Quiet for hours','Tyli jau kelias valandas'):T('Works now','Veikia dabar')}</span>`})}
+ }
+ if(L?.k==='gap')for(const [x,y,n] of GAPS())C.push(boxF(x,y,180/n*.68,PIXSTEP/2*.68,{c:css('--life'),o:.8}))
+ if(L?.k==='rad')for(const r of RADARS){const v=r.v[AT.rh],on=AT.rad===r.id
+  mark({q:r.id,lon:r.lon,lat:r.lat,w:v?12+Math.sqrt(Math.min(v.n,1600)/1600)*42:8,c:v?'life':'soft',sh:v&&v.to!=null?'arr':'dash',r:v?.to||0,o:v?.95:.6,k:v?v.n:-1,t:AT.lvl>1||on?r.name:'',h:`<b>${r.name}</b><span>${v?T(`${fmtInt(v.n)} animals per km an hour`,`Per valandą ${fmtInt(v.n)} gyvūnų vienam kilometrui`):T('No usable reading this hour','Šią valandą tinkamų duomenų nėra')}</span>`})
+  if(on)mark({q:r.id,lon:r.lon,lat:r.lat,w:54,c:'ink',sh:'pick',k:99})}
+ // The second layer is an outline around the same places.
+ if(AT.lay2&&L){const B=LAYS[AT.lay2],pts=B.k==='net'?atPlaces(AT.lay2):L.k==='net'?atPlaces():GRD.pts,cc=B.g===L.g?'ink':B.g
+  if(B.k==='mod'&&L.k==='net')stationGrid(pts,B)
+  for(const p of pts){const v=B.k==='net'?atVal(p,AT.lay2):L.k==='net'?gridAt(B,p):gridVal(B,p,AT.h);if(v==null)continue;const g=B.k==='net'?laySig(AT.lay2,!!p.real):B.sig,st=g==='temp'?Math.min(5,Math.ceil(Math.abs(v)/7)):stepOf(g,v,atTop(AT.lay2,!!p.real));mark({id:p.id||'',lon:p.lon,lat:p.lat,w:PXR[st],c:cc,sh:'ring',k:50,h:`<b>${p.id?cityName(p):fmtVal(g,v)}</b><span>${p.id?layName(AT.lay2)+': '+fmtVal(g,v):T('Model estimate','Modelio įvertis')}</span>`})}}
+ // What the visitor has chosen is always marked, with or without a layer.
+ for(const [id,i] of [[AT.s,0],[AT.s2,1]]){const s=netBy(id);if(s?.lat!=null){if(!L||!['net'].includes(L.k))mark({id,lon:s.lon,lat:s.lat,w:12,c:'life',sh:'sq',k:91});mark({id,lon:s.lon,lat:s.lat,w:40,c:'ink',sh:'pick',k:95,t:cityName(s)})}}
+ if(AT.at&&AT.panel==='place')mark({lon:AT.at.lon,lat:AT.at.lat,w:34,c:'ink',sh:'pick',k:96,t:AT.lvl>2?'':AT.at.name||''})
+ if(AT.panel==='listen'&&LS.on)for(const [i,d] of LS.list.entries()){const c=d.station.coords;if(!c)continue;const on=i===LS.i;mark({q:'ls'+i,lon:+c.lon,lat:+c.lat,w:on?16:9,c:'life',sh:'sq',o:on?1:.75,k:on?98:2,t:on?clean(d.station.name):'',h:`<b>${realName(d.species)}</b><span>${clean(d.station.name)}</span>`});if(on)mark({q:'ls'+i,lon:+c.lon,lat:+c.lat,w:40,c:'ink',sh:'pick',k:99})}
+ if(AT.panel==='species'&&AT.sp?.recs)for(const d of AT.sp.recs){const s=realAdd(d.station);if(s.lat==null)continue;mark({id:s.id,lon:s.lon,lat:s.lat,w:11,c:'ink',sh:'sq',k:60,h:`<b>${s.name}</b><span>${T('Recorded this week','Įrašyta šią savaitę')}</span>`})}
+ const f=FC(F);f.lite=lite;EN.data('marks',f);if(!EN.lite){EN.data('cells',FC(C));EN.data('area',FC(areaF()))}
+ atLead()
+}
+let sgT=0
+function stationGrid(pts,B){clearTimeout(sgT);sgT=setTimeout(()=>gridLoad(pts.filter(s=>s.lat!=null).slice(0,130).map(s=>({lat:+s.lat.toFixed(2),lon:+s.lon.toFixed(2)})),[B.api]),50)}
+// Values under the dial: the chosen station, or the average of all stations on the globe.
+function hourVals(from,n,st){
+ const L=LAYS[AT.lay],s=netBy(AT.s),h=j=>from+j*st,av=(f,j)=>{const a=[];for(let i=0;i<st;i++){const v=f(h(j)+i);if(v!=null)a.push(v)}return a.length?mean(a):null}
+ if(s){const k=L?.k==='net'?laySig(AT.lay,!!s.real):'birds';if(!SIG[k])return null;const f=x=>k==='species'&&!s.real?heardAt(s,x).length:netVal(s,k,x),V=Array.from({length:n},(_,j)=>av(f,j));return V.some(v=>v!=null)?V.map(v=>scaled(k,v,topOf(k,s.real,V))):null}
+ if(L?.k==='mod'&&AT.at&&AT.panel==='place'){const p={lat:+AT.at.lat.toFixed(2),lon:+AT.at.lon.toFixed(2)},V=Array.from({length:n},(_,j)=>gridVal(L,p,h(j)));return V.some(v=>v!=null)?V.map(v=>scaled(L.sig,v)):null}
+ if(L?.k==='net'){const real=layReal(AT.lay),k=laySig(AT.lay,real),P=real?REAL.list:NET;if(!SIG[k]||real&&!P.some(s=>s.B||s.H.size))return null
+  const V=Array.from({length:n},(_,j)=>{const a=P.map(s=>real?(s.H.get(h(j))?.on!=null?s.H.get(h(j))[k]:s.B?.get(h(j))?.[k])??null:k==='species'?heardAt(s,h(j)).length:netVal(s,k,h(j))).filter(v=>v!=null);return a.length>2?mean(a):null}),t=Math.max(...V.filter(v=>v!=null),1);return V.some(v=>v!=null)?V.map(v=>v==null?null:SIG[k].g==='life'?v/t:scaled(k,v)):null}
+ return null
+}
+// What the line on the dial stands for.
+const hourWhat=()=>{const L=LAYS[AT.lay],s=netBy(AT.s);if(s){const k=L?.k==='net'?laySig(AT.lay,!!s.real):'birds';return SIG[k]?sigName(k):''}return L?.k==='net'&&hourVals(hourNow()-23,24,1)?layName(AT.lay)+T(', all places',', visos vietos'):''}
+const radTotals=()=>{const t=Array.from({length:13},(_,i)=>{const l=RADARS.map(r=>r.v[i]?.n).filter(v=>v!=null);return mean(l)}),m=Math.max(...t);return t.map(v=>v/m)}
+
+// ---------- legend: one scale, one source, one state ----------
+function atLegend(){
+ const el=$('#atK');if(!el)return;const L=LAYS[AT.lay];if(!L||AT.v==='data'||AT.panel==='listen'){el.innerHTML='';return}
+ const real=layReal(AT.lay),sig=L.k==='mod'?L.sig:laySig(AT.lay,real),src=(L.src||[L.k==='mod'?OMS:L.k==='gbif'?['GBIF','https://www.gbif.org']:L.k==='rad'?['Aloft','https://aloftdata.eu']:L.k==='base'?['OpenStreetMap','https://www.openstreetmap.org/copyright']:BWS])[0]
+ let scale='',st=''
+ const sq=(w,c,t)=>`<i class="${c}" style="--w:${w}px"></i>${t?`<span>${t}</span>`:''}`,lo=k=>fmtNum(k,SIG[k].log?0:SIG[k].lo)
+ if(L.k==='net'&&SIG[sig]){const hi=atTop(AT.lay,real);scale=`<span>${lo(sig)}</span>${PXS.map((w,i)=>sq(i?w*.86:6,i?'':'z')).join('')}<span>${fmtNum(sig,SIG[sig].log?10**hi-1:hi)}+ ${T(...SIG[sig].unit)}</span>`}
+ if(L.k==='mod'&&sig==='temp')scale=`<span>−30</span>${sq(20,'b')}${sq(12,'b')}${sq(5,'')}${sq(12,'o')}${sq(20,'o')}<span>+30 °C</span>`
+ else if(L.k==='mod'&&sig!=='wind')scale=`<span>0</span>${[5,9,13,17,21].map(w=>sq(w,'')).join('')}<span>${SIG[sig].hi} ${T(...SIG[sig].unit)}</span>`
+ if(L.k==='cov'&&!(AT.lvl>1&&LV.state==='done'))scale=[[8,'1'],[12,'3'],[15,'10'],[18,'30'],[21,'100+']].map(([w,t])=>sq(w,'',t)).join('')
+ if(L.k==='gbif')scale=[['.28','1'],['.45','10'],['.62','100'],['.8',fmtInt(1000)],['.95',fmtInt(10000)+'+']].map(([o,t])=>`<i style="--w:13px;opacity:${o}"></i><span>${t}</span>`).join('')
+ if(L.k==='rad')scale=`<span>0</span>${[12,18,26].map(w=>`<svg viewBox="0 0 20 48" style="height:${w}px"><path d="M10 0l8 16h-5v30H7V16H2z"/></svg>`).join('')}<span>1600 ${T('per km an hour','kilometrui per valandą')}</span>`
+ if(L.k==='net'){
+  if(!real)st=demoTag(1)
+  else if(L24.state==='loading')st=T(`Reading the last 24 hours, ${L24.done} of ${L24.all||'…'}`,`Skaitoma paskutinė para, ${L24.done} iš ${L24.all||'…'}`)
+  else if(REAL.state==='loading')st=T('Asking public stations…','Klausiame viešų stočių…')
+  else if(REAL.state==='error'&&!REAL.list.length)st=T('The public stations do not answer now.','Viešos stotys dabar neatsako.')
+  else{const P=atPlaces(),n=P.filter(s=>atVal(s,AT.lay)!=null).length;st=n?T(`Real detections and sensors, ${n} stations`,`Tikri aptikimai ir matavimai, stočių: ${n}`):T('No station has this reading for this hour.','Nė viena stotis šią valandą to nematavo.')}
+ }
+ if(L.k==='mod')st=GRD.lim?T('The free weather service has reached its daily limit for this connection.','Nemokama orų paslauga šiam ryšiui šiandien pasiekė dienos ribą.'):GRD.state==='loading'?T('Reading the model…','Skaitomas modelis…'):GRD.state==='error'?T('The model does not answer now.','Modelis dabar neatsako.'):T(`Model estimate, one value every ${GRD.step}°`,`Modelio įvertis, viena reikšmė kas ${String(GRD.step).replace('.',',')}°`)
+ if(L.k==='cov')st=AT.lvl>1&&LV.state==='done'?T(`${LV.more?REAL.near.length+' of '+LV.n:LV.n} stations here now`,`Dabar čia stočių: ${LV.more?REAL.near.length+' iš '+LV.n:LV.n}`):LV.state==='loading'&&AT.lvl>1?T('Asking for the stations here…','Ieškome čia veikiančių stočių…'):T(`Counted on 28 December 2026, ${fmtInt(COVALL)} stations`,`Suskaičiuota 2026 m. gruodžio 28 d., stočių: ${fmtInt(COVALL)}`)
+ if(L.k==='gap')st=T(`${gapShare()}% of land outside Antarctica, 28 December 2026`,`${gapShare()} % sausumos be Antarktidos, 2026 m. gruodžio 28 d.`)
+ if(L.k==='gbif')st=!AT.sp?T('Choose a species','Pasirink rūšį'):AT.sp.none?T('GBIF does not know this name.','GBIF šio pavadinimo nežino.'):T('Documented records per square','Užfiksuotų įrašų viename langelyje')
+ if(L.k==='rad')st=T('Historical radar data, night of 1 to 2 October 2026','Istoriniai radarų duomenys, 2026 m. spalio 1–2 d. naktis')
+ if(L.k==='ras')st=AT.lay==='rain'&&!RAINF?.length?(AT.rainFail?T('The radar service does not answer now.','Radarų paslauga dabar neatsako.'):T('Loading…','Kraunama…')):L.t==='day'?T('Satellite measurement, one day','Palydovo matavimas, viena diena'):L.t==='rain'?T('Weather radar','Orų radaras'):T('Satellite picture, 2016','Palydovo nuotrauka, 2016 m.')
+ const B=LAYS[AT.lay2]
+ el.innerHTML=`<p class="kN g-${L.g}"><b>${AT.lay==='one'&&AT.sp?AT.sp.name||AT.sp.sci:layName(AT.lay)}</b>${B?`<span class="k2 g-${B.g}"><i></i>${layName(AT.lay2)}</span>`:''}</p>${scale?`<p class="kS g-${L.g}">${scale}</p>`:''}<p class="kT">${st}${L.k==='net'&&!real?'':` <a href="${src[1]}" target="_blank" rel="noopener">${src[0]}</a>`}</p>`
+}

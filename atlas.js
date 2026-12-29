@@ -1,0 +1,409 @@
+// ETERIS · Atlas. One globe, one flat map and one data workspace over the same state.
+// This file holds the state, the camera, the five scales, the timeline and both map engines.
+// atlas-layers.js decides what is drawn, atlas-panels.js what is said beside it.
+const AT={on:false,v:'globe',lay:'',lay2:'',lvl:0,cam:null,gz:0,h:null,span:24,utc:false,sp:null,mon:null,rh:4,rf:null,dd:1,s:'',s2:'',at:null,panel:'',cat:'',back:[],gaps:false,fill:false,left:true,right:true,play:0,where:{},area:null,run:0}
+const ASET=(()=>{const d={still:false,low:false,plain:false,seen:false};try{return {...d,...JSON.parse(localStorage.getItem('eteris-atlas'))}}catch(e){return d}})()
+const asetSave=()=>{try{localStorage.setItem('eteris-atlas',JSON.stringify(ASET))}catch(e){}}
+const LEVELS=[['World','Pasaulis'],['Region','Regionas'],['Country','Šalis'],['City','Miestas'],['Surroundings','Aplinka']]
+let EN=null // the engine that draws: MapLibre, or the light canvas when WebGL is missing
+const $a=q=>document.querySelector('#at '+q)
+const atMode=()=>APP.mode==='demo'?'demo':'real'
+
+// ---------- address ----------
+function atRead(p){
+ AT.v=['globe','2d','data'].includes(p.v)?p.v:Object.keys(p).length?'globe':AT.v
+ if(!Object.keys(p).length)return // back from another page: everything stays as it was left
+ const id=x=>/^bw\d+$/.test(x||'')||NET.some(s=>s.id===x)?x:''
+ if(p.a||p.b)WK.on=0
+ AT.s=id(p.s);AT.s2=AT.s&&(id(p.s2)!==AT.s)?id(p.s2):'';if(AT.s){APP.s=AT.s;APP.mode=/^bw/.test(AT.s)?'real':'demo'}else APP.mode=p.m==='demo'?'demo':'real'
+ AT.lay=LAYS[p.l]?p.l:'';AT.lay2=AT.lay&&LAYS[p.l2]&&p.l2!==p.l?p.l2:'';if(AT.lay)AT.cat=LAYS[AT.lay].c
+ AT.h=/^\d{6}$/.test(p.h||'')&&+p.h<=hourNow()?+p.h:null;AT.mon=/^([1-9]|1[0-2])$/.test(p.mon||'')?p.mon-1:null
+ AT.panel=['listen','species','place','help','area'].includes(p.p)?p.p:'';AT.utc=p.tz==='utc'
+ AT.sp=p.sp?{sci:clean(p.sp)}:null;if(AT.sp&&!AT.lay&&p.p!=='species')AT.lay='one'
+ const c=(p.c||'').split(',').map(Number);AT.cam=c.length===3&&c.every(isFinite)?{lon:clamp(c[0],-180,180),lat:clamp(c[1],-80,82),gz:clamp(c[2],0,18)}:null
+ AT.at=p.at?(([a,b,...n])=>isFinite(a)&&isFinite(b)?{lat:clamp(+a,-85,85),lon:clamp(+b,-180,180),name:clean(n.join(','))}:null)(p.at.split(',')):null
+ if(AT.at&&!AT.panel)AT.panel='place'
+}
+function atSave(){
+ if(!AT.on||curRoute().n!=='atlas')return
+ const c=EN?.view(),far=c&&(AT.lvl>0||Math.abs(c.lon-HOMEV.lon)+Math.abs(c.lat-HOMEV.lat)>25)
+ keepUrl('atlas',{v:AT.v==='globe'?null:AT.v,m:!AT.s&&atMode()==='demo'?'demo':null,l:AT.lay,l2:AT.lay2,s:AT.s,s2:AT.s2,sp:AT.sp&&(AT.lay==='one'||AT.panel==='species')?AT.sp.sci:null,mon:AT.mon==null?null:AT.mon+1,h:AT.h,p:AT.panel==='station'?null:AT.panel,tz:AT.utc?'utc':null,at:AT.at&&AT.panel==='place'?[AT.at.lat.toFixed(2),AT.at.lon.toFixed(2),AT.at.name||''].join():null,c:far?[c.lon.toFixed(2),c.lat.toFixed(2),c.gz.toFixed(1)].join():null,...(AT.v==='data'?{a:PT.a,b:PT.b,d:PT.d,with:PT.s2||null,e:PT.end||null}:{})})
+}
+
+// ---------- page ----------
+const HOMEV={lon:18,lat:26}
+function atlasView(p){
+ atRead(p);AT.on=true;AT.lvl=0;AT.run++
+ main.innerHTML=`<h1 class="sr">${T('Atlas','Atlasas')}</h1><div class="at" id="at" data-v="${AT.v}">
+ <div class="atMap" id="atMap"></div><div class="atFr"></div><canvas class="atTwin" id="atTwin" hidden></canvas><svg class="atLead" aria-hidden="true"><path/></svg>
+ <div class="atT"><nav class="atC" id="atC" aria-label="${T('Scale','Mastelis')}"></nav>
+ <div class="atF" role="search"><label class="sr" for="atQ">${T('Find a city, country, station or species','Rasti miestą, šalį, stotį ar rūšį')}</label>${ico('find')}<input id="atQ" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="atS" aria-autocomplete="list" placeholder="${T('City, country, station or species','Miestas, šalis, stotis ar rūšis')}"><div class="atS" id="atS" role="listbox" hidden></div></div>
+ <div class="atV"><div class="atSeg" role="group" aria-label="${T('View','Vaizdas')}">${[['globe',T('Globe','Gaublys')],['2d',T('2D map','2D žemėlapis')],['data',T('Data','Duomenys')]].map(([k,t])=>`<button type="button" data-view="${k}" aria-pressed="${AT.v===k}">${t}</button>`).join('')}</div><button type="button" class="atI" id="atH" aria-label="${T('Help and settings','Pagalba ir nuostatos')}">?</button></div></div>
+ <aside class="atL" id="atL" aria-label="${T('Layers','Sluoksniai')}"></aside>
+ <aside class="atR" id="atR" aria-label="${T('Details','Informacija')}"></aside>
+ <div class="atK" id="atK" role="status"></div><p class="atO" id="atO" role="status" hidden></p>
+ <p class="atA">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></p>
+ <div class="atZ" id="atZ" role="group" aria-label="${T('Zoom','Mastelis')}"><button type="button" data-z="1" aria-label="${T('Zoom in','Priartinti')}">+</button><button type="button" data-z="-1" aria-label="${T('Zoom out','Nutolinti')}">−</button><button type="button" data-z="0" aria-label="${T('Whole world','Visas pasaulis')}">${ico('globe')}</button></div>
+ <section class="atB" id="atB" aria-label="${T('Time','Laikas')}"></section>
+ <div class="atN" id="atN" hidden></div><div class="atTip" id="atTip" hidden></div>
+ <div class="atD" id="atD" hidden></div></div>`
+ $('#at').querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>atView(b.dataset.view))
+ $('#at').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>+b.dataset.z?EN?.by(+b.dataset.z):atWorld())
+ $('#atH').onclick=()=>{AT.panel=AT.panel==='help'?'':'help';AT.right=true;atPanel();$('#atR h2')?.focus()}
+ atSearch();atLeft();atTime();atLegend();atCrumbs()
+ if(AT.v==='data')atData()
+ if(AT.panel==='listen'&&!LS.all.length)LS.state='wait';atPanel(1);atStart()
+}
+async function atStart(){
+ const run=AT.run,lite=!hasGL()||location.protocol==='file:'
+ $('#at').classList.add('wait')
+ try{EN=lite?liteEngine():await glEngine()}catch(e){console.warn('Atlas: light map',e);EN=liteEngine()}
+ if(run!==AT.run||!$('#atMap')){return}
+ AT.lite=EN.lite;$('#at').classList.remove('wait');$('#at').classList.toggle('lite',!!EN.lite)
+ atSize(1);atNeed();atDraw();atHint();if(EN.lite)atPanel();if(AT.panel==='listen')atListen();else if(!AT.cam)atFocus()
+ loadGeo().then(()=>{if(run===AT.run)atMoved()})
+ if(atMode()==='real')loadCities().catch(()=>{}).finally(()=>{if(run!==AT.run)return;atDraw();atLegend();if(!AT.s)atPanel();else if(P().dataset.kind==='station'&&netBy(AT.s)?.lat!=null){P().querySelector('h2').textContent=cityName(netBy(AT.s));stTime()}})
+}
+// An address without a camera position: look at what it names.
+async function atFocus(){
+ const run=AT.run;try{for(const i of [AT.s,AT.s2])if(/^bw/.test(i))await realMeta(i)}catch(e){}
+ if(run!==AT.run||!EN||AT.v==='data')return
+ const s=netBy(AT.s);if(AT.s2)atPairView();else if(s?.lat!=null)EN.go({lon:s.lon,lat:s.lat,gz:AT.v==='2d'?6:fitGZ()});else if(AT.at)EN.go({lon:AT.at.lon,lat:AT.at.lat,gz:11.3})
+}
+function atDispose(){AT.on=false;AT.run++;atStop();if(EN){try{EN.kill()}catch(e){}EN=null}atTwinOff();main.style.removeProperty('--p')}
+const hasGL=()=>{try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
+
+// ---------- views ----------
+function atView(v){
+ if(v===AT.v)return
+ const was=AT.v;AT.v=v;$('#at').dataset.v=v;$('#at').querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)))
+ $('#atD').hidden=v!=='data'
+ if(v==='data')atData();else{if(was==='data'){atFromData();$('#atD').innerHTML=''}EN?.mode(v)}
+ atSize();atTime();atPanel();atSave()
+}
+
+// ---------- composition ----------
+// The free rectangle between the header, the timeline and the open panels. The globe always sits in the middle of it.
+function atPads(){
+ const b=$('#at').getBoundingClientRect(),L=AT.left?264:72,R=atRightOpen()?392:$('#at').dataset.start&&!AT.fill?264:72
+ return {W:b.width,H:b.height,top:68,bottom:132,left:L,right:Math.max(R,24)}
+}
+const atRightOpen=()=>AT.right&&!!$('#atR').dataset.open
+function atFree(){const p=atPads(),tw=AT.twin;return {...p,w:(p.W-p.left-p.right)*(tw?.5:1),h:p.H-p.top-p.bottom}}
+const fitR=()=>{const f=atFree();return Math.max(120,Math.min(f.w*.94,f.h*.9)/2)}
+// The camera stands 1.5 screen heights away, so the edge of the globe looks smaller than its true radius.
+const fitGZ=()=>{const r=fitR(),D=1.5*($('#at')?.clientHeight||800);return Math.log2((EN?.lite?r:r*r/D+Math.hypot(r*r/D,r))*2*Math.PI/512)}
+const gzOf=(z,lat)=>z-Math.log2(Math.cos(lat*RAD)),zOf=(gz,lat)=>gz+Math.log2(Math.cos(lat*RAD))
+let atSizeT=0
+function atSize(first){
+ if(!EN||!$('#at'))return
+ atFill();const f=atPads(),st=$('#at').style;st.setProperty('--pl',f.left+'px');st.setProperty('--pr',f.right+'px');st.setProperty('--pt',f.top+'px');st.setProperty('--pb',f.bottom+'px')
+ EN.pads(atFree(),first)
+}
+// When the ground is larger than the frame, or the map is flat, the side columns become solid paper around it.
+function atFill(){const f=AT.v==='2d'||AT.gz>fitGZ()+.12;if(f!==AT.fill||$('#at').dataset.fill!==String(+f)){AT.fill=f;$('#at').dataset.fill=+f}}
+function atWorld(){AT.back=[];EN?.go({lon:EN.view().lon,lat:HOMEV.lat,gz:AT.v==='2d'?null:fitGZ(),world:1})}
+// Flies somewhere and remembers where the visitor was.
+function atGo(o){if(!EN)return;const v=EN.view();if(o.keep!==0){AT.back.push(v);if(AT.back.length>12)AT.back.shift()}EN.go(o)}
+
+// ---------- five scales ----------
+const atSteps=()=>{const f=fitGZ();return [f+.85,f+2.4,Math.max(f+4.6,7.4),12.7]}
+function atLevel(gz){
+ const s=atSteps();let l=AT.lvl
+ while(l<4&&gz>s[l])l++
+ while(l>0&&gz<s[l-1]-.25)l--
+ return l
+}
+let atMoveT=0
+function atMove(){ // runs on every frame of a camera move: keep it light
+ const v=EN.view();AT.gz=v.gz;atFill();atLead()
+ const l=atLevel(v.gz);if(l!==AT.lvl){AT.lvl=l;$('#at').dataset.lvl=l;atCrumbs();atLeft();atOut();atLegend()}
+}
+function atMoved(){ // runs once, when the camera has stopped
+ if(!EN||!$('#at'))return
+ const v=EN.view(),fl=AT.fill;AT.cam=v;AT.gz=v.gz;atMove();if(AT.fillWas!==AT.fill){AT.fillWas=AT.fill;atSize()}AT.where=atWhere(v);atCrumbs();atNeed();atSave();if(!AT.s&&!AT.panel&&AT.lay)atPanel()
+}
+// A layer that has nothing at this scale stays chosen and says where it can be seen.
+function atOut(){
+ const el=$('#atO');if(!el)return
+ const L=LAYS[AT.lay],l=AT.lvl,t=!L?'':l<L.lv[0]?T(`Available at ${['','region','country','city','street'][L.lv[0]]} level. Zoom in to see it.`,`Matoma priartinus iki ${['','regiono','šalies','miesto','gatvės'][L.lv[0]]}.`):l>L.lv[1]?T('Too coarse for this scale. Zoom out to see it.','Šiam masteliui per stambu. Nutolink ir pamatysi.'):''
+ el.hidden=!t||AT.v==='data';el.innerHTML=t?`<b>${T(L.n[0],L.n[1])}.</b> ${t} <button type="button" class="txt">${l<L.lv[0]?T('Take me there','Priartinti'):T('Zoom out','Nutolinti')}</button>`:''
+ const b=el.querySelector('button');if(b)b.onclick=()=>{const s=atSteps(),v=EN.view();const spot=L.spot&&l<L.lv[0]&&!AT.s&&!AT.at?L.spot:v;atGo({lon:spot.lon,lat:spot.lat,gz:l<L.lv[0]?s[L.lv[0]-1]+.6:s[L.lv[1]]-.5})}
+}
+
+// ---------- where are we ----------
+let GEO=null
+async function loadGeo(){
+ if(GEO)return GEO
+ try{const j=await getJ('atlas-countries.json');GEO=j.features.map(f=>{const P=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;let big=null,m=0;P.forEach(p=>{const xs=p[0].map(q=>q[0]),ys=p[0].map(q=>q[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],a=(b[2]-b[0])*(b[3]-b[1]);if(a>m){m=a;big=b}});return {c:f.properties.c,n:f.properties.n,P,big}});GEO.raw=j}catch(e){GEO=null}
+ return GEO
+}
+const inRing=(r,x,y)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>y)!==(r[j][1]>y)&&x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c}
+const countryAt=(x,y)=>GEO?.find(f=>f.P.some(p=>inRing(p[0],x,y)&&!p.slice(1).some(h=>inRing(h,x,y))))
+const CONT={eu:['Europe','Europa',[14,52,3.55],'AL AT BA BE BG BY CH CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LT LU LV MD ME MK NL NO PL PT RO RS RU SE SI SK UA XK'],as:['Asia','Azija',[92,34,2.9],'AE AF AM AZ BD BN BT CN CY GE ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MY NP OM PH PK PS QA SA SY TH TJ TL TM TR TW UZ VN YE'],na:['North America','Šiaurės Amerika',[-98,42,3],'BS BZ CA CR CU DO GL GT HN HT JM MX NI PA PR SV TT US'],sa:['South America','Pietų Amerika',[-60,-20,3],'AR BO BR CL CO EC FK GY PE PY SR UY VE'],oc:['Oceania','Okeanija',[143,-24,3.1],'AU FJ NC NZ PG SB VU'],an:['Antarctica','Antarktida',[0,-78,3],'AQ TF']}
+const contOf=c=>Object.entries(CONT).find(([,v])=>v[3].includes(c))?.[0]||'af';CONT.af=['Africa','Afrika',[19,3,2.95],'']
+const landNames={}
+const landName=(c,n)=>{const l=LANG.now;if(!/^[A-Z]{2}$/.test(c||''))return n||'';try{return (landNames[l]??=new Intl.DisplayNames([l],{type:'region'})).of(c)}catch(e){return n||c}}
+function nearCity(p,max=30){let b=null,m=max;for(const c of cities){if(Math.abs(c[2]-p.lat)>1||Math.abs(c[3]-p.lon)>2)continue;const d=obsHaversine(p.lat,p.lon,c[2],c[3]);if(d<m){m=d;b=c}}return b}
+const cityLabel=c=>{const n=NET.find(s=>s.en===c[0]);return n?cityName(n):c[0]}
+function atWhere(v){const f=countryAt(v.lon,v.lat),c=nearCity(v);return {land:f,cont:f?contOf(f.c):null,city:c}}
+const degT=(v,a,b)=>Math.abs(v).toFixed(AT.lvl>2?3:0)+'° '+(v<0?b:a)
+function atCrumbs(){
+ const el=$('#atC');if(!el)return
+ const w=AT.where||{},l=AT.lvl,c=AT.cam,P=[['w',T('World','Pasaulis')]]
+ if(l>0&&w.cont)P.push(['r',T(CONT[w.cont][0],CONT[w.cont][1])])
+ if(l>1&&w.land)P.push(['c',landName(w.land.c,w.land.n)])
+ if(l>2&&w.city)P.push(['t',cityLabel(w.city)])
+ if(l>0&&P.length===1&&c)P.push(['x',degT(c.lat,'N','S')+', '+degT(c.lon,'E','W')])
+ el.innerHTML=`${AT.back.length&&l>0?`<button type="button" class="bk" id="atBk" aria-label="${T('Back to the previous view','Grįžti į ankstesnį vaizdą')}">${ico('back')}</button>`:''}${P.map(([k,t],i)=>`${i?'<i>/</i>':''}<button type="button" data-cr="${k}"${i===P.length-1?' aria-current="true"':''}>${t}</button>`).join('')}`
+ el.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const k=b.dataset.cr,v=EN.view()
+  if(k==='w')atWorld();else if(k==='r'){const [x,y,z]=CONT[w.cont][2];atGo({lon:x,lat:y,gz:Math.max(z,atSteps()[0]+.3)})}else if(k==='c')atBox(w.land.big,2);else if(k==='t')atGo({lon:w.city[3],lat:w.city[2],gz:Math.max(11,atSteps()[2]+.4)})})
+ const bk=$('#atBk');if(bk)bk.onclick=()=>{const v=AT.back.pop();EN.go(v)}
+}
+function atBox(b,lvl){const f=atFree(),lat=(b[1]+b[3])/2,w=Math.max(1,(b[2]-b[0])*Math.cos(lat*RAD)),h=Math.max(1,b[3]-b[1]),s=atSteps();const gz=Math.log2(Math.min(f.w/w,f.h/h)*360/512)-.15;atGo({lon:(b[0]+b[2])/2,lat,gz:clamp(gz,s[lvl-1]+.15,s[lvl]-.1)})}
+
+// ---------- the thin line from a chosen point to its panel ----------
+function atLead(){
+ const p=$a('.atLead path');if(!p)return
+ const s=AT.panel===''||AT.panel==='station'?netBy(AT.s):AT.panel==='place'?AT.at:null,xy=s?.lat!=null&&AT.v!=='data'&&atRightOpen()?EN?.xy(s.lon,s.lat):null
+ if(!xy){p.setAttribute('d','');return}
+ const b=$('#at').getBoundingClientRect(),x2=b.width-atPads().right+18,y2=91
+ p.setAttribute('d',xy[0]>x2-30||xy[1]<y2+24?'':`M${xy[0]} ${xy[1]-21}V${y2}H${x2}`)
+}
+let TW=null
+function atTwinOff(){if(TW){TW.dispose();TW=null}AT.twin=false;const c=$('#atTwin');if(c)c.hidden=true}
+
+// ---------- engine 1: MapLibre, globe and flat map in one ----------
+let MLB=null
+async function mlLoad(){
+ if(MLB)return MLB
+ if(!document.getElementById('mlcss'))document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" id="mlcss" href="vendor/maplibre/maplibre-gl.css">')
+ const m=await import('./vendor/maplibre/maplibre-gl.js');m.setWorkerUrl(new URL('vendor/maplibre/maplibre-gl-worker.js',document.baseURI).href);return MLB=m
+}
+const FC=f=>({type:'FeatureCollection',features:f})
+const boxF=(x,y,w,h,p)=>({type:'Feature',properties:p||{},geometry:{type:'Polygon',coordinates:[[[x-w,y-h],[x+w,y-h],[x+w,y+h],[x-w,y+h],[x-w,y-h]]]}})
+let pixF=null
+const pixelLand=()=>pixF??=FC(pixLand().map(([x,y,n])=>boxF(x,y,180/n*.64,PIXSTEP/2*.64)))
+const gratF=(()=>{let g=null;return()=>g??=FC([...Array.from({length:12},(_,i)=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:Array.from({length:57},(_,j)=>[i*30-180,-84+j*3])}})),...[-60,-30,0,30,60].map(y=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:Array.from({length:121},(_,j)=>[-180+j*3,y])}}))])})()
+// Night in three soft steps: sun below the horizon, below 6 and below 12 degrees.
+function nightF(h){
+ const s=sunAt(h),out=[],d=s.dec*RAD,la0=-s.dec*RAD,lo0=s.lon+180
+ for(const a of [0,-6,-12]){
+  if(-Math.abs(s.dec)<a||a===0){ // the dark cap covers a pole: one latitude for every meridian
+   const A=Math.sin(a*RAD),pole=s.dec>0?-89.9:89.9,ring=[]
+   for(let x=-180;x<=180;x+=2){const p=Math.sin(d),q=Math.cos(d)*Math.cos((x-s.lon)*RAD),k=A/Math.hypot(p,q),psi=Math.atan2(q,p);let la
+    if(Math.abs(k)>=1)la=k>0?-pole:pole
+    else{la=((pole<0?Math.asin(k)-psi:Math.PI-Math.asin(k)-psi)/RAD+540)%360-180;if(la>180)la-=360}
+    ring.push([x,clamp(la,-89.9,89.9)])}
+   out.push({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[...ring,[180,pole],[-180,pole],ring[0]]]}})
+  }else{ // a closed circle around the point opposite to the sun
+   const r=(90+a)*RAD,ring=[];for(let b=0;b<=360;b+=4){const B=b*RAD,la=Math.asin(Math.sin(la0)*Math.cos(r)+Math.cos(la0)*Math.sin(r)*Math.cos(B)),lo=lo0+Math.atan2(Math.sin(B)*Math.sin(r)*Math.cos(la0),Math.cos(r)-Math.sin(la0)*Math.sin(la))/RAD;ring.push([lo,la/RAD])}
+   out.push({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[ring]}})
+  }
+ }
+ return FC(out)
+}
+function atStyle(){
+ const c=n=>css('--'+n),dark=document.documentElement.dataset.theme==='dark',S='map',quiet=AT.lay&&LAYS[AT.lay].k!=='base',on=k=>AT.lay===k||AT.lay2===k
+ const v=!ASET.plain&&!AT.noTiles,f=a=>['interpolate',['linear'],['zoom'],...a],lab=['coalesce',['get','name:'+LANG.now],['get','name:latin'],['get','name']]
+ const src=(l,id,type,extra)=>({id,type,source:S,'source-layer':l,...extra}),park=on('parks')?c('waves'):c('park'),wat=on('water')?c('air'):c('water')
+ const road=(id,cls,z,w)=>src('transportation',id,'line',{minzoom:z,filter:['match',['get','class'],cls,true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':on('roads')?c('ink'):c('road'),'line-width':f(w),'line-opacity':on('roads')?.75:1}})
+ return {version:8,projection:{type:AT.v==='2d'?'mercator':'globe'},transition:{duration:0},
+ sources:{land:{type:'geojson',data:pixelLand(),tolerance:0,buffer:8,maxzoom:4},grat:{type:'geojson',data:gratF()},night:{type:'geojson',data:nightF(atHour()),tolerance:.1},
+  ...(v?{map:{type:'vector',url:'https://tiles.openfreemap.org/planet'}}:GEO?{lands:{type:'geojson',data:GEO.raw}}:{}),
+  cells:{type:'geojson',data:FC([]),tolerance:0},marks:{type:'geojson',data:FC([])},area:{type:'geojson',data:FC([])}},
+ layers:[
+  {id:'bg',type:'background',paint:{'background-color':v?f([2.4,c('sea'),3.2,c('ground')]):c('sea')}},
+  ...(v?[
+  src('landcover','grass','fill',{minzoom:6,filter:['match',['get','class'],['grass','wood','farmland'],true,false],paint:{'fill-color':park,'fill-opacity':on('parks')?.7:['match',['get','class'],'farmland',.25,.6]}}),
+  src('park','park','fill',{minzoom:6,paint:{'fill-color':park,'fill-opacity':on('parks')?.35:.4}}),
+  src('water','water','fill',{paint:{'fill-color':wat,'fill-opacity':f([2.4,0,3.1,1])}}),
+  src('waterway','river','line',{minzoom:8,paint:{'line-color':wat,'line-width':f([8,.6,14,3])}}),
+  src('building','house','fill',{minzoom:13,paint:{'fill-color':on('built')?c('ink'):c('built'),'fill-opacity':on('built')?.75:f([13,0,14,.9])}}),
+  road('r3',['minor','service','track'],12.4,[12,.5,16,5]),road('r2',['secondary','tertiary'],9.5,[9,.5,16,9]),road('r1',['motorway','trunk','primary'],6,[6,.5,10,1.6,16,13])
+  ]:GEO?[{id:'lands',type:'fill',source:'lands',paint:{'fill-color':c('ground'),'fill-opacity':f([2.6,0,3.6,1]),'fill-outline-color':c('land')}}]:[]),
+  {id:'land',type:'fill',source:'land',maxzoom:3.4,paint:{'fill-color':c('land'),'fill-antialias':true,'fill-opacity':f([2.5,quiet?.6:1,3.3,0])}},
+  {id:'grat',type:'line',source:'grat',maxzoom:8,paint:{'line-color':c('grid'),'line-width':1,'line-opacity':f([5,1,8,0])}},
+  ...(v?[src('boundary','bord','line',{minzoom:2.6,filter:['all',['<=',['get','admin_level'],2],['!=',['get','maritime'],1]],paint:{'line-color':c('bord'),'line-width':f([3,.6,8,1.4]),'line-opacity':f([2.4,0,3.2,1])}}),
+   src('boundary','bord2','line',{minzoom:5.5,filter:['all',['>',['get','admin_level'],2],['<=',['get','admin_level'],4],['!=',['get','maritime'],1]],paint:{'line-color':c('bord'),'line-width':.7,'line-dasharray':[3,3]}})]:[]),
+  {id:'night',type:'fill',source:'night',paint:{'fill-color':dark?'#000':c('ink'),'fill-opacity':f([2.6,dark?.11:AT.v==='2d'?.02:.027,3.6,dark?.07:.012,9,0]),'fill-antialias':false}},
+  {id:'cells',type:'fill',source:'cells',paint:{'fill-color':['get','c'],'fill-opacity':['get','o'],'fill-antialias':true}},
+  {id:'area',type:'fill',source:'area',paint:{'fill-color':c('ink'),'fill-opacity':.06}},{id:'areaL',type:'line',source:'area',paint:{'line-color':c('ink'),'line-width':1.6}},
+  ...(v?[src('transportation_name','street','symbol',{minzoom:14,filter:['match',['get','class'],['motorway','trunk','primary','secondary','tertiary','minor'],true,false],layout:{'symbol-placement':'line','text-field':lab,'text-font':['Host'],'text-size':12},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.4}}),
+  src('place','towns','symbol',{minzoom:5,filter:['match',['get','class'],['city','town','suburb'],true,false],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([5,12,12,16]),'symbol-sort-key':['get','rank'],'text-padding':12,'text-max-width':8,'text-variable-anchor':['top','bottom','left','right'],'text-radial-offset':.6},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6}}),
+...[['lands2',2.7,1,2],['lands3',4,3,4]].map(([id,z,r1,r2])=>src('place',id,'symbol',{minzoom:z,maxzoom:6,filter:['all',['==',['get','class'],'country'],['>=',['get','rank'],r1],['<=',['get','rank'],r2]],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([3,12,6,16]),'symbol-sort-key':['get','rank'],'text-padding':14,'text-max-width':7},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6,'text-opacity':f([z,0,z+.5,1])}}))]:[]),
+  {id:'arrows',type:'symbol',source:'marks',filter:['has','a'],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
+  {id:'marks',type:'symbol',source:'marks',filter:['!',['has','a']],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotation-alignment':'viewport','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
+  {id:'names',type:'symbol',source:'marks',filter:['has','t'],layout:{'text-field':['get','t'],'text-font':['Host'],'text-size':14,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':['get','d'],'text-justify':'auto','text-optional':true,'symbol-sort-key':['-',0,['get','k']],'text-padding':4},paint:{'text-color':c('ink'),'text-halo-color':c('sea'),'text-halo-width':1.8}}
+ ]}
+}
+// Marks are drawn as flat images, one for each shape and colour.
+function markImage(id){
+ const [shape,col]=id.split('|'),n=48,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d'),c=css('--'+col)||col
+ if(shape==='sq'){g.fillStyle=css('--sea');g.fillRect(0,0,n,n);g.fillStyle=c;g.fillRect(3,3,n-6,n-6)}
+ if(shape==='ring'){g.strokeStyle=c;g.lineWidth=5;g.strokeRect(4,4,n-8,n-8)}
+ if(shape==='dash'){g.strokeStyle=c;g.lineWidth=5;g.setLineDash([9,7]);g.strokeRect(4,4,n-8,n-8)}
+ if(shape==='pick'){g.strokeStyle=c;g.lineWidth=4;const a=14;for(const [x,y,u,v] of [[2,2,1,1],[n-2,2,-1,1],[2,n-2,1,-1],[n-2,n-2,-1,-1]]){g.beginPath();g.moveTo(x+u*a,y);g.lineTo(x,y);g.lineTo(x,y+v*a);g.stroke()}}
+ if(shape==='arr'){g.fillStyle=c;g.beginPath();g.moveTo(n/2,1);g.lineTo(n/2+9,17);g.lineTo(n/2+2.6,17);g.lineTo(n/2+2.6,n-2);g.lineTo(n/2-2.6,n-2);g.lineTo(n/2-2.6,17);g.lineTo(n/2-9,17);g.closePath();g.fill()}
+ return g.getImageData(0,0,n,n)
+}
+async function glEngine(){
+ const M=await mlLoad(),box=$('#atMap');if(ASET.plain)await loadGeo()
+ const spot=LAYS[AT.lay]?.spot,start=AT.cam||(spot&&!AT.s?spot:{...HOMEV,gz:fitGZ()})
+ const m=new M.Map({container:box,style:atStyle(),center:[start.lon,start.lat],zoom:Math.max(0,zOf(start.gz,start.lat)),minZoom:-1,maxZoom:17.5,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:atCalm()?0:200,reduceMotion:atCalm(),canvasContextAttributes:{antialias:!ASET.low,preserveDrawingBuffer:false},pixelRatio:ASET.low||ASET.plain?1:Math.min(2,devicePixelRatio||1),localIdeographFontFamily:'Host, sans-serif'})
+ m.touchZoomRotate.disableRotation?.();m.keyboard.disableRotation?.()
+ m.getCanvas().setAttribute('aria-label',T('Globe. Arrow keys turn it, plus and minus zoom.','Gaublys. Rodyklės jį suka, pliusas ir minusas keičia mastelį.'))
+ m.setMissingStyleImageResolver(id=>{if(/^(sq|ring|dash|pick|arr)\|/.test(id)&&!m.hasImage(id))m.addImage(id,markImage(id),{pixelRatio:2})})
+ await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('map start')),20000);m.once('style.load',()=>{clearTimeout(t);ok()});m.once('error',e=>{if(!m.isStyleLoaded()&&/webgl/i.test(e.error?.message||'')){clearTimeout(t);no(e.error)}})})
+ let bad=0;m.on('error',e=>{if(e.sourceId==='map'&&!AT.noTiles&&++bad>2){AT.noTiles=true;loadGeo().then(()=>api.paint())}})
+ let queued=0;const move=()=>{if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;if(EN===api&&$('#at'))atMove()})}}
+ m.on('move',move);m.on('moveend',()=>{clearTimeout(atMoveT);atMoveT=setTimeout(()=>{if(EN===api)atMoved()},120)});m.on('dragstart',()=>{atDid('move');atTip()});m.on('zoomstart',e=>{if(e.originalEvent)atDid('move')})
+ const hit=pt=>{const r=9,q=m.queryRenderedFeatures([[pt.x-r,pt.y-r],[pt.x+r,pt.y+r]],{layers:['marks','arrows','names','cells'].filter(l=>m.getLayer(l))});const f=q.filter(f=>f.properties.id).sort((a,b)=>dist(a,pt)-dist(b,pt))[0]||q.find(f=>f.properties.q!=null);return f?.properties}
+ const dist=(f,pt)=>{const g=f.geometry;if(g.type!=='Point')return 99;const p=m.project(g.coordinates);return Math.hypot(p.x-pt.x,p.y-pt.y)}
+ let hv=0;m.on('mousemove',e=>{if(AT.area?.drag)return;if(hv)return;hv=requestAnimationFrame(()=>{hv=0;if(EN!==api)return;const p=hit(e.point);m.getCanvas().style.cursor=AT.area?.pick?'crosshair':p?.id||p?.q!=null?'pointer':'';atTip(p,e.point,e.lngLat)})})
+ m.on('mouseout',()=>atTip());m.on('click',e=>{const p=AT.area?.pick?null:hit(e.point);atPick(p,e.lngLat.wrap())})
+ let pads={left:0,right:0,top:0,bottom:0}
+ const api={map:m,lite:false,
+  view(){const c=m.getCenter().wrap();return {lon:c.lng,lat:c.lat,gz:gzOf(m.getZoom(),c.lat)}},
+  xy(lon,lat){const c=m.getCenter();if(AT.v!=='2d'&&AT.gz<11&&obsHaversine(c.lat,c.lng,lat,lon)>9000)return null;const p=m.project([lon,lat]);return isFinite(p.x)?[p.x,p.y]:null},
+  bounds(){ // only what is visible inside the frame, not what lies under the panels
+   const f=atPads(),X=[f.left,f.W/2,f.W-f.right],Y=[f.top,(f.top+f.H-f.bottom)/2,f.H-f.bottom],c=m.getCenter(),q=X.flatMap(x=>Y.map(y=>m.unproject([x,y]))),lo=q.map(p=>c.lng+((p.lng-c.lng+540)%360+360)%360-180),la=q.map(p=>p.lat)
+   return [Math.min(...lo),Math.max(-85,Math.min(...la)),Math.max(...lo),Math.min(85,Math.max(...la))]},
+  pads(f,first){
+   const n={left:f.left,right:f.right+(AT.twin?f.w:0),top:f.top,bottom:f.bottom},same=Object.keys(n).every(k=>n[k]===pads[k]);if(same&&!first)return
+   const v=api.view(),was=api.fit,now=AT.v==='2d'?null:fitGZ(),glob=was==null||Math.abs(v.gz-was)<.35;pads=n;api.fit=now
+   const z=AT.v==='2d'?(first&&!AT.cam?zFlat():m.getZoom()):glob&&!(first&&AT.cam)?zOf(now,v.lat):m.getZoom()
+   if(first)m.jumpTo({center:[v.lon,v.lat],zoom:LAYS[AT.lay]?.spot&&!AT.s&&!AT.cam?m.getZoom():z,padding:n});else m.easeTo({center:[v.lon,v.lat],zoom:z,padding:n,duration:atCalm()?0:650,easing:t=>1-(1-t)**4})
+  },
+  go(o){
+   const lat=clamp(o.lat,-80,82),z=o.world&&AT.v==='2d'?zFlat():zOf(o.gz??fitGZ(),lat),v=api.view(),far=obsHaversine(v.lat,v.lon,lat,o.lon),q={center:[o.world&&AT.v==='2d'?10:o.lon,o.world&&AT.v==='2d'?24:lat],zoom:z,padding:pads}
+   if(atCalm())return m.jumpTo(q)
+   const dz=Math.abs(z-m.getZoom());if(dz<2.2||o.flat)m.easeTo({...q,duration:clamp(far/9,600,1600),easing:t=>1-(1-t)**4});else m.flyTo({...q,duration:clamp(700+dz*230+far/12,1100,3200),curve:1.3})
+  },
+  by(d){atDid('move');m.easeTo({zoom:m.getZoom()+d*.9,duration:atCalm()?0:320})},
+  mode(){m.setProjection({type:AT.v==='2d'?'mercator':'globe'});const v=api.view();if(AT.v==='2d'){if(AT.lvl===0)api.go({world:1,lat:24,lon:10,flat:1})}else if(AT.lvl===0||v.gz<fitGZ()+.4)api.go({...v,gz:fitGZ(),flat:1});atMove()},
+  paint(){const st=atStyle();for(const k of ['marks','cells','area'])st.sources[k].data=api.last?.[k]||FC([]);extraLayers(st);m.setStyle(st,{diff:true})},
+  data(k,f){(api.last??={})[k]=f;m.getSource(k)?.setData(f)},
+  night(h){m.getSource('night')?.setData(nightF(h))},
+  images(){m.listImages().filter(i=>i.includes('|')).forEach(i=>m.removeImage(i))},
+  size(){m.resize()},kill(){ro.disconnect();m.remove()}
+ }
+ const zFlat=()=>{const f=atFree();return Math.log2(Math.max(f.w/512,f.h/430))}
+ const ro=new ResizeObserver(()=>{if(EN===api){m.resize();atSize();atPlace()}});ro.observe(box)
+ window.atMap=m
+ return api
+}
+const atCalm=()=>calm()||ASET.still
+
+// ---------- engine 2: a light canvas globe and Leaflet, for browsers without WebGL and for the offline copy ----------
+function liteEngine(){
+ const box=$('#atMap');box.innerHTML='<canvas class="atCv" tabindex="0"></canvas><div class="atLf" hidden></div>'
+ const cv=box.firstChild,lf=box.lastChild,start=AT.cam||HOMEV;let G=null,L2=null,ms=[],grp=null,over=null,flat=AT.v==='2d',lz=AT.cam?.gz
+ cv.setAttribute('aria-label',T('Globe. Arrow keys turn it.','Gaublys. Rodyklės jį suka.'))
+ const moved=()=>{atMove();clearTimeout(atMoveT);atMoveT=setTimeout(()=>EN===api&&atMoved(),160)}
+ const pick=q=>q?{id:q.id,h:q.h}:null
+ const place=()=>{const f=atFree(),r=fitR();Object.assign(cv.style,{left:f.left+f.w/2-r-8+'px',top:f.top+f.h/2-r-8+'px',width:r*2+16+'px',height:r*2+16+'px'});Object.assign(lf.style,{left:f.left+'px',right:f.right+'px',top:f.top+'px',bottom:f.bottom+'px'})}
+ const flatOn=()=>{
+  lf.hidden=false;cv.hidden=true;place()
+  if(!L2){const v=api.view();L2=L.map(lf,{zoomControl:false,attributionControl:false,worldCopyJump:true,zoomSnap:.25}).setView([v.lat,v.lon],Math.max(1.5,zOf(lz??2,v.lat)+1));L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'quietTiles'}).addTo(L2);grp=L.layerGroup().addTo(L2);L2.on('move',moved);L2.on('click',e=>atPick(null,{lng:e.latlng.lng,lat:e.latlng.lat}))}
+  L2.invalidateSize();draw2()
+ }
+ const col=c=>css('--'+c)||c
+ const draw2=()=>{if(!grp)return;grp.clearLayers();for(const q of ms){const w=(q.w||9);L.marker([q.lat,q.lon],{keyboard:false,icon:L.divIcon({className:'atSq',iconSize:[w,w],html:`<i style="background:${q.hollow?'none':col(q.c)};border:2px solid ${col(q.c)}"></i>`})}).on('click',()=>atPick({id:q.id},{lng:q.lon,lat:q.lat})).bindTooltip(q.h||'').addTo(grp)}}
+ const api={lite:true,
+  view(){if(flat&&L2){const c=L2.getCenter().wrap();return {lon:c.lng,lat:c.lat,gz:gzOf(L2.getZoom()-1,c.lat)}}return {lon:G.lon,lat:G.lat,gz:fitGZ()}},
+  xy(lon,lat){if(flat&&L2){const p=L2.latLngToContainerPoint([lat,lon]);return [p.x+lf.offsetLeft,p.y+lf.offsetTop]}const a=lon-G.lon,c=Math.cos(lat*RAD),x=c*Math.sin(a*RAD),y=Math.sin(lat*RAD),z=c*Math.cos(a*RAD),b=G.lat*RAD,Y=y*Math.cos(b)-z*Math.sin(b),Z=z*Math.cos(b)+y*Math.sin(b);return Z<.05?null:[cv.offsetLeft+cv.offsetWidth/2+x*G.r,cv.offsetTop+cv.offsetHeight/2-Y*G.r]},
+  bounds(){if(flat&&L2){const b=L2.getBounds();return [b.getWest(),b.getSouth(),b.getEast(),b.getNorth()]}return [-180,-85,180,85]},
+  pads(){place();L2?.invalidateSize()},
+  go(o){lz=o.gz;if(flat)L2.setView([o.world?24:o.lat,o.lon],o.world?1.75:zOf(o.gz??3,o.lat)+1,{animate:!atCalm()});else if((o.gz??0)>fitGZ()+.8){AT.cam={lon:o.lon,lat:o.lat,gz:o.gz};G.set(o.lon,o.lat);atView('2d')}else G.go(o.lon,o.lat)},
+  by(d){if(flat)L2.setZoom(L2.getZoom()+d);else if(d>0)atView('2d')},
+  mode(){const v=api.view();flat=AT.v==='2d';if(flat){flatOn();L2.setView([v.lat,v.lon],Math.max(2,zOf(lz??2,v.lat)+1),{animate:false})}else{cv.hidden=false;lf.hidden=true;G.set(v.lon,v.lat)}moved()},
+  paint(){},data(k,f){if(k!=='marks')return;ms=f.lite||[];G.marks(ms.map(q=>({...q,c:col(q.c)})));draw2()},night(h){G.hour(h)},images(){},raster(u,max,op){if(over){over.remove();over=null}if(u&&L2)over=L.tileLayer(u,{maxNativeZoom:max,maxZoom:19,opacity:op}).addTo(L2)},
+  size(){place()},kill(){ro.disconnect();G.dispose();L2?.remove()}
+ }
+ G=pixGlobe(cv,{lon:start.lon,lat:start.lat,drag:true,hour:atHour(),onpick:q=>q&&atPick(pick(q)),onmove:()=>{atDid('move');moved()},onhover:q=>{const p=q&&api.xy(q.lon,q.lat);atTip(q?{h:q.h}:null,p?{x:p[0],y:p[1]}:null)},ondraw:()=>{if(EN===api)atLead()}})
+ const ro=new ResizeObserver(()=>{place();if(EN===api)atPlace()});ro.observe(box);place();if(flat)setTimeout(()=>EN===api&&flatOn(),0)
+ return api
+}
+new MutationObserver(()=>{if(AT.on&&EN){EN.images();EN.paint();atDraw()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+const atPlace=()=>{atLead();if(AT.twin)atTwin()}
+
+// ---------- a few words beside the pointer ----------
+function atTip(p,pt,ll){
+ const el=$('#atTip');if(!el)return
+ let t=p?.h||'';if(!t&&ll&&AT.lvl<2&&GEO&&!ASET.plain){const w=ll.wrap(),f=countryAt(w.lng,w.lat);t=f?`<span>${landName(f.c,f.n)}</span>`:''}
+ if(!t||!pt){el.hidden=true;return}
+ el.hidden=false;if(el.innerHTML!==t)el.innerHTML=t;const W=$('#at').clientWidth,w=el.offsetWidth;el.style.transform=`translate(${Math.min(W-w-12,pt.x+16)}px,${pt.y-el.offsetHeight-10}px)`
+}
+
+// ---------- time ----------
+const atHour=()=>AT.h??Math.floor(Date.now()/HOUR)
+const atNow=()=>hourNow()
+// Every layer has its own kind of time. One dial shows them all: hours, months, days or the frames of a radar.
+function atClock(){
+ const L=LAYS[AT.lay],s=netBy(AT.s)
+ if(L?.t==='month')return {k:'month',n:12,i:AT.mon??-1,set:i=>{AT.mon=i},reset:()=>{AT.mon=null},is:AT.mon==null,big:AT.mon==null?T('All months','Visi mėnesiai'):monthName(AT.mon),sub:AT.sp?.n?T(`${fmtInt(AT.sp.n[AT.mon]??AT.sp.n.reduce((a,b)=>a+b,0))} records`,`Įrašų: ${fmtInt(AT.sp.n[AT.mon]??AT.sp.n.reduce((a,b)=>a+b,0))}`):T('All years together','Visi metai kartu'),tick:i=>monthName(i,1),every:1,vals:AT.sp?.n?.map(v=>v/Math.max(1,...AT.sp.n)),spans:[['y',T('Year','Metai')]],span:'y',ms:900,rl:T('All months','Visi mėnesiai')}
+ if(L?.t==='radar')return {k:'radar',n:13,i:AT.rh,set:i=>{AT.rh=i},reset:()=>{AT.rh=4},is:false,big:pad2((17+AT.rh)%24)+':00 UTC',sub:T('Night of 1 to 2 October 2026','2026 m. spalio 1–2 d. naktis'),tick:i=>pad2((17+i)%24)+':00',every:2,vals:radTotals(),spans:[['n',T('One night','Viena naktis')]],span:'n',ms:700,hist:1}
+ if(L?.t==='rain'&&RAINF?.length)return {k:'rain',n:RAINF.length,i:AT.rf??RAINF.length-1,set:i=>{AT.rf=i},reset:()=>{AT.rf=null},is:AT.rf==null,big:new Date(RAINF[AT.rf??RAINF.length-1].time*1000).toISOString().slice(11,16)+' UTC',sub:T('Every ten minutes','Kas dešimt minučių'),tick:i=>new Date(RAINF[i].time*1000).toISOString().slice(11,16),every:3,spans:[['2',T('Two hours','Dvi valandos')]],span:'2',ms:450}
+ if(L?.t==='day')return {k:'day',n:14,i:14-AT.dd,set:i=>{AT.dd=14-i},reset:()=>{AT.dd=1},is:AT.dd===1,big:dayTxt(new Date(Date.now()-AT.dd*864e5)),sub:T('One picture a day','Viena nuotrauka per dieną'),tick:i=>dayTxt(new Date(Date.now()-(14-i)*864e5)),every:3,spans:[['14',T('14 days','14 dienų')]],span:'14',ms:1200}
+ // hours
+ const real=s?.real,long=s&&(real?[24,168,336]:[24,168,720]),sp=s?[...long]:atMode()==='demo'&&L?.k==='net'?[24,168]:[24];if(!sp.includes(AT.span))AT.span=24
+ const n=AT.span>336?AT.span/6:AT.span,st=AT.span>336?6:1,to=atNow(),from=to-AT.span+1,h=AT.h??to,i=clamp(Math.floor((h-from)/st),0,n-1)
+ const zone=!AT.utc&&(s||AT.panel==='place'&&AT.at?.tz)?(s||AT.at):null,clock=x=>zone?localClock(zone,x):pad2(((x%24)+24)%24)+':00',date=(x,wd)=>dayTxt(zone?localDate(zone,x):new Date(x*HOUR),wd)
+ const nm=x=>({24:T('24 hours','24 val.'),168:T('7 days','7 dienos'),336:T('14 days','14 dienų'),720:T('30 days','30 dienų')})[x]
+ return {k:'hour',n,i,st,from,to,h,set:j=>{AT.h=j>=n-1?null:from+j*st},reset:()=>{AT.h=null},is:AT.h==null,big:clock(h)+(zone?'':' UTC'),sub:`${date(h,1)}${s?', '+dayWords(s,h).toLowerCase():''}`,tick:j=>n<=24?clock(from+j):date(from+j*st),every:n<=24?3:Math.round(24/st)*(AT.span>168?AT.span>336?5:2:1),vals:hourVals(from,n,st),what:hourWhat(),g:AT.s?SIG[LAYS[AT.lay]?.k==='net'?laySig(AT.lay,!!s?.real):'birds']?.g||'life':'',place:s||(AT.panel==='place'?AT.at:null),spans:sp.map(x=>[x,nm(x)]),span:AT.span,ms:n<=24?650:n<=168?130:70,zone,rl:T('Latest hour','Naujausia valanda')}
+}
+// Short dates that read well in both languages.
+const LTM=['saus.','vas.','kovo','bal.','geg.','birž.','liep.','rugp.','rugs.','spal.','lapkr.','gruod.'],LTW=['sk','pr','an','tr','kt','pn','št']
+const dayTxt=(d,wd)=>LANG.now==='lt'?`${wd?LTW[d.getUTCDay()]+', ':''}${LTM[d.getUTCMonth()]} ${d.getUTCDate()}`:d.toLocaleDateString('en-GB',{...(wd?{weekday:'short'}:{}),day:'numeric',month:'short',timeZone:'UTC'})
+const monthName=(i,short)=>{const t=LANG.now==='lt'&&short?LTM[i]:new Date(Date.UTC(2026,i,15)).toLocaleDateString(LANG.now==='lt'?'lt-LT':'en-GB',{month:short?'short':'long',timeZone:'UTC'});return t[0].toUpperCase()+t.slice(1)}
+const fmtInt=n=>(+n).toLocaleString(LANG.now==='lt'?'lt-LT':'en-US')
+function atTime(){
+ const el=$('#atB');if(!el)return
+ el.hidden=AT.v==='data'||AT.panel==='listen';if(el.hidden){if(AT.panel==='listen'&&AT.v!=='data')atDial();else if(AT.v==='data')$('#atW')?.remove();return}
+ $('#atW')?.remove()
+ const c=atClock();AT.c=c
+ const W=c.n,ticks=[];for(let i=0;i<W;i+=c.every)ticks.push(i)
+ // Night, twilight and day of the chosen place lie under the dial.
+ let sky='';if(c.k==='hour'&&c.place){const p=[];for(let j=0;j<W;j++){const e=sunHeight(c.place,c.from+j*c.st),k=c.st>1?'transparent':e<-12?'var(--sky3)':e<-6?'var(--sky2)':e<0?'var(--sky1)':'transparent';p.push(`${k} ${j/W*100}% ${(j+1)/W*100}%`)}sky=`linear-gradient(90deg,${p.join(',')})`}
+ const bars=c.vals?(()=>{let d='';c.vals.forEach((q,j)=>{if(q==null)return;const t=Math.max(4,Math.round(q*12)/12*100);d+=`M${(j*1000/W).toFixed(2)} ${(100-t)/2}h${(1000/W+.5).toFixed(2)}v${t}h-${(1000/W+.5).toFixed(2)}z`});return `<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`})():''
+ const g=LAYS[AT.lay]?.g||'';el.dataset.k=c.k
+ el.innerHTML=`<div class="tl"><button type="button" class="tp" id="tP" aria-label="${AT.play?T('Pause','Sustabdyti'):T('Play','Paleisti')}" aria-pressed="${!!AT.play}">${AT.play?PAUSE:PLAY}</button><button type="button" class="ts" data-st="-1" aria-label="${T('One step back','Žingsnis atgal')}">${ico('left')}</button><button type="button" class="ts" data-st="1" aria-label="${T('One step forward','Žingsnis pirmyn')}">${ico('right')}</button>${c.what?`<span class="tw">${c.what}</span>`:''}</div>
+ <div class="td g-${c.g||g}" style="--n:${W};--at:${((c.i<0?0:c.i)+.5)/W*100}%"><div class="sky" style="background:${sky}"></div>${bars}<div class="rl">${ticks.map(i=>`<i style="left:${(i+.5)/W*100}%"><span>${c.tick(i)}</span></i>`).join('')}</div><div class="nd"${c.i<0?' hidden':''}></div><input type="range" id="tR" min="0" max="${W-1}" value="${Math.max(0,c.i)}" aria-label="${T('Time','Laikas')}" aria-valuetext="${c.big}, ${c.sub}"></div>
+ <div class="tr"><div class="tc"><b id="tB">${c.big}</b><span id="tS">${c.sub}</span></div><div class="to">${c.spans.length>1?`<select id="tN" aria-label="${T('Period','Laikotarpis')}">${c.spans.map(([k,t])=>opt(k,t,c.span)).join('')}</select>`:`<span>${c.spans[0][1]}</span>`}${c.k==='hour'&&(c.zone||AT.utc)?`<button type="button" class="txt" id="tU">${AT.utc?T('Show local time','Rodyti vietos laiką'):'UTC'}</button>`:''}${c.is||!c.rl?'':`<button type="button" class="txt" id="tL">${c.rl}</button>`}</div></div>`
+ $('#tR').oninput=e=>{atStop();atSet(+e.target.value)}
+ el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{atStop();atSet(clamp((AT.c.i<0?(+b.dataset.st>0?-1:W):AT.c.i)+ +b.dataset.st,0,W-1))})
+ $('#tP').onclick=()=>AT.play?atStop(1):atPlay()
+ const N=$('#tN');if(N)N.onchange=e=>{AT.span=+e.target.value;AT.h=null;atStop();atTime();atSpan()}
+ const U=$('#tU');if(U)U.onclick=()=>{AT.utc=!AT.utc;atTime();atSave()}
+ const X=$('#tL');if(X)X.onclick=()=>{atStop();AT.c.reset();atTicked(1)}
+}
+const PAUSE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>'
+// Moves the cursor without drawing the whole bar again.
+function atSet(i){AT.c.set(i);atTicked()}
+function atTicked(full){
+ const c=AT.c=atClock(),el=$a('.td')
+ if(full||!el||+el.style.getPropertyValue('--n')!==c.n)atTime()
+ else{el.style.setProperty('--at',((c.i<0?0:c.i)+.5)/c.n*100+'%');$a('.nd').hidden=c.i<0;$('#tR').value=Math.max(0,c.i);$('#tR').setAttribute('aria-valuetext',c.big+', '+c.sub);$('#tB').textContent=c.big;$('#tS').textContent=c.sub;const l=$('#tL');if(!!l===c.is&&c.rl)atTime()}
+ if(c.k==='hour'){EN?.night(atHour());TW?.hour(atHour())}
+ atNeedTime();atDraw();atPanelTime();atLegend();clearTimeout(AT.sv);AT.sv=setTimeout(atSave,300)
+}
+async function atPlay(){
+ atDid('look');const c=atClock();if(c.k==='hour'&&!(await atReady()))return
+ if(AT.c.i>=AT.c.n-1||AT.c.i<0)atSet(0)
+ AT.play=setInterval(()=>{if(!$('#atB'))return atStop();if(document.hidden)return;if(AT.c.i>=AT.c.n-1)return atStop(1);atSet(AT.c.i+1)},c.ms);const b=$('#tP');if(b){b.innerHTML=PAUSE;b.setAttribute('aria-label',T('Pause','Sustabdyti'));b.setAttribute('aria-pressed','true')}
+}
+function atStop(){if(AT.play){clearInterval(AT.play);AT.play=0;const b=$('#tP');if(b){b.innerHTML=PLAY;b.setAttribute('aria-label',T('Play','Paleisti'));b.setAttribute('aria-pressed','false')}}}
+
+// ---------- first steps ----------
+const HINT=[['Explore','Tyrinėk','Drag the globe or find a place.','Pasuk gaublį arba susirask vietą.'],['Discover','Atrask','Choose a layer to see what is happening.','Pasirink sluoksnį ir pamatysi, kas vyksta.'],['Investigate','Gilinkis','Select a station, listen or compare.','Pasirink stotį, klausyk arba lygink.']]
+let hintN=0
+function atHint(replay){
+ const el=$('#atN');if(!el)return
+ if(replay){ASET.seen=false;hintN=0}
+ el.hidden=ASET.seen||AT.v==='data'||hintN>2||(!hintN&&!replay&&!!(AT.s||AT.at||AT.panel));if(el.hidden)return
+ const [e,l,te,tl]=HINT[hintN];el.innerHTML=`<span class="hn">${hintN+1}/3</span><p><b>${T(e,l)}.</b> ${T(te,tl)}</p><button type="button" class="txt" id="hX">${T('Skip','Praleisti')}</button>`
+ $('#hX').onclick=()=>{ASET.seen=true;asetSave();atHint()}
+}
+// The steps move on when the visitor does what they describe.
+function atDid(what){const n={move:0,look:1,pick:2}[what];if(ASET.seen||n<hintN)return;hintN=n+1;if(hintN>2){ASET.seen=true;asetSave()}atHint()}

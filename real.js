@@ -202,21 +202,26 @@ const saveChecks=l=>{try{localStorage.setItem(CHK,JSON.stringify(l.slice(-200)))
 const ANS={yes:['Yes','Taip'],no:['No','Ne'],unsure:['Not sure','Nesu tikras']}
 const checkText=c=>[`Recording: ${c.url}`,`Computer's name: ${c.name} (${c.sci}), ${c.certainty}`,`My answer: ${ANS[c.answer][0]}`,`Station: ${c.stationName}, BirdWeather ${c.station}, https://app.birdweather.com/stations/${c.station}`,`Time: ${c.when}`,`Detection id: ${c.id}`].join('\n')
 const checkIssue=l=>ISSUE+'?title='+encodeURIComponent(l.length===1?'Recording check: '+l[0].name:l.length+' recording checks')+'&body='+encodeURIComponent(l.slice(-12).map(checkText).join('\n\n')+'\n\nWhat I noticed:\n')
-// Draws one recording into el. o.next adds a button for another one, o.place shows where it was recorded.
+// What kind of recording this is. Nothing here is a live stream: every sound was recorded earlier.
+const clipKind=d=>Date.now()-Date.parse(d.timestamp)<864e5?T('Recent recording','Naujas įrašas'):T('Historical recording','Ankstesnis įrašas')
+const clipVol=()=>{try{const v=+localStorage.getItem('eteris-vol');return v>0&&v<=1?v:1}catch(e){return 1}}
+// Draws one recording into el. o.next and o.prev add neighbours, o.place shows where it was recorded, o.atlas keeps links inside the Atlas.
 function clipCard(el,d,o={}){
- clipStop();const S=realAdd(d.station),x=d.species,sc=d.soundscape,h=Date.parse(d.timestamp)/HOUR,done=checks().find(c=>c.id===d.id)
- el.innerHTML=`<div class="clip"><div class="clipH"><div><b class="h3">${realName(x)}</b><em class="lat">${subName(x)}</em></div><button type="button" class="btn" data-play>${T('Listen','Klausyti')}</button></div>
+ clipStop();const S=realAdd(d.station),x=d.species,sc=d.soundscape,h=Date.parse(d.timestamp)/HOUR,done=checks().find(c=>c.id===d.id),A=o.atlas&&typeof AT!=='undefined'&&AT.on
+ el.innerHTML=`<div class="clip${A?' inA':''}"><div class="clipH"><div><span class="ck">${clipKind(d)}</span><b class="h3">${realName(x)}</b><em class="lat">${subName(x)}</em></div><button type="button" class="btn" data-play>${T('Listen','Klausyti')}</button></div>
  <button type="button" class="spec" data-spec aria-label="${T('Picture of the sound. Tap to hear that moment.','Garso vaizdas. Paliesk ir išgirsk tą vietą.')}"><canvas width="720" height="200"></canvas><span class="mkW" hidden></span><i></i></button>
- <p class="soft" data-say role="status">${T('Loading the recording…','Įrašas kraunamas…')}</p>
+ <div class="clipB"><p class="soft" data-say role="status">${T('Loading the recording…','Įrašas kraunamas…')}</p>${A?'':`<label class="cv" title="${T('Volume','Garsumas')}">${ico('vol')}<input type="range" min="0" max="1" step="0.05" value="${clipVol()}" data-vol aria-label="${T('Volume','Garsumas')}"></label>`}</div>
  <p class="soft">${o.place?`${S.name}, ${T(S.cen,S.clt)}. `:''}${localClock(S,h)}, ${dayName(S,h)}. ${T('A computer named it','Atpažino kompiuteris')}: ${certain(d.certainty)}.</p>
+ ${A?`<div class="clipN"><button type="button" class="ts" data-prev${o.prev?'':' disabled'} aria-label="${T('Previous recording','Ankstesnis įrašas')}">${ico('left')}</button><span>${o.count?o.count.join(' / '):''}</span><button type="button" class="ts" data-next${o.next?'':' disabled'} aria-label="${T('Next recording','Kitas įrašas')}">${ico('right')}</button><label class="cv" title="${T('Volume','Garsumas')}">${ico('vol')}<input type="range" min="0" max="1" step="0.05" value="${clipVol()}" data-vol aria-label="${T('Volume','Garsumas')}"></label></div>`:''}
  <div class="ask3"><p><b>${T('Does the name fit what you hear?','Ar pavadinimas tinka tam, ką girdi?')}</b></p><div class="acts">${Object.entries(ANS).map(([k,t])=>`<button type="button" class="ghost" data-ans="${k}" aria-pressed="${done?.answer===k}">${T(...t)}</button>`).join('')}</div><div data-after></div></div>
- <div class="acts">${o.next?`<button type="button" class="ghost" data-next>${T('Another bird','Kitas paukštis')}</button>`:''}${o.place?`<a class="txt" href="#map?s=${S.id}">${T('Open this station','Atverti šią stotį')} ${goI()}</a>`:''}<a class="txt" href="${spLink(x,S)}">${T('About this species','Apie šią rūšį')} ${goI()}</a></div></div>`
+ <div class="acts">${A?`${o.place?`<button type="button" class="txt" data-ost>${T('Open this station','Atverti šią stotį')} ${goI()}</button>`:''}<button type="button" class="txt" data-osp>${T('About this species','Apie šią rūšį')} ${goI()}</button>`:`${o.next?`<button type="button" class="ghost" data-next>${T('Another bird','Kitas paukštis')}</button>`:''}${o.place?`<a class="txt" href="#map?s=${S.id}">${T('Open this station','Atverti šią stotį')} ${goI()}</a>`:''}<a class="txt" href="${spLink(x,S)}">${T('About this species','Apie šią rūšį')} ${goI()}</a>`}</div></div>`
  const b=el.querySelector('[data-play]'),say=el.querySelector('[data-say]'),sp=el.querySelector('[data-spec]'),mk=el.querySelector('.mkW'),a=new Audio(),dur=()=>a.duration&&isFinite(a.duration)?a.duration:sc.duration||9
- a.preload='none';let ready=false,want=false
+ a.preload='none';a.volume=clipVol();let ready=false,want=false
+ el.querySelector('[data-vol]').oninput=e=>{a.volume=+e.target.value;try{localStorage.setItem('eteris-vol',e.target.value)}catch(e){}}
  const lab=()=>{b.textContent=a.paused?T('Listen','Klausyti'):T('Stop','Sustabdyti')}
  const go=t=>{if(clipOn&&clipOn!==a)clipStop();stopClip();clipOn=a;want=!ready;if(t!=null)try{a.currentTime=t}catch(e){}a.play().catch(e=>{if(e.name==='AbortError')return;say.textContent=e.name==='NotAllowedError'?T('Ready. Press Listen.','Paruošta. Paspausk „Klausyti“.'):T('This recording did not start. Try another one.','Įrašas neprasidėjo. Pabandyk kitą.')})}
  a.onplay=a.onpause=a.onended=lab;a.ontimeupdate=()=>sp.style.setProperty('--p',a.currentTime/dur()*100+'%')
- b.onclick=()=>{a.paused?go(ready?Math.max(0,(sc.startTime||0)-.4):null):a.pause()}
+ b.onclick=()=>{o.onplay?.();a.paused?go(ready?Math.max(0,(sc.startTime||0)-.4):null):a.pause()}
  sp.onclick=e=>{const r=sp.getBoundingClientRect();go(e.clientX?clamp((e.clientX-r.left)/r.width,0,1)*dur():0)}
  ;(async()=>{
   const u=airURL(sc.url)
@@ -227,16 +232,17 @@ function clipCard(el,d,o={}){
    if(!el.isConnected)return
    paintSound(sp.querySelector('canvas'),w.getChannelData(0),w.sampleRate)
    if(sc.endTime>sc.startTime){mk.hidden=false;mk.style.left=sc.startTime/w.duration*100+'%';mk.style.width=(sc.endTime-sc.startTime)/w.duration*100+'%'}
-   say.textContent=T('Time runs left to right, high notes are at the top. The frame shows what the computer listened to.','Laikas eina iš kairės į dešinę, aukšti garsai viršuje. Rėmelis rodo, ko klausėsi kompiuteris.')
+   const how=T('Time runs left to right, high notes are at the top. The frame shows what the computer listened to.','Laikas eina iš kairės į dešinę, aukšti garsai viršuje. Rėmelis rodo, ko klausėsi kompiuteris.');say.textContent=A?'':how;sp.title=how
   }catch(e){if(!ready)a.src=u;if(el.isConnected)say.textContent=T('The picture of the sound is not available, but you can try to listen.','Garso vaizdo parodyti nepavyko, bet gali pabandyti paklausyti.')}
  })()
- const after=()=>{const c=checks().find(c=>c.id===d.id),box=el.querySelector('[data-after]');if(!c){box.innerHTML='';return}
-  box.innerHTML=`<p class="soft">${T('Saved on this device.','Išsaugota šiame įrenginyje.')} ${c.answer==='yes'?T('One more pair of ears agrees with the computer.','Dar vienas žmogus sutinka su kompiuteriu.'):T('Such answers show where the computer makes mistakes.','Tokie atsakymai parodo, kur kompiuteris klysta.')}</p><div class="acts"><a class="txt" href="${checkIssue([c])}" target="_blank" rel="noopener">${T('Send it to the team','Siųsti komandai')} ${goI()}</a><a class="txt" href="#join?to=mine">${T('All my answers','Visi mano atsakymai')} (${checks().length})</a></div>`}
+ const after=()=>{const c=checks().find(c=>c.id===d.id),box=el.querySelector('[data-after]');if(!c){box.innerHTML=`<p class="soft">${T('Your answer stays on this device until you choose to send it.','Atsakymas lieka šiame įrenginyje, kol pats nenuspręsi jo išsiųsti.')}</p>`;return}
+  box.innerHTML=`<p class="soft">${T('Saved on this device.','Išsaugota šiame įrenginyje.')} ${c.answer==='yes'?T('One more pair of ears agrees with the computer.','Dar vienas žmogus sutinka su kompiuteriu.'):T('Such answers show where the computer makes mistakes.','Tokie atsakymai parodo, kur kompiuteris klysta.')}</p><div class="acts"><a class="txt" href="${checkIssue([c])}" target="_blank" rel="noopener">${T('Send as a public GitHub issue','Siųsti kaip viešą „GitHub“ pranešimą')} ${goI()}</a><a class="txt" href="#join?to=mine">${T('All my answers','Visi mano atsakymai')} (${checks().length})</a></div>`}
  el.querySelectorAll('[data-ans]').forEach(q=>q.onclick=()=>{
   const l=checks().filter(c=>c.id!==d.id);l.push({id:d.id,url:airURL(sc.url),station:S.bw,stationName:S.name,when:d.timestamp,sci:x.scientificName,name:clean(x.commonName)||sciName(x),certainty:String(d.certainty||''),answer:q.dataset.ans,at:new Date().toISOString()})
   saveChecks(l);el.querySelectorAll('[data-ans]').forEach(z=>z.setAttribute('aria-pressed',String(z===q)));after()
  })
- after();const n=el.querySelector('[data-next]');if(n)n.onclick=o.next
+ after();const n=el.querySelector('[data-next]'),pv=el.querySelector('[data-prev]');if(n)n.onclick=o.next;if(pv)pv.onclick=o.prev
+ if(A){const q=el.querySelector('[data-ost]');if(q)q.onclick=()=>atSel(S.id,{fly:1});el.querySelector('[data-osp]').onclick=()=>atSpecies({sci:x.scientificName,name:realName(x),id:x.id,from:{s:S.id,h:Math.floor(h)}})}
  return {play:go}
 }
 // A recent recording from anywhere in the world, one species at a time.
