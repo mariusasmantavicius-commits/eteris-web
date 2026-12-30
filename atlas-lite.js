@@ -85,7 +85,7 @@ function liteEngine(){
   // the ground of a country, a city or a street
   GT={a:0,names:[]};if(near>0&&GM){const f=atPads();g.globalAlpha=near;GT=GM.draw(g,cam,{cx,cy,dpr,x0:Math.max(0,f.fl-20),x1:Math.min(W,W-f.fr+20),y0:Math.max(0,f.top-20),y1:H-f.bottom+20});g.globalAlpha=1}
   const tiles=near*Math.min(1,GT.a*1.2)
-  if(town.length&&cam.gz>8){const k=clamp((cam.gz-8.4)/.8,0,1),ring=r=>r.forEach(([x,y],i)=>{const p=plain(x,y);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.beginPath();for(const P of town)P.forEach(ring);g.lineJoin='round'
+  if(town.length&&cam.gz>8&&cam.gz<14.2){const k=clamp((cam.gz-8.4)/.8,0,1)*clamp((14.2-cam.gz)/1.4,0,1),ring=r=>r.forEach(([x,y],i)=>{const p=plain(x,y);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.beginPath();for(const P of town)P.forEach(ring);g.lineJoin='round'
    g.strokeStyle=col.ink;g.globalAlpha=k*.09;g.lineWidth=9;g.stroke();g.globalAlpha=k*.62;g.lineWidth=1.5;g.stroke();g.beginPath();g.rect(-9,-9,W+18,H+18);for(const P of town)ring(P[0]);g.globalAlpha=k*.34;g.fillStyle=col.ground;g.fill('evenodd');g.globalAlpha=1}
   // areas under the pointer and chosen ones
   if(aim.length&&LD){g.beginPath();for(const o of aim)ringTo(o,g);g.fillStyle=col.ink;g.globalAlpha=.09;g.fill();if(aim.line){g.globalAlpha=.7;g.strokeStyle=col.ink;g.lineWidth=1.4;g.stroke()}g.globalAlpha=1}

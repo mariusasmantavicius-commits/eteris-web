@@ -58,7 +58,8 @@ async function draw(o){
  if(o.dem)try{await relief(o,g,w)}catch(e){}
  const wat=on.water?C.air:C.water;area('water',()=>wat)
  T.each('waterway',(q,e)=>{if(q.type!==2)return;path(q,e);g.strokeStyle=wat;g.lineWidth=u*(q.p.class==='river'?o.z<10?1:o.z<13?1.8:3:o.z<13?.5:1.2);g.stroke()})
- T.each('boundary',(q,e)=>{const a=q.p.admin_level;if(q.type!==2||q.p.maritime||a>4)return;path(q,e);g.strokeStyle=C.bord;g.lineWidth=u*(a<3?1.5:.7);g.setLineDash(a<3&&!q.p.disputed?[]:[4*u,3*u]);g.stroke();g.setLineDash([])})
+ // Borders: countries, regions, and closer in the towns and districts.
+ T.each('boundary',(q,e)=>{const a=q.p.admin_level;if(q.type!==2||q.p.maritime||a>(o.z<10?4:8)||o.z>13&&a>4)return;path(q,e);g.strokeStyle=C.bord;if(a>4)g.globalAlpha=.75;g.lineWidth=u*(a<3?1.5:a<5?.8:.9);g.setLineDash(a<3&&!q.p.disputed?[]:a<5?[4*u,3*u]:[2*u,2.6*u]);g.stroke();g.setLineDash([]);g.globalAlpha=1})
  // Streets: first a slightly darker edge, then the street itself.
  if(o.z>5){const z=o.z,W={motorway:[1,1.7,3,4.6,7,11,17],trunk:[.8,1.5,2.6,4,6,10,16],primary:[.5,1.1,2.1,3.4,5.4,9,14],secondary:[0,.6,1.3,2.3,4.2,7.5,12],tertiary:[0,0,.8,1.6,3.4,6.4,10],minor:[0,0,0,.8,2.3,5,9],service:[0,0,0,0,1.1,2.8,5],track:[0,0,0,0,.6,1.2,2],rail:[0,0,.4,.6,.9,1.4,2]}
   const wd=c=>{const a=W[c];if(!a)return 0;const t=Math.max(0,(z-7)/1.5),i=Math.min(5,Math.floor(t));return a[i]+(a[i+1]-a[i])*Math.min(1,t-i)},Q=[]

@@ -77,6 +77,7 @@ const waySel=()=>{ // the journeys on the map
  return l.length>9&&!AT.wm?l.filter((j,i)=>l.findIndex(k=>k.bird===j.bird)===i):l // many years: the fullest one of each bird
 }
 const waySet_=()=>AT.wj||!AT.ws?waySel():WY.by.get(AT.ws)||[] // what the numbers are worked out from: every year that is known
+const isTwo=j=>!!AT.wj2&&AT.wj2===j.bird+'|'+j.y // the second of two compared years is green
 const waySel2=()=>AT.ws&&AT.ws2?WY.by.get(AT.ws2)||[]:[]
 function waySet(o){if(o.ws!==undefined)AT.wm=false;Object.assign(AT,o);WY.hot='';atPanel();atTime();atDraw();atLegend();atLeft();atSave()}
 // Birds that move a lot in the same days: the pulse of the year under the needle.
@@ -98,7 +99,7 @@ function wayDraw(mark,air){
   const bird=(day,key,c)=>{const p=wayAt(j,day);if(!p)return;if(p.old!=null){mark({q:'w'+j.id,lon:p.lon,lat:p.lat,w:9,c:'soft',sh:'dash',o:on?.8:.2,k:3,h:`<b>${wayName(j.sci)}</b><span>${T('No signal since ','Signalo nėra nuo ')}${dayT(p.old)}</span>`});return}
    air.push({t:'fly',key:key+j.id,q:'w'+j.id,lon:p.lon,lat:p.lat,dir:p.dir,go:p.fly,c,n:1,o:on?1:.25,lab:t||hot===j.id?nm:'',v:hot===j.id?1e6:j.reach,tip:tip.replace('</span>',`<br>${landT(placeOf(p.lon,p.lat))}, ${dayT(day)}</span>`)})}
   bird(d,'f',c);if(AT.pin!=null)bird(AT.pin,'g','air')}
- A.forEach(j=>put(j,'life',!one||A.length<4));B.forEach(j=>put(j,'waves',false))
+ A.forEach(j=>put(j,isTwo(j)?'waves':'life',!one||A.length<4));B.forEach(j=>put(j,'waves',false))
  if(one&&AT.lvl<4){const G=wayStops(hot?A.filter(j=>j.id===hot):A);G.slice(0,60).forEach((g,i)=>air.push({t:'bar',key:'s'+g.id,q:'s'+g.id,lon:g.lon,lat:g.lat,h:8+Math.sqrt(g.d)*5.2,w:9,c:'ink',o:.92,lab:i<7?`${landT(g.c)}, ${g.d} ${T('d','d.')}`:'',v:g.d,tip:`<b>${landT(g.c)}</b><span>${wayStopT(g)}</span>`}))
   const W=new Map();for(const j of A)if(j.win){const k=Math.round(j.win.lon/5)+'.'+Math.round(j.win.lat/5);if(!W.has(k))W.set(k,j)}for(const j of W.values())mark({q:'w'+j.id,lon:j.win.lon,lat:j.win.lat,w:15,c:'ink',sh:'ring',k:4,t:'',h:`<b>${T('Winter','Žiema')}: ${landT(j.to)}</b><span>${wayName(j.sci)}</span>`})}
 }
@@ -151,7 +152,7 @@ function waySpecies(V){
 function wayGraph(){
  const el=$('#wG');if(!el)return;const J=waySet_(),K=waySel2(),W=336,H=150,all=[...J,...K];let lo=90,hi=-90;for(const j of all)for(const p of j.P){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}
  lo=Math.floor((lo-2)/10)*10;hi=Math.ceil((hi+2)/10)*10;const x=d=>(d/364*W).toFixed(1),y=l=>((hi-l)/(hi-lo)*H).toFixed(1),line=j=>{let s='',l=null;for(const p of j.P){if(l&&p[3]<=4&&p[2]-l[2]<3&&Math.abs(p[1]-l[1])<.35)continue;s+=(l&&p[3]<=4?'L':'M')+x(p[2])+' '+y(p[1]);l=p}return s},g=[];for(let l=lo;l<=hi;l+=(hi-lo>50?20:10))g.push(l)
- el.innerHTML=`<p class="wK"><span class="g-life"><i></i>${wayName(AT.ws)}</span>${K.length?`<span class="g-waves"><i></i>${wayName(AT.ws2)}</span>`:''}</p><svg class="wP" viewBox="0 0 ${W} ${H+18}" role="img" aria-label="${T('Latitude of each bird through the year','Kiekvieno paukščio geografinė platuma per metus')}">${g.map(l=>`<path class="gr" d="M0 ${y(l)}H${W}"/><text x="${W}" y="${+y(l)-4}" text-anchor="end">${l===0?T('equator','pusiaujas'):Math.abs(l)+'° '+(l<0?T('S','P'):T('N','Š'))}</text>`).join('')}${K.map(j=>`<path class="b" d="${line(j)}"/>`).join('')}${J.map(j=>`<path class="a" d="${line(j)}"/>`).join('')}<path class="pn2" d=""/><path class="nd2" d=""/>${[0,3,6,9].map(i=>`<text x="${x(MTH[i])}" y="${H+14}">${monthName(dayAt(MTH[i]).getUTCMonth(),1)}</text>`).join('')}</svg><p class="soft wN2">${T('How far north each bird is through the year','Kaip toli šiaurėje yra kiekvienas paukštis per metus')}</p>`
+ el.innerHTML=`<p class="wK"><span class="g-life"><i></i>${AT.wj2?AT.wj.replace(/\|(\d+)/,(m,y)=>` ${y}/${String(+y+1).slice(2)}`):wayName(AT.ws)}</span>${AT.wj2?`<span class="g-waves"><i></i>${AT.wj2.replace(/\|(\d+)/,(m,y)=>` ${y}/${String(+y+1).slice(2)}`)}</span>`:''}${K.length?`<span class="g-waves"><i></i>${wayName(AT.ws2)}</span>`:''}</p><svg class="wP" viewBox="0 0 ${W} ${H+18}" role="img" aria-label="${T('Latitude of each bird through the year','Kiekvieno paukščio geografinė platuma per metus')}">${g.map(l=>`<path class="gr" d="M0 ${y(l)}H${W}"/><text x="${W}" y="${+y(l)-4}" text-anchor="end">${l===0?T('equator','pusiaujas'):Math.abs(l)+'° '+(l<0?T('S','P'):T('N','Š'))}</text>`).join('')}${K.map(j=>`<path class="b" d="${line(j)}"/>`).join('')}${J.map(j=>`<path class="${isTwo(j)?'b':'a'}" d="${line(j)}"/>`).join('')}<path class="pn2" d=""/><path class="nd2" d=""/>${[0,3,6,9].map(i=>`<text x="${x(MTH[i])}" y="${H+14}">${monthName(dayAt(MTH[i]).getUTCMonth(),1)}</text>`).join('')}</svg><p class="soft wN2">${T('How far north each bird is through the year','Kaip toli šiaurėje yra kiekvienas paukštis per metus')}</p>`
  const s=el.querySelector('svg'),set=e=>{const b=s.getBoundingClientRect();atStop();AT.c.set(clamp(Math.round((e.clientX-b.left)/b.width*364),0,364));atTicked()};s.onpointerdown=e=>{set(e);s.setPointerCapture(e.pointerId);s.onpointermove=set};s.onpointerup=()=>{s.onpointermove=null}
  wayTime()
 }

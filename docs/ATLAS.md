@@ -24,7 +24,7 @@ The Atlas (`#atlas`) replaces the separate Map, Listen and Patterns pages on scr
 
 World, continent, country, city and station. One turn of the wheel moves one scale towards the place under the pointer, and the outline of that place shows before the wheel turns. While the pointer rests, it keeps meaning the same place, so four turns over Vilnius lead from the world to Vilnius. A trackpad swipe counts as one turn, a pinch zooms freely, `+` and `−` do the same as the wheel, and `0` returns to the world. Flights follow van Wijk and Nuij (2003).
 
-The list of layers holds what says something at the present scale (`on` in `LAYS`). The rest is one click away. A layer that has nothing more to say hands over to its closest relative and comes back on the way out: radar migration to birds at stations, city lights to light sensors, haze to PM2.5, land without stations to stations. With no layer chosen, stations appear from a continent inwards.
+The list of layers holds what says something at the present scale (`on` in `LAYS`). The rest is one click away. A layer that has nothing more to say hands over to its closest relative and comes back on the way out: radar migration to birds at stations, city lights to light sensors, haze to PM2.5, land without stations to stations, migration routes to stations. With no layer chosen, a continent shows migration routes over Europe and Africa and the listening stations elsewhere. From a country inwards it shows the stations.
 
 The globe, the menu, the search and the timeline share one middle line. Opening a panel does not move the globe.
 
@@ -32,9 +32,27 @@ The globe, the menu, the search and the timeline share one middle line. Opening 
 
 Columns stand on their station and grow with the value, in the same six steps as the flat squares. Stations are posts. Birds are drawn over the radar that counted them: one for up to 100 animals per kilometre and hour (up to 400 from the whole world), at most 24. The stem ends at the mean height above sea level, weighed by how many flew at each height, 0.05 pixels for a metre. They face the measured direction and their short movement only shows that direction. They stay over their radar, so nothing suggests a route between two radars. An hour without a usable profile has a dashed square and no birds. "Simpler picture" in the settings brings back flat marks and arrows, "Less motion" keeps the birds still.
 
+## Migration routes
+
+`atlas-tracks.js` reads 49 tagged birds of 16 species and turns every bird and year with at least 100 known days into a journey from July to June. Every point is a real position, one a day. A silence longer than four days leaves a gap in the line, and a bird without a signal shows a dashed square at its last known place. No two birds are ever joined.
+
+A stay is three days or more within about 55 km. The summer place is where a bird spent most of May and June, the winter place where it spent most of December and January. When it wandered in winter, a wider circle of 420 km is used. The autumn journey runs from the last day at the summer place to the first day at the winter place, the spring journey the other way. If the source leaves out the nesting months, the end is open and the panel says "before" or "after". Distances add up daily steps, so the true way is longer. Four journeys were worked out again with a separate script from the unrounded positions and differed by less than 1%.
+
+Stops of all shown birds within 140 km stand as one column, as high as the days spent there. A species with many years shows the fullest journey of each bird first. Two years of one bird, or two species, can be drawn in two colours. The CSV holds every daily position on the map with its source.
+
+## Two dates
+
+Every layer with time can hold a second date: days for the routes, months for one species, hours or nights for the radars, hours for stations and models. The second date is blue on the timeline, on the map and in the panel, and it can be dragged. Stations and radars show two columns side by side.
+
+## The ground
+
+From a country inwards both engines draw the same map from OpenFreeMap vector tiles: built-up land, woods, fields, parks, water, streets, municipal borders, relief and, in the station view, buildings with the height that OpenStreetMap gives. In the light engine `atlas-tiles.js` draws the tiles in a worker and `atlas-ground.js` places them, seen from the side at a fixed angle. The border of 109 cities is drawn over it and the land outside is a little paler.
+
+Coverage is told by country: a column for the number of stations and small dots for the 2° cells where they are.
+
 ## Two engines
 
-[MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 6.23.1 draws the globe and the flat map. It is stored in `vendor/maplibre` and loads only when the Atlas opens. If WebGL 2 is missing, if the browser draws without a graphics card, or if the files are opened from a disk, `atlas-lite.js` takes over, with Leaflet for the street pictures. Both engines receive the same camera, marks and raised objects. All panels, the timeline, Patterns and exports work the same.
+[MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 6.23.1 draws the globe and the flat map. It is stored in `vendor/maplibre` and loads only when the Atlas opens. If WebGL 2 is missing, if the browser draws without a graphics card, or if the files are opened from a disk, `atlas-lite.js` takes over. Leaflet carries only pictures from other services there, such as rain radar. Both engines receive the same camera, marks and raised objects. All panels, the timeline, Patterns and exports work the same.
 
 If frames take longer than 42 ms while the globe moves, the Atlas lowers the resolution first and simplifies the night shading second. The light engine leaves out borders and names during a flight when frames take longer than 38 ms.
 
@@ -43,7 +61,7 @@ If frames take longer than 42 ms while the globe moves, the Atlas lowers the res
 | Library | Decision |
 | --- | --- |
 | MapLibre GL JS, BSD-3-Clause | Used. One engine for globe and flat map, vector tiles, labels from our own font |
-| Leaflet, BSD-2-Clause | Kept for the fallback and the earlier tools |
+| Leaflet, BSD-2-Clause | Kept for picture layers in the light engine and the earlier tools |
 | deck.gl, three.js | Not needed. MapLibre draws every layer we have |
 | Turf | Not needed. Distance, circle and point in polygon already exist in a few lines |
 | PMTiles | Not needed while OpenFreeMap serves the tiles. A good next step for an exhibition without internet |
@@ -52,7 +70,7 @@ If frames take longer than 42 ms while the globe moves, the Atlas lowers the res
 
 ## Kinds of evidence
 
-The panel of each layer names its kind: automatic detection, model estimate, satellite or radar measurement, documented records, movement, network, or simulated. Migration is shown only from weather radars (movement). GBIF squares by month show where a species was documented. No line ever joins two detections.
+The panel of each layer names its kind: automatic detection, model estimate, satellite or radar measurement, documented records, movement, network, or simulated. Migration is shown from tracking devices on birds and from weather radars (movement). GBIF squares by month show where a species was documented. No line ever joins two detections or two birds.
 
 ## Measured on 29 December 2026
 
@@ -64,7 +82,7 @@ Chrome in a cloud machine with 2 processor cores and no graphics card, 1440 × 9
 | Home, this branch (30 December) | 730 kB | 0.3 s | 1.1 s |
 | Atlas, this branch (30 December) | about 1.05 MB | 0.3 s | 1.2 s, full globe after 2.1 s, a light one from the start |
 
-Home globe while dragging: 60 frames a second. Light engine on 30 December 2026: 60 frames a second during flights and with birds over 64 radars, 10 to 30 on a processor slowed four times. The full globe drawn by the processor alone reached 3 to 8 frames a second in two runs, which is why such browsers get the light one. **Not measured:** the full globe on a real graphics card. External tiles, sounds and photos come on top of the sizes above.
+Home globe while dragging: 60 frames a second. Light engine on 30 December 2026: 60 frames a second during flights, over streets with buildings, with birds over 64 radars and while the routes play, 15 to 30 on a processor slowed four times. The routes (about 37 kB), the radar nights (14 kB) and the city borders (40 kB) are read only when they are needed or when the page has been quiet for a while. They are not in the table. The full globe drawn by the processor alone reached 3 to 8 frames a second in two runs, which is why such browsers get the light one. **Not measured:** the full globe on a real graphics card. External tiles, sounds and photos come on top of the sizes above.
 
 ## Not done yet
 

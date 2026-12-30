@@ -57,21 +57,16 @@ function groundMap(ask){
  }
 }
 // ---------- the outline of a city ----------
-// Asked for once, when the camera rests over a city. Nominatim allows one question a second, so answers are kept.
-const CITYO={key:'',P:null,at:0,m:{}}
+// Outlines of large and well-known cities are kept in city-outlines.js and read when the camera first rests over a city.
+// Elsewhere the thin municipal borders on the map itself show where one town ends and the next begins.
+const CITYO={key:'',P:null,m:null,p:null}
+const outLoad=()=>CITYO.p??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='city-outlines.js?v='+(document.querySelector('script[src*="atlas-ground"]')?.src.split('v=')[1]||'1');s.onload=ok;s.onerror=()=>{CITYO.p=null;no()};document.head.append(s)}).then(()=>{CITYO.m=new Map(CITYLINES.split('\n').map(l=>{const [n,cc,,r]=l.split('|');return [n+cc,r]}))})
+const outRead=r=>r.split(';').map(q=>{let x=0,y=0;return [q.split(' ').map(p=>{const [a,b]=p.split(',').map(Number);return [(x+=a)/1000,(y+=b)/1000]})]})
 async function cityOutline(){
  const c=AT.lvl>2?AT.where?.city:null,key=c?c[0]+c[1]:'';if(key===CITYO.key)return
  CITYO.key=key;CITYO.P=null;if(!c){citySet();return}
- if(CITYO.m[key]===undefined){
-  citySet();await new Promise(r=>setTimeout(r,Math.max(250,CITYO.at+1100-Date.now())));if(CITYO.key!==key||!AT.on)return
-  CITYO.at=Date.now()
-  try{
-   const q=await getJ(`https://nominatim.openstreetmap.org/search?city=${encodeURIComponent(c[0])}&countrycodes=${c[1].toLowerCase()}&format=jsonv2&polygon_geojson=1&polygon_threshold=0.002&limit=5`)
-   const fit=q.filter(r=>/Polygon/.test(r.geojson?.type)&&r.category==='boundary').map(r=>{const P=r.geojson.type==='Polygon'?[r.geojson.coordinates]:r.geojson.coordinates;return {P,in:P.some(p=>inRing(p[0],c[3],c[2])),d:obsHaversine(+r.lat,+r.lon,c[2],c[3])}}).filter(r=>r.in||r.d<12).sort((a,b)=>b.in-a.in)[0]
-   CITYO.m[key]=fit?fit.P:null
-  }catch(e){CITYO.key='';return}
- }
+ try{await outLoad()}catch(e){CITYO.key='';return}
  if(CITYO.key!==key||!AT.on)return
- CITYO.P=CITYO.m[key];citySet()
+ const r=CITYO.m.get(key);CITYO.P=r?outRead(r):null;citySet()
 }
 function citySet(){const P=CITYO.P;EN?.data('city',FC(P?[{type:'Feature',properties:{l:1},geometry:{type:'MultiPolygon',coordinates:P}},{type:'Feature',properties:{o:1},geometry:{type:'Polygon',coordinates:[[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]],...P.map(p=>p[0])]}}]:[]))}

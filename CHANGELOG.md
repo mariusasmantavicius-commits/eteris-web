@@ -19,16 +19,22 @@ A preview of 0.5.0. It is not on the public website. [How the Atlas is built](do
 - Birds over the 64 radars at the measured height and in the measured direction, columns at stations and posts for stations, in both map engines. The radar data and its CSV now hold the mean flight height.
 - The globe travels from Home to the Atlas, unrolls into the flat map, and panels and lists move to their place.
 - The globe for computers without a graphics card zooms from the world to a street.
+- Migration routes of 49 tagged birds of 16 species: where each one flew day by day, where it stopped and for how long, dates of leaving and arriving, distance, and a chart of latitude through the year. One bird in two years or two species side by side. CSV.
+- Two dates side by side in every layer that has time, with the biggest changes in the panel and two columns on the map.
+- 59 radar nights of April and October 2026 beside the hourly night.
+- Relief, built-up land, woods and municipal borders on the map, the outline of 109 cities, and buildings seen from the side in both engines.
 - Settings: less motion, save data, simpler picture. Reset for the next visitor, and `?expo=1` for exhibitions.
 
 ### Changed
 - The menu, the globe, the search and the timeline share one middle line, with more room around the globe.
+- Listening stations are told by country, a column with a number, in place of the green squares that covered the map.
 - Home opens with a globe of live stations and both main actions. It shows one real recording and one real pair of signals.
 - Menu: Home, Atlas, Field guide, Take part, Data & methods. Map, Listen and Patterns live inside the Atlas and their old addresses still work.
 - Every recording says whether it is recent or historical, and where an answer goes before it is given.
 
 ### Fixed
 - A request to a slow service ends after 12 seconds instead of waiting without a message.
+- Places over Africa and the Pacific near 17° south were named Fiji, and places in the far north Russia, because of borders that cross the date line.
 - The height profile of a radar said "above the ground". The source gives heights above sea level.
 
 ## 0.4.0 · 2026-12-29
