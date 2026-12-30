@@ -57,7 +57,7 @@ function liteEngine(){
   raf=0;if(EN!==api&&seen||!cv.isConnected)return;const b=cv.getBoundingClientRect(),d=Math.min(slow?1:2,devicePixelRatio||1);if(b.width!==W||b.height!==H||d!==dpr){W=b.width;H=b.height;dpr=d;cv.width=W*d;cv.height=H*d}
   if(!W)return
   if(flat!==flatTo){const k=atCalm()?1:.075;flat+=Math.sign(flatTo-flat)*Math.min(k,Math.abs(flatTo-flat));ask()}
-  frame();const poly=GEO?Math.max(clamp((cam.gz-2.3)/.6,0,1),flat>.5&&cam.gz>2?1:0):0,near=ASET.plain||ASET.low&&LAYS[AT.lay]?.k!=='base'||GM?.dead?0:clamp((cam.gz-4.9)/.7,0,1)
+  frame();const wy=AT.lay==='way',poly=GEO?Math.max(clamp((cam.gz-(wy?2.05:2.3))/(wy?.45:.6),0,1),flat>.5&&cam.gz>2?1:0):0,near=ASET.plain||ASET.low&&LAYS[AT.lay]?.k!=='base'||GM?.dead?0:clamp((cam.gz-4.9)/.7,0,1)
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H)
   if(near&&!GM)GM=groundMap(ask)
   const show=near<1||GT.a<1?1:0
@@ -97,20 +97,23 @@ function liteEngine(){
   const used=[],free=(x,y,w,h)=>{const b=[x,y,x+w,y+h];if(used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]))return false;used.push(b);return true}
   // marks and their names
   const N=[];for(const f of F){const Q=f.properties,p=put(...f.geometry.coordinates);f.xy=null;if(!p[2]||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;f.xy=[p[0],p[1]];const w=Q.z*24,[sh,c]=Q.i.split('|');mark(sh,p[0],p[1],w,css2(c),Q.r,Q.o);used.push([p[0]-w/2,p[1]-w/2,p[0]+w/2,p[1]+w/2]);if(Q.t)N.push([Q,p,w])}
+  const fx=atPads(),kc=[W,H,fx.fr,AT.lvl,AT.lay,AT.fill].join();if(kc!==credK){credK=kc;const r=$('.atA')?.getBoundingClientRect(),b=box.getBoundingClientRect();cred=r?.width?[r.left-b.left-4,r.top-b.top-3,r.right-b.left+4,r.bottom-b.top+3]:null}if(cred)used.push(cred)
+  if(AT.lay==='way')for(const [x,y,w] of AIR.nb||[])used.push([x-2,y-9,x+w+2,y+9])
   g.font='500 14px Host, sans-serif';g.textBaseline='middle';g.lineJoin='round'
   for(const [Q,p,w] of N.sort((a,b)=>b[0].k-a[0].k)){const tw=g.measureText(Q.t).width;for(const [x,y] of [[p[0]+w/2+7,p[1]],[p[0]-w/2-7-tw,p[1]],[p[0]-tw/2,p[1]-w/2-12],[p[0]-tw/2,p[1]+w/2+13]])if(free(x-2,y-9,tw+4,18)){say(Q.t,x,y,col.ink,3.4);break}}
   // names of countries, then of cities, as long as the street map does not write them itself
-  const nm=clamp((cam.gz-2.75)/.4,0,1)*(1-tiles)*(ASET.plain?0:1);if(nm>0&&LD&&!ov&&!quick){g.globalAlpha=nm
+  const nm=clamp((cam.gz-(wy?2.35:2.75))/(wy?.2:.4),0,1)*(1-tiles)*(ASET.plain?0:1);if(nm>0&&LD&&!ov&&!quick){g.globalAlpha=nm
    if(cam.gz<6.4&&LAYS[AT.lay]?.k!=='cov'){g.font='400 13px Host, sans-serif';for(const f of LD){const w=(f.P.reduce((a,o)=>Math.max(a,o.b[2]-o.b[0]),0))*Math.cos(f.at[1]*RAD)/360*R*6.2832;if(w<44)continue;const p=put(...f.at);if(!p[2]||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const t=landName(f.c,f.n),tw=g.measureText(t).width;if(tw<w*1.05&&free(p[0]-tw/2-4,p[1]-10,tw+8,20))say(t,p[0]-tw/2,p[1],col.soft,3)}}
    if(cam.gz>4.7){g.globalAlpha=nm*clamp((cam.gz-4.7)/.5,0,1);g.font='400 13px Host, sans-serif';let n=0;const w=W/S*200,h=H/S*200;for(const c of cities){if(n>26)break;if(Math.abs(c[2]-cam.lat)>h||Math.abs(c[3]-cam.lon)>w)continue;const p=put(c[3],c[2]);if(!p[2]||p[0]<8||p[0]>W-8||p[1]<8||p[1]>H-8)continue;const t=cityLabel(c),tw=g.measureText(t).width;if(!free(p[0]-4,p[1]-9,tw+14,18))continue;n++;g.fillStyle=col.soft;g.fillRect(p[0]-2,p[1]-2,4,4);say(t,p[0]+7,p[1],col.soft,3)}}
    g.globalAlpha=1}
-  if(tiles>.3&&!quick&&!ASET.plain){g.globalAlpha=clamp((tiles-.3)/.4,0,1);const fx=atPads(),z=GT.z,max=z<7?3:z<9?6:z<11?9:99,R_={city:0,town:1,island:2,suburb:3,village:4,quarter:5,neighbourhood:6,hamlet:7},ok=z<8?['city']:z<10?['city','town']:z<12?['city','town','suburb','village']:z<13?['city','town','suburb','village','quarter']:['suburb','quarter','neighbourhood','village','island','hamlet','town'];let n=0
+  if(tiles>.3&&!quick&&!ASET.plain){g.globalAlpha=clamp((tiles-.3)/.4,0,1);const z=GT.z,max=z<7?3:z<9?6:z<11?9:99,R_={city:0,town:1,island:2,suburb:3,village:4,quarter:5,neighbourhood:6,hamlet:7},ok=z<8?['city']:z<10?['city','town']:z<12?['city','town','suburb','village']:z<13?['city','town','suburb','village','quarter']:['suburb','quarter','neighbourhood','village','island','hamlet','town'];let n=0
    for(const [t,c,rk,lo,la] of GT.names.filter(x=>ok.includes(x[1])&&(x[1]!=='city'||x[2]<=max+4)).sort((a,b)=>R_[a[1]]-R_[b[1]]||a[2]-b[2])){if(n>34)break;const p=put(lo,la);if(p[1]<84||p[1]>H-146)continue;const big=c==='city'?z<8?14:17:c==='town'?14:13;g.font=`${c==='city'?600:500} ${big}px Host, sans-serif`;const tw=g.measureText(t).width;if(p[0]-tw/2<fx.fl+4||p[0]+tw/2>W-fx.fr-4||!free(p[0]-tw/2-6,p[1]-big*.7,tw+12,big*1.4))continue;n++;say(t,p[0]-tw/2,p[1],c==='city'?col.ink:col.soft,3.6)}
    g.globalAlpha=1}
   leaf();airDraw();atLead()
  }
+ let credK='',cred=null // the line of credits keeps its place free of names
  const css2=c=>col[c]||css('--'+c)||c
- const say=(t,x,y,c,w)=>{g.strokeStyle=cam.gz>2.6?col.ground:col.sea;g.lineWidth=w;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
+ const say=(t,x,y,c,w)=>{g.strokeStyle=cam.gz>(AT.lay==='way'?2.3:2.6)?col.ground:col.sea;g.lineWidth=w;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
  function mark(sh,x,y,w,c,r,o){
   g.globalAlpha=o??1;const h=w/2
   if(sh==='sq'){g.fillStyle=col.sea;g.fillRect(x-h,y-h,w,w);g.fillStyle=c;g.fillRect(x-h+1.2,y-h+1.2,w-2.4,w-2.4)}

@@ -62,7 +62,7 @@ async function atStart(){
  try{EN=lite?liteEngine():await glEngine()}catch(e){console.warn('Atlas: light map',e);AT.lite=true;EN=liteEngine()}
  if(run!==AT.run||!$('#atMap')){return}
  AT.lite=EN.lite;$('#at').classList.toggle('lite',!!EN.lite);if(!ASET.low)setTimeout(()=>{if(run===AT.run)wayLoad()},1800)
- atSize(1);setTimeout(()=>$('#at')?.classList.remove('wait'),GHO&&!GHO.still?Math.max(0,GHO.t-performance.now()-80):0);ghostOff();atNeed();atDraw();atHint();if(EN.lite)atPanel();if(AT.panel==='listen')atListen();else if(!AT.cam)atFocus()
+ atSize(1);setTimeout(()=>$('#at')?.classList.remove('wait'),GHO&&!GHO.still?Math.max(0,GHO.t-performance.now()-80):0);ghostOff();atNeed();atDraw();atHint();if(EN.lite)atPanel();if(AT.panel==='listen')atListen();else if(!AT.cam){if(AT.lay==='way'&&AT.ws)wayLoad().then(()=>run===AT.run&&AT.lay==='way'&&wayFit());else atFocus()}
  loadGeo().then(()=>{if(run!==AT.run)return;atMoved();const d=AT.dive;AT.dive=null;if(d)setTimeout(()=>{if(run===AT.run)camStep(1,d)},Math.max(0,(GHO?.t||0)-performance.now())+120)})
  if(atMode()==='real')loadCities().catch(()=>{}).finally(()=>{if(run!==AT.run)return;atNeed();atDraw();atLegend();if(!AT.s&&!AT.panel)atPanel();else if(P().dataset.kind==='station'&&netBy(AT.s)?.lat!=null){P().querySelector('h2').textContent=cityName(netBy(AT.s));stTime()}})
 }

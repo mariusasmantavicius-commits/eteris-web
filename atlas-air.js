@@ -109,11 +109,12 @@ function airFly(g,o,P,R,t){
 }
 // Words beside the most important things, as long as they do not cover each other.
 function airNames(g,L){
+ AIR.nb=[]
  const N=L.filter(o=>o.lab&&o.at&&!o.gone&&o.k+o.y>.8).sort((a,b)=>(b.t==='fly')-(a.t==='fly')||(b.v||0)-(a.v||0));if(!N.length)return
- const f=atPads(),x0=AT.fill?f.fl:8,x1=AT.fill?f.W-f.fr:AIR.W-8,used=[];g.font='500 13px Host, sans-serif';g.textBaseline='middle';g.lineJoin='round'
+ const f=atPads(),x0=AT.fill?f.fl:8,x1=AT.fill?f.W-f.fr:AIR.W-8,used=AIR.nb;g.font='500 13px Host, sans-serif';g.textBaseline='middle';g.lineJoin='round'
  for(const o of N){const p=o.top||o.at[1],w=g.measureText(o.lab).width;for(const [x,y] of o.t==='fly'?[[p[0]+18,p[1]+6],[p[0]-18-w,p[1]+6],[p[0]-w/2,p[1]-8]]:[[p[0]-w/2,p[1]-11],[p[0]+9,p[1]+2],[p[0]-9-w,p[1]+2]]){
   if(x<x0||x+w>x1||y<84||y>AIR.H-112||used.some(u=>x<u[0]+u[2]+6&&x+w+6>u[0]&&Math.abs(y-u[1])<17))continue
-  used.push([x,y,w]);g.globalAlpha=o.t==='fly'?o.k*(o.o??1):1;g.strokeStyle=AT.lvl?AIR.c.ground:AIR.c.sea;g.lineWidth=3.6;g.strokeText(o.lab,x,y);g.fillStyle=AIR.c.ink;g.fillText(o.lab,x,y);break}}
+  used.push([x,y,w]);g.globalAlpha=o.t==='fly'?o.k*(o.o??1):1;g.strokeStyle=AT.lvl||AT.lay==='way'&&AT.fill?AIR.c.ground:AIR.c.sea;g.lineWidth=3.6;g.strokeText(o.lab,x,y);g.fillStyle=AIR.c.ink;g.fillText(o.lab,x,y);break}}
  g.globalAlpha=1
 }
 // What stands under the pointer.
