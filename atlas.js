@@ -399,7 +399,7 @@ async function atPlay(){
 function atStop(){if(AT.play){clearInterval(AT.play);AT.play=0;const b=$('#tP');if(b){b.innerHTML=PLAY;b.setAttribute('aria-label',T('Play','Paleisti'));b.setAttribute('aria-pressed','false')}}}
 
 // ---------- first steps ----------
-const HINT=[['Explore','Tyrinėk','Drag the globe or find a place.','Pasuk gaublį arba susirask vietą.'],['Discover','Atrask','Choose a layer to see what is happening.','Pasirink sluoksnį ir pamatysi, kas vyksta.'],['Investigate','Gilinkis','Select a station, listen or compare.','Pasirink stotį, klausyk arba lygink.']]
+const HINT=[['Explore','Tyrinėk','Turn the mouse wheel over a place to go there, or drag the globe.','Pasuk pelės ratuką virš vietos ir priartėk. Gaublį gali sukti tempdamas.'],['Discover','Atrask','Choose a layer to see what is happening.','Pasirink sluoksnį ir pamatysi, kas vyksta.'],['Investigate','Gilinkis','Select a station, listen or compare.','Pasirink stotį, klausyk arba lygink.']]
 let hintN=0
 function atHint(replay){
  const el=$('#atN');if(!el)return

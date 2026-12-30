@@ -103,9 +103,11 @@ const WH={last:0,peak:0,pad:0,t:0}
 function atWheel(e){
  if(AT.v==='data'||!EN)return
  e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?34:e.deltaMode===2?400:1),d=Math.abs(dy);if(d<.5)return
- const now=performance.now(),gap=now-WH.last,b=$('#at').getBoundingClientRect(),at=EN.at(e.clientX-b.left,e.clientY-b.top),dir=dy<0?1:-1;WH.last=now
+ const now=performance.now(),gap=now-WH.last,b=$('#at').getBoundingClientRect(),here=EN.at(e.clientX-b.left,e.clientY-b.top),dir=dy<0?1:-1;WH.last=now
+ // While the pointer rests, it keeps meaning the place it was put on, although the map has moved under it.
+ const at=WH.ll&&Math.hypot(e.clientX-WH.x,e.clientY-WH.y)<9&&EN===WH.en?WH.ll:here;if(at!==WH.ll){WH.ll=dir>0?at:null;WH.x=e.clientX;WH.y=e.clientY;WH.en=EN}
  if(e.ctrlKey){ // two fingers on a trackpad: free zoom around the pointer
-  camStop();const v=EN.view(),dz=clamp(-dy/70,-.6,.6),gz=clamp(v.gz+dz,AT.v==='2d'?.5:fitGZ(),17.2),k=1-2**(v.gz-gz);EN.jump({...towards(v,at||v,at?k:0),gz,pitch:tiltOf(lvlAt(gz))});EN.rest();return
+  camStop();WH.ll=null;const v=EN.view(),at=here,dz=clamp(-dy/70,-.6,.6),gz=clamp(v.gz+dz,AT.v==='2d'?.5:fitGZ(),17.2),k=1-2**(v.gz-gz);EN.jump({...towards(v,at||v,at?k:0),gz,pitch:tiltOf(lvlAt(gz))});EN.rest();return
  }
  if(gap>140){WH.peak=0;WH.pad=0}
  WH.peak=Math.max(WH.peak,d);WH.pad=WH.pad*.75+(gap<28&&d%60?.25:0)
@@ -156,6 +158,7 @@ function atSay2(t){const el=$('#atO');if(!el)return;clearTimeout(say2T);AT.said=
 function flip(el,draw,sel='[data-k]'){
  const calm_=atCalm()||!el.animate,was=new Map();if(!calm_)el.querySelectorAll(sel).forEach(x=>{const b=x.getBoundingClientRect();if(b.height)was.set(x.dataset.k,{b,x})})
  draw();if(calm_)return
+ el.classList.add('mv');clearTimeout(el.mvT);el.mvT=setTimeout(()=>el.classList.remove('mv'),620)
  let n=0;const at=el.getBoundingClientRect()
  el.querySelectorAll(sel).forEach(x=>{const o=was.get(x.dataset.k),b=x.getBoundingClientRect();if(!b.height)return
   if(o){was.delete(x.dataset.k);const d=o.b.top-b.top;if(Math.abs(d)>1&&!x.parentElement.closest(sel))x.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}

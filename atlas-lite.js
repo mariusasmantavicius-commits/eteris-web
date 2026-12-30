@@ -48,8 +48,12 @@ function liteEngine(){
  }
  const inView=o=>{if(q>=1){const a=cx+((((o.b[0]+o.b[2])/2-cam.lon+540)%360+360)%360-180)/360*S,w=(o.b[2]-o.b[0])/360*S/2;return a+w>-20&&a-w<W+20&&cy-(merc(o.b[3])-m0)*S/6.2832<H+20&&cy-(merc(o.b[1])-m0)*S/6.2832>-20}return true}
  // ---------- drawing ----------
+ // A slow computer draws less while the camera moves: no borders, names or lines until it stops.
+ let ft=[],fl=0,slow=0
  function draw(){
-  raf=0;if(EN!==api&&seen||!cv.isConnected)return;const b=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(b.width!==W||b.height!==H||d!==dpr){W=b.width;H=b.height;dpr=d;cv.width=W*d;cv.height=H*d}
+  {const n=performance.now();if(AT.fly&&n-fl<400){ft.push(n-fl);if(ft.length>9){ft.sort((a,b)=>a-b);if(ft[5]>38)slow=Math.min(2,slow+1);ft=[]}}fl=n}
+  const quick=slow&&AT.fly
+  raf=0;if(EN!==api&&seen||!cv.isConnected)return;const b=cv.getBoundingClientRect(),d=Math.min(slow?1:2,devicePixelRatio||1);if(b.width!==W||b.height!==H||d!==dpr){W=b.width;H=b.height;dpr=d;cv.width=W*d;cv.height=H*d}
   if(!W)return
   if(flat!==flatTo){const k=atCalm()?1:.075;flat+=Math.sign(flatTo-flat)*Math.min(k,Math.abs(flatTo-flat));ask()}
   frame();const poly=GEO?Math.max(clamp((cam.gz-2.35)/.7,0,1),flat>.5&&cam.gz>2?1:0):0,tiles=L2&&!noT?clamp((cam.gz-5.6)/.7,0,1):0
@@ -61,7 +65,7 @@ function liteEngine(){
    g.fillStyle=poly?mix(col.sea,col.water,poly):col.sea
    if(q<1&&cam.gz<4.6){g.globalAlpha=show*(1-q);g.beginPath();g.arc(dx0,dy0,R,0,7);g.fill();if(q>0){g.globalAlpha=show*q;g.fillRect(0,0,W,H)}g.globalAlpha=show}else g.fillRect(0,0,W,H)
    // coordinate lines
-   const gr=1-clamp((cam.gz-3)/2,0,1);if(gr>0){g.globalAlpha=show*gr;g.strokeStyle=col.grid;g.lineWidth=1;g.beginPath()
+   const gr=quick?0:1-clamp((cam.gz-3)/2,0,1);if(gr>0){g.globalAlpha=show*gr;g.strokeStyle=col.grid;g.lineWidth=1;g.beginPath()
     const line=f=>{let on=false,lx=0;for(let t=0;t<=48;t++){const [x,y]=f(t/48),p=put(x,y);if(p[2]&&(!on||q<.5||Math.abs(p[0]-lx)<W*.6)){on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=true}else{on=p[2];if(on)g.moveTo(p[0],p[1])}lx=p[0]}}
     for(let x=-180;x<180;x+=30)line(t=>[x,-80+t*160]);for(let y=-60;y<=60;y+=30)line(t=>[cam.lon-179.9+t*359.8,y]);g.stroke()}
    // land as squares, seen from afar
@@ -72,7 +76,7 @@ function liteEngine(){
       if(q>=1){const p=plain(PX[j][0],PX[j][1]),w=S/PX[j][2]*.62,h=PIXSTEP*RAD/Math.cos(PX[j][1]*RAD)*S/6.2832*.62;g.fillRect(p[0]-w/2,p[1]-h/2,w,h);continue}
       const p=ball(x,y,z);if(!p[2]&&q<.01)continue;const zz=clamp((z*ca+x*sa)*cb+y*sb,0,1);let X=p[0],Y=p[1];if(q>0){const f=plain(PX[j][0],PX[j][1]);if(!p[2]){const ex=X-dx0,ey=Y-dy0,l=Math.hypot(ex,ey)||1;X=dx0+ex/l*R;Y=dy0+ey/l*R}X+=(f[0]-X)*q;Y+=(f[1]-Y)*q}const w=w0*(.5+.5*(q>.5?1:zz));g.fillRect(X-w/2,Y-w/2,w,w)}}
     g.globalAlpha=show}
-   if(poly>0){g.globalAlpha=show*poly;g.beginPath();for(const f of lands())for(const o of f.P)if(inView(o))ringTo(o,g);g.fillStyle=col.ground;g.fill();g.strokeStyle=col.bord;g.lineWidth=cam.gz>4?1.1:.8;g.stroke()}
+   if(poly>0){g.globalAlpha=show*poly;g.beginPath();for(const f of lands())for(const o of f.P)if(inView(o))ringTo(o,g);g.fillStyle=col.ground;g.fill();if(!quick){g.strokeStyle=col.bord;g.lineWidth=cam.gz>4?1.1:.8;g.stroke()}}
    g.globalAlpha=show*(1-q);if(q<1&&cam.gz<4.6){g.strokeStyle=col.rim;g.lineWidth=1;g.beginPath();g.arc(dx0,dy0,R-.5,0,7);g.stroke()}
    g.globalAlpha=1
   }
@@ -89,7 +93,7 @@ function liteEngine(){
   g.font='500 14px Host, sans-serif';g.textBaseline='middle';g.lineJoin='round'
   for(const [Q,p,w] of N.sort((a,b)=>b[0].k-a[0].k)){const tw=g.measureText(Q.t).width;for(const [x,y] of [[p[0]+w/2+7,p[1]],[p[0]-w/2-7-tw,p[1]],[p[0]-tw/2,p[1]-w/2-12],[p[0]-tw/2,p[1]+w/2+13]])if(free(x-2,y-9,tw+4,18)){say(Q.t,x,y,col.ink,3.4);break}}
   // names of countries, then of cities, as long as the street map does not write them itself
-  const nm=clamp((cam.gz-2.75)/.4,0,1)*(1-tiles)*(ASET.plain?0:1);if(nm>0&&LD&&!ov){g.globalAlpha=nm
+  const nm=clamp((cam.gz-2.75)/.4,0,1)*(1-tiles)*(ASET.plain?0:1);if(nm>0&&LD&&!ov&&!quick){g.globalAlpha=nm
    if(cam.gz<6.4){g.font='400 13px Host, sans-serif';for(const f of LD){const w=(f.P.reduce((a,o)=>Math.max(a,o.b[2]-o.b[0]),0))*Math.cos(f.at[1]*RAD)/360*R*6.2832;if(w<44)continue;const p=put(...f.at);if(!p[2]||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const t=landName(f.c,f.n),tw=g.measureText(t).width;if(tw<w*1.05&&free(p[0]-tw/2-4,p[1]-10,tw+8,20))say(t,p[0]-tw/2,p[1],col.soft,3)}}
    if(cam.gz>4.7){g.globalAlpha=nm*clamp((cam.gz-4.7)/.5,0,1);g.font='400 13px Host, sans-serif';let n=0;const w=W/S*200,h=H/S*200;for(const c of cities){if(n>26)break;if(Math.abs(c[2]-cam.lat)>h||Math.abs(c[3]-cam.lon)>w)continue;const p=put(c[3],c[2]);if(!p[2]||p[0]<8||p[0]>W-8||p[1]<8||p[1]>H-8)continue;const t=cityLabel(c),tw=g.measureText(t).width;if(!free(p[0]-4,p[1]-9,tw+14,18))continue;n++;g.fillStyle=col.soft;g.fillRect(p[0]-2,p[1]-2,4,4);say(t,p[0]+7,p[1],col.soft,3)}}
    g.globalAlpha=1}

@@ -10,7 +10,7 @@ const HUP=.05 // pixels for one metre of flight height
 function airInit(){AIR.cv=$('#atAir');AIR.g=AIR.cv.getContext('2d');AIR.it.clear();AIR.W=0;airPaint()}
 function airPaint(){ // colours of the present theme, with a lighter and a darker side for things that stand
  const mix=(a,b,k)=>{const h=x=>{x=x.replace('#','');if(x.length===3)x=[...x].map(y=>y+y).join('');return [0,2,4].map(i=>parseInt(x.slice(i,i+2),16))},A=h(a),B=h(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join()})`}
- const C={ink:css('--ink'),paper:css('--paper'),sea:css('--sea'),soft:css('--soft')};for(const k of ['life','waves','air','ink'])C[k+'S']=[css('--'+k),mix(css('--'+k),'#ffffff',.3),mix(css('--'+k),'#000000',.2)];AIR.c=C
+ const C={ink:css('--ink'),paper:css('--paper'),sea:css('--sea'),soft:css('--soft'),...(document.documentElement.dataset.theme==='dark'?{shade:'#000',sh:.42}:{shade:css('--ink'),sh:.16})};for(const k of ['life','waves','air','ink'])C[k+'S']=[css('--'+k),mix(css('--'+k),'#ffffff',.3),mix(css('--'+k),'#000000',.2)];AIR.c=C
 }
 // The list comes from atDraw. Things keep their identity, so a column grows or sinks to its new height.
 function airSet(list){
@@ -71,7 +71,7 @@ function airBirds(g,o,P,R,t){
   S.push({e,no,u,al,i,dir:h+(rnd(o.s,i+210)-.5)*.3})}
  const len=15*(.5+.5*far),wing=12.5*(.5+.5*far)
  for(const b of S){ // shadows first
-  const [x,y]=off(o,b.e,b.no,R),p=P(x,y,0);if(!p||!p[2])continue;g.globalAlpha=b.al*.16;g.fillStyle=AIR.c.ink;g.beginPath();g.ellipse(p[0],p[1],len*.42,len*.2,0,0,7);g.fill()}
+  const [x,y]=off(o,b.e,b.no,R),p=P(x,y,0);if(!p||!p[2])continue;g.globalAlpha=b.al*AIR.c.sh;g.fillStyle=AIR.c.shade;g.beginPath();g.ellipse(p[0],p[1],len*.42,len*.2,0,0,7);g.fill()}
  S.sort((a,b)=>b.no-a.no)
  for(const b of S){
   const f=t?Math.sin(t*(9+3*rnd(o.s,b.i+250))+b.i*1.7):.35,s=Math.sin(b.dir),c=Math.cos(b.dir),at=(along,side,up)=>{const [x,y]=off(o,b.e+s*along+c*side,b.no+c*along-s*side,R);return P(x,y,b.u+up)}
