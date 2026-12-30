@@ -181,7 +181,7 @@ body[data-page=atlas] main{min-height:0}
 @media (max-width:1360px){.kS .hS,.kS .hS+span{display:none}}
 @media (max-width:1180px){.top .nav{gap:14px}.top .nav a,.hostB .btn{font-size:15px}.hostB .btn{padding-inline:14px}.atSeg{gap:14px}.atT{gap:16px;grid-template-columns:1fr minmax(200px,300px) 1fr}.atR[data-open]{width:300px;background:var(--paper)}.atB{grid-template-columns:200px minmax(0,1fr) 200px;gap:20px}}
 /* Narrow screens keep their earlier pages. These rules only stop the new Home and Host pages from breaking. */
-@media (max-width:940px){.hostB{display:none}.hm,.hmH,.hs{grid-template-columns:minmax(0,1fr)}.hm{padding-top:28px}.hm h1{font-size:clamp(46px,13vw,76px)}.hmG{justify-self:center;width:min(86vw,440px)}.hsS>li{grid-template-columns:44px minmax(0,1fr)}.hsS h2{grid-row:auto}.hsS>li>:not(h2){grid-column:2}.hmH .stack{padding:32px var(--pad)}.hsF>div{display:grid;gap:10px}.hsF input{border-right:1.5px solid var(--line)}}
+@media (max-width:940px){.hostB{display:none}.hm,.hmH,.hs{grid-template-columns:minmax(0,1fr)}.hm{padding-top:28px}.hm h1{font-size:clamp(46px,13vw,76px)}.hmG{justify-self:center;width:min(86vw,440px);order:3}.hsS>li{grid-template-columns:44px minmax(0,1fr)}.hsS h2{grid-row:auto}.hsS>li>:not(h2){grid-column:2}.hmH .stack{padding:32px var(--pad)}.hsF>div{display:grid;gap:10px}.hsF input{border-right:1.5px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){.atMap,.atFr,.wN,.tp i,.atG li button::before{transition:none}}
 /* pages arrive softly */
 @media (prefers-reduced-motion:no-preference){main.in>*{animation:pgIn .5s var(--ease) backwards}main.in>:nth-child(2){animation-delay:.06s}main.in>:nth-child(n+3){animation-delay:.1s}@keyframes pgIn{from{opacity:0;transform:translateY(14px)}}

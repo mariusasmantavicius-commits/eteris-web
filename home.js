@@ -39,7 +39,7 @@ function homeGlobe(cam){
  // Turning the wheel towards the globe at the top of the page, where the page itself cannot scroll, goes on into the Atlas.
  cv.addEventListener('wheel',e=>{if(!atlasFits()||e.deltaY>=0&&!e.ctrlKey||scrollY>4&&!e.ctrlKey)return;e.preventDefault();const b=cv.getBoundingClientRect(),at=HG?.at(e.clientX-b.left,e.clientY-b.top);if(at&&!HG.gone){HG.gone=1;homeDive(at)}},{passive:false})
  const g=HG,mark=()=>{const l=REAL.list.filter(s=>s.lat!=null);g.marks(l.map(s=>{const v=s.now?.birds,st=stepOf('birds',v,200);return {id:s.id,lon:s.lon,lat:s.lat,w:[6,8,11,14,18,22][st??0],h:`<b>${cityName(s)}</b><span>${v==null?T('No reading','Nėra duomenų'):T(`${fmtInt(v)} bird calls in an hour`,`Paukščių balsų per valandą: ${fmtInt(v)}`)}</span>`}}))
-  const c=$('#hC');if(c)c.innerHTML=l.length?T(`Bird calls in the last hour at ${l.length} public stations. Click a place to go there.`,`Paukščių balsai per paskutinę valandą, viešų stočių: ${l.length}. Spustelėk vietą ir priartėsi.`):T('The public stations do not answer now. Drag to turn.','Viešos stotys dabar neatsako. Pasuk gaublį.')}
+  const c=$('#hC');if(c)c.innerHTML=l.length?T(`Bird calls in the last hour at ${l.length} public stations. ${atlasFits()?'Click a place to go there.':'Drag to turn.'}`,`Paukščių balsai per paskutinę valandą, viešų stočių: ${l.length}. ${atlasFits()?'Spustelėk vietą ir priartėsi.':'Pasuk gaublį.'}`):T('The public stations do not answer now. Drag to turn.','Viešos stotys dabar neatsako. Pasuk gaublį.')}
  loadCities().catch(()=>{}).finally(()=>{if(cv.isConnected){mark();homeWave();homePair()}})
 }
 // From Home straight to the continent under the pointer.
