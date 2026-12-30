@@ -125,8 +125,9 @@ function atMove(){ // runs on every frame of a camera move: keep it light
 }
 function atMoved(){ // runs once, when the camera has stopped
  if(!EN||!$('#at'))return
- const v=EN.view(),fl=AT.fill;AT.cam=v;AT.gz=v.gz;atMove();if(AT.fillWas!==AT.fill){AT.fillWas=AT.fill;atSize()}AT.where=atWhere(v);atCrumbs()
+ const v=EN.view(),fl=AT.fill;AT.cam=v;AT.gz=v.gz;atMove();if(AT.fillWas!==AT.fill){AT.fillWas=AT.fill;atSize()}
  if(AT.fly)return
+ AT.where=atWhere(v);atCrumbs()
  if(AT.lvlWas!==undefined&&AT.lvlWas!==AT.lvl){if(AT.lvl>AT.lvlWas){ASET.wheel=Math.min(9,(ASET.wheel||0)+1);asetSave()}atHand()}AT.lvlWas=AT.lvl
  atNeed();atSave();if(!AT.s&&!AT.panel&&AT.lay)atPanel();atTilt();atDraw()
 }
@@ -399,7 +400,7 @@ async function atPlay(){
 function atStop(){if(AT.play){clearInterval(AT.play);AT.play=0;const b=$('#tP');if(b){b.innerHTML=PLAY;b.setAttribute('aria-label',T('Play','Paleisti'));b.setAttribute('aria-pressed','false')}}}
 
 // ---------- first steps ----------
-const HINT=[['Explore','Tyrinėk','Turn the mouse wheel over a place to go there, or drag the globe.','Pasuk pelės ratuką virš vietos ir priartėk. Gaublį gali sukti tempdamas.'],['Discover','Atrask','Choose a layer to see what is happening.','Pasirink sluoksnį ir pamatysi, kas vyksta.'],['Investigate','Gilinkis','Select a station, listen or compare.','Pasirink stotį, klausyk arba lygink.']]
+const HINT=[['Explore','Tyrinėk','Turn the mouse wheel over a place to go there.','Pasuk pelės ratuką virš vietos ir priartėk.'],['Discover','Atrask','Choose a layer to see what is happening.','Pasirink sluoksnį ir pamatysi, kas vyksta.'],['Investigate','Gilinkis','Select a station, listen or compare.','Pasirink stotį, klausyk arba lygink.']]
 let hintN=0
 function atHint(replay){
  const el=$('#atN');if(!el)return

@@ -92,7 +92,7 @@ function route(keep){
  const t=n==='species'&&SP[p.id]?spName(p.id):OLD[n]?T(OLD[n][1],OLD[n][2]):TITLES[n]?T(...TITLES[n]):'ETERIS'
  document.title='ETERIS · '+t
  const key=n+(p.id||p.sci||'')
- if(key!==shown&&keep!==true){main.classList.remove('in');void main.offsetWidth;main.classList.add('in')}
+ if(shown&&key!==shown&&keep!==true){main.classList.remove('in');void main.offsetWidth;main.classList.add('in')}
  if(keep!==true&&key!==shown&&!p.to)scrollTo(0,0)
  if(shown&&keep!==true&&key!==shown)main.focus({preventScroll:true})
  shown=key

@@ -8,24 +8,35 @@ The Atlas (`#atlas`) replaces the separate Map, Listen and Patterns pages on scr
 
 | File | Does |
 | --- | --- |
-| `atlas.js` | State, address, layout, camera, five scales, timeline, first steps, both map engines |
+| `atlas.js` | State, address, layout, place names, timeline, first steps, the MapLibre engine |
+| `atlas-zoom.js` | The camera: five scales, flights, wheel and trackpad, the outline of the next place, filters that follow the scale, the globe that travels from Home |
+| `atlas-air.js` | Everything that stands above the ground: columns, station posts, birds over radars. One canvas over either engine |
+| `atlas-lite.js` | The engine without a graphics card: a canvas globe that zooms and unrolls, with OpenStreetMap pictures from a country inwards |
 | `atlas-layers.js` | Layer list, loading, drawing, legend |
 | `atlas-panels.js` | Search, station, comparison, layer, radar profile, listening dial, species, place, area, help |
 | `atlas-work.js` | Data workspace: Patterns, hours, species of the period, sources and method |
-| `globe.js` | Light pixel globe on a 2D canvas: Home, second globe in comparisons, Data overview, fallback |
+| `globe.js` | Small pixel globe on a 2D canvas: Home, second globe in comparisons, Data overview |
 | `atlas-data.js` | Land pixels, station coverage counted on 28 December 2026, radar night of 1 to 2 October 2026 |
 | `atlas-countries.json` | Country shapes, Natural Earth 1:110m |
 | `home.js` | Home and Host a station |
 
 ## Five scales
 
-World, region, country, city and surroundings follow the zoom. Each border has a margin of 0.25 zoom levels, so controls do not flicker when somebody stops on it. A layer that has nothing at the current scale stays selected and says where it can be seen.
+World, continent, country, city and station. One turn of the wheel moves one scale towards the place under the pointer, and the outline of that place shows before the wheel turns. While the pointer rests, it keeps meaning the same place, so four turns over Vilnius lead from the world to Vilnius. A trackpad swipe counts as one turn, a pinch zooms freely, `+` and `−` do the same as the wheel, and `0` returns to the world. Flights follow van Wijk and Nuij (2003).
+
+The list of layers holds what says something at the present scale (`on` in `LAYS`). The rest is one click away. A layer that has nothing more to say hands over to its closest relative and comes back on the way out: radar migration to birds at stations, city lights to light sensors, haze to PM2.5, land without stations to stations. With no layer chosen, stations appear from a continent inwards.
+
+The globe, the menu, the search and the timeline share one middle line. Opening a panel does not move the globe.
+
+## What stands above the ground
+
+Columns stand on their station and grow with the value, in the same six steps as the flat squares. Stations are posts. Birds are drawn over the radar that counted them: one for up to 100 animals per kilometre and hour (up to 400 from the whole world), at most 24. The stem ends at the mean height above sea level, weighed by how many flew at each height, 0.05 pixels for a metre. They face the measured direction and their short movement only shows that direction. They stay over their radar, so nothing suggests a route between two radars. An hour without a usable profile has a dashed square and no birds. "Simpler picture" in the settings brings back flat marks and arrows, "Less motion" keeps the birds still.
 
 ## Two engines
 
-[MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 6.23.1 draws the globe and the flat map. It is stored in `vendor/maplibre` and loads only when the Atlas opens. If WebGL 2 is missing, if the browser draws without a graphics card, or if the files are opened from a disk, `globe.js` and Leaflet take over. All panels, the timeline, Patterns and exports work the same.
+[MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 6.23.1 draws the globe and the flat map. It is stored in `vendor/maplibre` and loads only when the Atlas opens. If WebGL 2 is missing, if the browser draws without a graphics card, or if the files are opened from a disk, `atlas-lite.js` takes over, with Leaflet for the street pictures. Both engines receive the same camera, marks and raised objects. All panels, the timeline, Patterns and exports work the same.
 
-If frames take longer than 42 ms while the globe moves, the Atlas lowers the resolution first and simplifies the night shading second.
+If frames take longer than 42 ms while the globe moves, the Atlas lowers the resolution first and simplifies the night shading second. The light engine leaves out borders and names during a flight when frames take longer than 38 ms.
 
 ## Libraries looked at
 
@@ -50,10 +61,10 @@ Chrome in a cloud machine with 2 processor cores and no graphics card, 1440 × 9
 | | Own files, compressed | First content | Largest content |
 | --- | --- | --- | --- |
 | Home 0.4.0 | 607 kB | 0.3 s | 1.1 s |
-| Home, this branch | 701 kB | 0.3 s | 0.9 s |
-| Atlas, this branch | about 1.05 MB | 0.3 s | 0.9 s, globe after 1.6 s |
+| Home, this branch (30 December) | 730 kB | 0.3 s | 1.1 s |
+| Atlas, this branch (30 December) | about 1.05 MB | 0.3 s | 1.2 s, full globe after 2.1 s, a light one from the start |
 
-Home globe while dragging: 60 frames a second. The full globe drawn by the processor alone reached 3 to 8 frames a second in two runs, which is why such browsers get the light one. **Not measured:** the full globe on a real graphics card. External tiles, sounds and photos come on top of the sizes above.
+Home globe while dragging: 60 frames a second. Light engine on 30 December 2026: 60 frames a second during flights and with birds over 64 radars, 10 to 30 on a processor slowed four times. The full globe drawn by the processor alone reached 3 to 8 frames a second in two runs, which is why such browsers get the light one. **Not measured:** the full globe on a real graphics card. External tiles, sounds and photos come on top of the sizes above.
 
 ## Not done yet
 

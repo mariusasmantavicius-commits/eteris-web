@@ -15,15 +15,21 @@ A preview of 0.5.0. It is not on the public website. [How the Atlas is built](do
 - "What is known here" for any place, with three outcomes: usable data, uncertain, or a gap that the visitor has checked.
 - Tables of hours and species with CSV, and a list of sources with the kind of evidence.
 - Host a station (`#host`) and a button for it in the header.
+- The wheel moves scale by scale towards the place under the pointer: world, continent, country, city, station. The filters and the panel follow the scale.
+- Birds over the 64 radars at the measured height and in the measured direction, columns at stations and posts for stations, in both map engines. The radar data and its CSV now hold the mean flight height.
+- The globe travels from Home to the Atlas, unrolls into the flat map, and panels and lists move to their place.
+- The globe for computers without a graphics card zooms from the world to a street.
 - Settings: less motion, save data, simpler picture. Reset for the next visitor, and `?expo=1` for exhibitions.
 
 ### Changed
+- The menu, the globe, the search and the timeline share one middle line, with more room around the globe.
 - Home opens with a globe of live stations and both main actions. It shows one real recording and one real pair of signals.
 - Menu: Home, Atlas, Field guide, Take part, Data & methods. Map, Listen and Patterns live inside the Atlas and their old addresses still work.
 - Every recording says whether it is recent or historical, and where an answer goes before it is given.
 
 ### Fixed
 - A request to a slow service ends after 12 seconds instead of waiting without a message.
+- The height profile of a radar said "above the ground". The source gives heights above sea level.
 
 ## 0.4.0 · 2026-12-29
 

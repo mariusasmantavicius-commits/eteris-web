@@ -24,7 +24,7 @@ The Atlas (`#atlas`) uses the sources below except where a row says otherwise. T
 | Base map | OpenStreetMap | Streets | Live | © OpenStreetMap contributors. Earlier map and fallback. |
 | Base map of the Atlas | [OpenFreeMap](https://openfreemap.org) | Vector tiles from OpenStreetMap, OpenMapTiles schema | Weekly | Free, no key. © OpenStreetMap contributors. |
 | Species by month | [GBIF](https://www.gbif.org) map tiles and counts | Documented records in squares, all years together | Days | More observers give more records. Not a range and not a route. |
-| Night migration, 1 to 2 October 2026 | [Aloft](https://aloftdata.eu), CC0 | Vertical profiles of 64 weather radars made with vol2bird. Mean animals per km and hour between 200 and 4000 m | Historical | Species unknown, bats and insects included, radars not calibrated with each other. The height profile is read live from the archive. |
+| Night migration, 1 to 2 October 2026 | [Aloft](https://aloftdata.eu), CC0 | Vertical profiles of 64 weather radars made with vol2bird. Mean animals per km and hour between 200 and 4000 m, direction, and mean height above sea level weighed by traffic | Historical | Species unknown, bats and insects included, radars not calibrated with each other. The height profile is read live from the archive. |
 | PM10, NO₂, humidity, wind direction | [Open-Meteo](https://open-meteo.com) and CAMS | Model estimate | Hourly | One value per grid point. The free service has a daily limit per connection. |
 | Land pixels and countries | [Natural Earth](https://www.naturalearthdata.com), public domain | 1:50m and 1:110m shapes | Static | In `atlas-countries.json` Crimea belongs to Ukraine, northern Cyprus to Cyprus and Somaliland to Somalia. The source draws them differently. |
 

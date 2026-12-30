@@ -16,7 +16,7 @@ body[data-page=atlas] main{min-height:0}
 .at.wait .atMap{opacity:0}
 .atMap canvas:focus-visible{outline:0}
 .atMap:has(canvas:focus-visible)::after{content:"";position:absolute;inset:var(--pt) var(--pr) var(--pb) var(--pl);border:2px solid var(--ink);pointer-events:none}
-.atCv,.atTwin,.atLf,.atAir{position:absolute}.atCv,.atLf,.atAir{inset:0;width:100%;height:100%}.atAir{pointer-events:none}.atCv{cursor:grab;z-index:1}.atLf{background:var(--water);opacity:0;pointer-events:none}.atLf.over{background:none}.atCv:focus-visible{outline:0}
+.atCv,.atTwin,.atLf,.atAir{position:absolute}.atCv,.atLf,.atAir{inset:0;width:100%;height:100%}.atAir{pointer-events:none}.atCv{cursor:grab;z-index:1}.atLf{background:var(--water);opacity:0;pointer-events:none}.atLf.over{background:none}.atLf .leaflet-tile{width:256.6px!important;height:256.6px!important}.atCv:focus-visible{outline:0}
 .atFr{position:absolute;inset:var(--pt) var(--pr) var(--pb) var(--pl);box-shadow:0 0 0 3000px var(--paper);pointer-events:none;opacity:var(--fo,0);transition:inset .5s var(--ease)}
 .atLead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .atLead path{fill:none;stroke:var(--ink);stroke-width:1;opacity:.5}
