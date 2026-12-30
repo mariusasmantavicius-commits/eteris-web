@@ -382,7 +382,7 @@ function atTime(){
  $('#atW')?.remove()
  const c=atClock();AT.c=c
  const W=c.n,ticks=[...(c.ticks||[])];if(!c.ticks)for(let i=0;i<W;i+=c.every)ticks.push([i,c.tick(i)])
- if(AT.pin!=null&&(!canPin()||pinI(c)<0||pinI(c)>=W))AT.pin=null
+ if(AT.pin!=null&&!(LAYS[AT.lay]?.k==='gbif'&&AT.sp&&!AT.sp.n&&!AT.sp.none)&&(!canPin()||pinI(c)<0||pinI(c)>=W))AT.pin=null
  const pn=pinI(c),pct=i=>(i+.5)/W*100
  // Night, twilight and day of the chosen place lie under the dial.
  let sky='';if(c.k==='hour'&&c.place){const p=[];for(let j=0;j<W;j++){const e=sunHeight(c.place,c.from+j*c.st),k=c.st>1?'transparent':e<-12?'var(--sky3)':e<-6?'var(--sky2)':e<0?'var(--sky1)':'transparent';p.push(`${k} ${j/W*100}% ${(j+1)/W*100}%`)}sky=`linear-gradient(90deg,${p.join(',')})`}

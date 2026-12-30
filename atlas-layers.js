@@ -199,7 +199,7 @@ let ovN=0
 function overSpec(mon=AT.mon){
  const L=LAYS[AT.lay];if(!L||AT.v==='data')return null
  if(L.k==='ras'){const r=L.ras();return r&&{key:r[0],type:'raster',tiles:[r[0]],max:r[1],op:r[2]}}
- if(L.k==='gbif'&&AT.sp?.key){const u=`https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}.mvt?taxonKey=${AT.sp.key}&bin=square&squareSize=64&srs=EPSG%3A3857${mon==null?'':'&month='+(mon+1)}`;return {key:u,type:'vector',tiles:[u],max:12,png:u.replace('.mvt','@1x.png').replace('&bin=square&squareSize=64','&bin=square&squareSize=32&style=classic.poly')}}
+ if(L.k==='gbif'&&AT.sp?.key){const u=`https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}.mvt?taxonKey=${AT.sp.key}&bin=square&squareSize=64&srs=EPSG%3A3857${mon==null?'':'&month='+(mon+1)}`;return {key:u,type:'vector',tiles:[u],max:12}}
  return null
 }
 // Squares with records stand up: more records, a higher block. The height is given in metres and halves with every zoom, so it looks the same on every scale.
@@ -215,7 +215,7 @@ const parseCol=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(x=>x+x).join
 // The pinned month of a species: blue outlines over the filled squares of the other month.
 function overPin(){
  const o=AT.pin!=null&&AT.lay==='one'?overSpec(AT.pin):null
- if(EN.lite)return EN.raster2(o?o.png:null,o?.max)
+ if(EN.lite)return EN.raster2(o?o.tiles[0]:null,o?.max)
  const m=EN.map;if(EN.pn===o?.key)return
  try{for(const x of ['ovPin'])if(m.getLayer(x))m.removeLayer(x);if(m.getSource('ovPin'))m.removeSource('ovPin')}catch(e){}
  EN.pn=o?.key;if(o){m.addSource('ovPin',{type:'vector',tiles:o.tiles,maxzoom:o.max});m.addLayer(overLayer('ovPin',o,'pin'),'night')}
@@ -223,7 +223,7 @@ function overPin(){
 function atOver(){
  if(!EN)return;const o=overSpec();if(EN.lite||EN.map.isStyleLoaded()||EN.map.getSource('cells'))overPin()
  if(EN.lite){if(o&&AT.v==='globe'&&AT.lvl<2)atView('2d') // pictures lie flat, so the light globe unrolls first
-  EN.raster(o?o.png||o.tiles[0]:null,o?.max,o?.op??.8);return}
+  EN.raster(o?o.tiles[0]:null,o?.max,o?.op??1,AT.pin!=null);return}
  const m=EN.map;if(!m.isStyleLoaded()&&!m.getSource('cells'))return
  const flat_=AT.pin!=null&&AT.lay==='one';if(o?.key===EN.ov?.key&&(!o||EN.ov.flat===flat_))return
  const old=EN.ov;EN.ov=o?{...o,flat:flat_,id:'ov'+(++ovN)}:null

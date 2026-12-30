@@ -142,7 +142,7 @@ body[data-page=atlas] main{min-height:0}
 .tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;min-height:52px}.tc{display:grid;line-height:1.2}.tc b{font-size:26px;font-weight:400;letter-spacing:-.02em;white-space:nowrap}.tc span{color:var(--soft);font-size:14px}
 .to{display:grid;justify-items:end;gap:2px;color:var(--soft);font-size:14px;white-space:nowrap}.to>div{display:flex;gap:14px}.to select{font-size:14px;min-height:36px;width:auto;border:0;padding:4px 26px 4px 0;background-position:right 7px center,right 1px center;color:var(--ink)}.to .txt{font-size:14px;min-height:26px}
 /* two dates, and the breaks between them */
-.ovB{filter:hue-rotate(178deg) saturate(.75);mix-blend-mode:multiply}
+.atLf .ovG .leaflet-tile{width:512px!important;height:512px!important}
 .td .pn{position:absolute;top:-7px;bottom:-7px;width:18px;margin-left:-9px;cursor:ew-resize;touch-action:none;z-index:2}.td .pn::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--air)}.td .pn::after{content:"";position:absolute;left:3px;bottom:-3px;width:12px;height:12px;background:var(--air)}.td .pn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .td .bk2{position:absolute;top:-4px;bottom:-4px;width:5px;margin-left:-2.5px;background:var(--paper);border-inline:1px solid var(--soft)}
 .tc .pB{justify-self:start;font-size:14px;min-height:26px;font-weight:400;white-space:nowrap}.pB i,.cT .hd i{display:inline-block;width:10px;height:10px;background:var(--air);margin-right:7px}.cT .hd i{background:var(--c)}

@@ -5,11 +5,25 @@ const KYT=Math.cos(52*RAD) // buildings are drawn for the tilt of the station vi
 const groundCols=()=>{const c={dark:document.documentElement.dataset.theme==='dark'};for(const k of ['ground','park','wood','farm','wet','sand','ice','town','work','water','road','edge','rail','bord','roof','wall','wallL','ink','soft','waves','air'])c[k]=css('--'+k);c.sh=parseCol(css('--hill'));return c}
 let tileJs=null
 const tileScript=()=>tileJs??=typeof tileWorker==='function'?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='atlas-tiles.js?v='+(document.querySelector('script[src*="atlas-ground"]')?.src.split('v=')[1]||'1');s.onload=ok;s.onerror=no;document.head.append(s)})
+// Squares with documented records for the light engine, drawn from the same counts as in the full one. The second month is an outline.
+const REC=new Map()
+function recordTiles(u,max,pin,flat){
+ const G=L.GridLayer.extend({createTile(co,done){
+  const cv=document.createElement('canvas'),q=Math.min(2,window.devicePixelRatio||1),n=512*q;cv.width=cv.height=n;const url=u.replace('{z}',co.z-1).replace('{x}',co.x).replace('{y}',co.y)
+  const get=t=>fetch(url).then(r=>r.status===204?null:r.ok?r.arrayBuffer():Promise.reject(r.status)).catch(e=>t?new Promise(k=>setTimeout(k,1500*(3-t))).then(()=>get(t-1)):Promise.reject(e))
+  if(!REC.has(url)){const p=Promise.all([get(2),tileScript()]).then(([b])=>{const S=[];if(b)readTile(new Uint8Array(b)).each('occurrence',(f,e)=>{for(const r of f.g){let a=1e9,c=1e9,d=-1e9,h=-1e9;for(let i=0;i<r.length;i+=2){a=Math.min(a,r[i]);d=Math.max(d,r[i]);c=Math.min(c,r[i+1]);h=Math.max(h,r[i+1])}if(d>0&&h>0&&a<e&&c<e)S.push([a/e,c/e,(d-a)/e,(h-c)/e,+f.p.total||1])}});return S.sort((a,b)=>a[1]-b[1])});REC.set(url,p);p.catch(()=>REC.delete(url));if(REC.size>160)REC.delete(REC.keys().next().value)}
+  REC.get(url).then(S=>{const g=cv.getContext('2d'),life=parseCol(css('--life')),gr=parseCol(css('--ground')),ink=[0,0,0],mx=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(b[i]+(v-b[i])*k)).join()})`,fill=[.34,.5,.66,.82,.96].map(k=>mx(life,gr,k)),side=[.34,.5,.66,.82,.96].map(k=>mx(life.map((v,i)=>v*k+gr[i]*(1-k)),ink,.72))
+   for(const [x,y,w,h,t] of S){const k=t<10?0:t<100?1:t<1000?2:t<10000?3:4,X=x*n,Y=y*n,W=w*n-q*.8,H=h*n-q*.8;if(pin){const b=[1,1.4,1.9,2.4,3][k]*q;g.strokeStyle=css('--air');g.lineWidth=b;g.strokeRect(X+b/2,Y+b/2,W-b,H-b);continue}
+    const up=flat?0:Math.min(H*.45,[.6,1.2,1.9,2.7,3.6][k]*q);if(up){g.fillStyle=side[k];g.fillRect(X,Y+H-up,W,up)}g.fillStyle=fill[k];g.fillRect(X,Y,W,H-up)}
+   done(null,cv)}).catch(e=>done(e,cv))
+  return cv}})
+ return new G({tileSize:512,minZoom:1,maxNativeZoom:max+1,maxZoom:19,updateWhenZooming:false,className:'ovG'})
+}
 function groundMap(ask){
  const T=new Map();let W=null,url='',id=0,n=0,good=0,bad=0,dead=typeof OffscreenCanvas==='undefined',sig='',px=640
  const fail=()=>{dead=true;ask()}
  if(!dead)(async()=>{try{
-  const [,j]=await Promise.all([tileScript(),getJ(OFM)]);url=j.tiles[0];W=new Worker(URL.createObjectURL(new Blob(['('+tileWorker+')()'],{type:'text/javascript'})));W.onerror=fail
+  const [,j]=await Promise.all([tileScript(),getJ(OFM)]);url=j.tiles[0];W=new Worker(URL.createObjectURL(new Blob([readTile+'\n('+tileWorker+')()'],{type:'text/javascript'})));W.onerror=fail
   const f=x=>new URL('fonts/host-grotesk-'+x+'-wght-normal.woff2',document.baseURI).href;W.postMessage({fonts:[[f('latin-ext'),'U+100-24F,U+1E00-1EFF,U+20A0-20CF'],[f('latin'),'U+0-FF,U+131,U+152-153,U+2BB-2DC,U+2000-206F,U+20AC,U+2122']]})
   W.onmessage=({data:m})=>{const t=T.get(m.id);if(!t){m.base?.close();m.top?.close();return}
    if(m.bad){t.st='bad';t.at=performance.now();if(!good&&++bad>5)fail();return}

@@ -1,13 +1,9 @@
-// ETERIS · Draws map tiles for the light Atlas engine. The function below runs as a worker, so the page stays free while a city is drawn.
+// ETERIS · Draws map tiles for the light Atlas engine. The second function below runs as a worker, so the page stays free while a city is drawn.
 // Streets, water, green places and buildings: OpenMapTiles vector tiles from OpenFreeMap, data © OpenStreetMap (ODbL).
 // Relief: Terrain Tiles (Terrarium, AWS Open Data; see docs/DATA-SOURCES.md for the surveys behind them).
 // In:  {id,z,x,y,url,dem,c:{colours},on:{parks,water,built,roads},px,ky,lang}
 // Out: {id,base,top,pad,names} or {id,bad}
-function tileWorker(){
-const Z14=14,PB=new Map(),DM=new Map()
-let font=null
-const keep=(M,k,f,n)=>{let v=M.get(k);if(v){M.delete(k);M.set(k,v);return v}v=f();M.set(k,v);v.catch(()=>M.delete(k));if(M.size>n)M.delete(M.keys().next().value);return v}
-// ---------- reading a vector tile ----------
+// Reads a vector tile. The worker gets a copy of this function.
 function readTile(b){
  let p=0;const td=new TextDecoder(),end=b.length
  const vi=()=>{let r=0,s=1,c;do{c=b[p++];r+=(c&127)*s;s*=128}while(c&128);return r}
@@ -27,6 +23,10 @@ function readTile(b){
  const feat=(L,[a,e])=>{p=a;let tags=null,type=0,g=null;while(p<e){const t=vi(),f=t>>3;if(f===2){const n=vi()+p;tags={};while(p<n){const k=L.k[vi()];tags[k]=L.v[vi()]}}else if(f===3)type=vi();else if(f===4){const n=vi()+p,R=[];let x=0,y=0,r=null;while(p<n){const c=vi(),k=c&7;let m=c>>3;if(k===7){if(r)r.push(r[0],r[1]);continue}while(m--){const u=vi(),w=vi();x+=u%2?-(u+1)/2:u/2;y+=w%2?-(w+1)/2:w/2;if(k===1){r=[x,y];R.push(r)}else r.push(x,y)}}g=R}else skip(t&7)}return {type,p:tags||{},g:g||[]}}
  return {each(n,f){const L=out[n];if(L)for(const q of L.f)f(feat(L,q),L.ext)}}
 }
+function tileWorker(){
+const Z14=14,PB=new Map(),DM=new Map()
+let font=null
+const keep=(M,k,f,n)=>{let v=M.get(k);if(v){M.delete(k);M.set(k,v);return v}v=f();M.set(k,v);v.catch(()=>M.delete(k));if(M.size>n)M.delete(M.keys().next().value);return v}
 // ---------- drawing ----------
 const hex=h=>{h=h.trim().replace('#','');if(h.length===3)h=[...h].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
 const mix=(a,b,k)=>{const x=hex(a),y=hex(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')}

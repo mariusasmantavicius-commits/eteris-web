@@ -133,8 +133,8 @@ function liteEngine(){
  const lview=()=>{const z=zOf(cam.gz,cam.lat)+1,p=L2.project([cam.lat,cam.lon],z);return [L2.unproject(p.add([W/2-cx,H/2-cy]),z),z]}
  let mv=false;const lsync=()=>{const [c,z]=lview();if(!mv){mv=true;L2._moveStart(true,false)}L2._move(c,z,{flyTo:true})}
  const rest=()=>{clearTimeout(tT);tT=setTimeout(()=>{if(EN!==api)return;if(L2){L2.invalidateSize({animate:false,pan:false});const [c,z]=lview();L2._move(c,z);mv=false;L2._moveEnd(true)}atMoved()},130)}
- const rast=()=>{if(api.over){api.over.remove();api.over=null}if(ov&&L2)api.over=L.tileLayer(ov[0],{maxNativeZoom:ov[1],maxZoom:19,opacity:ov[2]}).addTo(L2)}
- let ov2=null;const rast2=()=>{if(api.over2){api.over2.remove();api.over2=null}if(ov2&&L2)api.over2=L.tileLayer(ov2[0],{maxNativeZoom:ov2[1],maxZoom:19,opacity:.85,className:'ovB'}).addTo(L2)}
+ const rast=()=>{if(api.over){api.over.remove();api.over=null}if(ov&&L2)api.over=(/\.mvt/.test(ov[0])?recordTiles(ov[0],ov[1],0,ov[3]):L.tileLayer(ov[0],{maxNativeZoom:ov[1],maxZoom:19,opacity:ov[2]})).addTo(L2)}
+ let ov2=null,ovK='',ovK2='';const rast2=()=>{if(api.over2){api.over2.remove();api.over2=null}if(ov2&&L2)api.over2=recordTiles(ov2[0],ov2[1],1).addTo(L2)}
  const moved=()=>{ask();if(EN===api)atMove();rest()}
  // ---------- hand and keys ----------
  let dn=null,far=0,vx=0,vy=0
@@ -158,7 +158,7 @@ function liteEngine(){
   pads(f,first){frame();if(first){ask();return}moved()},
   go:camGo,mode(){flatTo=AT.v==='2d'?1:0;const v=api.view();if(AT.v==='2d'){if(AT.lvl===0)camGo({world:1,lon:10,lat:24});else camGo({...v,pitch:0})}else camGo(AT.lvl===0||v.gz<fitGZ()+.3?{lon:v.lon,lat:clamp(v.lat,-40,45),gz:fitGZ()}:{...v,pitch:tiltOf(AT.lvl)});moved()},
   paint(){paint();airPaint();ask()},data(k,f){if(k==='marks')F=f.features;if(k==='cells')C=f.features;if(k==='area')A=f.features;if(k==='city')town=f.features[0]?.geometry.coordinates||[];if(k==='aim'){lands();const cs=new Set(f.features.map(x=>x.geometry.coordinates));aim=f.features.length?GEO.flatMap((c,i)=>cs.has(c.P)?LD.find(l=>l.c===c.c&&l.n===c.n).P:[]):[];aim.line=!!f.features[0]?.properties.l}ask()},
-  night(h){hour=h;ask()},dim(v){pale=v?0:1;ask()},images(){},aim:()=>ask(),raster2(u,max){if((ov2?.[0]||null)===(u||null))return;ov2=u?[u,max]:null;if(L2)rast2()},raster(u,max,op){ov=u?[u,max,op]:null;if(L2)rast();ask();rest()},
+  night(h){hour=h;ask()},dim(v){pale=v?0:1;ask()},images(){},aim:()=>ask(),raster2(u,max){const k=u?u+document.documentElement.dataset.theme:'';if(k===ovK2)return;ovK2=k;ov2=u?[u,max]:null;if(L2)rast2()},raster(u,max,op,fl){const k=u&&/\.mvt/.test(u)?[u,!!fl,document.documentElement.dataset.theme].join():'';if(k&&k===ovK&&api.over)return;ovK=k;ov=u?[u,max,op,fl]:null;if(L2)rast();ask();rest()},
   size(){ask()},kill(){ro.disconnect();cancelAnimationFrame(raf);clearTimeout(tT);L2?.remove();GM?.kill()}}
  const ro=new ResizeObserver(()=>{if(EN===api){frame();ask();atSize();atPlace()}});ro.observe(box)
  paint();frame();loadGeo().then(()=>{lands();ask()});document.fonts?.ready.then(ask);ask();setTimeout(()=>{seen=1},50)
