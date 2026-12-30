@@ -194,7 +194,7 @@ let MLB=null
 async function mlLoad(){
  if(MLB)return MLB
  if(!document.getElementById('mlcss'))document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" id="mlcss" href="vendor/maplibre/maplibre-gl.css">')
- const m=await import('./vendor/maplibre/maplibre-gl.js');m.setWorkerUrl(new URL('vendor/maplibre/maplibre-gl-worker.js',document.baseURI).href);return MLB=m
+ const m=await import('./vendor/maplibre/maplibre-gl.js');m.setWorkerUrl(new URL('vendor/maplibre/maplibre-gl-worker.js',document.baseURI).href);m.addProtocol('recs',async p=>({data:await recTile(p.url)}));return MLB=m
 }
 const FC=f=>({type:'FeatureCollection',features:f})
 const boxF=(x,y,w,h,p)=>({type:'Feature',properties:p||{},geometry:{type:'Polygon',coordinates:[[[x-w,y-h],[x+w,y-h],[x+w,y+h],[x-w,y+h],[x-w,y-h]]]}})

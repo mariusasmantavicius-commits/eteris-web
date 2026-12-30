@@ -199,7 +199,7 @@ let ovN=0
 function overSpec(mon=AT.mon){
  const L=LAYS[AT.lay];if(!L||AT.v==='data')return null
  if(L.k==='ras'){const r=L.ras();return r&&{key:r[0],type:'raster',tiles:[r[0]],max:r[1],op:r[2]}}
- if(L.k==='gbif'&&AT.sp?.key){const u=`https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}.mvt?taxonKey=${AT.sp.key}&bin=square&squareSize=64&srs=EPSG%3A3857${mon==null?'':'&month='+(mon+1)}`;return {key:u,type:'vector',tiles:[u],max:12}}
+ if(L.k==='gbif'&&AT.sp?.key){const u=recUrl(AT.sp.key,mon),g=k=>[`recs://${k}/{z}/{x}/{y}/${AT.sp.key}/${mon??''}`];return {key:u,type:'vector',tiles:g('f'),pins:g('p'),lite:u,max:12}}
  return null
 }
 // Squares with records stand up: more records, a higher block. The height is given in metres and halves with every zoom, so it looks the same on every scale.
@@ -208,22 +208,22 @@ function overLayer(id,o,op){
  const n=['to-number',['get','total'],1],st=v=>['step',n,v[0],10,v[1],100,v[2],1000,v[3],10000,v[4]]
  if(op==='pin')return {id,type:'line',source:id,'source-layer':'occurrence',paint:{'line-color':css('--air'),'line-width':st([1,1.4,1.9,2.4,3])}}
  if(!atUp()||AT.pin!=null)return {id,type:'fill',source:id,'source-layer':'occurrence',paint:{'fill-color':css('--life'),'fill-antialias':false,'fill-opacity':op?st([.28,.45,.62,.8,.95]):0}}
- const hx=k=>{const a=parseCol(css('--life')),b=parseCol(css('--ground'));return `rgb(${a.map((v,i)=>Math.round(b[i]+(v-b[i])*k)).join()})`},h=k=>st([3,8,15,25,38].map(v=>v*78271*k))
+ const hx=k=>{const a=parseCol(css('--life')),b=parseCol(css('--ground'));return `rgb(${a.map((v,i)=>Math.round(b[i]+(v-b[i])*k)).join()})`},h=k=>st([2,5,9,14,20].map(v=>v*78271*k))
  return {id,type:'fill-extrusion',source:id,'source-layer':'occurrence',paint:{'fill-extrusion-color':st([.34,.5,.66,.82,.96].map(hx)),'fill-extrusion-height':['interpolate',['exponential',.5],['zoom'],0,h(1),12,h(1/4096)],'fill-extrusion-opacity':.93,'fill-extrusion-vertical-gradient':true}}
 }
 const parseCol=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
 // The pinned month of a species: blue outlines over the filled squares of the other month.
 function overPin(){
  const o=AT.pin!=null&&AT.lay==='one'?overSpec(AT.pin):null
- if(EN.lite)return EN.raster2(o?o.tiles[0]:null,o?.max)
+ if(EN.lite)return EN.raster2(o?o.lite:null,o?.max)
  const m=EN.map;if(EN.pn===o?.key)return
  try{for(const x of ['ovPin'])if(m.getLayer(x))m.removeLayer(x);if(m.getSource('ovPin'))m.removeSource('ovPin')}catch(e){}
- EN.pn=o?.key;if(o){m.addSource('ovPin',{type:'vector',tiles:o.tiles,maxzoom:o.max});m.addLayer(overLayer('ovPin',o,'pin'),'night')}
+ EN.pn=o?.key;if(o){m.addSource('ovPin',{type:'vector',tiles:o.pins,maxzoom:o.max});m.addLayer(overLayer('ovPin',o,'pin'),'night')}
 }
 function atOver(){
  if(!EN)return;const o=overSpec();if(EN.lite||EN.map.isStyleLoaded()||EN.map.getSource('cells'))overPin()
  if(EN.lite){if(o&&AT.v==='globe'&&AT.lvl<2)atView('2d') // pictures lie flat, so the light globe unrolls first
-  EN.raster(o?o.tiles[0]:null,o?.max,o?.op??1,AT.pin!=null);return}
+  EN.raster(o?o.lite||o.tiles[0]:null,o?.max,o?.op??1,AT.pin!=null);return}
  const m=EN.map;if(!m.isStyleLoaded()&&!m.getSource('cells'))return
  const flat_=AT.pin!=null&&AT.lay==='one';if(o?.key===EN.ov?.key&&(!o||EN.ov.flat===flat_))return
  const old=EN.ov;EN.ov=o?{...o,flat:flat_,id:'ov'+(++ovN)}:null

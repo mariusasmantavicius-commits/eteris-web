@@ -7,7 +7,7 @@ const atUp=()=>!ASET.plain&&!!LAYS[AT.lay]&&(['net','rad','cov','way'].includes(
 function tiltOf(l){
  if(AT.v!=='globe'||ASET.plain||AT.twin||l<1)return 0
  if(AT.lite&&['ras','gbif'].includes(LAYS[AT.lay]?.k))return 0
- return LAYS[AT.lay]?.k==='way'?[0,24,34,42,54][l]:atUp()?[0,46,44,46,54][l]:[0,0,28,42,54][l] // routes run from north to south, so they are seen more from above
+ return ['way','gbif'].includes(LAYS[AT.lay]?.k)?[0,24,34,42,54][l]:atUp()?[0,46,44,46,54][l]:[0,0,28,42,54][l] // routes and records reach far north and south, so they are seen more from above
 }
 const lvlAt=gz=>{const s=atSteps();let l=0;while(l<4&&gz>s[l])l++;return l}
 
