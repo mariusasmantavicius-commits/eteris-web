@@ -2,12 +2,12 @@
 // The wheel moves from the world to a continent, a country, a city and a station, always towards the place under the pointer.
 // Both map engines draw whatever camera they are given here, so a flight looks the same with and without a graphics card.
 const CAM={p:null,raf:0}
-// Raised marks need a tilted view. The light engine can tilt only its own drawing, not the street map.
-const atUp=()=>!ASET.plain&&!!LAYS[AT.lay]&&(['net','rad'].includes(LAYS[AT.lay].k)||LAYS[AT.lay].k==='gbif'&&!AT.lite)
+// Raised marks need a tilted view. From a country inwards the ground is always seen a little from the side, unless a flat picture lies on it.
+const atUp=()=>!ASET.plain&&!!LAYS[AT.lay]&&(['net','rad','cov','way'].includes(LAYS[AT.lay].k)||LAYS[AT.lay].k==='gbif'&&!AT.lite)
 function tiltOf(l){
  if(AT.v!=='globe'||ASET.plain||AT.twin||l<1)return 0
- if(AT.lite)return l===1&&atUp()?44:0
- return atUp()?[0,46,44,44,54][l]:[0,0,0,24,54][l]
+ if(AT.lite&&['ras','gbif'].includes(LAYS[AT.lay]?.k))return 0
+ return LAYS[AT.lay]?.k==='way'?[0,24,34,42,54][l]:atUp()?[0,46,44,46,54][l]:[0,0,28,42,54][l] // routes run from north to south, so they are seen more from above
 }
 const lvlAt=gz=>{const s=atSteps();let l=0;while(l<4&&gz>s[l])l++;return l}
 
@@ -85,7 +85,7 @@ function stageCam(l,p){
   const big=gz<lo-.1,a=big?towards(m,p,.8):towards(m,p,.12);return {lon:a.lon,lat:a.lat,gz:clamp(gz,lo,st[2]-.12),pitch,n:landName(c.c,c.n),k:'c',f:c}
  }
  if(l===3){const c=cityFor(p,EN.view().gz),gz=Math.max(11+z*.8,st[2]+.5);return c?{lon:c[3],lat:c[2],gz,pitch,n:cityLabel(c),k:'t',at:[c[3],c[2]]}:{lon:p.lon,lat:p.lat,gz:Math.max(9.6,st[2]+.5),pitch,n:'',k:''}}
- const s=postFor(p,Math.max(1.2,40030/(512*2**EN.view().gz)*150));return s?{lon:s.lon,lat:s.lat,gz:14.8,pitch,n:s.rep||!s.real?cityName(s):s.name||cityName(s),k:'s',id:s.id,at:[s.lon,s.lat]}:{lon:p.lon,lat:p.lat,gz:14.4,pitch,n:'',k:''}
+ const s=postFor(p,Math.max(1.2,40030/(512*2**EN.view().gz)*150));return s?{lon:s.lon,lat:s.lat,gz:15.5,pitch,n:s.rep||!s.real?cityName(s):s.name||cityName(s),k:'s',id:s.id,at:[s.lon,s.lat]}:{lon:p.lon,lat:p.lat,gz:15.1,pitch,n:'',k:''}
 }
 // One scale in or out. at: the point it goes to. soft: the first small movement of a trackpad, which may still fall back.
 function camStep(dir,at,soft){
@@ -103,7 +103,7 @@ const WH={last:0,peak:0,pad:0,t:0}
 function atWheel(e){
  if(AT.v==='data'||!EN)return
  e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?34:e.deltaMode===2?400:1),d=Math.abs(dy);if(d<.5)return
- const now=performance.now(),gap=now-WH.last,b=$('#at').getBoundingClientRect(),here=EN.at(e.clientX-b.left,e.clientY-b.top),dir=dy<0?1:-1;WH.last=now
+ const now=e.timeStamp||performance.now(),gap=now-WH.last,b=$('#at').getBoundingClientRect(),here=EN.at(e.clientX-b.left,e.clientY-b.top),dir=dy<0?1:-1;WH.last=now
  // While the pointer rests, it keeps meaning the place it was put on, although the map has moved under it.
  const at=WH.ll&&Math.hypot(e.clientX-WH.x,e.clientY-WH.y)<9&&EN===WH.en?WH.ll:here;if(at!==WH.ll){WH.ll=dir>0?at:null;WH.x=e.clientX;WH.y=e.clientY;WH.en=EN}
  if(e.ctrlKey){ // two fingers on a trackpad: free zoom around the pointer
@@ -137,18 +137,20 @@ function atAim(ll){
 
 // ---------- the filters follow the scale ----------
 // A layer that has nothing more to say hands over to its closest relative, and comes back on the way out.
-const HAND={move:[3,'birds'],gaps:[2,'stations'],glow:[3,'light'],haze:[3,'pm']}
+const HAND={way:[3,'stations'],move:[3,'birds'],gaps:[2,'stations'],glow:[3,'light'],haze:[3,'pm']}
 function atHand(){
  const l=AT.lvl,h=HAND[AT.lay],w=AT.hand;let n=''
  if(AT.s&&AT.zs===AT.s&&!AT.s2&&!AT.panel&&l<4){AT.s='';AT.zs='';AT.h=null;AT.span=24;atAll()} // a station that the wheel opened closes on the way out
  if(!l)AT.noAuto=0
  if(w&&AT.lay===w.to&&l<w.at){n=w.from;AT.hand=null}
  else if(h&&l>=h[0]){AT.hand={from:AT.lay,to:h[1],at:h[0]};n=h[1]}
- else if(!AT.lay&&l>0&&!AT.noAuto&&!AT.panel&&!AT.s&&!AT.at&&!AT.twin){AT.auto=1;AT.lay='stations';AT.cat='net';atAll();return}
- else if(AT.auto&&!l&&AT.lay==='stations'&&!AT.s){AT.auto=0;AT.lay='';AT.cat='';atAll();return}
+ else if((!AT.lay||AT.auto)&&l>0&&!AT.noAuto&&!AT.panel&&!AT.s&&!AT.at&&!AT.twin){
+  // Nothing chosen: over Europe and Africa a continent shows where birds migrate, closer in and elsewhere it shows who listens there.
+  const c=(CAM.p?atWhere(CAM.p.to):AT.where)?.cont,k=l===1&&['eu','af'].includes(c)?'way':'stations';if(AT.lay!==k){AT.auto=1;AT.lay=k;AT.cat=LAYS[k].c;AT.ws=AT.ws2=AT.wj=AT.wj2='';AT.pin=null;atAll()}return}
+ else if(AT.auto&&!l&&!AT.s){AT.auto=0;AT.lay='';AT.cat='';AT.pin=null;atAll();return}
  if(!n)return
  if(AT.hand)atSay2(T(`${layName(AT.hand.from)}: too coarse here. Now showing ${layName(n).toLowerCase()}.`,`${layName(AT.hand.from)}: čia per stambu. Dabar rodoma: ${layName(n).toLowerCase()}.`))
- AT.lay=n;AT.cat=LAYS[n].c;if(AT.lay2===n)AT.lay2='';AT.h=null;atAll()
+ AT.lay=n;AT.cat=LAYS[n].c;if(AT.lay2===n)AT.lay2='';AT.h=null;AT.pin=null;atAll()
 }
 let say2T=0
 function atSay2(t){const el=$('#atO');if(!el)return;clearTimeout(say2T);AT.said=t;atOut();say2T=setTimeout(()=>{AT.said='';atOut()},4200)}

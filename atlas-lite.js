@@ -1,10 +1,11 @@
 // ETERIS · Atlas engine 2: a canvas globe that zooms, for browsers without a graphics card and for the offline copy.
-// From the world to a country it draws land by itself. From a country to a street it fades into OpenStreetMap pictures.
+// From the world to a country it draws land by itself. From a country to a street the ground comes from atlas-ground.js, drawn on this same canvas
+// and seen a little from the side. Leaflet only carries pictures that other services make, such as rain radar.
 function liteEngine(){
  const box=$('#atMap');box.innerHTML='<div class="atLf"></div><canvas class="atCv" tabindex="0"></canvas>'
  const lf=box.firstChild,cv=box.lastChild,g=cv.getContext('2d'),sp0=LAYS[AT.lay]?.spot&&spotCam(LAYS[AT.lay]),s0=AT.cam||(sp0&&!AT.s?sp0:HOMEV)
  const cam={lon:s0.lon,lat:s0.lat,gz:AT.v==='2d'?AT.cam?.gz??1.4:Math.max(s0.gz??0,fitGZ()),pitch:s0.pitch??0};if(AT.v==='2d'&&!AT.cam)Object.assign(cam,worldFlat())
- let W=0,H=0,dpr=1,raf=0,F=[],C=[],A=[],aim=[],pale=1,hour=atHour(),col={},ov=null,L2=null,otl=null,lon0=0,flat=AT.v==='2d'?1:0,flatTo=flat,tT=0,seen=0
+ let W=0,H=0,dpr=1,raf=0,F=[],C=[],A=[],aim=[],town=[],pale=1,hour=atHour(),col={},ov=null,L2=null,GM=null,GT={a:0,names:[]},flat=AT.v==='2d'?1:0,flatTo=flat,tT=0,seen=0
  cv.setAttribute('aria-label',T('Globe. Arrow keys turn it, plus and minus change the scale.','Gaublys. Rodyklės jį suka, pliusas ir minusas keičia mastelį.'))
  const PX=pixLand(),PV=new Float32Array(PX.length*3);PX.forEach(([x,y],i)=>{const c=Math.cos(y*RAD);PV[i*3]=c*Math.sin(x*RAD);PV[i*3+1]=Math.sin(y*RAD);PV[i*3+2]=c*Math.cos(x*RAD)})
  const paint=()=>{for(const k of ['sea','land','landN','grid','rim','water','ground','bord','ink','soft','life','waves','air','paper'])col[k]=css('--'+k)}
@@ -12,19 +13,19 @@ function liteEngine(){
  const merc=la=>Math.log(Math.tan(Math.PI/4+clamp(la,-85,85)*RAD/2))
  // ---------- projection ----------
  // q is 0 on the globe and 1 on the flat map. In between the points move from one place to the other.
- let R=1,S=1,q=0,cx=0,cy=0,ca=1,sa=0,cb=1,sb=0,cp=1,sp=0,m0=0,dx0=0,dy0=0
- const frame=()=>{const f=atFree();cx=f.left+f.w/2;cy=f.top+f.h/2;R=512*2**cam.gz/(2*Math.PI);S=R*2*Math.PI/Math.cos(cam.lat*RAD)*1;S=512*2**zOf(cam.gz,cam.lat);q=Math.max(flat,clamp((cam.gz-4.5)/.9,0,1));const a=cam.lon*RAD,b=cam.lat*RAD,p=cam.pitch*RAD;ca=Math.cos(a);sa=Math.sin(a);cb=Math.cos(b);sb=Math.sin(b);cp=Math.cos(p);sp=Math.sin(p);m0=merc(cam.lat);dx0=cx;dy0=cy+R*sp}
+ let R=1,S=1,Sy=1,q=0,cx=0,cy=0,ca=1,sa=0,cb=1,sb=0,cp=1,sp=0,m0=0,dx0=0,dy0=0
+ const frame=()=>{const f=atFree();cx=f.left+f.w/2;cy=f.top+f.h/2;R=512*2**cam.gz/(2*Math.PI);S=R*2*Math.PI/Math.cos(cam.lat*RAD)*1;S=512*2**zOf(cam.gz,cam.lat);q=Math.max(flat,clamp((cam.gz-4.5)/.9,0,1));const a=cam.lon*RAD,b=cam.lat*RAD,p=cam.pitch*RAD;ca=Math.cos(a);sa=Math.sin(a);cb=Math.cos(b);sb=Math.sin(b);cp=Math.cos(p);sp=Math.sin(p);m0=merc(cam.lat);dx0=cx;dy0=cy+R*sp;Sy=S*cp}
  const O=[0,0,true]
  const ball=(x,y,z,u=0)=>{const X=x*ca-z*sa,Z0=z*ca+x*sa,Y=y*cb-Z0*sb,Z=Z0*cb+y*sb,k=1+u/R;O[0]=cx+X*k*R;O[1]=cy-(Y*k*cp+(Z*k-1)*sp)*R;O[2]=-Y*sp+Z*cp>.015;return O}
- const plain=(lon,lat)=>{let d=((lon-cam.lon+540)%360)-180;return [cx+d/360*S,cy-(merc(lat)-m0)*S/(2*Math.PI)]}
+ const plain=(lon,lat)=>{let d=((lon-cam.lon+540)%360)-180;return [cx+d/360*S,cy-(merc(lat)-m0)*Sy/(2*Math.PI)]}
  const put=(lon,lat,u=0)=>{
-  if(q>=1){const p=plain(lon,lat);return [p[0],p[1],true]}
+  if(q>=1){const p=plain(lon,lat);return [p[0],p[1]-u*sp,true]}
   const c=Math.cos(lat*RAD),p=ball(c*Math.sin(lon*RAD),Math.sin(lat*RAD),c*Math.cos(lon*RAD),u),o=[p[0],p[1],p[2]]
-  if(q>0){const f=plain(lon,lat);o[0]+=(f[0]-o[0])*q;o[1]+=(f[1]-o[1])*q;if(q>.5)o[2]=true}
+  if(q>0){const f=plain(lon,lat);o[0]+=(f[0]-o[0])*q;o[1]+=(f[1]-u*sp-o[1])*q;if(q>.5)o[2]=true}
   return o
  }
  const back=(x,y)=>{ // from the screen to the Earth
-  if(q>.5){const lo=cam.lon+(x-cx)/S*360,la=(2*Math.atan(Math.exp(m0-(y-cy)*2*Math.PI/S))-Math.PI/2)/RAD;return Math.abs(la)>85?null:{lon:((lo+540)%360+360)%360-180,lat:la}}
+  if(q>.5){const lo=cam.lon+(x-cx)/S*360,la=(2*Math.atan(Math.exp(m0-(y-cy)*2*Math.PI/Sy))-Math.PI/2)/RAD;return Math.abs(la)>85?null:{lon:((lo+540)%360+360)%360-180,lat:la}}
   const X=(x-cx)/R,Yp=-(y-cy)/R,k=1-X*X-(Yp+sp)**2;if(k<0)return null
   const Zp=-cp+Math.sqrt(k),Y=Yp*cp-Zp*sp,Z=Yp*sp+Zp*cp+1,yy=Y*cb+Z*sb,z0=Z*cb-Y*sb,xx=X*ca+z0*sa,zz=z0*ca-X*sa;return {lon:Math.atan2(xx,zz)/RAD,lat:Math.asin(clamp(yy,-1,1))/RAD}
  }
@@ -40,13 +41,13 @@ function liteEngine(){
   for(let i=0;i<n;i++){
    let x,y
    if(q<1){const v=o.v[i],p=ball(v[0],v[1],v[2]);x=p[0];y=p[1];if(p[2])vis++;else{const ex=x-dx0,ey=y-dy0,l=Math.hypot(ex,ey)||1;x=dx0+ex/l*R;y=dy0+ey/l*R}}
-   if(q>0){const fx=cx+(o.r[i][0]+d-cam.lon)/360*S,fy=cy-(merc(o.r[i][1])-m0)*S/(2*Math.PI);if(q<1){x+=(fx-x)*q;y+=(fy-y)*q}else{x=fx;y=fy}}
+   if(q>0){const fx=cx+(o.r[i][0]+d-cam.lon)/360*S,fy=cy-(merc(o.r[i][1])-m0)*Sy/(2*Math.PI);if(q<1){x+=(fx-x)*q;y+=(fy-y)*q}else{x=fx;y=fy}}
    pts.push(x,y)
   }
   if(!vis&&q<.5)return
   for(let i=0;i<pts.length;i+=2)i?ctx.lineTo(pts[i],pts[i+1]):ctx.moveTo(pts[0],pts[1]);ctx.closePath()
  }
- const inView=o=>{if(q>=1){const a=cx+((((o.b[0]+o.b[2])/2-cam.lon+540)%360+360)%360-180)/360*S,w=(o.b[2]-o.b[0])/360*S/2;return a+w>-20&&a-w<W+20&&cy-(merc(o.b[3])-m0)*S/6.2832<H+20&&cy-(merc(o.b[1])-m0)*S/6.2832>-20}return true}
+ const inView=o=>{if(q>=1){const a=cx+((((o.b[0]+o.b[2])/2-cam.lon+540)%360+360)%360-180)/360*S,w=(o.b[2]-o.b[0])/360*S/2;return a+w>-20&&a-w<W+20&&cy-(merc(o.b[3])-m0)*Sy/6.2832<H+20&&cy-(merc(o.b[1])-m0)*Sy/6.2832>-20}return true}
  // ---------- drawing ----------
  // A slow computer draws less while the camera moves: no borders, names or lines until it stops.
  let ft=[],fl=0,slow=0
@@ -56,9 +57,10 @@ function liteEngine(){
   raf=0;if(EN!==api&&seen||!cv.isConnected)return;const b=cv.getBoundingClientRect(),d=Math.min(slow?1:2,devicePixelRatio||1);if(b.width!==W||b.height!==H||d!==dpr){W=b.width;H=b.height;dpr=d;cv.width=W*d;cv.height=H*d}
   if(!W)return
   if(flat!==flatTo){const k=atCalm()?1:.075;flat+=Math.sign(flatTo-flat)*Math.min(k,Math.abs(flatTo-flat));ask()}
-  frame();const poly=GEO?Math.max(clamp((cam.gz-2.35)/.7,0,1),flat>.5&&cam.gz>2?1:0):0,tiles=L2&&!noT?clamp((cam.gz-5.6)/.7,0,1):0
+  frame();const poly=GEO?Math.max(clamp((cam.gz-2.3)/.6,0,1),flat>.5&&cam.gz>2?1:0):0,near=ASET.plain||ASET.low&&LAYS[AT.lay]?.k!=='base'||GM?.dead?0:clamp((cam.gz-4.9)/.7,0,1)
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H)
-  const show=1-(ov?0:tiles)
+  if(near&&!GM)GM=groundMap(ask)
+  const show=near<1||GT.a<1?1:0
   if(show>0){
    g.globalAlpha=show
    // water
@@ -80,6 +82,11 @@ function liteEngine(){
    g.globalAlpha=show*(1-q);if(q<1&&cam.gz<4.6){g.strokeStyle=col.rim;g.lineWidth=1;g.beginPath();g.arc(dx0,dy0,R-.5,0,7);g.stroke()}
    g.globalAlpha=1
   }
+  // the ground of a country, a city or a street
+  GT={a:0,names:[]};if(near>0&&GM){const f=atPads();g.globalAlpha=near;GT=GM.draw(g,cam,{cx,cy,dpr,x0:Math.max(0,f.fl-20),x1:Math.min(W,W-f.fr+20),y0:Math.max(0,f.top-20),y1:H-f.bottom+20});g.globalAlpha=1}
+  const tiles=near*Math.min(1,GT.a*1.2)
+  if(town.length&&cam.gz>8){const k=clamp((cam.gz-8.4)/.8,0,1),ring=r=>r.forEach(([x,y],i)=>{const p=plain(x,y);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.beginPath();for(const P of town)P.forEach(ring);g.lineJoin='round'
+   g.strokeStyle=col.ink;g.globalAlpha=k*.09;g.lineWidth=9;g.stroke();g.globalAlpha=k*.62;g.lineWidth=1.5;g.stroke();g.beginPath();g.rect(-9,-9,W+18,H+18);for(const P of town)ring(P[0]);g.globalAlpha=k*.34;g.fillStyle=col.ground;g.fill('evenodd');g.globalAlpha=1}
   // areas under the pointer and chosen ones
   if(aim.length&&LD){g.beginPath();for(const o of aim)ringTo(o,g);g.fillStyle=col.ink;g.globalAlpha=.09;g.fill();if(aim.line){g.globalAlpha=.7;g.strokeStyle=col.ink;g.lineWidth=1.4;g.stroke()}g.globalAlpha=1}
   for(const f of A){g.beginPath();for(const r of f.geometry.coordinates)r.forEach(([x,y],i)=>{const p=put(x,y);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.globalAlpha=.07;g.fillStyle=col.ink;g.fill();g.globalAlpha=1;g.strokeStyle=col.ink;g.lineWidth=1.6;g.stroke()}
@@ -94,37 +101,41 @@ function liteEngine(){
   for(const [Q,p,w] of N.sort((a,b)=>b[0].k-a[0].k)){const tw=g.measureText(Q.t).width;for(const [x,y] of [[p[0]+w/2+7,p[1]],[p[0]-w/2-7-tw,p[1]],[p[0]-tw/2,p[1]-w/2-12],[p[0]-tw/2,p[1]+w/2+13]])if(free(x-2,y-9,tw+4,18)){say(Q.t,x,y,col.ink,3.4);break}}
   // names of countries, then of cities, as long as the street map does not write them itself
   const nm=clamp((cam.gz-2.75)/.4,0,1)*(1-tiles)*(ASET.plain?0:1);if(nm>0&&LD&&!ov&&!quick){g.globalAlpha=nm
-   if(cam.gz<6.4){g.font='400 13px Host, sans-serif';for(const f of LD){const w=(f.P.reduce((a,o)=>Math.max(a,o.b[2]-o.b[0]),0))*Math.cos(f.at[1]*RAD)/360*R*6.2832;if(w<44)continue;const p=put(...f.at);if(!p[2]||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const t=landName(f.c,f.n),tw=g.measureText(t).width;if(tw<w*1.05&&free(p[0]-tw/2-4,p[1]-10,tw+8,20))say(t,p[0]-tw/2,p[1],col.soft,3)}}
+   if(cam.gz<6.4&&LAYS[AT.lay]?.k!=='cov'){g.font='400 13px Host, sans-serif';for(const f of LD){const w=(f.P.reduce((a,o)=>Math.max(a,o.b[2]-o.b[0]),0))*Math.cos(f.at[1]*RAD)/360*R*6.2832;if(w<44)continue;const p=put(...f.at);if(!p[2]||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const t=landName(f.c,f.n),tw=g.measureText(t).width;if(tw<w*1.05&&free(p[0]-tw/2-4,p[1]-10,tw+8,20))say(t,p[0]-tw/2,p[1],col.soft,3)}}
    if(cam.gz>4.7){g.globalAlpha=nm*clamp((cam.gz-4.7)/.5,0,1);g.font='400 13px Host, sans-serif';let n=0;const w=W/S*200,h=H/S*200;for(const c of cities){if(n>26)break;if(Math.abs(c[2]-cam.lat)>h||Math.abs(c[3]-cam.lon)>w)continue;const p=put(c[3],c[2]);if(!p[2]||p[0]<8||p[0]>W-8||p[1]<8||p[1]>H-8)continue;const t=cityLabel(c),tw=g.measureText(t).width;if(!free(p[0]-4,p[1]-9,tw+14,18))continue;n++;g.fillStyle=col.soft;g.fillRect(p[0]-2,p[1]-2,4,4);say(t,p[0]+7,p[1],col.soft,3)}}
    g.globalAlpha=1}
-  leaf(tiles);airDraw();atLead()
+  if(tiles>.3&&!quick&&!ASET.plain){g.globalAlpha=clamp((tiles-.3)/.4,0,1);const fx=atPads(),z=GT.z,max=z<7?3:z<9?6:z<11?9:99,R_={city:0,town:1,island:2,suburb:3,village:4,quarter:5,neighbourhood:6,hamlet:7},ok=z<8?['city']:z<10?['city','town']:z<12?['city','town','suburb','village']:z<13?['city','town','suburb','village','quarter']:['suburb','quarter','neighbourhood','village','island','hamlet','town'];let n=0
+   for(const [t,c,rk,lo,la] of GT.names.filter(x=>ok.includes(x[1])&&(x[1]!=='city'||x[2]<=max+4)).sort((a,b)=>R_[a[1]]-R_[b[1]]||a[2]-b[2])){if(n>34)break;const p=put(lo,la);if(p[1]<84||p[1]>H-146)continue;const big=c==='city'?z<8?14:17:c==='town'?14:13;g.font=`${c==='city'?600:500} ${big}px Host, sans-serif`;const tw=g.measureText(t).width;if(p[0]-tw/2<fx.fl+4||p[0]+tw/2>W-fx.fr-4||!free(p[0]-tw/2-6,p[1]-big*.7,tw+12,big*1.4))continue;n++;say(t,p[0]-tw/2,p[1],c==='city'?col.ink:col.soft,3.6)}
+   g.globalAlpha=1}
+  leaf();airDraw();atLead()
  }
  const css2=c=>col[c]||css('--'+c)||c
  const say=(t,x,y,c,w)=>{g.strokeStyle=cam.gz>2.6?col.ground:col.sea;g.lineWidth=w;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
  function mark(sh,x,y,w,c,r,o){
   g.globalAlpha=o??1;const h=w/2
   if(sh==='sq'){g.fillStyle=col.sea;g.fillRect(x-h,y-h,w,w);g.fillStyle=c;g.fillRect(x-h+1.2,y-h+1.2,w-2.4,w-2.4)}
+  else if(sh==='dot'){g.fillStyle=c;g.fillRect(x-h,y-h,w,w)}
   else if(sh==='ring'||sh==='dash'){g.strokeStyle=c;g.lineWidth=2;if(sh==='dash')g.setLineDash([3,2.5]);g.strokeRect(x-h+1,y-h+1,w-2,w-2);g.setLineDash([])}
   else if(sh==='pick'){g.strokeStyle=c;g.lineWidth=1.8;corners(g,x,y,h-1)}
   else if(sh==='arr'){const k=w/48;g.save();g.translate(x,y);g.rotate((r||0)*RAD);g.scale(k,k);g.translate(-24,-24);g.fillStyle=c;g.beginPath();g.moveTo(24,1);g.lineTo(33,17);g.lineTo(26.6,17);g.lineTo(26.6,46);g.lineTo(21.4,46);g.lineTo(21.4,17);g.lineTo(15,17);g.closePath();g.fill();g.restore()}
   g.globalAlpha=1
  }
  const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)}
- // ---------- street pictures, driven by the same camera ----------
- function leaf(t){
-  const need=cam.gz>5.2&&!ASET.plain&&!ASET.low||!!ov;if(need&&!L2){
-   L2=L.map(lf,{zoomControl:false,attributionControl:false,zoomSnap:0,fadeAnimation:!atCalm(),dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,inertia:false,worldCopyJump:false}).setView([cam.lat,cam.lon],3);otl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'osm',keepBuffer:3}).on('tileload',()=>{okT++;if(noT){noT=false;ask()}}).on('tileerror',()=>{if(!okT&&++badT>5&&!noT){noT=true;ask()}}).addTo(L2);if(ov)rast();rest()}
+ // ---------- pictures made elsewhere, driven by the same camera ----------
+ function leaf(){
+  if(ov&&!L2){L2=L.map(lf,{zoomControl:false,attributionControl:false,zoomSnap:0,fadeAnimation:!atCalm(),dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,inertia:false,worldCopyJump:false}).setView([cam.lat,cam.lon],3);rast();rast2();rest()}
   if(!L2)return
-  lf.style.zIndex=ov?1:0;lf.style.opacity=ov?1:t;lf.style.visibility=ov||t>0?'visible':'hidden';otl.setOpacity(t);lf.classList.toggle('over',!!ov);if(ov||cam.gz>5)lsync()
+  lf.style.visibility=ov?'visible':'hidden';if(ov)lsync()
  }
  const lview=()=>{const z=zOf(cam.gz,cam.lat)+1,p=L2.project([cam.lat,cam.lon],z);return [L2.unproject(p.add([W/2-cx,H/2-cy]),z),z]}
- let mv=false,noT=false,okT=0,badT=0;const lsync=()=>{const [c,z]=lview();if(!mv){mv=true;L2._moveStart(true,false)}L2._move(c,z,{flyTo:true})}
+ let mv=false;const lsync=()=>{const [c,z]=lview();if(!mv){mv=true;L2._moveStart(true,false)}L2._move(c,z,{flyTo:true})}
  const rest=()=>{clearTimeout(tT);tT=setTimeout(()=>{if(EN!==api)return;if(L2){L2.invalidateSize({animate:false,pan:false});const [c,z]=lview();L2._move(c,z);mv=false;L2._moveEnd(true)}atMoved()},130)}
  const rast=()=>{if(api.over){api.over.remove();api.over=null}if(ov&&L2)api.over=L.tileLayer(ov[0],{maxNativeZoom:ov[1],maxZoom:19,opacity:ov[2]}).addTo(L2)}
+ let ov2=null;const rast2=()=>{if(api.over2){api.over2.remove();api.over2=null}if(ov2&&L2)api.over2=L.tileLayer(ov2[0],{maxNativeZoom:ov2[1],maxZoom:19,opacity:.85,className:'ovB'}).addTo(L2)}
  const moved=()=>{ask();if(EN===api)atMove();rest()}
  // ---------- hand and keys ----------
  let dn=null,far=0,vx=0,vy=0
- const by=(dx,dy)=>{if(q>.5){cam.lon-=dx/S*360;const m=m0+dy*6.2832/S;cam.lat=clamp((2*Math.atan(Math.exp(m))-Math.PI/2)/RAD,-80,82);frame()}else{const k=57.3/R;cam.lon-=dx*k/Math.max(.35,Math.cos(cam.lat*RAD));cam.lat=clamp(cam.lat+dy*k/Math.max(.5,cp),-75,80);frame()}cam.lon=((cam.lon+540)%360+360)%360-180;moved()}
+ const by=(dx,dy)=>{if(q>.5){cam.lon-=dx/S*360;const m=m0+dy*6.2832/Sy;cam.lat=clamp((2*Math.atan(Math.exp(m))-Math.PI/2)/RAD,-80,82);frame()}else{const k=57.3/R;cam.lon-=dx*k/Math.max(.35,Math.cos(cam.lat*RAD));cam.lat=clamp(cam.lat+dy*k/Math.max(.5,cp),-75,80);frame()}cam.lon=((cam.lon+540)%360+360)%360-180;moved()}
  const glide=()=>{if(dn||Math.hypot(vx,vy)<.25||CAM.p)return;by(vx,vy);vx*=.93;vy*=.93;requestAnimationFrame(glide)}
  const spot=e=>{const b=box.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
  const hit=(x,y)=>{const a=airHit(x,y);if(a)return a;let b=null,m=15;for(const f of F){if(!f.xy||!f.properties.id&&!f.properties.q&&!f.properties.h)continue;const d=Math.hypot(f.xy[0]-x,f.xy[1]-y);if(d<Math.max(m===15?f.properties.z*12+5:0,m===15?9:m)&&d<m){m=d;b=f.properties}}if(b)return {id:b.id,q:b.q,h:b.h};for(const f of C)if(f.xy&&Math.abs(f.xy[0]-x)<f.sz&&Math.abs(f.xy[1]-y)<f.sz&&f.properties.h)return {q:f.properties.q,h:f.properties.h};return null}
@@ -143,9 +154,9 @@ function liteEngine(){
   bounds(){return camBounds(cam)},
   pads(f,first){frame();if(first){ask();return}moved()},
   go:camGo,mode(){flatTo=AT.v==='2d'?1:0;const v=api.view();if(AT.v==='2d'){if(AT.lvl===0)camGo({world:1,lon:10,lat:24});else camGo({...v,pitch:0})}else camGo(AT.lvl===0||v.gz<fitGZ()+.3?{lon:v.lon,lat:clamp(v.lat,-40,45),gz:fitGZ()}:{...v,pitch:tiltOf(AT.lvl)});moved()},
-  paint(){paint();airPaint();ask()},data(k,f){if(k==='marks')F=f.features;if(k==='cells')C=f.features;if(k==='area')A=f.features;if(k==='aim'){lands();const cs=new Set(f.features.map(x=>x.geometry.coordinates));aim=f.features.length?GEO.flatMap((c,i)=>cs.has(c.P)?LD.find(l=>l.c===c.c&&l.n===c.n).P:[]):[];aim.line=!!f.features[0]?.properties.l}ask()},
-  night(h){hour=h;ask()},dim(v){pale=v?0:1;ask()},images(){},aim:()=>ask(),raster(u,max,op){ov=u?[u,max,op]:null;if(L2)rast();ask();rest()},
-  size(){ask()},kill(){ro.disconnect();cancelAnimationFrame(raf);clearTimeout(tT);L2?.remove()}}
+  paint(){paint();airPaint();ask()},data(k,f){if(k==='marks')F=f.features;if(k==='cells')C=f.features;if(k==='area')A=f.features;if(k==='city')town=f.features[0]?.geometry.coordinates||[];if(k==='aim'){lands();const cs=new Set(f.features.map(x=>x.geometry.coordinates));aim=f.features.length?GEO.flatMap((c,i)=>cs.has(c.P)?LD.find(l=>l.c===c.c&&l.n===c.n).P:[]):[];aim.line=!!f.features[0]?.properties.l}ask()},
+  night(h){hour=h;ask()},dim(v){pale=v?0:1;ask()},images(){},aim:()=>ask(),raster2(u,max){if((ov2?.[0]||null)===(u||null))return;ov2=u?[u,max]:null;if(L2)rast2()},raster(u,max,op){ov=u?[u,max,op]:null;if(L2)rast();ask();rest()},
+  size(){ask()},kill(){ro.disconnect();cancelAnimationFrame(raf);clearTimeout(tT);L2?.remove();GM?.kill()}}
  const ro=new ResizeObserver(()=>{if(EN===api){frame();ask();atSize();atPlace()}});ro.observe(box)
  paint();frame();loadGeo().then(()=>{lands();ask()});document.fonts?.ready.then(ask);ask();setTimeout(()=>{seen=1},50)
  return api

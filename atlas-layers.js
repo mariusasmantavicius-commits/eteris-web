@@ -9,10 +9,11 @@ const BWS=['BirdWeather','https://www.birdweather.com'],OMS=['Open-Meteo','https
 const LAYS={
  birds:{on:[0,1,2,3,4],c:'life',k:'net',g:'life',sig:'birds',n:['Birds','Paukščiai'],d:['Bird calls that listening stations picked up in one hour. One bird can call many times.','Paukščių balsai, kuriuos stotys užfiksavo per valandą. Vienas paukštis gali atsiliepti daug kartų.'],lv:[0,4]},
  species:{on:[0,1,2,3,4],c:'life',k:'net',g:'life',sig:'species',n:['Number of species','Rūšių skaičius'],d:['How many different species a computer named in one hour.','Kiek skirtingų rūšių kompiuteris atpažino per valandą.'],lv:[0,4]},
+ way:{on:[0,1,2],c:'life',k:'way',g:'life',t:'cal',n:['Migration routes','Migracijos keliai'],d:['Where tagged birds of 16 species flew, day by day, and where they stopped to rest.','Kur diena po dienos skrido paženklinti 16 rūšių paukščiai ir kur jie sustojo ilsėtis.'],lv:[0,3],src:[['GBIF','https://www.gbif.org']]},
  one:{on:[0,1,2],c:'life',k:'gbif',g:'life',t:'month',n:['One species, by month','Viena rūšis pagal mėnesius'],d:['Where people and institutions have documented this species. More records can also mean more observers.','Kur žmonės ir institucijos užfiksavo šią rūšį. Daugiau įrašų gali reikšti ir tai, kad ten daugiau stebėtojų.'],lv:[0,3]},
  bats:{on:[2,3,4],c:'life',k:'net',g:'life',sig:'bats',n:['Bats','Šikšnosparniai'],d:['Bats that flew past an ultrasonic microphone in one hour. Few public stations can hear them.','Šikšnosparniai, per valandą praskridę pro ultragarsinį mikrofoną. Juos girdi nedaug viešų stočių.'],lv:[0,4]},
  insects:{on:[2,3,4],c:'life',k:'net',g:'life',sig:'insects',n:['Insects','Vabzdžiai'],d:['Singing insects, such as crickets, that a station heard in one hour.','Čirpiantys vabzdžiai, pavyzdžiui, svirpliai, kuriuos stotis išgirdo per valandą.'],lv:[0,4]},
- move:{on:[0,1,2],c:'life',k:'rad',g:'life',t:'radar',n:['Night migration by radar','Naktinė migracija, radarai'],d:['Animals in the air above 64 weather radars during one autumn night. Birds are drawn over the radar that counted them, at the height and in the direction it measured. Radars cannot tell species apart.','Gyvūnai ore virš 64 orų radarų vieną rudens naktį. Paukščiai nupiešti ties tuo radaru, kuris juos suskaičiavo, tame aukštyje ir ta kryptimi, kaip išmatuota. Radaras rūšių neatskiria.'],lv:[0,3],spot:{lon:14,lat:50.5,gz:3.35}},
+ move:{on:[0,1,2],c:'life',k:'rad',g:'life',t:'radar',n:['Night migration by radar','Naktinė migracija, radarai'],d:['Animals in the air above 64 weather radars, one autumn night by the hour or 59 nights of 2026.'+' Birds are drawn over the radar that counted them, at the height and in the direction it measured. Radars cannot tell species apart.','Gyvūnai ore virš 64 orų radarų: viena rudens naktis kas valandą arba 59 naktys 2026 metais. Paukščiai nupiešti ties tuo radaru, kuris juos suskaičiavo, tame aukštyje ir ta kryptimi, kaip išmatuota. Radaras rūšių neatskiria.'],lv:[0,3],spot:{lon:14,lat:50.5,gz:3.35}},
  sound:{on:[0,1,2,3,4],c:'waves',k:'net',g:'waves',sig:'sound_r',dsig:'sound',n:['Sound','Garsas'],d:['How loud it is around a station. The sensors are not calibrated, so compare hours at one place, not places with each other.','Kiek garsu aplink stotį. Jutikliai nekalibruoti, todėl lygink tos pačios vietos valandas, o ne vietas tarpusavyje.'],lv:[0,4]},
  light:{on:[2,3,4],c:'waves',k:'net',g:'waves',sig:'light_r',dsig:'light',n:['Light at stations','Šviesa prie stočių'],d:['Light that reaches the sensor, day and night together, in the sensor’s own units.','Šviesa, pasiekianti jutiklį dieną ir naktį, paties jutiklio vienetais.'],lv:[0,4]},
  glow:{on:[0,1,2],c:'waves',k:'ras',g:'waves',t:'none',n:['City lights from space','Miestų šviesos iš kosmoso'],d:['Lamps and buildings seen by a satellite, clouds and moonlight removed. One picture from 2016. It is not the brightness on the ground.','Palydovo matomos lempos ir pastatai be debesų ir mėnesienos. Viena 2016 m. nuotrauka. Tai nėra šviesumas prie žemės.'],lv:[0,3],ras:()=>['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png',8,.9],src:[['NASA Black Marble','https://earthdata.nasa.gov']]},
@@ -41,17 +42,18 @@ const PXS=[6,9,13,17,22,27],PXR=[10,15,20,25,31,38]
 
 // ---------- choosing ----------
 function atLay(k,o={}){
- atDid('look');atStop();AT.hand=null;AT.auto=0;const L=LAYS[k]
+ atDid('look');atStop();AT.hand=null;AT.auto=0;AT.pin=null;const L=LAYS[k]
  if(k&&k===AT.lay&&!o.on){AT.lay=AT.lay2;AT.lay2=''}else if(k===AT.lay2&&k)AT.lay2='';else{AT.lay=k;if(AT.lay2===k)AT.lay2='';if(k&&!(L.k==='net'||L.k==='mod'||L.k==='ras'||L.k==='base'))AT.lay2=AT.lay2}
  if(AT.lay)AT.cat=LAYS[AT.lay].c
  if(L?.demo&&AT.lay===k){APP.mode='demo';if(AT.s&&/^bw/.test(AT.s))AT.s=AT.s2=''}
  if(k==='one'&&!AT.sp){AT.panel='species'}else if(AT.panel==='species'&&k!=='one'||AT.panel==='listen'||AT.panel==='help')AT.panel=''
  if(!AT.lay){AT.h=null;AT.rf=null}
  AT.right=true;atAll()
+ if(k==='way'&&AT.lay===k&&AT.v!=='data'){if(WY.state==='done')wayFit();else wayLoad().then(()=>AT.lay==='way'&&wayFit())}
  if(L?.spot&&AT.lay===k&&AT.lvl<1&&AT.v!=='data')atGo(spotCam(L))
 }
 function atLay2(k){atStop();AT.lay2=AT.lay2===k?'':k;atAll()}
-function atClear(){atStop();clipStop();AT.hand=null;AT.auto=0;AT.noAuto=1;Object.assign(AT,{lay:'',lay2:'',s:'',s2:'',at:null,panel:'',sp:null,mon:null,h:null,area:null,cat:''});APP.mode='real';atTwinOff();atAll();atSize()}
+function atClear(){atStop();clipStop();AT.hand=null;AT.auto=0;AT.noAuto=1;Object.assign(AT,{pin:null,ws:'',ws2:'',wj:'',wj2:'',lay:'',lay2:'',s:'',s2:'',at:null,panel:'',sp:null,mon:null,h:null,area:null,cat:''});APP.mode='real';atTwinOff();atAll();atSize()}
 function atAll(){atLeft();atPanel();atTime();atBase();atNeed();atDraw();atLegend();atOut();atSave();atTilt()}
 function atSource(m){if(m===atMode())return;atStop();APP.mode=m;AT.s=AT.s2='';AT.h=null;if(m==='real'&&LAYS[AT.lay]?.demo)AT.lay='';atAll()}
 
@@ -132,6 +134,7 @@ function atNeed(){
  if(L?.k==='net'&&['bats','insects'].includes(L.sig)&&atMode()==='real'&&REAL.list.length)load24()
  if(atMode()==='real'&&AT.lvl>1&&(L?.k==='net'||L?.k==='cov'))liveView()
  if(AT.lay==='rain'&&!RAINF)loadRain()
+ if(L?.k==='rad'&&AT.rs==='s'&&!RNM)nightLoad().then(()=>{if(AT.on&&AT.rs==='s'&&AT.lay==='move'){atTime();atDraw();atLegend();atPanel()}}).catch(()=>{AT.rs=''})
  if(L?.k==='gbif'&&AT.sp&&!AT.sp.key)gbifKey()
  atOver()
 }
@@ -193,28 +196,37 @@ async function gbifKey(){
 
 // ---------- pictures and tiles from elsewhere, one above the land ----------
 let ovN=0
-function overSpec(){
+function overSpec(mon=AT.mon){
  const L=LAYS[AT.lay];if(!L||AT.v==='data')return null
  if(L.k==='ras'){const r=L.ras();return r&&{key:r[0],type:'raster',tiles:[r[0]],max:r[1],op:r[2]}}
- if(L.k==='gbif'&&AT.sp?.key){const u=`https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}.mvt?taxonKey=${AT.sp.key}&bin=square&squareSize=64&srs=EPSG%3A3857${AT.mon==null?'':'&month='+(AT.mon+1)}`;return {key:u,type:'vector',tiles:[u],max:12,png:u.replace('.mvt','@1x.png').replace('&bin=square&squareSize=64','&bin=square&squareSize=32&style=classic.poly')}}
+ if(L.k==='gbif'&&AT.sp?.key){const u=`https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}.mvt?taxonKey=${AT.sp.key}&bin=square&squareSize=64&srs=EPSG%3A3857${mon==null?'':'&month='+(mon+1)}`;return {key:u,type:'vector',tiles:[u],max:12,png:u.replace('.mvt','@1x.png').replace('&bin=square&squareSize=64','&bin=square&squareSize=32&style=classic.poly')}}
  return null
 }
 // Squares with records stand up: more records, a higher block. The height is given in metres and halves with every zoom, so it looks the same on every scale.
 function overLayer(id,o,op){
  if(o.type==='raster')return {id,type:'raster',source:id,paint:{'raster-opacity':op?o.op:0,'raster-fade-duration':0,'raster-resampling':'nearest'}}
  const n=['to-number',['get','total'],1],st=v=>['step',n,v[0],10,v[1],100,v[2],1000,v[3],10000,v[4]]
- if(!atUp())return {id,type:'fill',source:id,'source-layer':'occurrence',paint:{'fill-color':css('--life'),'fill-antialias':false,'fill-opacity':op?st([.28,.45,.62,.8,.95]):0}}
+ if(op==='pin')return {id,type:'line',source:id,'source-layer':'occurrence',paint:{'line-color':css('--air'),'line-width':st([1,1.4,1.9,2.4,3])}}
+ if(!atUp()||AT.pin!=null)return {id,type:'fill',source:id,'source-layer':'occurrence',paint:{'fill-color':css('--life'),'fill-antialias':false,'fill-opacity':op?st([.28,.45,.62,.8,.95]):0}}
  const hx=k=>{const a=parseCol(css('--life')),b=parseCol(css('--ground'));return `rgb(${a.map((v,i)=>Math.round(b[i]+(v-b[i])*k)).join()})`},h=k=>st([3,8,15,25,38].map(v=>v*78271*k))
  return {id,type:'fill-extrusion',source:id,'source-layer':'occurrence',paint:{'fill-extrusion-color':st([.34,.5,.66,.82,.96].map(hx)),'fill-extrusion-height':['interpolate',['exponential',.5],['zoom'],0,h(1),12,h(1/4096)],'fill-extrusion-opacity':.93,'fill-extrusion-vertical-gradient':true}}
 }
 const parseCol=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
+// The pinned month of a species: blue outlines over the filled squares of the other month.
+function overPin(){
+ const o=AT.pin!=null&&AT.lay==='one'?overSpec(AT.pin):null
+ if(EN.lite)return EN.raster2(o?o.png:null,o?.max)
+ const m=EN.map;if(EN.pn===o?.key)return
+ try{for(const x of ['ovPin'])if(m.getLayer(x))m.removeLayer(x);if(m.getSource('ovPin'))m.removeSource('ovPin')}catch(e){}
+ EN.pn=o?.key;if(o){m.addSource('ovPin',{type:'vector',tiles:o.tiles,maxzoom:o.max});m.addLayer(overLayer('ovPin',o,'pin'),'night')}
+}
 function atOver(){
- if(!EN)return;const o=overSpec()
+ if(!EN)return;const o=overSpec();if(EN.lite||EN.map.isStyleLoaded()||EN.map.getSource('cells'))overPin()
  if(EN.lite){if(o&&AT.v==='globe'&&AT.lvl<2)atView('2d') // pictures lie flat, so the light globe unrolls first
   EN.raster(o?o.png||o.tiles[0]:null,o?.max,o?.op??.8);return}
  const m=EN.map;if(!m.isStyleLoaded()&&!m.getSource('cells'))return
- if(o?.key===EN.ov?.key)return
- const old=EN.ov;EN.ov=o?{...o,id:'ov'+(++ovN)}:null
+ const flat_=AT.pin!=null&&AT.lay==='one';if(o?.key===EN.ov?.key&&(!o||EN.ov.flat===flat_))return
+ const old=EN.ov;EN.ov=o?{...o,flat:flat_,id:'ov'+(++ovN)}:null
  const drop=q=>{if(!q)return;try{if(m.getLayer(q.id))m.removeLayer(q.id);if(m.getSource(q.id))m.removeSource(q.id)}catch(e){}}
  // Older pictures that never became visible are dropped at once.
  (EN.olds??=[]).forEach(drop);EN.olds=[]
@@ -223,16 +235,19 @@ function atOver(){
  if(old){EN.olds=[old];const t0=Date.now(),chk=()=>{if(EN?.map!==m||!EN.olds.includes(old))return;if(m.isSourceLoaded(n.id)||Date.now()-t0>2500){drop(old);EN.olds=[]}else setTimeout(chk,80)};setTimeout(chk,80)}
 }
 // Called when the whole style is built again, for example after a change of theme.
-function extraLayers(st){const o=EN?.ov;if(!o)return;st.sources[o.id]={type:o.type,tiles:o.tiles,maxzoom:o.max,...(o.type==='raster'?{tileSize:256}:{})};st.layers.splice(st.layers.findIndex(l=>l.id==='night'),0,overLayer(o.id,o,true))}
+function extraLayers(st){const o=EN?.ov;if(EN)EN.pn='';if(!o)return;st.sources[o.id]={type:o.type,tiles:o.tiles,maxzoom:o.max,...(o.type==='raster'?{tileSize:256}:{})};st.layers.splice(st.layers.findIndex(l=>l.id==='night'),0,overLayer(o.id,o,true))}
 // Parks, water, buildings and streets are part of the map itself: choosing one only changes how strongly it is drawn.
 function atBase(){
- if(!EN||EN.lite)return;if(EN.tiles!==atTiles()){loadGeo().then(()=>EN?.paint());return}
+ if(!EN)return;if(EN.lite){EN.paint();return}if(EN.tiles!==atTiles()){loadGeo().then(()=>EN?.paint());return}
  const m=EN.map,st=atStyle()
- for(const l of st.layers)if(['grass','park','water','river','house','house3','r1','r2','r3','land'].includes(l.id)&&m.getLayer(l.id))for(const [k,v] of Object.entries(l.paint))m.setPaintProperty(l.id,k,v)
+ for(const l of st.layers)if(['grass','town','park','water','river','house','house3','e1','e2','e3','r1','r2','r3','land','lands2','lands3'].includes(l.id)&&m.getLayer(l.id))for(const [k,v] of Object.entries(l.paint))m.setPaintProperty(l.id,k,v)
 }
 
 // ---------- drawing ----------
 const CELLS=(()=>{let c=null;return()=>c??=COVCELLS.split(' ').map(x=>{const [r,k,n,s]=x.split('.').map(Number);return {lat:-89+r*2,lon:-179+k*2,n,s:s??n}})})()
+// The middle of the area where a country has its stations is where its column stands.
+const covLands=()=>{if(covLands.l||!GEO)return covLands.l||[];const m={};for(const c of CELLS()){const f=countryAt(c.lon,c.lat)?.c||placeOf(c.lon,c.lat);if(!f)continue;const q=m[f]??=[0,0,0];q[0]+=c.lon*c.n;q[1]+=c.lat*c.n;q[2]+=c.n;if(!q[3]||c.n>q[3].n)q[3]=c}
+ return covLands.l=COVLAND.split(' ').map(x=>[x.slice(0,2),+x.slice(2)]).filter(x=>/^[A-Z]{2}$/.test(x[0])).map(([c,n])=>{const q=m[c],f=GEO.find(f=>f.c===c);if(q){const lon=q[0]/q[2],lat=q[1]/q[2];if(countryAt(lon,lat)?.c===c)return [c,n,lon,lat];const b=q[3];return [c,n,b.lon,b.lat]}return f?.big?[c,n,(f.big[0]+f.big[2])/2,(f.big[1]+f.big[3])/2]:null}).filter(Boolean)}
 const covStep=n=>n>99?5:n>29?4:n>9?3:n>2?2:1
 const GAPS=(()=>{let g=null;return()=>{if(g)return g;const h=new Set(CELLS().map(c=>Math.floor((c.lat+90)/2)+'.'+Math.floor((c.lon+180)/2)));return g=pixLand().filter(([x,y])=>y>-60&&!h.has(Math.floor((y+90)/2)+'.'+Math.floor((x+180)/2)))}})()
 // Share of land pixels without a station, weighed by area.
@@ -246,7 +261,9 @@ function atDraw(){
  const post=(id,s,x={})=>air.push({t:'post',key:'p'+id,id,lon:s.lon,lat:s.lat,h:26,w:11,c:'waves',...x})
  const cell=(p,k,c,o,x={})=>{C.push(boxF(p.lon,p.lat,p.w*k,p.h*k,{c:css('--'+c),o,...x}))}
  const many=AT.lvl===0
- if(L?.k==='net'){
+ const duo=AT.pin!=null&&canPin()&&cmpMap(mark,air)
+ if(L?.k==='way')wayDraw(mark,air)
+ if(L?.k==='net'&&!duo){
   const P=atPlaces(),V=P.map(s=>({s,v:atVal(s,AT.lay)})),real=!!P[0]?.real,top=V.filter(x=>x.v!=null).sort((a,b)=>b.v-a.v).slice(0,many?3:99).map(x=>x.s.id)
   for(const {s,v} of V){const g=laySig(AT.lay,!!s.real),st=v==null?null:stepOf(g,v,atTop(AT.lay,!!s.real)),sel=s.id===AT.s||s.id===AT.s2
    const tip=`<b>${cityName(s)}</b><span>${v==null?T('No reading','Nėra duomenų'):fmtVal(g,v)}</span>`,bar=up&&st>0
@@ -264,12 +281,16 @@ function atDraw(){
  }
  if(L?.k==='cov'){
   const near=AT.lvl>1&&LV.state==='done'
-  if(!near)for(const c of CELLS()){const st=covStep(c.n);cell({...c,w:1,h:1},[0,.42,.55,.68,.82,.94][st],'waves',[0,.75,.8,.85,.92,1][st],{h:`<b>${T(`${fmtInt(c.n)} stations`,`Stočių: ${fmtInt(c.n)}`)}</b><span>${T(`${fmtInt(c.s)} also measure sound`,`Garso lygį matuoja: ${fmtInt(c.s)}`)}</span>`,q:c.lon+','+c.lat,zf:.1})}
+  if(!near){
+   // A column for every country, as high as its number of stations, and small dots where in the country they are.
+   for(const c of CELLS())mark({q:c.lon+','+c.lat,lon:c.lon,lat:c.lat,w:[0,3,4,5,6,7][covStep(c.n)]*(many?.8:1),c:'waves',sh:'dot',o:.62,k:0,h:`<b>${T(`${fmtInt(c.n)} stations`,`Stočių: ${fmtInt(c.n)}`)}</b><span>${T(`${fmtInt(c.s)} also measure sound`,`Garso lygį matuoja: ${fmtInt(c.s)}`)}</span>`})
+   if(up)for(const [c,n,lon,lat] of covLands()){const tip=`<b>${landName(c)}</b><span>${T(`${fmtInt(n)} stations`,`Stočių: ${fmtInt(n)}`)}</span>`;air.push({t:'bar',key:'n'+c,q:lon+','+lat,lon,lat,h:(10+21*Math.log10(n))*(many?.8:1),w:many?6:8,c:'waves',lab:many?(n>9?fmtInt(n):''):`${landName(c)} ${fmtInt(n)}`,v:n,tip})}
+  }
   else for(const s of REAL.near){const old=Date.now()-Date.parse(s.latest)>108e5;const tip=`<b>${s.name}</b><span>${old?T('Quiet for hours','Tyli jau kelias valandas'):T('Works now','Veikia dabar')}</span>`
    mark({id:s.id,lon:s.lon,lat:s.lat,w:ASET.plain?12:5,c:ASET.plain?'waves':'ink',sh:ASET.plain&&old?'ring':'sq',k:1,t:AT.lvl>3&&s.id!==AT.s?s.name:'',h:tip});if(!ASET.plain&&s.id!==AT.s)post(s.id,s,{hollow:old,h:[0,0,20,28,40][AT.lvl],w:[0,0,9,12,15][AT.lvl],tip})}
  }
  if(L?.k==='gap')for(const [x,y,n] of GAPS())C.push(boxF(x,y,180/n*.68,PIXSTEP/2*.68,{c:css('--life'),o:.8}))
- if(L?.k==='rad')for(const r of RADARS){const v=r.v[AT.rh],on=AT.rad===r.id,n=v?.to==null?0:birdsOf(v.n),far=AT.lvl<1
+ if(L?.k==='rad'&&!duo)for(const r of RADARS){const v=radV(r,AT.rs==='s'?AT.rn??45:AT.rh),on=AT.rad===r.id,n=v?.to==null?0:birdsOf(v.n),far=AT.lvl<1
   const tip=`<b>${r.name}</b><span>${v?T(`${fmtInt(v.n)} animals per km an hour`,`Per valandą ${fmtInt(v.n)} gyvūnų vienam kilometrui`)+(n&&v.z?'<br>'+T(`Mean height ${fmtInt(v.z)} m`,`Vidutinis aukštis ${fmtInt(v.z)} m`):''):T('No usable reading this hour','Šią valandą tinkamų duomenų nėra')}</span>`
   if(!up)mark({q:r.id,lon:r.lon,lat:r.lat,w:v?12+Math.sqrt(Math.min(v.n,1600)/1600)*42:8,c:v?'life':'soft',sh:v&&v.to!=null?'arr':'dash',r:v?.to||0,o:v?.95:.6,k:v?v.n:-1,t:AT.lvl>1||on?r.name:'',h:tip})
   else{mark({q:r.id,lon:r.lon,lat:r.lat,w:n?far?5:8:far?5:8,c:v?'life':'soft',sh:n?'sq':v?'ring':'dash',o:v?1:.6,k:v?v.n:-1,t:AT.lvl>1||on?r.name:'',h:tip});air.push({t:'birds',key:'r'+r.id,q:r.id,lon:r.lon,lat:r.lat,n,to1:v?.to??r.v.find(x=>x?.to!=null)?.to??180,z1:v?.z||900,tip})}
@@ -283,6 +304,8 @@ function atDraw(){
  if(AT.at&&AT.panel==='place')mark({lon:AT.at.lon,lat:AT.at.lat,w:34,c:'ink',sh:'pick',k:96,t:AT.lvl>2?'':AT.at.name||''})
  if(AT.panel==='listen'&&LS.on)for(const [i,d] of LS.list.entries()){const c=d.station.coords;if(!c)continue;const on=i===LS.i;mark({q:'ls'+i,lon:+c.lon,lat:+c.lat,w:on?16:9,c:'life',sh:'sq',o:on?1:.75,k:on?98:2,t:on?clean(d.station.name):'',h:`<b>${realName(d.species)}</b><span>${clean(d.station.name)}</span>`});if(on)mark({q:'ls'+i,lon:+c.lon,lat:+c.lat,w:40,c:'ink',sh:'pick',k:99})}
  if(AT.panel==='species'&&AT.sp?.recs)for(const d of AT.sp.recs){const s=realAdd(d.station);if(s.lat==null)continue;mark({id:s.id,lon:s.lon,lat:s.lat,w:11,c:'ink',sh:'sq',k:60,h:`<b>${s.name}</b><span>${T('Recorded this week','Įrašyta šią savaitę')}</span>`})}
+ // While the days run, only the birds move: the map below is left alone as long as its own marks stay the same.
+ if(L?.k==='way'){const k=[AT.run,AT.lvl,AT.lay2,AT.ws,...F.map(f=>f.properties.q+f.properties.i+f.properties.o+f.geometry.coordinates)].join();if(k===AT.fk&&EN===AT.fe){airSet(AT.v==='data'?[]:air);atLead();return}AT.fk=k;AT.fe=EN}else AT.fk=''
  if(EN.lite)EN.dim(!!L);EN.data('marks',FC(F));EN.data('cells',FC(C));EN.data('area',FC(areaF()));airSet(AT.v==='data'?[]:air)
  atLead()
 }
@@ -311,7 +334,7 @@ function atLegend(){
  if(L.k==='net'&&SIG[sig]){const hi=atTop(AT.lay,real);scale=`<span>${lo(sig)}</span>${atUp()?`<i class="z" style="--w:7px"></i><span class="co">${[6,10,15,21,28].map(h=>`<i style="height:${h}px"></i>`).join('')}</span>`:PXS.map((w,i)=>sq(i?w*.86:6,i?'':'z')).join('')}<span>${fmtNum(sig,SIG[sig].log?10**hi-1:hi)}+ ${T(...SIG[sig].unit)}</span>`}
  if(L.k==='mod'&&sig==='temp')scale=`<span>−30</span>${sq(20,'b')}${sq(12,'b')}${sq(5,'')}${sq(12,'o')}${sq(20,'o')}<span>+30 °C</span>`
  else if(L.k==='mod'&&sig!=='wind')scale=`<span>0</span>${[5,9,13,17,21].map(w=>sq(w,'')).join('')}<span>${SIG[sig].hi} ${T(...SIG[sig].unit)}</span>`
- if(L.k==='cov'&&!(AT.lvl>1&&LV.state==='done'))scale=[[8,'1'],[12,'3'],[15,'10'],[18,'30'],[21,'100+']].map(([w,t])=>sq(w,'',t)).join('')
+ if(L.k==='cov'&&!(AT.lvl>1&&LV.state==='done'))scale=`<span class="co">${[[5,'1'],[15,'100'],[24,fmtInt(5000)]].map(([h,t])=>`<i style="height:${h}px"></i><span>${t}</span>`).join('')}</span><span>${T('stations in a country','stočių šalyje')}</span>`
  if(L.k==='gbif')scale=[['.28','1'],['.45','10'],['.62','100'],['.8',fmtInt(1000)],['.95',fmtInt(10000)+'+']].map(([o,t])=>`<i style="--w:13px;opacity:${o}"></i><span>${t}</span>`).join('')
  if(L.k==='rad'&&atUp())scale=`${BIRDI}<span>${T(`up to ${rBird()} animals per km an hour`,`iki ${rBird()} gyvūnų kilometrui per valandą`)}</span><span class="hS"></span><span>${T('height enlarged','aukštis padidintas')}</span>`
  else if(L.k==='rad')scale=`<span>0</span>${[12,18,26].map(w=>`<svg viewBox="0 0 20 48" style="height:${w}px"><path d="M10 0l8 16h-5v30H7V16H2z"/></svg>`).join('')}<span>1600 ${T('per km an hour','kilometrui per valandą')}</span>`
@@ -324,11 +347,13 @@ function atLegend(){
   else{const P=atPlaces(),n=P.filter(s=>atVal(s,AT.lay)!=null).length;st=n?T(`Real detections and sensors, ${n} ${n===1?'station':'stations'}`,`Tikri aptikimai ir matavimai, stočių: ${n}`):AT.lay==='bats'||AT.lay==='insects'?T('None of these stations named one in the last 24 hours.','Per paskutinę parą nė viena iš šių stočių jų neatpažino.'):T('No station has this reading for this hour.','Nė viena stotis šią valandą to nematavo.')}
  }
  if(L.k==='mod')st=GRD.lim?T('The free weather service has reached its daily limit for this connection.','Nemokama orų paslauga šiam ryšiui šiandien pasiekė dienos ribą.'):GRD.state==='loading'?T('Reading the model…','Skaitomas modelis…'):GRD.state==='error'?T('The model does not answer now.','Modelis dabar neatsako.'):T(`Model estimate, one value every ${GRD.step}°`,`Modelio įvertis, viena reikšmė kas ${String(GRD.step).replace('.',',')}°`)
+ if(L.k==='way'){scale=WY.state==='done'?`<svg class="ln" viewBox="0 0 26 8"><path d="M0 4H26"/></svg><span>${T('one bird','vienas paukštis')}</span>${AT.ws?`<span class="co ink"><i style="height:8px"></i><i style="height:15px"></i><i style="height:24px"></i></span><span>${T('rest','poilsis')}</span><i class="z ink" style="--w:12px"></i><span>${T('winter','žiema')}</span>`:''}`:'';st=WY.state==='error'?T('The routes could not be read now.','Kelių dabar perskaityti nepavyko.'):WY.state!=='done'?T('Reading the routes…','Skaitomi keliai…'):T('Real positions, earlier years','Tikros vietos, ankstesni metai')}
  if(L.k==='cov')st=AT.lvl>1&&LV.state==='done'?T(`${LV.more?REAL.near.length+' of '+LV.n:LV.n} stations here now`,`Dabar čia stočių: ${LV.more?REAL.near.length+' iš '+LV.n:LV.n}`):LV.state==='loading'&&AT.lvl>1?T('Asking for the stations here…','Ieškome čia veikiančių stočių…'):T(`Counted on 28 December 2026, ${fmtInt(COVALL)} stations`,`Suskaičiuota 2026 m. gruodžio 28 d., stočių: ${fmtInt(COVALL)}`)
  if(L.k==='gap')st=T(`${gapShare()}% of land outside Antarctica, 28 December 2026`,`${gapShare()} % sausumos be Antarktidos, 2026 m. gruodžio 28 d.`)
  if(L.k==='gbif')st=!AT.sp?T('Choose a species','Pasirink rūšį'):AT.sp.none?T('GBIF does not know this name.','GBIF šio pavadinimo nežino.'):T('Documented records per square','Užfiksuotų įrašų viename langelyje')
- if(L.k==='rad')st=atUp()?T('Radar measurements','Radarų matavimai'):T('Historical radar data, night of 1 to 2 October 2026','Istoriniai radarų duomenys, 2026 m. spalio 1–2 d. naktis')
+ if(L.k==='rad')st=atUp()?T('Radar measurements','Radarų matavimai'):T('Historical radar data, 2026','Istoriniai radarų duomenys, 2026 m.')
  if(L.k==='ras')st=AT.lay==='rain'&&!RAINF?.length?(AT.rainFail?T('The radar service does not answer now.','Radarų paslauga dabar neatsako.'):T('Loading…','Kraunama…')):L.t==='day'?T('Satellite measurement, one day','Palydovo matavimas, viena diena'):L.t==='rain'?T('Weather radar','Orų radaras'):T('Satellite picture, 2016','Palydovo nuotrauka, 2016 m.')
  const B=LAYS[AT.lay2]
+ if(AT.pin!=null&&canPin()&&L.k!=='way'){const c=atClock();scale=`<i style="--w:11px"></i><span>${c.name(c.i)}</span><i class="b" style="--w:11px"></i><span>${c.name(pinI(c))}</span>`}
  el.innerHTML=`<p class="kN g-${L.g}"><b>${AT.lay==='one'&&AT.sp?AT.sp.name||AT.sp.sci:layName(AT.lay)}</b>${B?`<span class="k2 g-${B.g}"><i></i>${layName(AT.lay2)}</span>`:''}</p>${scale?`<p class="kS g-${L.g}">${scale}</p>`:''}<p class="kT">${st}${L.k==='net'&&!real?'':` <a href="${src[1]}" target="_blank" rel="noopener">${src[0]}</a>`}</p>`
 }

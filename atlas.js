@@ -2,7 +2,7 @@
 // This file holds the state, the composition, the place names, the timeline and the MapLibre engine.
 // atlas-zoom.js moves the camera between the five scales, atlas-air.js draws what stands above the ground, atlas-lite.js is the
 // engine without a graphics card, atlas-layers.js decides what is drawn and atlas-panels.js what is said beside it.
-const AT={on:false,v:'globe',lay:'',lay2:'',lvl:0,cam:null,gz:0,h:null,span:24,utc:false,sp:null,mon:null,rh:4,rf:null,dd:1,s:'',s2:'',at:null,panel:'',cat:'',back:[],gaps:false,fill:false,left:true,right:true,play:0,where:{},area:null,run:0}
+const AT={on:false,v:'globe',lay:'',lay2:'',lvl:0,cam:null,gz:0,h:null,span:24,utc:false,sp:null,mon:null,rh:4,rf:null,dd:1,s:'',s2:'',at:null,ws:'',ws2:'',wj:'',wj2:'',wd:null,rs:'',rn:null,pin:null,panel:'',cat:'',back:[],gaps:false,fill:false,left:true,right:true,play:0,where:{},area:null,run:0}
 const ASET=(()=>{const d={still:false,low:false,plain:false,seen:false,full:false};try{return {...d,...JSON.parse(localStorage.getItem('eteris-atlas'))}}catch(e){return d}})()
 const asetSave=()=>{try{localStorage.setItem('eteris-atlas',JSON.stringify(ASET))}catch(e){}}
 const LEVELS=[['World','Pasaulis'],['Continent','Žemynas'],['Country','Šalis'],['City','Miestas'],['Station','Stotis']]
@@ -21,6 +21,7 @@ function atRead(p){
  AT.h=/^\d{6}$/.test(p.h||'')&&+p.h<=hourNow()?+p.h:null;AT.mon=/^([1-9]|1[0-2])$/.test(p.mon||'')?p.mon-1:null
  AT.panel=['listen','species','place','help','area'].includes(p.p)?p.p:'';AT.utc=p.tz==='utc'
  AT.sp=p.sp?{sci:clean(p.sp)}:null;if(AT.sp&&!AT.lay&&p.p!=='species')AT.lay='one'
+ const int=(v,m)=>/^\d+$/.test(v||'')&&+v<=m?+v:null;Object.assign(AT,{ws:waySci(p.w||''),ws2:waySci(p.w2||''),wj:clean(p.wb||''),wj2:clean(p.wb2||''),wd:int(p.day,364),rs:p.nights!=null?'s':'',rn:int(p.nights,58),pin:int(p.pin,1e6)})
  const c=(p.c||'').split(',').map(Number);AT.cam=c.length===3&&c.every(isFinite)?{lon:clamp(c[0],-180,180),lat:clamp(c[1],-80,82),gz:clamp(c[2],0,18)}:null
  AT.at=p.at?(([a,b,...n])=>isFinite(a)&&isFinite(b)?{lat:clamp(+a,-85,85),lon:clamp(+b,-180,180),name:clean(n.join(','))}:null)(p.at.split(',')):null
  if(AT.at&&!AT.panel)AT.panel='place'
@@ -28,7 +29,7 @@ function atRead(p){
 function atSave(){
  if(!AT.on||curRoute().n!=='atlas')return
  const c=EN?.view(),far=c&&(AT.lvl>0||Math.abs(c.lon-HOMEV.lon)+Math.abs(c.lat-HOMEV.lat)>25)
- keepUrl('atlas',{v:AT.v==='globe'?null:AT.v,m:!AT.s&&atMode()==='demo'?'demo':null,l:AT.lay,l2:AT.lay2,s:AT.s,s2:AT.s2,sp:AT.sp&&(AT.lay==='one'||AT.panel==='species')?AT.sp.sci:null,mon:AT.mon==null?null:AT.mon+1,h:AT.h,p:AT.panel==='station'?null:AT.panel,tz:AT.utc?'utc':null,at:AT.at&&AT.panel==='place'?[AT.at.lat.toFixed(2),AT.at.lon.toFixed(2),AT.at.name||''].join():null,c:far?[c.lon.toFixed(2),c.lat.toFixed(2),c.gz.toFixed(1)].join():null,...(AT.v==='data'?{a:PT.a,b:PT.b,d:PT.d,with:PT.s2||null,e:PT.end||null}:{})})
+ keepUrl('atlas',{v:AT.v==='globe'?null:AT.v,m:!AT.s&&atMode()==='demo'?'demo':null,l:AT.lay,l2:AT.lay2,s:AT.s,s2:AT.s2,sp:AT.sp&&(AT.lay==='one'||AT.panel==='species')?AT.sp.sci:null,mon:AT.mon==null?null:AT.mon+1,h:AT.h,...(AT.lay==='way'?{w:AT.ws||null,w2:AT.ws2||null,wb:AT.wj||null,wb2:AT.wj2||null,day:AT.wd}:{}),nights:AT.lay==='move'&&AT.rs==='s'?AT.rn??45:null,pin:AT.pin,p:AT.panel==='station'?null:AT.panel,tz:AT.utc?'utc':null,at:AT.at&&AT.panel==='place'?[AT.at.lat.toFixed(2),AT.at.lon.toFixed(2),AT.at.name||''].join():null,c:far?[c.lon.toFixed(2),c.lat.toFixed(2),c.gz.toFixed(1)].join():null,...(AT.v==='data'?{a:PT.a,b:PT.b,d:PT.d,with:PT.s2||null,e:PT.end||null}:{})})
 }
 
 // ---------- page ----------
@@ -43,7 +44,7 @@ function atlasView(p){
  <div class="atG" id="atG" role="group" aria-label="${T('Scale','Mastelis')}"></div><aside class="atL" id="atL" aria-label="${T('Layers','Sluoksniai')}"></aside>
  <aside class="atR" id="atR" aria-label="${T('Details','Informacija')}"></aside>
  <div class="atK" id="atK" role="status"></div><p class="atO" id="atO" role="status" hidden></p>
- <p class="atA">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></p>
+ <p class="atA">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">${T('Relief: Terrain Tiles','Reljefas: Terrain Tiles')}</a></p>
  <section class="atB" id="atB" aria-label="${T('Time','Laikas')}"></section>
  <div class="atN" id="atN" hidden></div><div class="atTip" id="atTip" hidden></div>
  <div class="atD" id="atD" hidden></div></div>`
@@ -60,7 +61,7 @@ async function atStart(){
  AT.lite=lite;AT.fill=null;atSizeVars();if(AT.cam?.world)AT.cam={lon:AT.cam.lon,lat:AT.cam.lat,gz:fitGZ(),pitch:0};ghostIn();requestAnimationFrame(()=>requestAnimationFrame(()=>$('#at')?.classList.remove('arr')))
  try{EN=lite?liteEngine():await glEngine()}catch(e){console.warn('Atlas: light map',e);AT.lite=true;EN=liteEngine()}
  if(run!==AT.run||!$('#atMap')){return}
- AT.lite=EN.lite;$('#at').classList.toggle('lite',!!EN.lite)
+ AT.lite=EN.lite;$('#at').classList.toggle('lite',!!EN.lite);if(!ASET.low)setTimeout(()=>{if(run===AT.run)wayLoad()},1800)
  atSize(1);setTimeout(()=>$('#at')?.classList.remove('wait'),GHO&&!GHO.still?Math.max(0,GHO.t-performance.now()-80):0);ghostOff();atNeed();atDraw();atHint();if(EN.lite)atPanel();if(AT.panel==='listen')atListen();else if(!AT.cam)atFocus()
  loadGeo().then(()=>{if(run!==AT.run)return;atMoved();const d=AT.dive;AT.dive=null;if(d)setTimeout(()=>{if(run===AT.run)camStep(1,d)},Math.max(0,(GHO?.t||0)-performance.now())+120)})
  if(atMode()==='real')loadCities().catch(()=>{}).finally(()=>{if(run!==AT.run)return;atNeed();atDraw();atLegend();if(!AT.s&&!AT.panel)atPanel();else if(P().dataset.kind==='station'&&netBy(AT.s)?.lat!=null){P().querySelector('h2').textContent=cityName(netBy(AT.s));stTime()}})
@@ -129,7 +130,7 @@ function atMoved(){ // runs once, when the camera has stopped
  if(AT.fly)return
  AT.where=atWhere(v);atCrumbs()
  if(AT.lvlWas!==undefined&&AT.lvlWas!==AT.lvl){if(AT.lvl>AT.lvlWas){ASET.wheel=Math.min(9,(ASET.wheel||0)+1);asetSave()}atHand()}AT.lvlWas=AT.lvl
- atNeed();atSave();if(!AT.s&&!AT.panel&&AT.lay)atPanel();atTilt();atDraw()
+ atNeed();atSave();if(!AT.s&&!AT.panel&&AT.lay)atPanel();atTilt();atDraw();cityOutline()
 }
 // A layer that has nothing at this scale stays chosen and says where it can be seen.
 function atOut(){
@@ -148,7 +149,10 @@ async function loadGeo(){
  return GEO
 }
 const inRing=(r,x,y)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>y)!==(r[j][1]>y)&&x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c}
-const countryAt=(x,y)=>GEO?.find(f=>f.P.some(p=>inRing(p[0],x,y)&&!p.slice(1).some(h=>inRing(h,x,y))))
+// A ring that crosses the date line would claim everything on its latitudes, so its western half is moved east by one turn.
+const wideR=p=>p.w??=(()=>{const xs=p[0].map(q=>q[0]);return Math.max(...xs)-Math.min(...xs)>300&&Math.min(...p[0].map(q=>q[1]))>-60?p[0].map(([x,y])=>[x<0?x+360:x,y]):0})()
+const boxR=r=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,y] of r){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}return [a,b,c,d]}
+const countryAt=(x,y)=>GEO?.find(f=>f.P.some(p=>{const w=wideR(p),b=p.bb??=boxR(p[0]);if(y<b[1]||y>b[3]||!w&&(x<b[0]||x>b[2]))return false;return (w?inRing(w,x,y)||inRing(w,x+360,y):inRing(p[0],x,y))&&!p.slice(1).some(h=>inRing(h,x,y))}))
 const CONT={eu:['Europe','Europa',[14,52,3.55],'AL AT BA BE BG BY CH CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LT LU LV MD ME MK NL NO PL PT RO RS RU SE SI SK UA XK'],as:['Asia','Azija',[92,34,2.9],'AE AF AM AZ BD BN BT CN CY GE ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MY NP OM PH PK PS QA SA SY TH TJ TL TM TR TW UZ VN YE'],na:['North America','Šiaurės Amerika',[-98,42,3],'BS BZ CA CR CU DO GL GT HN HT JM MX NI PA PR SV TT US'],sa:['South America','Pietų Amerika',[-60,-20,3],'AR BO BR CL CO EC FK GY PE PY SR UY VE'],oc:['Oceania','Okeanija',[143,-24,3.1],'AU FJ NC NZ PG SB VU'],an:['Antarctica','Antarktida',[0,-78,3],'AQ TF']}
 const contOf=c=>Object.entries(CONT).find(([,v])=>v[3].includes(c))?.[0]||'af';CONT.af=['Africa','Afrika',[19,3,2.95],'']
 const landNames={}
@@ -226,33 +230,39 @@ function atStyle(){
  const v=atTiles(),f=a=>['interpolate',['linear'],['zoom'],...a],lab=['coalesce',['get','name:'+LANG.now],['get','name:latin'],['get','name']]
  const src=(l,id,type,extra)=>({id,type,source:S,'source-layer':l,...extra}),park=on('parks')?c('waves'):c('park'),wat=on('water')?c('air'):c('water')
  const road=(id,cls,z,w)=>src('transportation',id,'line',{minzoom:z,filter:['match',['get','class'],cls,true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':on('roads')?c('ink'):c('road'),'line-width':f(w),'line-opacity':on('roads')?.75:1}})
+ const edge=(id,cls,z,w)=>src('transportation',id,'line',{minzoom:z,filter:['match',['get','class'],cls,true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c('edge'),'line-width':f(w),'line-opacity':on('roads')?0:1}})
  return {version:8,projection:{type:AT.v==='2d'?'mercator':'globe'},transition:{duration:0},
  sources:{land:{type:'geojson',data:pixelLand(),tolerance:0,buffer:8,maxzoom:4},grat:{type:'geojson',data:gratF()},night:{type:'geojson',data:nightF(atHour()),tolerance:.1},
   ...(GEO?{lands:{type:'geojson',data:GEO.raw}}:{}),...(v?{map:{type:'vector',url:'https://tiles.openfreemap.org/planet'}}:{}),
-  cells:{type:'geojson',data:FC([]),tolerance:0},aim:{type:'geojson',data:FC([]),tolerance:.2},marks:{type:'geojson',data:FC([])},area:{type:'geojson',data:FC([])}},
+  ...(ASET.plain||ASET.low?{}:{dem:{type:'raster-dem',tiles:[DEMURL],tileSize:256,maxzoom:13,encoding:'terrarium'}}),city:{type:'geojson',data:FC([]),tolerance:.3},cells:{type:'geojson',data:FC([]),tolerance:0},aim:{type:'geojson',data:FC([]),tolerance:.2},marks:{type:'geojson',data:FC([])},area:{type:'geojson',data:FC([])}},
  layers:[
-  {id:'bg',type:'background',paint:{'background-color':v?f([2.4,c('sea'),3.1,c(GEO?'water':'ground'),4.4,c(GEO?'water':'ground'),5,c('ground')]):f([2.4,c('sea'),3.1,c('water')])}},
-  ...(GEO?[{id:'lands',type:'fill',source:'lands',minzoom:2.3,...(v?{maxzoom:5.2}:{}),paint:{'fill-color':c('ground'),'fill-opacity':f([2.4,0,3,1]),...(v?{}:{'fill-outline-color':c('bord')})}}]:[]),
+  {id:'bg',type:'background',paint:{'background-color':v?f([2.15,c('sea'),2.75,c(GEO?'water':'ground'),4.4,c(GEO?'water':'ground'),5,c('ground')]):f([2.15,c('sea'),2.75,c('water')])}},
+  ...(GEO?[{id:'lands',type:'fill',source:'lands',minzoom:2.1,...(v?{maxzoom:5.2}:{}),paint:{'fill-color':c('ground'),'fill-opacity':f([2.15,0,2.7,1]),...(v?{}:{'fill-outline-color':c('bord')})}}]:[]),
   ...(v?[
-  src('landcover','grass','fill',{minzoom:6,filter:['match',['get','class'],['grass','wood','farmland'],true,false],paint:{'fill-color':park,'fill-opacity':on('parks')?.7:['match',['get','class'],'farmland',.25,.6]}}),
-  src('park','park','fill',{minzoom:6,paint:{'fill-color':park,'fill-opacity':on('parks')?.35:.4}}),
+  src('landcover','grass','fill',{minzoom:5,paint:{'fill-color':on('parks')?['match',['get','class'],['grass','wood'],park,c('farm')]:['match',['get','class'],'grass',c('park'),'wood',c('wood'),'farmland',c('farm'),'wetland',c('wet'),'sand',c('sand'),'ice',c('ice'),c('ground')],'fill-antialias':false,'fill-opacity':f([5,0,6.5,.85])}}),
+  src('landuse','town','fill',{minzoom:5,filter:['match',['get','class'],['residential','suburb','quarter','neighbourhood','commercial','industrial','retail','railway'],true,false],paint:{'fill-color':['match',['get','class'],['commercial','industrial','retail','railway'],c('work'),c('town')],'fill-antialias':false,'fill-opacity':f([5,0,6.5,1])}}),
+  src('park','park','fill',{minzoom:9,filter:['!=',['get','class'],'national_park'],paint:{'fill-color':park,'fill-opacity':on('parks')?.5:.55}}),
+  ]:[]),
+  ...(ASET.plain||ASET.low?[]:[{id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':f([2.2,0,2.9,.42,7,.38,11,.34,14,.3]),'hillshade-shadow-color':c('hill'),'hillshade-highlight-color':dark?'#7d9a90':'#ffffff','hillshade-accent-color':c('hill'),'hillshade-illumination-anchor':'map'}}]),
+  ...(v?[
   src('water','water','fill',{minzoom:3,paint:{'fill-color':wat}}),
   src('waterway','river','line',{minzoom:8,paint:{'line-color':wat,'line-width':f([8,.6,14,3])}}),
   src('building','house','fill',{minzoom:13,maxzoom:14,paint:{'fill-color':on('built')?c('ink'):c('built'),'fill-opacity':on('built')?.75:f([13,0,14,.9])}}),
-  road('r3',['minor','service','track'],12.4,[12,.5,16,5]),road('r2',['secondary','tertiary'],9.5,[9,.5,16,9]),road('r1',['motorway','trunk','primary'],6,[6,.5,10,1.6,16,13])
+  edge('e3',['minor','service'],13,[13,1.8,16,7]),edge('e2',['secondary','tertiary'],11,[11,1.6,16,11]),edge('e1',['motorway','trunk','primary'],6,[6,.7,10,2.4,16,15]),road('r3',['minor','service','track'],12.4,[12,.5,16,5]),road('r2',['secondary','tertiary'],9.5,[9,.5,16,9]),road('r1',['motorway','trunk','primary'],9,[9,.6,10,1.3,16,13])
   ]:[]),
-  {id:'land',type:'fill',source:'land',maxzoom:3.4,paint:{'fill-color':landCol(),'fill-antialias':false,'fill-opacity':f([2.5,quiet?.6:1,3.3,0])}},
+  {id:'land',type:'fill',source:'land',maxzoom:2.9,paint:{'fill-color':landCol(),'fill-antialias':false,'fill-opacity':f([2.15,quiet?.6:1,2.7,0])}},
   {id:'grat',type:'line',source:'grat',maxzoom:8,paint:{'line-color':c('grid'),'line-width':1,'line-opacity':f([5,1,8,0])}},
   ...(v?[src('boundary','bord','line',{minzoom:3,filter:['all',['<=',['get','admin_level'],2],['!=',['get','maritime'],1],['!=',['get','disputed'],1]],paint:{'line-color':c('bord'),'line-width':f([3,.6,8,1.4]),'line-opacity':f([3,0,3.3,1])}}),
    src('boundary','bord2','line',{minzoom:5.5,filter:['all',['any',['all',['>',['get','admin_level'],2],['<=',['get','admin_level'],4]],['==',['get','disputed'],1]],['!=',['get','maritime'],1]],paint:{'line-color':c('bord'),'line-width':.7,'line-dasharray':[3,3]}})]:[]),
-  ...(v?[src('building','house3','fill-extrusion',{minzoom:14,paint:{'fill-extrusion-color':on('built')?c('soft'):c('built'),'fill-extrusion-height':f([14,0,14.6,['coalesce',['to-number',['get','render_height']],6]]),'fill-extrusion-base':f([14,0,14.6,['coalesce',['to-number',['get','render_min_height']],0]]),'fill-extrusion-opacity':.92}})]:[]),
+  ...(v?[src('building','house3','fill-extrusion',{minzoom:14,paint:{'fill-extrusion-color':on('built')?c('soft'):c('roof'),'fill-extrusion-height':f([14,0,14.6,['coalesce',['to-number',['get','render_height']],6]]),'fill-extrusion-base':f([14,0,14.6,['coalesce',['to-number',['get','render_min_height']],0]]),'fill-extrusion-opacity':.92}})]:[]),
   {id:'night',type:'fill',source:'night',paint:{'fill-color':dark?'#000':c('ink'),'fill-opacity':f([2.6,dark?.11:AT.v==='2d'?.02:.027,3.6,dark?.07:.012,9,0]),'fill-antialias':false}},
   {id:'cells',type:'fill',source:'cells',paint:{'fill-color':['get','c'],'fill-opacity':f([3.5,['get','o'],4.6,['*',['get','o'],['coalesce',['get','zf'],1]]]),'fill-antialias':true}},
+  {id:'cityV',type:'fill',source:'city',filter:['has','o'],minzoom:7.5,paint:{'fill-color':c('ground'),'fill-antialias':false,'fill-opacity':f([7.6,0,8.6,.34])}},{id:'cityG',type:'line',source:'city',filter:['has','l'],minzoom:7.5,layout:{'line-join':'round'},paint:{'line-color':c('ink'),'line-width':9,'line-opacity':f([7.6,0,8.6,.09])}},{id:'cityL',type:'line',source:'city',filter:['has','l'],minzoom:7.5,layout:{'line-join':'round'},paint:{'line-color':c('ink'),'line-width':1.5,'line-opacity':f([7.6,0,8.6,.62])}},
   {id:'aim',type:'fill',source:'aim',paint:{'fill-color':c('ink'),'fill-opacity':.085,'fill-antialias':false}},{id:'aimL',type:'line',source:'aim',filter:['==',['get','l'],1],paint:{'line-color':c('ink'),'line-width':1.4,'line-opacity':.75}},
   {id:'area',type:'fill',source:'area',paint:{'fill-color':c('ink'),'fill-opacity':.06}},{id:'areaL',type:'line',source:'area',paint:{'line-color':c('ink'),'line-width':1.6}},
   ...(v?[src('transportation_name','street','symbol',{minzoom:14,filter:['match',['get','class'],['motorway','trunk','primary','secondary','tertiary','minor'],true,false],layout:{'symbol-placement':'line','text-field':lab,'text-font':['Host'],'text-size':12},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.4}}),
   src('place','towns','symbol',{minzoom:5,filter:['match',['get','class'],['city','town','suburb'],true,false],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([5,12,12,16]),'symbol-sort-key':['get','rank'],'text-padding':12,'text-max-width':8,'text-variable-anchor':['top','bottom','left','right'],'text-radial-offset':.6},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6}}),
-...[['lands2',3,1,2],['lands3',4,3,4]].map(([id,z,r1,r2])=>src('place',id,'symbol',{minzoom:z,maxzoom:6,filter:['all',['==',['get','class'],'country'],['>=',['get','rank'],r1],['<=',['get','rank'],r2]],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([3,12,6,16]),'symbol-sort-key':['get','rank'],'text-padding':14,'text-max-width':7},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6,'text-opacity':f([z,0,z+.5,1])}}))]:[]),
+...[['lands2',3,1,2],['lands3',4,3,4]].map(([id,z,r1,r2])=>src('place',id,'symbol',{minzoom:z,maxzoom:6,filter:['all',['==',['get','class'],'country'],['>=',['get','rank'],r1],['<=',['get','rank'],r2]],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([3,12,6,16]),'symbol-sort-key':['get','rank'],'text-padding':14,'text-max-width':7},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6,'text-opacity':LAYS[AT.lay]?.k==='cov'?0:f([z,0,z+.5,1])}}))]:[]),
   {id:'arrows',type:'symbol',source:'marks',filter:['has','a'],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
   {id:'marks',type:'symbol',source:'marks',filter:['!',['has','a']],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotation-alignment':'viewport','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
   {id:'names',type:'symbol',source:'marks',filter:['has','t'],layout:{'text-field':['get','t'],'text-font':['Host'],'text-size':14,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':['get','d'],'text-justify':'auto','text-optional':true,'symbol-sort-key':['-',0,['get','k']],'text-padding':4},paint:{'text-color':c('ink'),'text-halo-color':c('sea'),'text-halo-width':1.8}}
@@ -262,6 +272,7 @@ function atStyle(){
 function markImage(id){
  const [shape,col]=id.split('|'),n=48,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d'),c=css('--'+col)||col
  if(shape==='sq'){g.fillStyle=css('--sea');g.fillRect(0,0,n,n);g.fillStyle=c;g.fillRect(3,3,n-6,n-6)}
+ if(shape==='dot'){g.fillStyle=c;g.fillRect(1,1,n-2,n-2)}
  if(shape==='ring'){g.strokeStyle=c;g.lineWidth=5;g.strokeRect(4,4,n-8,n-8)}
  if(shape==='dash'){g.strokeStyle=c;g.lineWidth=5;g.setLineDash([9,7]);g.strokeRect(4,4,n-8,n-8)}
  if(shape==='pick'){g.strokeStyle=c;g.lineWidth=4;const a=14;for(const [x,y,u,v] of [[2,2,1,1],[n-2,2,-1,1],[2,n-2,1,-1],[n-2,n-2,-1,-1]]){g.beginPath();g.moveTo(x+u*a,y);g.lineTo(x,y);g.lineTo(x,y+v*a);g.stroke()}}
@@ -274,9 +285,9 @@ async function glEngine(){
  const m=new M.Map({container:box,style:atStyle(),center:[start.lon,start.lat],zoom:Math.max(0,zOf(start.gz,start.lat)),minZoom:-1,maxZoom:17.5,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:60,pitch:start.pitch??0,scrollZoom:false,doubleClickZoom:false,fadeDuration:atCalm()?0:200,reduceMotion:atCalm(),canvasContextAttributes:{antialias:!ASET.low,preserveDrawingBuffer:false},pixelRatio:ASET.low||ASET.plain?1:Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(5e6/(box.clientWidth*box.clientHeight||1)))),localIdeographFontFamily:'Host, sans-serif'})
  m.touchZoomRotate.disableRotation?.();m.keyboard.disableRotation?.()
  m.getCanvas().setAttribute('aria-label',T('Globe. Arrow keys turn it, plus and minus zoom.','Gaublys. Rodyklės jį suka, pliusas ir minusas keičia mastelį.'))
- m.setMissingStyleImageResolver(id=>{if(/^(sq|ring|dash|pick|arr)\|/.test(id)&&!m.hasImage(id))m.addImage(id,markImage(id),{pixelRatio:2})})
+ m.setMissingStyleImageResolver(id=>{if(/^(sq|dot|ring|dash|pick|arr)\|/.test(id)&&!m.hasImage(id))m.addImage(id,markImage(id),{pixelRatio:2})})
  await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('map start')),20000);m.once('style.load',()=>{clearTimeout(t);ok()});m.once('error',e=>{if(!m.isStyleLoaded()&&/webgl/i.test(e.error?.message||'')){clearTimeout(t);no(e.error)}})})
- let bad=0;m.on('error',e=>{if(e.sourceId==='map'&&!AT.noTiles&&(!e.tile||++bad>2)){AT.noTiles=true;loadGeo().then(()=>api.paint())}})
+ let bad=0;m.on('error',e=>{if(e.sourceId==='dem')return;if(e.sourceId==='map'&&!AT.noTiles&&(!e.tile||++bad>2)){AT.noTiles=true;loadGeo().then(()=>api.paint())}})
  // The matrices of every frame, so that the canvas above the map can place things in the same view.
  let mx=null;const air={id:'air',type:'custom',renderingMode:'3d',render(gl,o){const d=o.defaultProjectionData;mx={g:d.mainMatrix,f:d.fallbackMatrix,t:d.projectionTransition,p:d.clippingPlane}}},addAir=()=>{if(!m.getLayer('air'))m.addLayer(air)}
  const tf=(M,x,y,z)=>{const w=M[3]*x+M[7]*y+M[11]*z+M[15];return w<=0?null:[((M[0]*x+M[4]*y+M[8]*z+M[12])/w*.5+.5)*box.clientWidth,(.5-(M[1]*x+M[5]*y+M[9]*z+M[13])/w*.5)*box.clientHeight]}
@@ -311,7 +322,7 @@ async function glEngine(){
   mode(){
    const to=AT.v==='2d'?1:0,v=api.view();morph(to)
    if(to){if(AT.lvl===0)camGo({world:1,lat:24,lon:10});else camGo({...v,pitch:0})}else camGo(AT.lvl===0||v.gz<fitGZ()+.4?{lon:v.lon,lat:clamp(v.lat,-40,45),gz:fitGZ()}:{...v,pitch:tiltOf(AT.lvl)});atMove()},
-  paint(){api.tiles=atTiles();const st=atStyle();for(const k of ['marks','cells','area','aim'])st.sources[k].data=api.last?.[k]||FC([]);extraLayers(st);m.setStyle(st,{diff:true});try{addAir()}catch(e){}},
+  paint(){api.tiles=atTiles();const st=atStyle();for(const k of ['marks','cells','area','aim','city'])st.sources[k].data=api.last?.[k]||FC([]);extraLayers(st);m.setStyle(st,{diff:true});try{addAir()}catch(e){}},
   data(k,f){(api.last??={})[k]=f;m.getSource(k)?.setData(f)},
   night(h){m.getSource('night')?.setData(nightF(h))},aim(){if(m.getLayer('land'))m.setPaintProperty('land','fill-color',landCol())},
   images(){m.listImages().filter(i=>i.includes('|')).forEach(i=>m.removeImage(i))},
@@ -346,8 +357,10 @@ const atNow=()=>hourNow()
 // Every layer has its own kind of time. One dial shows them all: hours, months, days or the frames of a radar.
 function atClock(){
  const L=LAYS[AT.lay],s=netBy(AT.s)
- if(L?.t==='month')return {k:'month',n:12,i:AT.mon??-1,set:i=>{AT.mon=i},reset:()=>{AT.mon=null},is:AT.mon==null,big:AT.mon==null?T('All months','Visi mėnesiai'):monthName(AT.mon),sub:AT.sp?.n?T(`${fmtInt(AT.sp.n[AT.mon]??AT.sp.n.reduce((a,b)=>a+b,0))} records`,`Įrašų: ${fmtInt(AT.sp.n[AT.mon]??AT.sp.n.reduce((a,b)=>a+b,0))}`):T('All years together','Visi metai kartu'),tick:i=>monthName(i,1),every:1,vals:AT.sp?.n?.map(v=>v/Math.max(1,...AT.sp.n)),spans:[['y',T('Year','Metai')]],span:'y',ms:900,rl:T('All months','Visi mėnesiai')}
- if(L?.t==='radar')return {k:'radar',n:13,i:AT.rh,set:i=>{AT.rh=i},reset:()=>{AT.rh=4},is:false,big:pad2((17+AT.rh)%24)+':00 UTC',sub:T('Night of 1 to 2 October 2026','2026 m. spalio 1–2 d. naktis'),tick:i=>pad2((17+i)%24)+':00',every:2,vals:radTotals(),spans:[['n',T('One night','Viena naktis')]],span:'n',ms:700,hist:1}
+ if(L?.k==='way')return wayClock()
+ if(L?.t==='radar'&&AT.rs==='s')return nightClock()
+ if(L?.t==='month')return {k:'month',name:i=>monthName(i),jump:6,n:12,i:AT.mon??-1,set:i=>{AT.mon=i},reset:()=>{AT.mon=null},is:AT.mon==null,big:AT.mon==null?T('All months','Visi mėnesiai'):monthName(AT.mon),sub:AT.sp?.n?T(`${fmtInt(AT.sp.n[AT.mon]??AT.sp.n.reduce((a,b)=>a+b,0))} records`,`Įrašų: ${fmtInt(AT.sp.n[AT.mon]??AT.sp.n.reduce((a,b)=>a+b,0))}`):T('All years together','Visi metai kartu'),tick:i=>monthName(i,1),every:1,vals:AT.sp?.n?.map(v=>v/Math.max(1,...AT.sp.n)),spans:[['y',T('Year','Metai')]],span:'y',ms:900,rl:T('All months','Visi mėnesiai')}
+ if(L?.t==='radar')return {k:'radar',name:i=>pad2((17+i)%24)+':00 UTC',jump:5,pick:radSpan,n:13,i:AT.rh,set:i=>{AT.rh=i},reset:()=>{AT.rh=4},is:false,big:pad2((17+AT.rh)%24)+':00 UTC',sub:T('Night of 1 to 2 October 2026','2026 m. spalio 1–2 d. naktis'),tick:i=>pad2((17+i)%24)+':00',every:2,vals:radTotals(),spans:[['n',T('One night','Viena naktis')],['s',T('59 nights','59 naktys')]],span:'n',ms:700,hist:1}
  if(L?.t==='rain'&&RAINF?.length)return {k:'rain',n:RAINF.length,i:AT.rf??RAINF.length-1,set:i=>{AT.rf=i},reset:()=>{AT.rf=null},is:AT.rf==null,big:new Date(RAINF[AT.rf??RAINF.length-1].time*1000).toISOString().slice(11,16)+' UTC',sub:T('Every ten minutes','Kas dešimt minučių'),tick:i=>new Date(RAINF[i].time*1000).toISOString().slice(11,16),every:3,spans:[['2',T('Two hours','Dvi valandos')]],span:'2',ms:450}
  if(L?.t==='day')return {k:'day',n:14,i:14-AT.dd,set:i=>{AT.dd=14-i},reset:()=>{AT.dd=1},is:AT.dd===1,big:dayTxt(new Date(Date.now()-AT.dd*864e5)),sub:T('One picture a day','Viena nuotrauka per dieną'),tick:i=>dayTxt(new Date(Date.now()-(14-i)*864e5)),every:3,spans:[['14',T('14 days','14 dienų')]],span:'14',ms:1200}
  // hours
@@ -355,7 +368,7 @@ function atClock(){
  const n=AT.span>336?AT.span/6:AT.span,st=AT.span>336?6:1,to=atNow(),from=to-AT.span+1,h=AT.h??to,i=clamp(Math.floor((h-from)/st),0,n-1)
  const zone=!AT.utc&&(s||AT.panel==='place'&&AT.at?.tz)?(s||AT.at):null,clock=x=>zone?localClock(zone,x):pad2(((x%24)+24)%24)+':00',date=(x,wd)=>dayTxt(zone?localDate(zone,x):new Date(x*HOUR),wd)
  const nm=x=>({24:T('24 hours','24 val.'),168:T('7 days','7 dienos'),336:T('14 days','14 dienų'),720:T('30 days','30 dienų')})[x]
- return {k:'hour',n,i,st,from,to,h,set:j=>{AT.h=j>=n-1?null:from+j*st},reset:()=>{AT.h=null},is:AT.h==null,big:clock(h)+(zone?'':' UTC'),sub:`${date(h,1)}${s?', '+dayWords(s,h).toLowerCase():''}`,tick:j=>n<=24?clock(from+j):date(from+j*st),every:n<=24?3:Math.round(24/st)*(AT.span>168?AT.span>336?5:2:1),vals:hourVals(from,n,st),what:hourWhat(),g:AT.s?SIG[LAYS[AT.lay]?.k==='net'?laySig(AT.lay,!!s?.real):'birds']?.g||'life':'',place:s||(AT.panel==='place'?AT.at:null),spans:sp.map(x=>[x,nm(x)]),span:AT.span,ms:n<=24?650:n<=168?130:70,zone,rl:T('Latest hour','Naujausia valanda')}
+ return {k:'hour',name:j=>`${clock(from+Math.round(j)*st)}${zone?'':' UTC'}, ${date(from+Math.round(j)*st)}`,jump:12,n,i,st,from,to,h,set:j=>{AT.h=j>=n-1?null:from+j*st},reset:()=>{AT.h=null},is:AT.h==null,big:clock(h)+(zone?'':' UTC'),sub:`${date(h,1)}${s?', '+dayWords(s,h).toLowerCase():''}`,tick:j=>n<=24?clock(from+j):date(from+j*st),every:n<=24?3:Math.round(24/st)*(AT.span>168?AT.span>336?5:2:1),vals:hourVals(from,n,st),what:hourWhat(),g:AT.s?SIG[LAYS[AT.lay]?.k==='net'?laySig(AT.lay,!!s?.real):'birds']?.g||'life':'',place:s||(AT.panel==='place'?AT.at:null),spans:sp.map(x=>[x,nm(x)]),span:AT.span,ms:n<=24?650:n<=168?130:70,zone,rl:T('Latest hour','Naujausia valanda')}
 }
 // Short dates that read well in both languages.
 const LTM=['saus.','vas.','kovo','bal.','geg.','birž.','liep.','rugp.','rugs.','spal.','lapkr.','gruod.'],LTW=['sk','pr','an','tr','kt','pn','št']
@@ -367,19 +380,25 @@ function atTime(){
  el.hidden=AT.v==='data'||AT.panel==='listen';if(el.hidden){if(AT.panel==='listen'&&AT.v!=='data')atDial();else if(AT.v==='data')$('#atW')?.remove();return}
  $('#atW')?.remove()
  const c=atClock();AT.c=c
- const W=c.n,ticks=[];for(let i=0;i<W;i+=c.every)ticks.push(i)
+ const W=c.n,ticks=[...(c.ticks||[])];if(!c.ticks)for(let i=0;i<W;i+=c.every)ticks.push([i,c.tick(i)])
+ if(AT.pin!=null&&(!canPin()||pinI(c)<0||pinI(c)>=W))AT.pin=null
+ const pn=pinI(c),pct=i=>(i+.5)/W*100
  // Night, twilight and day of the chosen place lie under the dial.
  let sky='';if(c.k==='hour'&&c.place){const p=[];for(let j=0;j<W;j++){const e=sunHeight(c.place,c.from+j*c.st),k=c.st>1?'transparent':e<-12?'var(--sky3)':e<-6?'var(--sky2)':e<0?'var(--sky1)':'transparent';p.push(`${k} ${j/W*100}% ${(j+1)/W*100}%`)}sky=`linear-gradient(90deg,${p.join(',')})`}
  const bars=c.vals?(()=>{let d='';c.vals.forEach((q,j)=>{if(q==null)return;const t=Math.max(4,Math.round(q*12)/12*100);d+=`M${(j*1000/W).toFixed(2)} ${(100-t)/2}h${(1000/W+.5).toFixed(2)}v${t}h-${(1000/W+.5).toFixed(2)}z`});return `<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`})():''
  const g=LAYS[AT.lay]?.g||'';el.dataset.k=c.k
  el.innerHTML=`<div class="tl"><button type="button" class="tp" id="tP" aria-label="${AT.play?T('Pause','Sustabdyti'):T('Play','Paleisti')}" aria-pressed="${!!AT.play}">${AT.play?PAUSE:PLAY}</button><button type="button" class="ts" data-st="-1" aria-label="${T('One step back','Žingsnis atgal')}">${ico('left')}</button><button type="button" class="ts" data-st="1" aria-label="${T('One step forward','Žingsnis pirmyn')}">${ico('right')}</button>${c.what?`<span class="tw">${c.what}</span>`:''}</div>
- <div class="td g-${c.g||g}" style="--n:${W};--at:${((c.i<0?0:c.i)+.5)/W*100}%"><div class="sky" style="background:${sky}"></div>${bars}<div class="rl">${ticks.map(i=>`<i style="left:${(i+.5)/W*100}%"><span>${c.tick(i)}</span></i>`).join('')}</div><div class="nd"${c.i<0?' hidden':''}></div><input type="range" id="tR" min="0" max="${W-1}" value="${Math.max(0,c.i)}" aria-label="${T('Time','Laikas')}" aria-valuetext="${c.big}, ${c.sub}"></div>
- <div class="tr"><div class="tc"><b id="tB">${c.big}</b><span id="tS">${c.sub}</span></div><div class="to">${c.k==='radar'?'':c.spans.length>1?`<select id="tN" aria-label="${T('Period','Laikotarpis')}">${c.spans.map(([k,t])=>opt(k,t,c.span)).join('')}</select>`:`<span>${c.spans[0][1]}</span>`}<div>${c.k==='hour'&&(c.zone||AT.utc)?`<button type="button" class="txt" id="tU">${AT.utc?T('Show local time','Rodyti vietos laiką'):'UTC'}</button>`:''}${c.is||!c.rl?'':`<button type="button" class="txt" id="tL">${c.rl}</button>`}</div></div></div>`
+ <div class="td g-${c.g||g}" style="--n:${W};--at:${((c.i<0?0:c.i)+.5)/W*100}%"><div class="sky" style="background:${sky}"></div>${bars}<div class="rl">${ticks.map(([i,t])=>`<i style="left:${(i+.5)/W*100}%"><span>${t}</span></i>`).join('')}</div>${c.brk?`<div class="bk2" style="left:${c.brk/W*100}%"></div>`:''}<div class="nd"${c.i<0?' hidden':''}></div><input type="range" id="tR" min="0" max="${W-1}" value="${Math.max(0,c.i)}" aria-label="${T('Time','Laikas')}" aria-valuetext="${c.big}, ${c.sub}">${pn==null?'':`<div class="pn" id="tPn" role="slider" tabindex="0" aria-label="${T('Second date','Antra data')}" aria-valuemin="0" aria-valuemax="${W-1}" aria-valuenow="${Math.round(pn)}" aria-valuetext="${c.name(pn)}" style="left:${pct(pn)}%"></div>`}</div>
+ <div class="tr"><div class="tc"><b id="tB">${c.big}</b><span id="tS">${c.sub}</span>${canPin()?`<button type="button" class="txt pB${pn==null?'':' on'}" id="tPb">${pn==null?T('Compare two dates','Palyginti dvi datas'):`<i></i>${T('and','ir')} ${c.name(pn)}`}</button>`:''}</div><div class="to">${c.spans.length>1?`<select id="tN" aria-label="${T('Period','Laikotarpis')}">${c.spans.map(([k,t])=>opt(k,t,c.span)).join('')}</select>`:`<span>${c.spans[0][1]}</span>`}<div>${c.k==='hour'&&(c.zone||AT.utc)?`<button type="button" class="txt" id="tU">${AT.utc?T('Show local time','Rodyti vietos laiką'):'UTC'}</button>`:''}${c.is||!c.rl?'':`<button type="button" class="txt" id="tL">${c.rl}</button>`}</div></div></div>`
  $('#tR').oninput=e=>{atStop();atSet(+e.target.value)}
  el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{atStop();atSet(clamp((AT.c.i<0?(+b.dataset.st>0?-1:W):AT.c.i)+ +b.dataset.st,0,W-1))})
  $('#tP').onclick=()=>AT.play?atStop(1):atPlay()
- const N=$('#tN');if(N)N.onchange=e=>{AT.span=+e.target.value;AT.h=null;atStop();atTime();atSpan()}
+ const N=$('#tN');if(N)N.onchange=e=>{if(c.pick)return c.pick(e.target.value);AT.pin=null;AT.span=+e.target.value;AT.h=null;atStop();atTime();atSpan()}
  const U=$('#tU');if(U)U.onclick=()=>{AT.utc=!AT.utc;atTime();atSave()}
+ const Pb=$('#tPb');if(Pb)Pb.onclick=()=>{if(AT.pin==null)return atPin();AT.right=true;atPanel();$('#cmpB')?.scrollIntoView({block:'nearest'})}
+ const Pn=$('#tPn');if(Pn){const go=i=>{pinSet(clamp(Math.round(i),0,W-1));const k=pinI(AT.c);Pn.style.left=pct(k)+'%';Pn.setAttribute('aria-valuenow',k);Pn.setAttribute('aria-valuetext',c.name(k));$('#tPb').innerHTML=`<i></i>${T('and','ir')} ${c.name(k)}`;atDraw();atOver();atPanelTime();clearTimeout(AT.sv);AT.sv=setTimeout(atSave,300)}
+  Pn.onpointerdown=e=>{e.preventDefault();Pn.setPointerCapture(e.pointerId);Pn.onpointermove=q=>{const b=$a('.td').getBoundingClientRect();go((q.clientX-b.left)/b.width*W-.5)}};Pn.onpointerup=()=>{Pn.onpointermove=null}
+  Pn.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];if(d){e.preventDefault();go(pinI(AT.c)+d)}else if(e.key==='Delete'||e.key==='Backspace')atPin()}}
  const X=$('#tL');if(X)X.onclick=()=>{atStop();AT.c.reset();atTicked(1)}
 }
 const PAUSE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>'
@@ -390,7 +409,7 @@ function atTicked(full){
  if(full||!el||+el.style.getPropertyValue('--n')!==c.n)atTime()
  else{el.style.setProperty('--at',((c.i<0?0:c.i)+.5)/c.n*100+'%');$a('.nd').hidden=c.i<0;$('#tR').value=Math.max(0,c.i);$('#tR').setAttribute('aria-valuetext',c.big+', '+c.sub);$('#tB').textContent=c.big;$('#tS').textContent=c.sub;const l=$('#tL');if(!!l===c.is&&c.rl)atTime()}
  if(c.k==='hour'){EN?.night(atHour());TW?.hour(atHour())}
- atNeedTime();atDraw();atPanelTime();atLegend();clearTimeout(AT.sv);AT.sv=setTimeout(atSave,300)
+ atNeedTime();atDraw();atPanelTime();if(c.k!=='cal')atLegend();clearTimeout(AT.sv);AT.sv=setTimeout(atSave,300)
 }
 async function atPlay(){
  atDid('look');const c=atClock();if(c.k==='hour'&&!(await atReady()))return
