@@ -48,7 +48,7 @@ function pixGlobe(cv,o={}){
   cv.style.touchAction=o.scroll?'pan-y':'none';cv.style.cursor='grab'
   cv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};moved=0;vx=vy=0;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'}
   cv.onpointermove=e=>{if(!down){const h=hit(e);cv.style.cursor=h?'pointer':'grab';o.onhover?.(h);return}const k=57.3/R,dx=(e.clientX-down.x)*k,dy=(e.clientY-down.y)*k;moved+=Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y);lon-=dx;lat=clamp(lat+dy,-70,75);vx=dx*.7;vy=dy*.7;down.x=e.clientX;down.y=e.clientY;down.t=performance.now();ask();o.onmove?.(api)}
-  const up=e=>{if(!down)return;const quiet=performance.now()-down.t>60;down=null;cv.style.cursor='grab';if(moved<5){const h=hit(e);o.onpick?.(h,api);return}if(!quiet&&!still())glide()}
+  const up=e=>{if(!down)return;const quiet=performance.now()-down.t>60;down=null;cv.style.cursor='grab';if(moved<5){const h=hit(e);o.onpick?.(h,api,api.at(e.clientX-cv.getBoundingClientRect().left,e.clientY-cv.getBoundingClientRect().top));return}if(!quiet&&!still())glide()}
   cv.onpointerup=up;cv.onpointercancel=()=>{down=null}
   cv.onkeydown=e=>{const d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.key];if(!d)return;e.preventDefault();lon+=d[0];lat=clamp(lat+d[1],-70,75);ask()}
  }
@@ -59,6 +59,9 @@ function pixGlobe(cv,o={}){
   set(x,y){lon=x;lat=clamp(y,-70,75);ask()},marks(l){marks=l;ask()},hour(h){hour=h;ask()},dim(v){const p=v?.5:1;if(p!==pale){pale=p;ask()}},get lon(){return ((lon+540)%360)-180},get lat(){return lat},get r(){return R},
   // Turns to a place along the shorter way.
   go(x,y,ms=900){if(still()){api.set(x,y);return}const a=lon,b=lat,d=((x-a+540)%360)-180,t0=performance.now(),step=t=>{const q=Math.min(1,(t-t0)/ms),k=1-(1-q)**4;lon=a+d*k;lat=b+(clamp(y,-70,75)-b)*k;ask();if(q<1&&!down)requestAnimationFrame(step)};vx=vy=0;requestAnimationFrame(step)},
+  // Stops listening but keeps the picture, for the moment when the globe travels to the Atlas.
+  freeze(){vx=vy=0;marks=[];ro.disconnect();cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onkeydown=null;if(raf){cancelAnimationFrame(raf);raf=0}draw()},
+  at(x,y){const X=(x-W/2)/R,Y=-(y-H/2)/R,k=1-X*X-Y*Y;if(k<0)return null;const Z=Math.sqrt(k),b=lat*RAD,a=lon*RAD,yy=Y*Math.cos(b)+Z*Math.sin(b),z=Z*Math.cos(b)-Y*Math.sin(b);return {lon:Math.atan2(X*Math.cos(a)+z*Math.sin(a),z*Math.cos(a)-X*Math.sin(a))/RAD,lat:Math.asin(clamp(yy,-1,1))/RAD}},
   dispose(){ro.disconnect();mo.disconnect();cancelAnimationFrame(raf)}
  }
  paint();size();ask();return api

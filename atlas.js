@@ -1,10 +1,11 @@
 // ETERIS · Atlas. One globe, one flat map and one data workspace over the same state.
-// This file holds the state, the camera, the five scales, the timeline and both map engines.
-// atlas-layers.js decides what is drawn, atlas-panels.js what is said beside it.
+// This file holds the state, the composition, the place names, the timeline and the MapLibre engine.
+// atlas-zoom.js moves the camera between the five scales, atlas-air.js draws what stands above the ground, atlas-lite.js is the
+// engine without a graphics card, atlas-layers.js decides what is drawn and atlas-panels.js what is said beside it.
 const AT={on:false,v:'globe',lay:'',lay2:'',lvl:0,cam:null,gz:0,h:null,span:24,utc:false,sp:null,mon:null,rh:4,rf:null,dd:1,s:'',s2:'',at:null,panel:'',cat:'',back:[],gaps:false,fill:false,left:true,right:true,play:0,where:{},area:null,run:0}
 const ASET=(()=>{const d={still:false,low:false,plain:false,seen:false,full:false};try{return {...d,...JSON.parse(localStorage.getItem('eteris-atlas'))}}catch(e){return d}})()
 const asetSave=()=>{try{localStorage.setItem('eteris-atlas',JSON.stringify(ASET))}catch(e){}}
-const LEVELS=[['World','Pasaulis'],['Region','Regionas'],['Country','Šalis'],['City','Miestas'],['Surroundings','Aplinka']]
+const LEVELS=[['World','Pasaulis'],['Continent','Žemynas'],['Country','Šalis'],['City','Miestas'],['Station','Stotis']]
 let EN=null // the engine that draws: MapLibre, or the light canvas when WebGL is missing
 const $a=q=>document.querySelector('#at '+q)
 const atMode=()=>APP.mode==='demo'?'demo':'real'
@@ -34,43 +35,43 @@ function atSave(){
 const HOMEV={lon:18,lat:26}
 function atlasView(p){
  atRead(p);AT.on=true;AT.lvl=0;AT.run++
- main.innerHTML=`<h1 class="sr">${T('Atlas','Atlasas')}</h1><div class="at" id="at" data-v="${AT.v}">
- <div class="atMap" id="atMap"></div><div class="atFr"></div><canvas class="atTwin" id="atTwin" hidden></canvas><svg class="atLead" aria-hidden="true"><path/></svg>
+ main.innerHTML=`<h1 class="sr">${T('Atlas','Atlasas')}</h1><div class="at wait${GHO?' arr':''}" id="at" data-v="${AT.v}">
+ <div class="atMap" id="atMap"></div><canvas class="atAir" id="atAir" aria-hidden="true"></canvas><div class="atFr"></div><canvas class="atTwin" id="atTwin" hidden></canvas><svg class="atLead" aria-hidden="true"><path/></svg>
  <div class="atT"><nav class="atC" id="atC" aria-label="${T('Scale','Mastelis')}"></nav>
  <div class="atF" role="search"><label class="sr" for="atQ">${T('Find a city, country, station or species','Rasti miestą, šalį, stotį ar rūšį')}</label>${ico('find')}<input id="atQ" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="atS" aria-autocomplete="list" placeholder="${T('City, country, station or species','Miestas, šalis, stotis ar rūšis')}"><div class="atS" id="atS" role="listbox" hidden></div></div>
  <div class="atV"><div class="atSeg" role="group" aria-label="${T('View','Vaizdas')}">${[['globe',T('Globe','Gaublys')],['2d',T('2D map','2D žemėlapis')],['data',T('Data','Duomenys')]].map(([k,t])=>`<button type="button" data-view="${k}" aria-pressed="${AT.v===k}">${t}</button>`).join('')}</div><button type="button" class="atI" id="atH" aria-label="${T('Help and settings','Pagalba ir nuostatos')}">?</button></div></div>
- <aside class="atL" id="atL" aria-label="${T('Layers','Sluoksniai')}"></aside>
+ <div class="atG" id="atG" role="group" aria-label="${T('Scale','Mastelis')}"></div><aside class="atL" id="atL" aria-label="${T('Layers','Sluoksniai')}"></aside>
  <aside class="atR" id="atR" aria-label="${T('Details','Informacija')}"></aside>
  <div class="atK" id="atK" role="status"></div><p class="atO" id="atO" role="status" hidden></p>
  <p class="atA">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></p>
- <div class="atZ" id="atZ" role="group" aria-label="${T('Zoom','Mastelis')}"><button type="button" data-z="1" aria-label="${T('Zoom in','Priartinti')}">+</button><button type="button" data-z="-1" aria-label="${T('Zoom out','Nutolinti')}">−</button><button type="button" data-z="0" aria-label="${T('Whole world','Visas pasaulis')}">${ico('globe')}</button></div>
  <section class="atB" id="atB" aria-label="${T('Time','Laikas')}"></section>
  <div class="atN" id="atN" hidden></div><div class="atTip" id="atTip" hidden></div>
  <div class="atD" id="atD" hidden></div></div>`
  $('#at').querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>atView(b.dataset.view))
- $('#at').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>+b.dataset.z?EN?.by(+b.dataset.z):atWorld())
+ $('#atMap').addEventListener('wheel',atWheel,{passive:false});$('#atMap').addEventListener('dblclick',e=>{const b=$('#at').getBoundingClientRect();camStep(e.shiftKey?-1:1,EN?.at(e.clientX-b.left,e.clientY-b.top))})
+ $('#atMap').addEventListener('keydown',e=>{const d={'+':1,'=':1,'-':-1,'_':-1}[e.key];if(d&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();camStep(d)}},true)
  $('#atH').onclick=()=>{AT.panel=AT.panel==='help'?'':'help';AT.right=true;atPanel();$('#atR h2')?.focus()}
- atSearch();atLeft();atTime();atLegend();atCrumbs()
+ airInit();atSearch();atScale();atLeft();atTime();atLegend();atCrumbs()
  if(AT.v==='data')atData()
  if(AT.panel==='listen'&&!LS.all.length)LS.state='wait';atPanel(1);atStart()
 }
 async function atStart(){
  const run=AT.run,lite=location.protocol==='file:'||(!ASET.full&&!hasGL())
- $('#at').classList.add('wait')
- try{EN=lite?liteEngine():await glEngine()}catch(e){console.warn('Atlas: light map',e);EN=liteEngine()}
+ AT.lite=lite;AT.fill=null;atSizeVars();if(AT.cam?.world)AT.cam={lon:AT.cam.lon,lat:AT.cam.lat,gz:fitGZ(),pitch:0};ghostIn();requestAnimationFrame(()=>requestAnimationFrame(()=>$('#at')?.classList.remove('arr')))
+ try{EN=lite?liteEngine():await glEngine()}catch(e){console.warn('Atlas: light map',e);AT.lite=true;EN=liteEngine()}
  if(run!==AT.run||!$('#atMap')){return}
- AT.lite=EN.lite;$('#at').classList.remove('wait');$('#at').classList.toggle('lite',!!EN.lite)
- atSize(1);atNeed();atDraw();atHint();if(EN.lite)atPanel();if(AT.panel==='listen')atListen();else if(!AT.cam)atFocus()
- loadGeo().then(()=>{if(run===AT.run)atMoved()})
+ AT.lite=EN.lite;$('#at').classList.toggle('lite',!!EN.lite)
+ atSize(1);setTimeout(()=>$('#at')?.classList.remove('wait'),GHO&&!GHO.still?Math.max(0,GHO.t-performance.now()-80):0);ghostOff();atNeed();atDraw();atHint();if(EN.lite)atPanel();if(AT.panel==='listen')atListen();else if(!AT.cam)atFocus()
+ loadGeo().then(()=>{if(run!==AT.run)return;atMoved();const d=AT.dive;AT.dive=null;if(d)setTimeout(()=>{if(run===AT.run)camStep(1,d)},Math.max(0,(GHO?.t||0)-performance.now())+120)})
  if(atMode()==='real')loadCities().catch(()=>{}).finally(()=>{if(run!==AT.run)return;atNeed();atDraw();atLegend();if(!AT.s&&!AT.panel)atPanel();else if(P().dataset.kind==='station'&&netBy(AT.s)?.lat!=null){P().querySelector('h2').textContent=cityName(netBy(AT.s));stTime()}})
 }
 // An address without a camera position: look at what it names.
 async function atFocus(){
  const run=AT.run;try{for(const i of [AT.s,AT.s2])if(/^bw/.test(i))await realMeta(i)}catch(e){}
  if(run!==AT.run||!EN||AT.v==='data')return
- const s=netBy(AT.s);if(AT.s2)atPairView();else if(s?.lat!=null)EN.go({lon:s.lon,lat:s.lat,gz:AT.v==='2d'?6:fitGZ()});else if(AT.at)EN.go({lon:AT.at.lon,lat:AT.at.lat,gz:11.3})
+ const s=netBy(AT.s);if(AT.s2)atPairView();else if(s?.lat!=null)EN.go({lon:s.lon,lat:s.lat,gz:AT.v==='2d'?6:Math.min(CONT.eu[2][2],atSteps()[1]-.3)});else if(AT.at)EN.go({lon:AT.at.lon,lat:AT.at.lat,gz:11.3})
 }
-function atDispose(){AT.on=false;AT.run++;atStop();if(EN){try{EN.kill()}catch(e){}EN=null}atTwinOff();main.style.removeProperty('--p')}
+function atDispose(){AT.on=false;AT.run++;atStop();CAM.p=null;AT.fly=0;AIM.key='';AIM.at=null;ghostOff(1);if(EN){try{EN.kill()}catch(e){}EN=null}atTwinOff();main.style.removeProperty('--p')}
 // Is there a graphics card behind WebGL? Drawn by the processor alone the full globe runs at a few frames a second, so such computers get the light one.
 const hasGL=()=>{try{const g=document.createElement('canvas').getContext('webgl2');if(!g)return false;const x=g.getExtension('WEBGL_debug_renderer_info'),n=String(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER));AT.gpu=n;g.getExtension('WEBGL_lose_context')?.loseContext();return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)}catch(e){return false}}
 
@@ -84,25 +85,27 @@ function atView(v){
 }
 
 // ---------- composition ----------
-// The free rectangle between the header, the timeline and the open panels. The globe always sits in the middle of it.
+// The globe stands in the middle of the page, under the menu and above the timeline, whatever is open beside it.
+// The camera uses equal margins left and right. The frame of a map (fl, fr) may reach further on the side where nothing is open.
 function atPads(){
- const b=$('#at').getBoundingClientRect(),L=AT.left?264:72,R=atRightOpen()?392:$('#at').dataset.start&&!AT.fill?264:72
- return {W:b.width,H:b.height,top:68,bottom:132,left:L,right:Math.max(R,24)}
+ const b=$('#at').getBoundingClientRect(),W=b.width,H=b.height,fl=AT.left?276:72,fr=atRightOpen()?396:$('#at').dataset.start&&!AT.fill?276:72,side=AT.twin?0:Math.min(396,(W-400)/2)
+ return {W,H,top:76,bottom:136,fl,fr:Math.max(fr,24),left:side||fl,right:side||fr}
 }
 const atRightOpen=()=>AT.right&&!!$('#atR').dataset.open
 function atFree(){const p=atPads(),tw=AT.twin;return {...p,w:(p.W-p.left-p.right)*(tw?.5:1),h:p.H-p.top-p.bottom}}
-const fitR=()=>{const f=atFree();return Math.max(120,Math.min(f.w*.94,f.h*.9)/2)}
+const fitR=()=>{const f=atFree();return Math.max(120,Math.min(f.w*.92,f.h*.87)/2)}
 // The camera stands 1.5 screen heights away, so the edge of the globe looks smaller than its true radius.
-const fitGZ=()=>{const r=fitR(),D=1.5*($('#at')?.clientHeight||800);return Math.log2((EN?.lite?r:r*r/D+Math.hypot(r*r/D,r))*2*Math.PI/512)}
+const fitGZ=()=>{const r=fitR(),D=1.5*($('#at')?.clientHeight||800);return Math.log2((AT.lite?r:r*r/D+Math.hypot(r*r/D,r))*2*Math.PI/512)}
 const gzOf=(z,lat)=>z-Math.log2(Math.cos(lat*RAD)),zOf=(gz,lat)=>gz+Math.log2(Math.cos(lat*RAD))
-let atSizeT=0
+function atSizeVars(){const f=atPads(),st=$('#at').style;st.setProperty('--pl',f.fl+'px');st.setProperty('--pr',f.fr+'px');st.setProperty('--pt',f.top+'px');st.setProperty('--pb',f.bottom+'px')}
 function atSize(first){
  if(!EN||!$('#at'))return
- atFill();const f=atPads(),st=$('#at').style;st.setProperty('--pl',f.left+'px');st.setProperty('--pr',f.right+'px');st.setProperty('--pt',f.top+'px');st.setProperty('--pb',f.bottom+'px')
- EN.pads(atFree(),first)
+ atFill();atSizeVars();EN.pads(atFree(),first)
 }
+// What the camera sees, without the tilt: a tilted view reaches the horizon, which is too much to ask a service about.
+function camBounds(v){const f=atFree(),s=360/(512*2**v.gz),h=f.h*s/2,w=(f.W-f.fl-f.fr)*s/2/Math.max(.2,Math.cos(v.lat*RAD));return AT.lvl===0?[-180,-85,180,85]:[v.lon-w,Math.max(-85,v.lat-h),v.lon+w,Math.min(85,v.lat+h)]}
 // When the ground is larger than the frame, or the map is flat, the side columns become solid paper around it.
-function atFill(){const f=AT.v==='2d'||AT.gz>fitGZ()+.12;if(f!==AT.fill||$('#at').dataset.fill!==String(+f)){AT.fill=f;$('#at').dataset.fill=+f}}
+function atFill(){const el=$('#at'),o=AT.v==='2d'?1:clamp((AT.gz-fitGZ()-.12)/.5,0,1).toFixed(2);if(el.dataset.fo!==String(o)){el.dataset.fo=o;el.style.setProperty('--fo',o)}const f=AT.v==='2d'||AT.gz>fitGZ()+.35;if(f!==AT.fill||$('#at').dataset.fill!==String(+f)){AT.fill=f;$('#at').dataset.fill=+f}}
 function atWorld(){AT.back=[];EN?.go({lon:EN.view().lon,lat:HOMEV.lat,gz:AT.v==='2d'?null:fitGZ(),world:1})}
 // Flies somewhere and remembers where the visitor was.
 function atGo(o){if(!EN)return;const v=EN.view();if(o.keep!==0){AT.back.push(v);if(AT.back.length>12)AT.back.shift()}EN.go(o)}
@@ -112,22 +115,26 @@ const atSteps=()=>{const f=fitGZ();return [f+.85,f+2.4,Math.max(f+4.6,7.4),12.7]
 function atLevel(gz){
  const s=atSteps();let l=AT.lvl
  while(l<4&&gz>s[l])l++
- while(l>0&&gz<s[l-1]-.25)l--
+ while(l>0&&gz<s[l-1]-.2)l--
  return l
 }
 let atMoveT=0
 function atMove(){ // runs on every frame of a camera move: keep it light
  const v=EN.view();AT.gz=v.gz;atFill();atLead()
- const l=atLevel(v.gz);if(l!==AT.lvl){AT.lvl=l;$('#at').dataset.lvl=l;atCrumbs();atLeft();atOut();atLegend()}
+ const l=atLevel(v.gz);if(l!==AT.lvl){AT.lvl=l;$('#at').dataset.lvl=l;atScale();atCrumbs();if(CAM.p?.stage===l){atHand();atDraw()}atLeft();atOut();atLegend()}
 }
 function atMoved(){ // runs once, when the camera has stopped
  if(!EN||!$('#at'))return
- const v=EN.view(),fl=AT.fill;AT.cam=v;AT.gz=v.gz;atMove();if(AT.fillWas!==AT.fill){AT.fillWas=AT.fill;atSize()}AT.where=atWhere(v);atCrumbs();atNeed();atSave();if(!AT.s&&!AT.panel&&AT.lay)atPanel()
+ const v=EN.view(),fl=AT.fill;AT.cam=v;AT.gz=v.gz;atMove();if(AT.fillWas!==AT.fill){AT.fillWas=AT.fill;atSize()}AT.where=atWhere(v);atCrumbs()
+ if(AT.fly)return
+ if(AT.lvlWas!==undefined&&AT.lvlWas!==AT.lvl){if(AT.lvl>AT.lvlWas){ASET.wheel=Math.min(9,(ASET.wheel||0)+1);asetSave()}atHand()}AT.lvlWas=AT.lvl
+ atNeed();atSave();if(!AT.s&&!AT.panel&&AT.lay)atPanel();atTilt();atDraw()
 }
 // A layer that has nothing at this scale stays chosen and says where it can be seen.
 function atOut(){
  const el=$('#atO');if(!el)return
- const L=LAYS[AT.lay],l=AT.lvl,t=!L?'':l<L.lv[0]?T(`Available at ${['','region','country','city','street'][L.lv[0]]} level. Zoom in to see it.`,`Matoma priartinus iki ${['','regiono','šalies','miesto','gatvės'][L.lv[0]]}.`):l>L.lv[1]?T('Too coarse for this scale. Zoom out to see it.','Šiam masteliui per stambu. Nutolink ir pamatysi.'):''
+ if(AT.said){el.hidden=AT.v==='data';el.textContent=AT.said;return}
+ const L=LAYS[AT.lay],l=AT.lvl,t=AT.fly||!L?'':l<L.lv[0]?T(`Available at ${['','continent','country','city','station'][L.lv[0]]} level. Zoom in to see it.`,`Matoma priartinus iki ${['','žemyno','šalies','miesto','stoties'][L.lv[0]]}.`):l>L.lv[1]?T('Too coarse for this scale. Zoom out to see it.','Šiam masteliui per stambu. Nutolink ir pamatysi.'):''
  el.hidden=!t||AT.v==='data';el.innerHTML=t?`<b>${T(L.n[0],L.n[1])}.</b> ${t} <button type="button" class="txt">${l<L.lv[0]?T('Take me there','Priartinti'):T('Zoom out','Nutolinti')}</button>`:''
  const b=el.querySelector('button');if(b)b.onclick=()=>{const s=atSteps(),v=EN.view();const town=()=>[...NET].sort((a,b)=>kmTo(v,a)-kmTo(v,b))[0],spot=l<L.lv[0]&&!AT.s&&!AT.at?L.spot||(L.lv[0]>2&&!AT.where?.city?town():v):v;atGo({lon:spot.lon,lat:spot.lat,gz:l<L.lv[0]?s[L.lv[0]-1]+.6:s[L.lv[1]]-.5})}
 }
@@ -146,8 +153,11 @@ const contOf=c=>Object.entries(CONT).find(([,v])=>v[3].includes(c))?.[0]||'af';C
 const landNames={}
 const landName=(c,n)=>{const l=LANG.now;if(!/^[A-Z]{2}$/.test(c||''))return n||'';try{return (landNames[l]??=new Intl.DisplayNames([l],{type:'region'})).of(c)}catch(e){return n||c}}
 function nearCity(p,max=30){let b=null,m=max;for(const c of cities){if(Math.abs(c[2]-p.lat)>1||Math.abs(c[3]-p.lon)>2)continue;const d=obsHaversine(p.lat,p.lon,c[2],c[3]);if(d<m){m=d;b=c}}return b}
-const cityLabel=c=>{const n=NET.find(s=>s.en===c[0]);return n?cityName(n):c[0]}
-function atWhere(v){const f=countryAt(v.lon,v.lat),c=nearCity(v);return {land:f,cont:f?contOf(f.c):null,city:c}}
+const cityLabel=c=>{const n=NET.find(s=>s.en===c[0]);return n?cityName(n):LANG.now==='lt'&&CLT[c[0]+c[1]]||c[0]}
+// Lithuanian names of cities that have one. Other cities keep the name from the list.
+const CLT=(()=>{const o={};`PragueCZ Praha|ViennaAT Viena|MunichDE Miunchenas|KölnDE Kelnas|HamburgDE Hamburgas|Frankfurt am MainDE Frankfurtas|StuttgartDE Štutgartas|DüsseldorfDE Diuseldorfas|DortmundDE Dortmundas|BremenDE Brėmenas|DresdenDE Dresdenas|LeipzigDE Leipcigas|HannoverDE Hanoveris|NurembergDE Niurnbergas|EssenDE Esenas|DuisburgDE Duisburgas|WarsawPL Varšuva|KrakówPL Krokuva|WrocławPL Vroclavas|PoznańPL Poznanė|GdańskPL Gdanskas|ŁódźPL Lodzė|SzczecinPL Ščecinas|LublinPL Liublinas|BiałystokPL Balstogė|ParisFR Paryžius|MarseilleFR Marselis|LyonFR Lionas|ToulouseFR Tulūza|NiceFR Nica|StrasbourgFR Strasbūras|BordeauxFR Bordo|LilleFR Lilis|NantesFR Nantas|RomeIT Roma|MilanIT Milanas|NaplesIT Neapolis|TurinIT Turinas|PalermoIT Palermas|GenoaIT Genuja|BolognaIT Bolonija|FlorenceIT Florencija|BrusselsBE Briuselis|AmsterdamNL Amsterdamas|RotterdamNL Roterdamas|The HagueNL Haga|UtrechtNL Utrechtas|CopenhagenDK Kopenhaga|StockholmSE Stokholmas|GothenburgSE Geteborgas|MalmöSE Malmė|OsloNO Oslas|BergenNO Bergenas|HelsinkiFI Helsinkis|MoscowRU Maskva|Saint PetersburgRU Sankt Peterburgas|KaliningradRU Karaliaučius|KyivUA Kyjivas|KharkivUA Charkivas|LvivUA Lvivas|DniproUA Dnipras|MinskBY Minskas|BrestBY Brestas|HrodnaBY Gardinas|RigaLV Ryga|TallinnEE Talinas|BudapestHU Budapeštas|BucharestRO Bukareštas|SofiaBG Sofija|BelgradeRS Belgradas|ZagrebHR Zagrebas|SarajevoBA Sarajevas|SkopjeMK Skopjė|AthensGR Atėnai|ThessaloníkiGR Salonikai|LisbonPT Lisabona|PortoPT Portas|MadridES Madridas|BarcelonaES Barselona|ValenciaES Valensija|SevillaES Sevilija|DublinIE Dublinas|EdinburghGB Edinburgas|GlasgowGB Glazgas|ManchesterGB Mančesteris|LiverpoolGB Liverpulis|BirminghamGB Birmingamas|ZürichCH Ciurichas|BernCH Bernas|BaselCH Bazelis|GenevaCH Ženeva|LausanneCH Lozana|FreiburgDE Freiburgas|DijonFR Dižonas|BergamoIT Bergamas|BresciaIT Breša|AntwerpBE Antverpenas|BratislavaSK Bratislava|LjubljanaSI Liubliana|ChisinauMD Kišiniovas|IstanbulTR Stambulas|ReykjavíkIS Reikjavikas|CairoEG Kairas|JerusalemIL Jeruzalė|TehranIR Teheranas|BeijingCN Pekinas|ShanghaiCN Šanchajus|TokyoJP Tokijas|SeoulKR Seulas|New York CityUS Niujorkas|Los AngelesUS Los Andželas|ChicagoUS Čikaga|WashingtonUS Vašingtonas|PhiladelphiaUS Filadelfija|San FranciscoUS San Fransiskas|Mexico CityMX Meksikas`.split('|').forEach(x=>{const i=x.search(/[A-Z]{2} /);o[x.slice(0,i+2)]=x.slice(i+3)});return o})()
+// A harbour can lie just outside the simplified coast, so the country may also come from the city.
+function atWhere(v){const c=nearCity(v),f=countryAt(v.lon,v.lat)||(AT.lvl>1&&c?GEO?.find(f=>f.c===c[1]):null);return {land:f,cont:f?contOf(f.c):null,city:c}}
 const degT=(v,a,b)=>Math.abs(v).toFixed(AT.lvl>2?3:0)+'° '+(v<0?b:a)
 function atCrumbs(){
  const el=$('#atC');if(!el)return
@@ -168,7 +178,7 @@ function atLead(){
  const p=$a('.atLead path');if(!p)return
  const s=AT.panel===''||AT.panel==='station'?netBy(AT.s):AT.panel==='place'?AT.at:null,xy=s?.lat!=null&&AT.v!=='data'&&atRightOpen()?EN?.xy(s.lon,s.lat):null
  if(!xy){p.setAttribute('d','');return}
- const b=$('#at').getBoundingClientRect(),x2=b.width-atPads().right+18,y2=91
+ const b=$('#at').getBoundingClientRect(),x2=b.width-atPads().fr+18,y2=100
  p.setAttribute('d',xy[0]>x2-30||xy[1]<y2+24?'':`M${xy[0]} ${xy[1]-21}V${y2}H${x2}`)
 }
 let TW=null
@@ -184,7 +194,10 @@ async function mlLoad(){
 const FC=f=>({type:'FeatureCollection',features:f})
 const boxF=(x,y,w,h,p)=>({type:'Feature',properties:p||{},geometry:{type:'Polygon',coordinates:[[[x-w,y-h],[x+w,y-h],[x+w,y+h],[x-w,y+h],[x-w,y-h]]]}})
 let pixF=null
-const pixelLand=()=>pixF??=FC(pixLand().map(([x,y,n])=>boxF(x,y,180/n*.64,PIXSTEP/2*.64)))
+const pixelLand=()=>{if(!pixF||GEO&&!pixF.k){const K=pixCont();pixF=FC(pixLand().map(([x,y,n],i)=>boxF(x,y,180/n*.64,PIXSTEP/2*.64,K?{k:K[i]}:{})));pixF.k=!!K}return pixF}
+// The continent of every land pixel, so that the one under the pointer can light up.
+let pixK=null
+function pixCont(){if(pixK||!GEO)return pixK;let last=null;return pixK=pixLand().map(([x,y])=>{if(!last||!last.P.some(p=>inRing(p[0],x,y)))last=countryAt(x,y)||null;if(last)return contOf(last.c);let b='',m=1e9;for(const [k,v] of Object.entries(CONT)){const d=Math.abs(((v[2][0]-x+540)%360)-180)+Math.abs(v[2][1]-y);if(d<m){m=d;b=k}}return b})}
 const gratF=(()=>{let g=null;return()=>g??=FC([...Array.from({length:12},(_,i)=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:Array.from({length:57},(_,j)=>[i*30-180,-84+j*3])}})),...[-60,-30,0,30,60].map(y=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:Array.from({length:121},(_,j)=>[-180+j*3,y])}}))])})()
 // Night in three soft steps: sun below the horizon, below 6 and below 12 degrees.
 function nightF(h){
@@ -206,6 +219,7 @@ function nightF(h){
 }
 // The street map is loaded only when it is wanted: not in the simple picture, and with "save data" only for the city layers.
 const atTiles=()=>!ASET.plain&&!AT.noTiles&&(!ASET.low||LAYS[AT.lay]?.k==='base')
+const landCol=()=>AIM.key[0]==='r'?['case',['==',['get','k'],AIM.key.slice(1)],css('--waves'),css('--land')]:css('--land')
 function atStyle(){
  const c=n=>css('--'+n),dark=document.documentElement.dataset.theme==='dark',S='map',quiet=AT.lay&&LAYS[AT.lay].k!=='base',on=k=>AT.lay===k||AT.lay2===k
  const v=atTiles(),f=a=>['interpolate',['linear'],['zoom'],...a],lab=['coalesce',['get','name:'+LANG.now],['get','name:latin'],['get','name']]
@@ -214,7 +228,7 @@ function atStyle(){
  return {version:8,projection:{type:AT.v==='2d'?'mercator':'globe'},transition:{duration:0},
  sources:{land:{type:'geojson',data:pixelLand(),tolerance:0,buffer:8,maxzoom:4},grat:{type:'geojson',data:gratF()},night:{type:'geojson',data:nightF(atHour()),tolerance:.1},
   ...(GEO?{lands:{type:'geojson',data:GEO.raw}}:{}),...(v?{map:{type:'vector',url:'https://tiles.openfreemap.org/planet'}}:{}),
-  cells:{type:'geojson',data:FC([]),tolerance:0},marks:{type:'geojson',data:FC([])},area:{type:'geojson',data:FC([])}},
+  cells:{type:'geojson',data:FC([]),tolerance:0},aim:{type:'geojson',data:FC([]),tolerance:.2},marks:{type:'geojson',data:FC([])},area:{type:'geojson',data:FC([])}},
  layers:[
   {id:'bg',type:'background',paint:{'background-color':v?f([2.4,c('sea'),3.1,c(GEO?'water':'ground'),4.4,c(GEO?'water':'ground'),5,c('ground')]):f([2.4,c('sea'),3.1,c('water')])}},
   ...(GEO?[{id:'lands',type:'fill',source:'lands',minzoom:2.3,...(v?{maxzoom:5.2}:{}),paint:{'fill-color':c('ground'),'fill-opacity':f([2.4,0,3,1]),...(v?{}:{'fill-outline-color':c('bord')})}}]:[]),
@@ -223,15 +237,17 @@ function atStyle(){
   src('park','park','fill',{minzoom:6,paint:{'fill-color':park,'fill-opacity':on('parks')?.35:.4}}),
   src('water','water','fill',{minzoom:3,paint:{'fill-color':wat}}),
   src('waterway','river','line',{minzoom:8,paint:{'line-color':wat,'line-width':f([8,.6,14,3])}}),
-  src('building','house','fill',{minzoom:13,paint:{'fill-color':on('built')?c('ink'):c('built'),'fill-opacity':on('built')?.75:f([13,0,14,.9])}}),
+  src('building','house','fill',{minzoom:13,maxzoom:14,paint:{'fill-color':on('built')?c('ink'):c('built'),'fill-opacity':on('built')?.75:f([13,0,14,.9])}}),
   road('r3',['minor','service','track'],12.4,[12,.5,16,5]),road('r2',['secondary','tertiary'],9.5,[9,.5,16,9]),road('r1',['motorway','trunk','primary'],6,[6,.5,10,1.6,16,13])
   ]:[]),
-  {id:'land',type:'fill',source:'land',maxzoom:3.4,paint:{'fill-color':c('land'),'fill-antialias':false,'fill-opacity':f([2.5,quiet?.6:1,3.3,0])}},
+  {id:'land',type:'fill',source:'land',maxzoom:3.4,paint:{'fill-color':landCol(),'fill-antialias':false,'fill-opacity':f([2.5,quiet?.6:1,3.3,0])}},
   {id:'grat',type:'line',source:'grat',maxzoom:8,paint:{'line-color':c('grid'),'line-width':1,'line-opacity':f([5,1,8,0])}},
   ...(v?[src('boundary','bord','line',{minzoom:3,filter:['all',['<=',['get','admin_level'],2],['!=',['get','maritime'],1],['!=',['get','disputed'],1]],paint:{'line-color':c('bord'),'line-width':f([3,.6,8,1.4]),'line-opacity':f([3,0,3.3,1])}}),
    src('boundary','bord2','line',{minzoom:5.5,filter:['all',['any',['all',['>',['get','admin_level'],2],['<=',['get','admin_level'],4]],['==',['get','disputed'],1]],['!=',['get','maritime'],1]],paint:{'line-color':c('bord'),'line-width':.7,'line-dasharray':[3,3]}})]:[]),
+  ...(v?[src('building','house3','fill-extrusion',{minzoom:14,paint:{'fill-extrusion-color':on('built')?c('soft'):c('built'),'fill-extrusion-height':f([14,0,14.6,['coalesce',['to-number',['get','render_height']],6]]),'fill-extrusion-base':f([14,0,14.6,['coalesce',['to-number',['get','render_min_height']],0]]),'fill-extrusion-opacity':.92}})]:[]),
   {id:'night',type:'fill',source:'night',paint:{'fill-color':dark?'#000':c('ink'),'fill-opacity':f([2.6,dark?.11:AT.v==='2d'?.02:.027,3.6,dark?.07:.012,9,0]),'fill-antialias':false}},
-  {id:'cells',type:'fill',source:'cells',paint:{'fill-color':['get','c'],'fill-opacity':['get','o'],'fill-antialias':true}},
+  {id:'cells',type:'fill',source:'cells',paint:{'fill-color':['get','c'],'fill-opacity':f([3.5,['get','o'],4.6,['*',['get','o'],['coalesce',['get','zf'],1]]]),'fill-antialias':true}},
+  {id:'aim',type:'fill',source:'aim',paint:{'fill-color':c('ink'),'fill-opacity':.085,'fill-antialias':false}},{id:'aimL',type:'line',source:'aim',filter:['==',['get','l'],1],paint:{'line-color':c('ink'),'line-width':1.4,'line-opacity':.75}},
   {id:'area',type:'fill',source:'area',paint:{'fill-color':c('ink'),'fill-opacity':.06}},{id:'areaL',type:'line',source:'area',paint:{'line-color':c('ink'),'line-width':1.6}},
   ...(v?[src('transportation_name','street','symbol',{minzoom:14,filter:['match',['get','class'],['motorway','trunk','primary','secondary','tertiary','minor'],true,false],layout:{'symbol-placement':'line','text-field':lab,'text-font':['Host'],'text-size':12},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.4}}),
   src('place','towns','symbol',{minzoom:5,filter:['match',['get','class'],['city','town','suburb'],true,false],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([5,12,12,16]),'symbol-sort-key':['get','rank'],'text-padding':12,'text-max-width':8,'text-variable-anchor':['top','bottom','left','right'],'text-radial-offset':.6},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6}}),
@@ -253,94 +269,74 @@ function markImage(id){
 }
 async function glEngine(){
  const [M]=await Promise.all([mlLoad(),loadGeo()]),box=$('#atMap')
- const spot=LAYS[AT.lay]?.spot,start=AT.cam||(spot&&!AT.s?spot:{...HOMEV,gz:fitGZ()})
- const m=new M.Map({container:box,style:atStyle(),center:[start.lon,start.lat],zoom:Math.max(0,zOf(start.gz,start.lat)),minZoom:-1,maxZoom:17.5,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:atCalm()?0:200,reduceMotion:atCalm(),canvasContextAttributes:{antialias:!ASET.low,preserveDrawingBuffer:false},pixelRatio:ASET.low||ASET.plain?1:Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(5e6/(box.clientWidth*box.clientHeight||1)))),localIdeographFontFamily:'Host, sans-serif'})
+ const spot=LAYS[AT.lay]?.spot,start=AT.cam||(spot&&!AT.s?spotCam(LAYS[AT.lay]):{...HOMEV,gz:fitGZ()})
+ const m=new M.Map({container:box,style:atStyle(),center:[start.lon,start.lat],zoom:Math.max(0,zOf(start.gz,start.lat)),minZoom:-1,maxZoom:17.5,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:60,pitch:start.pitch??0,scrollZoom:false,doubleClickZoom:false,fadeDuration:atCalm()?0:200,reduceMotion:atCalm(),canvasContextAttributes:{antialias:!ASET.low,preserveDrawingBuffer:false},pixelRatio:ASET.low||ASET.plain?1:Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(5e6/(box.clientWidth*box.clientHeight||1)))),localIdeographFontFamily:'Host, sans-serif'})
  m.touchZoomRotate.disableRotation?.();m.keyboard.disableRotation?.()
  m.getCanvas().setAttribute('aria-label',T('Globe. Arrow keys turn it, plus and minus zoom.','Gaublys. Rodyklės jį suka, pliusas ir minusas keičia mastelį.'))
  m.setMissingStyleImageResolver(id=>{if(/^(sq|ring|dash|pick|arr)\|/.test(id)&&!m.hasImage(id))m.addImage(id,markImage(id),{pixelRatio:2})})
  await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('map start')),20000);m.once('style.load',()=>{clearTimeout(t);ok()});m.once('error',e=>{if(!m.isStyleLoaded()&&/webgl/i.test(e.error?.message||'')){clearTimeout(t);no(e.error)}})})
  let bad=0;m.on('error',e=>{if(e.sourceId==='map'&&!AT.noTiles&&(!e.tile||++bad>2)){AT.noTiles=true;loadGeo().then(()=>api.paint())}})
+ // The matrices of every frame, so that the canvas above the map can place things in the same view.
+ let mx=null;const air={id:'air',type:'custom',renderingMode:'3d',render(gl,o){const d=o.defaultProjectionData;mx={g:d.mainMatrix,f:d.fallbackMatrix,t:d.projectionTransition,p:d.clippingPlane}}},addAir=()=>{if(!m.getLayer('air'))m.addLayer(air)}
+ const tf=(M,x,y,z)=>{const w=M[3]*x+M[7]*y+M[11]*z+M[15];return w<=0?null:[((M[0]*x+M[4]*y+M[8]*z+M[12])/w*.5+.5)*box.clientWidth,(.5-(M[1]*x+M[5]*y+M[9]*z+M[13])/w*.5)*box.clientHeight]}
+ const lift=(lon,lat,u=0)=>{
+  if(!mx)return null;const t=mx.t??0,gz=AT.fly||m.isMoving()?api.view().gz:AT.gz;let a=null,b=null,on=true
+  if(t>0){const c=Math.cos(lat*RAD),x=c*Math.sin(lon*RAD),y=Math.sin(lat*RAD),z=c*Math.cos(lon*RAD),k=1+u*2*Math.PI/(512*2**gz);on=x*mx.p[0]+y*mx.p[1]+z*mx.p[2]+mx.p[3]>0;a=tf(mx.g,x*k,y*k,z*k);if(!on&&!u||!a)return null}
+  if(t<1){const cl=m.getCenter().lng,lo=cl+(((lon-cl+540)%360+360)%360-180),X=(lo+180)/360,Y=(1-Math.log(Math.tan(Math.PI/4+lat*RAD/2))/Math.PI)/2;b=tf(mx.f,X,Y,u/(512*2**zOf(gz,lat)));if(!b)return a?[...a,on]:null}
+  return a&&b?[b[0]+(a[0]-b[0])*t,b[1]+(a[1]-b[1])*t,on]:a?[...a,on]:[...b,true]}
+ addAir();m.on('render',()=>{if(EN===api)airDraw()})
  let queued=0;const move=()=>{if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;if(EN===api&&$('#at'))atMove()})}}
- m.on('move',move);m.on('moveend',()=>{clearTimeout(atMoveT);atMoveT=setTimeout(()=>{if(EN===api)atMoved()},120)});m.on('dragstart',()=>{atDid('move');atTip()});m.on('zoomstart',e=>{if(e.originalEvent)atDid('move')})
- const hit=pt=>{const r=9,q=m.queryRenderedFeatures([[pt.x-r,pt.y-r],[pt.x+r,pt.y+r]],{layers:['marks','arrows','names','cells'].filter(l=>m.getLayer(l))});const f=q.filter(f=>f.properties.id).sort((a,b)=>dist(a,pt)-dist(b,pt))[0]||q.find(f=>f.properties.q!=null);return f?.properties}
+ const rest=()=>{clearTimeout(atMoveT);atMoveT=setTimeout(()=>{if(EN===api)atMoved()},120)};m.on('move',move);m.on('moveend',rest);m.on('mousedown',camStop);m.on('touchstart',camStop);m.on('dragstart',()=>{atDid('move');atTip();atAimOff()})
+ const hit=pt=>{const up=airHit(pt.x,pt.y);if(up)return up;const r=9,q=m.queryRenderedFeatures([[pt.x-r,pt.y-r],[pt.x+r,pt.y+r]],{layers:['marks','arrows','names','cells'].filter(l=>m.getLayer(l))});const f=q.filter(f=>f.properties.id).sort((a,b)=>dist(a,pt)-dist(b,pt))[0]||q.find(f=>f.properties.q!=null);return f?.properties}
  const dist=(f,pt)=>{const g=f.geometry;if(g.type!=='Point')return 99;const p=m.project(g.coordinates);return Math.hypot(p.x-pt.x,p.y-pt.y)}
- let hv=0;m.on('mousemove',e=>{if(AT.area?.drag)return;if(hv)return;hv=requestAnimationFrame(()=>{hv=0;if(EN!==api)return;const p=hit(e.point);m.getCanvas().style.cursor=AT.area?.pick?'crosshair':p?.id||p?.q!=null?'pointer':'';atTip(p,e.point,e.lngLat)})})
+ let hv=0;m.on('mousemove',e=>{if(AT.area?.drag)return;if(hv)return;hv=requestAnimationFrame(()=>{hv=0;if(EN!==api)return;const p=hit(e.point);m.getCanvas().style.cursor=AT.area?.pick?'crosshair':p?.id||p?.q!=null?'pointer':'';if(p)atAimOff();atTip(p||{h:m.isMoving()&&!AT.fly?'':atAim(at_(e.point.x,e.point.y))},e.point)})})
  // A slow graphics card gets fewer pixels first, then a simpler night. Measured only while the visitor moves the globe.
- let dt=[],lt=0;m.on('render',()=>{const n=performance.now();if(!m.isMoving()||n-lt>900){lt=n;return}dt.push(n-lt);lt=n;if(dt.length<30)return;const md=dt.sort((a,b)=>a-b)[15];dt=[];if(md>42&&!AT.slow){AT.slow=1;m.setPixelRatio(1)}else if(md>42&&AT.slow===1){AT.slow=2;api.night(atHour())}})
- m.on('mouseout',()=>atTip());m.on('click',e=>{const p=AT.area?.pick?null:hit(e.point);atPick(p,e.lngLat.wrap())})
+ let dt=[],lt=0;m.on('render',()=>{const n=performance.now();if(!m.isMoving()&&!AT.fly||n-lt>900){lt=n;return}dt.push(n-lt);lt=n;if(dt.length<30)return;const md=dt.sort((a,b)=>a-b)[15];dt=[];if(md>42&&!AT.slow){AT.slow=1;m.setPixelRatio(1)}else if(md>42&&AT.slow===1){AT.slow=2;api.night(atHour())}})
+ m.on('mouseout',()=>{atTip();if(!AT.fly)atAimOff()});m.on('click',e=>{const p=AT.area?.pick?null:hit(e.point);atPick(p,e.lngLat.wrap())})
  let pads={left:0,right:0,top:0,bottom:0}
  const api={map:m,lite:false,
-  view(){const c=m.getCenter().wrap();return {lon:c.lng,lat:c.lat,gz:gzOf(m.getZoom(),c.lat)}},
-  xy(lon,lat){const c=m.getCenter();if(AT.v!=='2d'&&AT.gz<11&&obsHaversine(c.lat,c.lng,lat,lon)>9000)return null;const p=m.project([lon,lat]);return isFinite(p.x)?[p.x,p.y]:null},
-  bounds(){ // only what is visible inside the frame, not what lies under the panels
-   const f=atPads(),X=[f.left,f.W/2,f.W-f.right],Y=[f.top,(f.top+f.H-f.bottom)/2,f.H-f.bottom],c=m.getCenter(),q=X.flatMap(x=>Y.map(y=>m.unproject([x,y]))),lo=q.map(p=>c.lng+((p.lng-c.lng+540)%360+360)%360-180),la=q.map(p=>p.lat)
-   return [Math.min(...lo),Math.max(-85,Math.min(...la)),Math.max(...lo),Math.min(85,Math.max(...la))]},
+  view(){const c=m.getCenter().wrap();return {lon:c.lng,lat:c.lat,gz:gzOf(m.getZoom(),c.lat),pitch:m.getPitch()}},
+  jump(c){m.jumpTo({center:[c.lon,c.lat],zoom:zOf(c.gz,c.lat),pitch:c.pitch||0,padding:pads})},rest,at:(x,y)=>at_(x,y),lift,get flat(){return AT.v==='2d'?1:0},
+  xy(lon,lat){const c=m.getCenter();if(AT.v!=='2d'&&AT.gz<11&&obsHaversine(c.lat,c.lng,lat,lon)>9000)return null;const q=lift(lon,lat);if(q)return [q[0],q[1]];if(mx&&AT.v!=='2d')return null;const p=m.project([lon,lat]);return isFinite(p.x)?[p.x,p.y]:null},
+  bounds(){return camBounds(api.view())},
   pads(f,first){
    const n={left:f.left,right:f.right+(AT.twin?f.w:0),top:f.top,bottom:f.bottom},same=Object.keys(n).every(k=>n[k]===pads[k]);if(same&&!first)return
-   const v=api.view(),was=api.fit,now=AT.v==='2d'?null:fitGZ(),glob=was==null||Math.abs(v.gz-was)<.35;pads=n;api.fit=now
-   const z=AT.v==='2d'?(first&&!AT.cam?zFlat():m.getZoom()):glob&&!(first&&AT.cam)?zOf(now,v.lat):m.getZoom()
-   if(first)m.jumpTo({center:[v.lon,v.lat],zoom:LAYS[AT.lay]?.spot&&!AT.s&&!AT.cam?m.getZoom():z,padding:n});else m.easeTo({center:[v.lon,v.lat],zoom:z,padding:n,duration:atCalm()?0:650,easing:t=>1-(1-t)**4})
+   const v=api.view(),was=api.fit,now=fitGZ(),glob=AT.v!=='2d'&&(was==null||Math.abs(v.gz-was)<.35);pads=n;api.fit=now
+   if(first){const w=AT.v==='2d'&&!AT.cam?worldFlat():null;api.jump(w||{...v,gz:glob&&!AT.cam&&!(LAYS[AT.lay]?.spot&&!AT.s)?now:v.gz});rest();return}
+   if(CAM.p)return
+   camStop();m.easeTo({center:[v.lon,v.lat],zoom:glob?zOf(now,v.lat):m.getZoom(),pitch:v.pitch,padding:n,duration:atCalm()?0:650,easing:t=>1-(1-t)**4})
   },
-  go(o){
-   const lat=clamp(o.lat,-80,82),z=o.world&&AT.v==='2d'?zFlat():zOf(o.gz??fitGZ(),lat),v=api.view(),far=obsHaversine(v.lat,v.lon,lat,o.lon),q={center:[o.world&&AT.v==='2d'?10:o.lon,o.world&&AT.v==='2d'?24:lat],zoom:z,padding:pads}
-   if(atCalm())return m.jumpTo(q)
-   const dz=Math.abs(z-m.getZoom());if(dz<2.2||o.flat)m.easeTo({...q,duration:clamp(far/9,600,1600),easing:t=>1-(1-t)**4});else m.flyTo({...q,duration:clamp(700+dz*230+far/12,1100,3200),curve:1.3})
-  },
-  by(d){atDid('move');m.easeTo({zoom:m.getZoom()+d*.9,duration:atCalm()?0:320})},
-  mode(){m.setProjection({type:AT.v==='2d'?'mercator':'globe'});const v=api.view();if(AT.v==='2d'){if(AT.lvl===0)api.go({world:1,lat:24,lon:10,flat:1})}else if(AT.lvl===0||v.gz<fitGZ()+.4)api.go({...v,gz:fitGZ(),flat:1});atMove()},
-  paint(){api.tiles=atTiles();const st=atStyle();for(const k of ['marks','cells','area'])st.sources[k].data=api.last?.[k]||FC([]);extraLayers(st);m.setStyle(st,{diff:true})},
+  go:camGo,
+  mode(){
+   const to=AT.v==='2d'?1:0,v=api.view();morph(to)
+   if(to){if(AT.lvl===0)camGo({world:1,lat:24,lon:10});else camGo({...v,pitch:0})}else camGo(AT.lvl===0||v.gz<fitGZ()+.4?{lon:v.lon,lat:clamp(v.lat,-40,45),gz:fitGZ()}:{...v,pitch:tiltOf(AT.lvl)});atMove()},
+  paint(){api.tiles=atTiles();const st=atStyle();for(const k of ['marks','cells','area','aim'])st.sources[k].data=api.last?.[k]||FC([]);extraLayers(st);m.setStyle(st,{diff:true});try{addAir()}catch(e){}},
   data(k,f){(api.last??={})[k]=f;m.getSource(k)?.setData(f)},
-  night(h){m.getSource('night')?.setData(nightF(h))},
+  night(h){m.getSource('night')?.setData(nightF(h))},aim(){if(m.getLayer('land'))m.setPaintProperty('land','fill-color',landCol())},
   images(){m.listImages().filter(i=>i.includes('|')).forEach(i=>m.removeImage(i))},
   size(){m.resize()},kill(){ro.disconnect();m.remove()}
  }
  api.tiles=atTiles()
- const zFlat=()=>{const f=atFree();return Math.log2(Math.max(f.w/512,f.h/430))}
+ let mt=AT.v==='2d'?1:0,mr=0
+ const morph=to=>{cancelAnimationFrame(mr);const set=()=>{try{m.setProjection({type:mt<=0?'globe':mt>=1?'mercator':['vertical-perspective','mercator',mt*mt*(3-2*mt)]})}catch(e){mt=to;m.setProjection({type:to?'mercator':'globe'})}};if(atCalm()){mt=to;set();return}
+  let l=performance.now();const step=n=>{const d=(n-l)/620;l=n;mt=to?Math.min(1,mt+d):Math.max(0,mt-d);set();if(mt!==to)mr=requestAnimationFrame(step)};mr=requestAnimationFrame(step)}
+ // Where on the Earth a point of the screen is. Outside the globe: nowhere.
+ const at_=(x,y)=>{const l=m.unproject([x,y]),p=m.project(l);return isFinite(l.lng)&&Math.hypot(p.x-x,p.y-y)<6&&Math.abs(l.lat)<85?{lon:l.wrap().lng,lat:l.lat}:null}
  const ro=new ResizeObserver(()=>{if(EN===api){m.resize();atSize();atPlace()}});ro.observe(box)
  window.atMap=m
  return api
 }
 const atCalm=()=>calm()||ASET.still
 
-// ---------- engine 2: a light canvas globe and Leaflet, for browsers without WebGL and for the offline copy ----------
-function liteEngine(){
- const box=$('#atMap');box.innerHTML='<canvas class="atCv" tabindex="0"></canvas><div class="atLf" hidden></div>'
- const cv=box.firstChild,lf=box.lastChild,start=AT.cam||HOMEV;let G=null,L2=null,ms=[],grp=null,over=null,flat=AT.v==='2d',lz=AT.cam?.gz
- cv.setAttribute('aria-label',T('Globe. Arrow keys turn it.','Gaublys. Rodyklės jį suka.'))
- const moved=()=>{if(EN!==api)return;atMove();clearTimeout(atMoveT);atMoveT=setTimeout(()=>EN===api&&atMoved(),160)}
- const pick=q=>q?{id:q.id,h:q.h}:null
- const place=()=>{const f=atFree(),r=fitR();Object.assign(cv.style,{left:f.left+f.w/2-r-8+'px',top:f.top+f.h/2-r-8+'px',width:r*2+16+'px',height:r*2+16+'px'});Object.assign(lf.style,{left:f.left+'px',right:f.right+'px',top:f.top+'px',bottom:f.bottom+'px'})}
- const flatOn=()=>{
-  lf.hidden=false;cv.hidden=true;place()
-  if(!L2){const v=api.view();L2=L.map(lf,{zoomControl:false,attributionControl:false,worldCopyJump:true,zoomSnap:.25}).setView([v.lat,v.lon],Math.max(1.5,zOf(lz??2,v.lat)+1));L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'osm'}).addTo(L2);loadGeo().then(()=>{if(GEO&&L2)L.geoJSON(GEO.raw,{interactive:false,pane:'tilePane',style:{fillColor:css('--ground'),fillOpacity:1,color:css('--bord'),weight:1}}).addTo(L2).bringToBack?.()});grp=L.layerGroup().addTo(L2);L2.on('move',moved);L2.on('click',e=>atPick(null,{lng:e.latlng.lng,lat:e.latlng.lat}))}
-  L2.invalidateSize();draw2()
- }
- const col=c=>css('--'+c)||c
- const draw2=()=>{if(!grp)return;grp.clearLayers();for(const q of ms){const w=(q.w||9);L.marker([q.lat,q.lon],{keyboard:false,icon:L.divIcon({className:'atSq',iconSize:[w,w],html:`<i style="background:${q.hollow?'none':col(q.c)};border:2px solid ${col(q.c)}"></i>`})}).on('click',()=>atPick({id:q.id},{lng:q.lon,lat:q.lat})).bindTooltip(q.h||'').addTo(grp)}}
- const api={lite:true,
-  view(){if(flat&&L2){const c=L2.getCenter().wrap();return {lon:c.lng,lat:c.lat,gz:gzOf(L2.getZoom()-1,c.lat)}}return {lon:G.lon,lat:G.lat,gz:fitGZ()}},
-  xy(lon,lat){if(flat&&L2){const p=L2.latLngToContainerPoint([lat,lon]);return [p.x+lf.offsetLeft,p.y+lf.offsetTop]}const a=lon-G.lon,c=Math.cos(lat*RAD),x=c*Math.sin(a*RAD),y=Math.sin(lat*RAD),z=c*Math.cos(a*RAD),b=G.lat*RAD,Y=y*Math.cos(b)-z*Math.sin(b),Z=z*Math.cos(b)+y*Math.sin(b);return Z<.05?null:[cv.offsetLeft+cv.offsetWidth/2+x*G.r,cv.offsetTop+cv.offsetHeight/2-Y*G.r]},
-  bounds(){if(flat&&L2){const b=L2.getBounds();return [b.getWest(),b.getSouth(),b.getEast(),b.getNorth()]}return [-180,-85,180,85]},
-  pads(){place();L2?.invalidateSize()},
-  go(o){lz=o.gz;if(flat)L2.setView([o.world?24:o.lat,o.lon],o.world?1.75:zOf(o.gz??3,o.lat)+1,{animate:!atCalm()});else if((o.gz??0)>fitGZ()+.8){AT.cam={lon:o.lon,lat:o.lat,gz:o.gz};G.set(o.lon,o.lat);atView('2d')}else G.go(o.lon,o.lat)},
-  by(d){if(flat)L2.setZoom(L2.getZoom()+d);else if(d>0)atView('2d')},
-  mode(){const v=api.view();flat=AT.v==='2d';if(flat){flatOn();L2.setView([v.lat,v.lon],Math.max(2,zOf(lz??2,v.lat)+1),{animate:false})}else{cv.hidden=false;lf.hidden=true;G.set(v.lon,v.lat)}moved()},
-  paint(){},data(k,f){if(k!=='marks')return;ms=f.lite||[];G.marks(ms.map(q=>({...q,c:col(q.c)})));draw2()},night(h){G.hour(h)},dim(v){G.dim(v)},images(){},raster(u,max,op){if(over){over.remove();over=null}if(u&&L2)over=L.tileLayer(u,{maxNativeZoom:max,maxZoom:19,opacity:op}).addTo(L2)},
-  size(){place()},kill(){ro.disconnect();G.dispose();L2?.remove()}
- }
- G=pixGlobe(cv,{lon:start.lon,lat:start.lat,drag:true,hour:atHour(),onpick:q=>q&&atPick(pick(q)),onmove:()=>{atDid('move');moved()},onhover:q=>{const p=q&&api.xy(q.lon,q.lat);atTip(q?{h:q.h}:null,p?{x:p[0],y:p[1]}:null)},ondraw:()=>{if(EN===api)atLead()}})
- const ro=new ResizeObserver(()=>{place();if(EN===api)atPlace()});ro.observe(box);place();if(flat)flatOn()
- return api
-}
-new MutationObserver(()=>{if(AT.on&&EN){EN.images();EN.paint();atDraw()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+new MutationObserver(()=>{if(AT.on&&EN){airPaint();EN.images();EN.paint();atDraw()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
 const atPlace=()=>{atLead();if(AT.twin)atTwin()}
 
 // ---------- a few words beside the pointer ----------
-function atTip(p,pt,ll){
+function atTip(p,pt){
  const el=$('#atTip');if(!el)return
- let t=p?.h||'';if(!t&&ll&&AT.lvl<2&&GEO&&!ASET.plain){const w=ll.wrap(),f=countryAt(w.lng,w.lat);t=f?`<span>${landName(f.c,f.n)}</span>`:''}
+ const t=p?.h||''
  if(!t||!pt){el.hidden=true;return}
- el.hidden=false;if(el.innerHTML!==t)el.innerHTML=t;const W=$('#at').clientWidth,w=el.offsetWidth;el.style.transform=`translate(${Math.min(W-w-12,pt.x+16)}px,${pt.y-el.offsetHeight-10}px)`
+ el.hidden=false;if(el.innerHTML!==t)el.innerHTML=t;const W=$('#at').clientWidth-Math.max(12,atRightOpen()?380:12),w=el.offsetWidth,left=pt.x+16+w>W;el.style.transform=`translate(${left?pt.x-w-16:pt.x+16}px,${Math.max(4,pt.y-el.offsetHeight-10)}px)`
 }
 
 // ---------- time ----------
@@ -377,7 +373,7 @@ function atTime(){
  const g=LAYS[AT.lay]?.g||'';el.dataset.k=c.k
  el.innerHTML=`<div class="tl"><button type="button" class="tp" id="tP" aria-label="${AT.play?T('Pause','Sustabdyti'):T('Play','Paleisti')}" aria-pressed="${!!AT.play}">${AT.play?PAUSE:PLAY}</button><button type="button" class="ts" data-st="-1" aria-label="${T('One step back','Žingsnis atgal')}">${ico('left')}</button><button type="button" class="ts" data-st="1" aria-label="${T('One step forward','Žingsnis pirmyn')}">${ico('right')}</button>${c.what?`<span class="tw">${c.what}</span>`:''}</div>
  <div class="td g-${c.g||g}" style="--n:${W};--at:${((c.i<0?0:c.i)+.5)/W*100}%"><div class="sky" style="background:${sky}"></div>${bars}<div class="rl">${ticks.map(i=>`<i style="left:${(i+.5)/W*100}%"><span>${c.tick(i)}</span></i>`).join('')}</div><div class="nd"${c.i<0?' hidden':''}></div><input type="range" id="tR" min="0" max="${W-1}" value="${Math.max(0,c.i)}" aria-label="${T('Time','Laikas')}" aria-valuetext="${c.big}, ${c.sub}"></div>
- <div class="tr"><div class="tc"><b id="tB">${c.big}</b><span id="tS">${c.sub}</span></div><div class="to">${c.spans.length>1?`<select id="tN" aria-label="${T('Period','Laikotarpis')}">${c.spans.map(([k,t])=>opt(k,t,c.span)).join('')}</select>`:`<span>${c.spans[0][1]}</span>`}<div>${c.k==='hour'&&(c.zone||AT.utc)?`<button type="button" class="txt" id="tU">${AT.utc?T('Show local time','Rodyti vietos laiką'):'UTC'}</button>`:''}${c.is||!c.rl?'':`<button type="button" class="txt" id="tL">${c.rl}</button>`}</div></div></div>`
+ <div class="tr"><div class="tc"><b id="tB">${c.big}</b><span id="tS">${c.sub}</span></div><div class="to">${c.k==='radar'?'':c.spans.length>1?`<select id="tN" aria-label="${T('Period','Laikotarpis')}">${c.spans.map(([k,t])=>opt(k,t,c.span)).join('')}</select>`:`<span>${c.spans[0][1]}</span>`}<div>${c.k==='hour'&&(c.zone||AT.utc)?`<button type="button" class="txt" id="tU">${AT.utc?T('Show local time','Rodyti vietos laiką'):'UTC'}</button>`:''}${c.is||!c.rl?'':`<button type="button" class="txt" id="tL">${c.rl}</button>`}</div></div></div>`
  $('#tR').oninput=e=>{atStop();atSet(+e.target.value)}
  el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{atStop();atSet(clamp((AT.c.i<0?(+b.dataset.st>0?-1:W):AT.c.i)+ +b.dataset.st,0,W-1))})
  $('#tP').onclick=()=>AT.play?atStop(1):atPlay()

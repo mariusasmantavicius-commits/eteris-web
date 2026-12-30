@@ -2,11 +2,11 @@
 // The Atlas is not loaded here. The globe is the light canvas from globe.js and it hands its position over to the Atlas.
 let HG=null
 function homeView(){
- const li=(t,p,h)=>`<li><a href="${h}"><span class="h3">${t}</span><span class="soft">${p}</span>${goI()}</a></li>`,cam=AT.cam&&AT.lvl<1?AT.cam:HOMEV
- main.innerHTML=`<section class="hm"><div class="hmS"><h1>${T('The air is never empty','Oras niekada nėra tuščias')}</h1>
- <p class="lead">${T('Birds, sound, light, radio waves and dust share the air above every city. ETERIS lets you watch them change together, listen to a station anywhere on Earth, and put your own street on the map.','Virš kiekvieno miesto tą patį orą dalijasi paukščiai, garsas, šviesa, radijo bangos ir dulkės. ETERIS leidžia matyti, kaip jie keičiasi kartu, pasiklausyti stoties bet kurioje Žemės vietoje ir pažymėti žemėlapyje savo gatvę.')}</p>
- <div class="acts"><a class="btn" href="#atlas">${T('Explore the Atlas','Atverti atlasą')}</a><a class="ghost" href="#host">${T('Host a station','Priimk stotį')}</a></div></div>
- <div class="hmG"><canvas id="hG" tabindex="0" aria-label="${T('Globe with public listening stations. Arrow keys turn it.','Gaublys su viešomis klausymosi stotimis. Rodyklės jį suka.')}"></canvas><p class="hmC" id="hC" role="status">${T('Asking public stations…','Klausiame viešų stočių…')}</p><div class="atTip" id="hT" hidden></div></div></section>
+ const li=(t,p,h)=>`<li><a href="${h}"><span class="h3">${t}</span><span class="soft">${p}</span>${goI()}</a></li>`,cam=AT.cam?{lon:AT.cam.lon,lat:AT.lvl<1?clamp(AT.cam.lat,-40,50):HOMEV.lat}:HOMEV
+ main.innerHTML=`<section class="hm"><h1>${T('The air is never empty','Oras niekada nėra tuščias')}</h1>
+ <div class="hmG"><canvas id="hG" tabindex="0" aria-label="${T('Globe with public listening stations. Arrow keys turn it.','Gaublys su viešomis klausymosi stotimis. Rodyklės jį suka.')}"></canvas><p class="hmC" id="hC" role="status">${T('Asking public stations…','Klausiame viešų stočių…')}</p><div class="atTip" id="hT" hidden></div></div>
+ <div class="hmS"><p class="lead">${T('Birds, sound, light, radio waves and dust share the air above every city. ETERIS lets you watch them change together, listen to a station anywhere on Earth, and put your own street on the map.','Virš kiekvieno miesto tą patį orą dalijasi paukščiai, garsas, šviesa, radijo bangos ir dulkės. ETERIS leidžia matyti, kaip jie keičiasi kartu, pasiklausyti stoties bet kurioje Žemės vietoje ir pažymėti žemėlapyje savo gatvę.')}</p>
+ <div class="acts"><a class="btn" href="#atlas">${T('Explore the Atlas','Atverti atlasą')}</a><a class="ghost" href="#host">${T('Host a station','Priimk stotį')}</a></div></div></section>
  <section class="hmW" id="hW" hidden></section>
 
  <section class="wrap band"><div class="two l"><div class="stack" id="homeSay"><h2>${T('Somebody sang a moment ago','Kažkas ką tik čiulbėjo')}</h2><p class="lead">${T('A recording from a public station. A computer named the animal. Listen and say if it is right.','Įrašas iš viešos stoties. Gyvūną atpažino kompiuteris. Paklausyk ir pasakyk, ar jis teisus.')}</p><a class="txt" href="#atlas?p=listen">${T('Tune in to other places','Pasiklausyti kitų vietų')} ${goI()}</a></div><div id="homeClip" class="figure"></div></div></section>
@@ -35,14 +35,20 @@ function homeView(){
 function homeGlobe(cam){
  const cv=$('#hG'),tip=$('#hT');HG?.dispose()
  const show=q=>{tip.hidden=!q;if(q){tip.innerHTML=q.h;tip.style.transform=`translate(${q.at[0]+14}px,${q.at[1]-44}px)`}}
- HG=pixGlobe(cv,{lon:cam.lon,lat:cam.lat,drag:true,scroll:true,hour:Math.floor(Date.now()/HOUR),onhover:show,onmove:g=>{AT.cam=null;show();HG.moved=1},onpick:q=>{if(q?.id)location.hash=(atlasFits()?'atlas':'map')+'?s='+q.id}})
+ HG=pixGlobe(cv,{lon:cam.lon,lat:cam.lat,drag:true,scroll:true,hour:Math.floor(Date.now()/HOUR),onhover:show,onmove:g=>{AT.cam=null;show();HG.moved=1},onpick:(q,g,at)=>{if(q?.id)location.hash=(atlasFits()?'atlas':'map')+'?s='+q.id;else if(at&&atlasFits())homeDive(at)}})
+ // Turning the wheel towards the globe at the top of the page, where the page itself cannot scroll, goes on into the Atlas.
+ cv.addEventListener('wheel',e=>{if(!atlasFits()||e.deltaY>=0&&!e.ctrlKey||scrollY>4&&!e.ctrlKey)return;e.preventDefault();const b=cv.getBoundingClientRect(),at=HG?.at(e.clientX-b.left,e.clientY-b.top);if(at&&!HG.gone){HG.gone=1;homeDive(at)}},{passive:false})
  const g=HG,mark=()=>{const l=REAL.list.filter(s=>s.lat!=null);g.marks(l.map(s=>{const v=s.now?.birds,st=stepOf('birds',v,200);return {id:s.id,lon:s.lon,lat:s.lat,w:[6,8,11,14,18,22][st??0],h:`<b>${cityName(s)}</b><span>${v==null?T('No reading','Nėra duomenų'):T(`${fmtInt(v)} bird calls in an hour`,`Paukščių balsų per valandą: ${fmtInt(v)}`)}</span>`}}))
   const c=$('#hC');if(c)c.innerHTML=l.length?T(`Bird calls in the last hour at ${l.length} public stations. Drag to turn.`,`Paukščių balsai per paskutinę valandą, viešų stočių: ${l.length}. Pasuk gaublį.`):T('The public stations do not answer now. Drag to turn.','Viešos stotys dabar neatsako. Pasuk gaublį.')}
  loadCities().catch(()=>{}).finally(()=>{if(cv.isConnected){mark();homeWave();homePair()}})
 }
-// Leaving Home keeps the side of the Earth the visitor was looking at.
-function homeOff(){if(HG){if(HG.moved)AT.cam={lon:HG.lon,lat:HG.lat,gz:fitHome()};HG.dispose();HG=null}}
-const fitHome=()=>1.9
+// From Home straight to the continent under the pointer.
+function homeDive(at){AT.dive=at;location.hash='atlas'}
+// Leaving Home keeps the side of the Earth the visitor was looking at, and the globe itself when the Atlas comes next.
+function homeOff(){
+ if(!HG)return;AT.cam={lon:HG.lon,lat:HG.lat,gz:0,world:1}
+ if(curRoute().n==='atlas'&&atlasFits()&&!curRoute().p.v&&$('#hG')&&ghostKeep($('#hG'),HG))HG=null;else{HG.dispose();HG=null}
+}
 // The last day of one real station, drawn across the whole page.
 let hwS=null
 async function homeWave(){

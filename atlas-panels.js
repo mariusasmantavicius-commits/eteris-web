@@ -13,12 +13,13 @@ function atPanel(first){
  if(!kind&&AT.v!=='data')at.dataset.start=1;else delete at.dataset.start
  if(!first&&was!==(el.dataset.open||'')||AT.twinWas!==AT.twin)atSize();AT.twinWas=AT.twin
  if(was!==(el.dataset.open||''))el.scrollTop=0
+ const key=[kind,AT.lay,AT.s,AT.s2,AT.panel].join();if(key!==AT.pKey&&!first)panelIn(el);AT.pKey=key
  atLead()
 }
 function atShut(){
  const k=P().dataset.kind;clipStop()
  if(k==='listen'){AT.panel='';LS.on=false;atTime()}else if(k==='help'||k==='species'||k==='place'){AT.panel='';if(k==='place'){AT.at=null;AT.area=null}}
- else if(k==='pair'){AT.s2='';atTwinOff()}else if(k==='station'){AT.s='';AT.h=null;AT.span=24}else if(k==='layer'){AT.right=false}
+ else if(k==='pair'){AT.s2='';atTwinOff()}else if(k==='station'){AT.s='';AT.h=null;AT.span=24}else if(k==='layer'){AT.right=false;if(AT.auto){AT.auto=0;AT.noAuto=1;AT.lay='';AT.cat='';AT.right=true}}
  atPanel();atTime();atDraw();atLegend();atLeft();atSave();$('#atQ')?.focus({preventScroll:true})
 }
 // Follows the needle without building the panel again.
@@ -98,17 +99,17 @@ function atPick(p,ll){
  atTip()
  if(AT.area?.pick)return areaPick(ll)
  if(p?.id){atDid('pick');if(AT.cmp){AT.cmp=false;if(p.id!==AT.s&&/^bw/.test(p.id)===/^bw/.test(AT.s))return atWith(p.id)}return atSel(p.id)}
- if(p?.q!=null){const q=String(p.q);if(q.startsWith('ls'))return lsTo(+q.slice(2),true);if(LAYS[AT.lay]?.k==='rad'){AT.rad=q;atDraw();return pRadar()}const [x,y]=q.split(',').map(Number);return atGo({lon:x,lat:y,gz:Math.max(AT.gz+1.2,atSteps()[1]+.3)})}
+ if(p?.q!=null){const q=String(p.q);if(q.startsWith('ls'))return lsTo(+q.slice(2),true);if(LAYS[AT.lay]?.k==='rad'){AT.rad=q;atDraw();return pRadar()}const [x,y]=q.split(',').map(Number);return camStep(1,{lon:x,lat:y})}
  if(!ll)return
  const at={lat:clamp(ll.lat,-85,85),lon:ll.lng}
- if(AT.lvl<2&&AT.v!=='2d'||AT.lvl<1){const f=countryAt(at.lon,at.lat);if(f)atBox(f.big,2);return}
+ if(AT.lvl<2){if(landNear(at,3))camStep(1,at);return}
  const c=nearCity(at,AT.lvl>2?8:20);atSpot({...at,name:c?cityLabel(c):''},{stay:1})
 }
 function atSel(id,o={}){
  const s=netBy(id);atStop();if(!o.keepTime)AT.h=null;Object.assign(AT,{s:id,s2:'',panel:'',at:null,right:true,area:null});atTwinOff();APP.s=id;APP.mode=/^bw/.test(id)?'real':'demo';APP.all=false;APP.sp=0
  if(!AT.lay&&!o.quiet){}
  atPanel();atTime();atDraw();atLeft();atLegend();atSave()
- if(s?.lat!=null){const v=EN?.view(),st=atSteps();if(v)atGo({lon:s.lon,lat:s.lat,gz:o.fly?Math.max(v.gz,11.5):Math.max(v.gz,AT.v==='2d'?v.gz:fitGZ())})}
+ if(s?.lat!=null&&!o.still){const v=EN?.view(),st=atSteps();if(v)atGo({lon:s.lon,lat:s.lat,gz:o.fly?Math.max(v.gz,11.5):Math.max(v.gz,AT.v==='2d'?v.gz:st[0]+.5)})}
  P().querySelector('h2')?.focus({preventScroll:true})
 }
 function atWith(id){AT.s2=id;AT.cmp=false;atPanel();atTime();atDraw();atPairView();atSave();P().querySelector('h2')?.focus({preventScroll:true})}
@@ -143,7 +144,7 @@ async function pStation(el){
  <section><h3 id="stH"></h3><div id="stL"></div></section>
  <ul class="rL">${rowBtn('cmp',T('Compare with another place','Palyginti su kita vieta'))}${rowBtn('pat',T('What changes together here?','Kas čia keičiasi kartu?'))}${rowBtn('near',T('What is known around here?','Kas žinoma apie šią vietą?'))}</ul>
  <div class="rA"><button type="button" class="txt" data-go="zoom">${T('Zoom to the street','Priartinti iki gatvės')}</button><button type="button" class="txt" data-go="csv"${s.real?' disabled':''}>CSV</button><button type="button" class="txt" data-go="link">${T('Copy link','Kopijuoti nuorodą')}</button><span role="status" id="stM"></span></div><div id="stT">${s.real?'':`<details class="fold"><summary>${T('About these readings','Apie šiuos duomenis')}</summary><p>${T('These values are simulated to show what an ETERIS station would report, so do not use them as evidence.','Duomenys simuliuoti ir rodo, ką matuotų ETERIS stotis, todėl jais remtis negalima.')}</p></details>`}</div>`
- const act={cmp:()=>pChoose(),pat:()=>atView('data'),near:()=>atSpot({lat:s.lat,lon:s.lon,name:cityName(s)},{stay:1}),zoom:()=>atGo({lon:s.lon,lat:s.lat,gz:14}),
+ const act={cmp:()=>pChoose(),pat:()=>atView('data'),near:()=>atSpot({lat:s.lat,lon:s.lon,name:cityName(s)},{stay:1}),zoom:()=>atGo({lon:s.lon,lat:s.lat,gz:14.8}),
   csv:()=>{csvDown(s,s.real?sigsOf(s):SIGS,hourNow()-AT.span+1,hourNow());$('#stM').textContent=T('Saved.','Išsaugota.')},link:()=>atLink('#stM')}
  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>act[b.dataset.go]())
  stTime()
@@ -244,19 +245,36 @@ function pLayer(el){
 const topList=()=>atPlaces().map(s=>({s,v:atVal(s,AT.lay)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v)
 function pTop(){
  const el=$('#ly'),L=LAYS[AT.lay];if(!el||!L)return
- if(L.k==='net'){const l=topList(),g=laySig(AT.lay,layReal(AT.lay)),open=el.querySelector('#lyM')?.dataset.open;if(!l.length){el.innerHTML='';return}
-  el.innerHTML=`<h3>${AT.h==null?T('Highest in the latest hour','Daugiausia paskutinę valandą'):T('Highest in this hour','Daugiausia šią valandą')}</h3><ul class="tp g-${L.g}">${l.slice(0,open?99:5).map(({s,v})=>`<li><button type="button" data-s="${s.id}"><span>${cityName(s)}</span><i style="--q:${Math.max(.03,scaled(g,v,Math.max(atTop(AT.lay,!!s.real),l[0].v))||0)}"></i><b>${fmtNum(g,v)}</b></button></li>`).join('')}</ul>${l.length>5&&!open?`<button type="button" class="txt" id="lyM">${T(`All ${l.length} places`,`Visos vietos (${l.length})`)}</button>`:open?'<span id="lyM" data-open="1" hidden></span>':''}`
+ if(L.k==='net'){let l=topList();const g=laySig(AT.lay,layReal(AT.lay)),open=el.querySelector('#lyM')?.dataset.open;if(!l.length){el.innerHTML='';return}
+  // From a continent inwards the list holds only what the view holds.
+  const near=AT.lvl>0&&EN?(b=>l.filter(({s})=>s.lat>=b[1]&&s.lat<=b[3]&&Math.abs(((s.lon-(b[0]+b[2])/2+540)%360)-180)<=(b[2]-b[0])/2))(EN.bounds()):l
+  if(!near.length){const v=EN.view(),q=[...l].sort((a,b)=>kmTo(v,a.s)-kmTo(v,b.s))[0].s;el.innerHTML=`<p>${T('No station in this view has this reading.','Šiame vaizde nė viena stotis to nematuoja.')}</p><ul class="rL">${rowBtn('go',T(`Closest: ${cityName(q)}`,`Artimiausia: ${cityName(q)}`),fmtInt(Math.round(kmTo(v,q)))+' km')}</ul><a class="txt" href="#host">${T('Host the first one here','Priimk pirmąją stotį čia')} ${goI()}</a>`;el.querySelector('[data-go]').onclick=()=>atSel(q.id,{fly:1});return}
+  l=near
+  el.innerHTML=`<h3>${AT.lvl>0?(AT.h==null?T('Highest here in the latest hour','Daugiausia čia paskutinę valandą'):T('Highest here in this hour','Daugiausia čia šią valandą')):AT.h==null?T('Highest in the latest hour','Daugiausia paskutinę valandą'):T('Highest in this hour','Daugiausia šią valandą')}</h3><ul class="tp g-${L.g}">${l.slice(0,open?99:5).map(({s,v})=>`<li><button type="button" data-s="${s.id}"><span>${cityName(s)}</span><i style="--q:${Math.max(.03,scaled(g,v,Math.max(atTop(AT.lay,!!s.real),l[0].v))||0)}"></i><b>${fmtNum(g,v)}</b></button></li>`).join('')}</ul>${l.length>5&&!open?`<button type="button" class="txt" id="lyM">${T(`All ${l.length} places`,`Visos vietos (${l.length})`)}</button>`:open?'<span id="lyM" data-open="1" hidden></span>':''}`
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>atSel(b.dataset.s));const m=$('#lyM');if(m&&!open)m.onclick=()=>{m.dataset.open=1;pTop()};return}
- if(L.k==='rad')return AT.rad?pRadar():el.innerHTML=`<p class="soft">${T('Press play to run the night. Click an arrow to see how high the animals flew.','Paspausk paleidimo mygtuką ir pamatysi visą naktį. Spustelėk rodyklę ir sužinosi, kokiame aukštyje skrido gyvūnai.')}</p>`
- if(L.k==='cov'){const l=COVLAND.split(' ').map(x=>[x.slice(0,2),+x.slice(2)]).sort((a,b)=>b[1]-a[1]),m=l[0][1];el.innerHTML=`<h3>${T('Most stations','Daugiausia stočių')}</h3><ul class="tp g-waves">${l.slice(0,5).map(([c,n])=>`<li><button type="button" data-c="${c}"><span>${landName(c)}</span><i style="--q:${Math.max(.02,n/m)}"></i><b>${fmtInt(n)}</b></button></li>`).join('')}</ul><p class="soft">${T(`${Math.round(m/COVALL*100)}% of all stations are in one country. The network says more about where people buy microphones than about where birds sing.`,`${Math.round(m/COVALL*100)} % visų stočių yra vienoje šalyje. Tinklas labiau parodo, kur žmonės perka mikrofonus, nei kur gieda paukščiai.`)}</p>`;el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const f=GEO?.find(f=>f.c===b.dataset.c);if(f)atBox(f.big,2)});return}
+ if(L.k==='rad')return AT.rad?pRadar():el.innerHTML=`<p class="soft">${T('Press play to run the night. Click the birds over a radar to see its whole night.','Paspausk paleidimo mygtuką ir pamatysi visą naktį. Spustelėk paukščius virš radaro ir pamatysi, kaip naktis atrodė jam.')}</p>`
+ if(L.k==='cov')return pCov(el)
  if(L.k==='gap'){el.innerHTML=`<p class="big">${gapShare()}%</p><p class="soft">${T('of land outside Antarctica had no station of this network. A gap here does not prove that nothing is measured: national surveys and other networks are not counted.','sausumos be Antarktidos neturėjo nė vienos šio tinklo stoties. Tai dar nereiškia, kad ten niekas nematuojama: nacionaliniai stebėjimai ir kiti tinklai čia neįskaičiuoti.')}</p>`;return}
  if(L.k==='gbif')return spSeason()
  el.innerHTML=''
 }
+// Stations, told at the scale of the view: the world, one continent, one country, then every station by name.
+function pCov(el){
+ const all=COVLAND.split(' ').map(x=>[x.slice(0,2),+x.slice(2)]).sort((a,b)=>b[1]-a[1]),l=AT.lvl,w=AT.where||{},key=[l,w.cont,w.land?.c,LV.state,LV.key,LANG.now].join();if(el.dataset.key===key&&el.innerHTML)return;el.dataset.key=key
+ const list=q=>{const m=q[0]?.[1]||1;return `<ul class="tp g-waves">${q.slice(0,5).map(([c,n])=>`<li><button type="button" data-c="${c}"><span>${landName(c)}</span><i style="--q:${Math.max(.02,n/m)}"></i><b>${fmtInt(n)}</b></button></li>`).join('')}</ul>`}
+ if(l>1){
+  const n=w.land?all.find(x=>x[0]===w.land.c)?.[1]||0:null,near=l>2||LV.state==='done'?REAL.near.slice(0,l>2?8:6):[]
+  el.innerHTML=`${n!=null&&l<3?`<p class="big">${fmtInt(n)}</p><p class="soft">${T(`${n===1?'station':'stations'} in ${landName(w.land.c,w.land.n)} on 28 December 2026.`,`${landName(w.land.c,w.land.n)}: tiek stočių veikė 2026 m. gruodžio 28 d.`)}</p>`:''}${near.length?`<h3>${T('Closest to the middle of the view','Arčiausiai vaizdo vidurio')}</h3><ul class="rL">${near.map(s=>rowBtn(s.id,clean(s.name||cityName(s)),Date.now()-Date.parse(s.latest)>108e5?T('Quiet for hours','Tyli jau kelias valandas'):`${Math.max(1,Math.round(s.away))} km`)).join('')}</ul>`:LV.state==='done'?`<p class="soft">${T('No public station here. This may be a place for the first one.','Čia nėra viešų stočių. Galbūt čia vieta pirmajai.')}</p><a class="txt" href="#host">${T('Host a station','Priimk stotį')} ${goI()}</a>`:''}`
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>atSel(b.dataset.go,{fly:1}));return
+ }
+ const c=l===1&&w.cont?all.filter(x=>contOf(x[0])===w.cont):null,m=all[0][1],sum=c?.reduce((a,x)=>a+x[1],0)
+ el.innerHTML=c?`<p class="big">${fmtInt(sum)}</p><p class="soft">${T(`stations in ${CONT[w.cont][0]} on 28 December 2026.`,`${CONT[w.cont][1]}: tiek stočių veikė 2026 m. gruodžio 28 d.`)}</p>${c.length?`<h3>${T('Most stations','Daugiausia stočių')}</h3>${list(c)}`:''}`:`<h3>${T('Most stations','Daugiausia stočių')}</h3>${list(all)}<p class="soft">${T(`${Math.round(m/COVALL*100)}% of all stations are in one country. The network says more about where people buy microphones than about where birds sing.`,`${Math.round(m/COVALL*100)} % visų stočių yra vienoje šalyje. Tinklas labiau parodo, kur žmonės perka mikrofonus, nei kur gieda paukščiai.`)}</p>`
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const f=GEO?.find(f=>f.c===b.dataset.c);if(f)atBox(f.big,2)})
+}
 function layLimits(k){
  const t={net:layReal(AT.lay)?[T('What can mislead here','Kas čia gali klaidinti'),T('A computer names the species and nobody has checked it. One animal can call many times. Microphones differ, so a larger number can mean a better microphone. A dashed square means no reading, a hollow one means zero.','Rūšis atpažįsta kompiuteris ir niekas to nepatikrino. Vienas gyvūnas gali atsiliepti daug kartų. Mikrofonai skiriasi, todėl didesnis skaičius gali reikšti geresnį mikrofoną. Punktyrinis kvadratas reiškia, kad duomenų nėra, tuščiaviduris reiškia nulį.')]:null,
   mod:[T('What can mislead here','Kas čia gali klaidinti'),T('These numbers are calculated for areas of several to forty kilometres. They do not describe a street or a courtyard. The last 24 hours come from the model too.','Šie skaičiai apskaičiuoti kelių ar net keturiasdešimties kilometrų plotams. Jie neparodo, kas vyksta gatvėje ar kieme. Paskutinės 24 valandos taip pat yra iš modelio.')],
-  rad:[T('How this was counted','Kaip tai suskaičiuota'),T('For each radar and hour we took the mean number of animals crossing one kilometre between 200 and 4000 m, from Aloft vertical profiles made with vol2bird (CC0). Most are birds, some are bats and insects. Radars are not calibrated with each other. 65 more radars had too few usable hours.','Kiekvienam radarui ir valandai paėmėme vidutinį gyvūnų, kertančių vieną kilometrą 200–4000 m aukštyje, skaičių. Šaltinis: „Aloft“ vertikalūs profiliai, sudaryti su „vol2bird“ (CC0). Dauguma jų yra paukščiai, dalis šikšnosparniai ir vabzdžiai. Radarai tarpusavyje nekalibruoti. Dar 65 radarai turėjo per mažai tinkamų valandų.')+` <a href="ETERIS-regional-radar-summary.csv" download>${T('Our earlier check of Vilnius and Laukuva, CSV','Ankstesnė mūsų Vilniaus ir Laukuvos patikra, CSV')}</a>.`],
+  rad:[T('How this was counted','Kaip tai suskaičiuota'),T('For each radar and hour we took the mean number of animals crossing one kilometre between 200 and 4000 m, from Aloft vertical profiles made with vol2bird (CC0). Most are birds, some are bats and insects. Radars are not calibrated with each other. 65 more radars had too few usable hours. One drawn bird stands for up to 100 animals, and 24 birds for 2400 or more. The stem ends at the mean height above sea level, weighed by how many flew at each height. The drawn birds move only to show direction.','Kiekvienam radarui ir valandai paėmėme vidutinį gyvūnų, kertančių vieną kilometrą 200–4000 m aukštyje, skaičių. Šaltinis: „Aloft“ vertikalūs profiliai, sudaryti su „vol2bird“ (CC0). Dauguma jų yra paukščiai, dalis šikšnosparniai ir vabzdžiai. Radarai tarpusavyje nekalibruoti. Dar 65 radarai turėjo per mažai tinkamų valandų. Vienas nupieštas paukštis reiškia iki 100 gyvūnų, 24 paukščiai reiškia 2400 ir daugiau. Stiebas baigiasi vidutiniame aukštyje virš jūros lygio, atsižvelgiant į tai, kiek gyvūnų skrido kiekviename aukštyje. Nupiešti paukščiai juda tik tam, kad matytųsi kryptis.')+` <a href="ETERIS-regional-radar-summary.csv" download>${T('Our earlier check of Vilnius and Laukuva, CSV','Ankstesnė mūsų Vilniaus ir Laukuvos patikra, CSV')}</a>.`],
   gbif:[T('What can mislead here','Kas čia gali klaidinti'),T('Each record says that somebody noted the species at a place. Months with more observers have more records. Empty land can mean that nobody looked. These records do not show routes.','Kiekvienas įrašas reiškia, kad kažkas toje vietoje užfiksavo rūšį. Kai stebėtojų daugiau, įrašų irgi daugiau. Tuščia vieta gali reikšti, kad niekas neieškojo. Kelių, kuriais paukščiai skrido, šie įrašai nerodo.')],
   ras:[T('What can mislead here','Kas čia gali klaidinti'),T('A picture from above mixes everything between the satellite and the ground, and clouds leave holes.','Vaizde iš viršaus susilieja viskas, kas yra tarp palydovo ir žemės, o debesys palieka tuščias vietas.')]}[k]
  return t?`<details class="fold"><summary>${t[0]}</summary><p>${t[1]}</p></details>`:''
@@ -265,7 +283,7 @@ function layCsv(){
  const L=LAYS[AT.lay],now=new Date().toISOString(),say=()=>{$('#stM').textContent=T('Saved.','Išsaugota.')},out=(n,r)=>{save(n,r.map(x=>x.map(obsCsvCell).join(',')).join('\n'));say()}
  if(L.k==='net'){const h=AT.h??hourNow(),real=layReal(AT.lay),g=laySig(AT.lay,real);out(`eteris-${AT.lay}-${real?'real':'demonstration'}.csv`,[['station_id','station','place','country','lat','lon','hour_utc',`${AT.lay} [${SIG[g].unit[0]}]`,'data_status','source','retrieved_utc'],...atPlaces().map(s=>[s.real?'BirdWeather '+s.bw:'DEMO-'+pad2(s.n),s.name||'',s.en,s.cen,s.lat,s.lon,AT.h==null&&real?'latest hour':new Date(h*HOUR).toISOString(),atVal(s,AT.lay)??'',kindOf(s,g),s.real?'https://www.birdweather.com':'ETERIS simulation',now])])}
  if(L.k==='mod')out(`eteris-${AT.lay}-model.csv`,[['lat','lon','hour_utc',`${L.sig} [${SIG[L.sig].unit[0]}]`,...(L.f==='wind_speed_10m'?['wind_from_degrees']:[]),'data_status','source','retrieved_utc'],...GRD.pts.map(p=>[p.lat,p.lon,new Date((AT.h??hourNow()+1)*HOUR).toISOString(),gridVal(L,p,AT.h)??'',...(L.f==='wind_speed_10m'?[gridVal(L,p,AT.h,'wind_direction_10m')??'']:[]),'model estimate',L.api==='a'?'Open-Meteo, CAMS':'Open-Meteo',now])])
- if(L.k==='rad')out('eteris-radar-night-2026-10-01.csv',[['radar','name','country','lat','lon','hour_utc','animals_per_km_per_hour','direction_to_degrees','source'],...RADARS.flatMap(r=>r.v.map((v,i)=>[r.id,r.name,r.cc,r.lat,r.lon,new Date((RADFROM+i)*HOUR).toISOString(),v?.n??'',v?.to??'','Aloft, CC0, https://aloftdata.eu']))])
+ if(L.k==='rad')out('eteris-radar-night-2026-10-01.csv',[['radar','name','country','lat','lon','hour_utc','animals_per_km_per_hour','direction_to_degrees','mean_height_m_above_sea','source'],...RADARS.flatMap(r=>r.v.map((v,i)=>[r.id,r.name,r.cc,r.lat,r.lon,new Date((RADFROM+i)*HOUR).toISOString(),v?.n??'',v?.to??'',v?.z??'','Aloft, CC0, https://aloftdata.eu']))])
  if(L.k==='cov')out('eteris-station-coverage-2026-12-28.csv',[['cell_centre_lat','cell_centre_lon','cell_size_degrees','stations','stations_with_sound_sensor','counted_utc','source'],...CELLS().map(c=>[c.lat,c.lon,2,c.n,c.s,COVAT,'BirdWeather'])])
 }
 // How high the animals flew above one radar. The two day files are read from Aloft only when somebody asks.
@@ -275,12 +293,12 @@ function pRadar(){
  const v=r.v[AT.rh],Q=RPF[r.id]
  if(el.dataset.r===r.id&&Q&&el.querySelector('canvas')){el.querySelector('#raV').innerHTML=radSay(v);el.querySelector('.raN').style.left=(AT.rh+.5)/13*100+'%';return}
  el.dataset.r=r.id
- el.innerHTML=`<h3>${r.name}, ${landName(r.cc)}</h3><p id="raV">${radSay(v)}</p>${Q==='wait'?`<p class="soft" role="status">${T('Reading the night from Aloft…','Skaitoma naktis iš „Aloft“…')}</p>`:Q?.cells?`<div class="raP"><canvas width="312" height="190"></canvas><i class="raN" style="left:${(AT.rh+.5)/13*100}%"></i><span class="y1">4 km</span><span class="y2">2 km</span><span class="y0">0</span></div><p class="raX"><span>17:00</span><span>23:00</span><span>05:00 UTC</span></p><p class="soft">${T('Height above the ground. Darker means more animals in a cubic kilometre, at most ','Aukštis virš žemės. Kuo tamsiau, tuo daugiau gyvūnų viename kubiniame kilometre, daugiausia ')}${Q.top}.</p>`:Q==='fail'?`<p class="soft">${T('Aloft does not answer now.','„Aloft“ dabar neatsako.')}</p>`:`<button type="button" class="ghost" id="raL">${T('Show how high they flew','Parodyti, kokiame aukštyje skrido')}</button><p class="soft">${T('Loads about 4 MB from the open Aloft archive.','Bus atsiųsta apie 4 MB iš atviro „Aloft“ archyvo.')}</p>`}`
+ el.innerHTML=`<h3>${r.name}, ${landName(r.cc)}</h3><p id="raV">${radSay(v)}</p>${Q==='wait'?`<p class="soft" role="status">${T('Reading the night from Aloft…','Skaitoma naktis iš „Aloft“…')}</p>`:Q?.cells?`<div class="raP"><canvas width="312" height="190"></canvas><i class="raN" style="left:${(AT.rh+.5)/13*100}%"></i><span class="y1">4 km</span><span class="y2">2 km</span><span class="y0">0</span></div><p class="raX"><span>17:00</span><span>23:00</span><span>05:00 UTC</span></p><p class="soft">${T('Height above sea level. Darker means more animals in a cubic kilometre, at most ','Aukštis virš jūros lygio. Kuo tamsiau, tuo daugiau gyvūnų viename kubiniame kilometre, daugiausia ')}${Q.top}.</p>`:Q==='fail'?`<p class="soft">${T('Aloft does not answer now.','„Aloft“ dabar neatsako.')}</p>`:`<button type="button" class="ghost" id="raL">${T('Show how high they flew','Parodyti, kokiame aukštyje skrido')}</button><p class="soft">${T('Loads about 4 MB from the open Aloft archive.','Bus atsiųsta apie 4 MB iš atviro „Aloft“ archyvo.')}</p>`}`
  const b=$('#raL');if(b)b.onclick=()=>radLoad(r)
  if(Q?.cells)radPaint(el.querySelector('canvas'),Q)
 }
 const way=d=>d==null?'':T(['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(d/45)%8],['šiaurę','šiaurės rytus','rytus','pietryčius','pietus','pietvakarius','vakarus','šiaurės vakarus'][Math.round(d/45)%8])
-const radSay=v=>v?T(`<b>${fmtInt(v.n)}</b> animals an hour crossed each kilometre${v.to==null?'':', most of them towards the '+way(v.to)}.`,`Per valandą vieną kilometrą kirto <b>${fmtInt(v.n)}</b> gyvūnų${v.to==null?'':', dauguma skrido į '+way(v.to)}.`):T('No usable reading in this hour.','Šią valandą tinkamų duomenų nėra.')
+const radSay=v=>v?T(`<b>${fmtInt(v.n)}</b> animals an hour crossed each kilometre${v.to==null?'':', most of them towards the '+way(v.to)}.${v.z&&v.n>4?` Their mean height was ${fmtInt(v.z)} m above sea level.`:''}`,`Per valandą vieną kilometrą kirto <b>${fmtInt(v.n)}</b> gyvūnų${v.to==null?'':', dauguma skrido į '+way(v.to)}.${v.z&&v.n>4?` Vidutinis jų aukštis buvo ${fmtInt(v.z)} m virš jūros lygio.`:''}`):T('No usable reading in this hour.','Šią valandą tinkamų duomenų nėra.')
 async function radLoad(r){
  RPF[r.id]='wait';pRadar()
  try{
