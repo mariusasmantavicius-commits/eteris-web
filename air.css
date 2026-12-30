@@ -560,3 +560,47 @@ dialog.dlg{position:fixed;max-width:560px;padding:clamp(28px,4vw,44px);padding-t
 .ft{background:#152a25;color:#fff}.ft .soft{color:#b7ccc4}.ft :focus-visible{outline-color:#fff}
 @media(max-width:640px){.real2{grid-template-columns:minmax(0,1fr);gap:32px}}
 .ft .h3,.ft h2,.ft a{color:#fff}
+
+/* the Kaunas day: a handle that looks like a handle, and a day that plays */
+.wv.live{--arr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23ffffff' stroke-width='2.500'%3E%3Cpath d='M16 14l-8 8 8 8M28 14l8 8-8 8'/%3E%3C/svg%3E")}[data-theme=dark] .wv.live{--arr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%230d1513' stroke-width='2.500'%3E%3Cpath d='M16 14l-8 8 8 8M28 14l8 8-8 8'/%3E%3C/svg%3E")}
+.wv.live .stripe{-webkit-mask-image:linear-gradient(90deg,#000 var(--at),rgb(0 0 0/.28) var(--at));mask-image:linear-gradient(90deg,#000 var(--at),rgb(0 0 0/.28) var(--at))}
+.wv.live .ax{position:relative;padding-top:44px}
+.wv.live .ax .rng{height:52px;width:calc(100% - 100%/var(--n) + 44px);margin-left:calc(50%/var(--n) - 22px);cursor:grab;touch-action:pan-y}.wv.live .ax .rng:active{cursor:grabbing}
+.wv.live .rng::-webkit-slider-thumb{width:44px;height:44px;margin-top:-21px;background:var(--ink) var(--arr) center/100%;animation:grabP 1.8s var(--ease) infinite}
+.wv.live .rng::-moz-range-thumb{width:44px;height:44px;background:var(--ink) var(--arr) center/100%;animation:grabP 1.8s var(--ease) infinite}
+.wv.live.own .rng::-webkit-slider-thumb{animation:none}.wv.live.own .rng::-moz-range-thumb{animation:none}
+@keyframes grabP{from{box-shadow:0 0 0 0 rgb(196 72 31/.55)}to{box-shadow:0 0 0 18px rgb(196 72 31/0)}}
+.wv.live .tip{position:absolute;top:2px;left:clamp(66px,var(--at),calc(100% - 66px));transform:translateX(-50%);width:max-content;padding:5px 12px;background:var(--life);color:#fff;font-size:16px;line-height:1.4;pointer-events:none;display:block;z-index:3}[data-theme=dark] .wv.live .tip{color:var(--on)}
+.wv.live.own .tip{background:var(--ink);color:var(--paper)}
+.wv.live .cur{bottom:92px}
+.dayC{display:flex;align-items:center;gap:14px 28px;margin-top:20px}.dayC .ghost{flex:none;display:inline-flex;align-items:center;gap:10px;min-width:172px}.dayC .ghost svg{width:18px;height:18px;fill:currentColor}.dayS{font-size:19px;line-height:1.45;max-width:none}.dayS b{display:inline-block;min-width:3.2em}
+.ltBox>.ghost{justify-self:start;margin-top:6px;background:var(--paper)}.ltBox:hover>.ghost{border-color:var(--brand)}
+@media(max-width:640px){.dayC{flex-direction:column;align-items:stretch}.dayS{min-height:5.8em;font-size:18px}.dayC .ghost{justify-content:center}.gBody .dayC{margin-top:0;width:100%}}
+
+/* microinteractions: each one answers a touch or shows where to go next. All are off when less motion is asked for. */
+.wv.live .r.x{z-index:4}
+.btn,.ghost,.play,.gPlay,.lg,.menuBtn,.close{transition:background-color .18s,color .18s,border-color .18s,transform .18s var(--ease)}
+:is(.btn,.ghost,.play,.gPlay):active{transform:scale(.97)}
+.icon.go{transition:transform .28s var(--ease)}:is(a,button):is(:hover,:focus-visible)>.icon.go{transform:translateX(6px)}.ltBox:hover .icon.go{transform:translateX(6px)}
+.back .icon{transition:transform .28s var(--ease)}.back:is(:hover,:focus-visible) .icon{transform:translateX(-5px)}
+.go3 a{transition:padding-left .28s var(--ease),background-color .2s}.go3 .nr{transition:color .2s,transform .28s var(--ease)}
+.go3 a:hover .nr{color:var(--life);transform:scale(1.12)}
+.go3 a:active,.rows a:active,.sList button:active{background:var(--mist)}
+.dock a .icon{transition:transform .22s var(--ease)}.dock a:active .icon{transform:translateY(-3px) scale(1.08)}
+main.enter{animation:mIn .34s var(--ease)}@keyframes mIn{from{opacity:0;translate:0 10px}}
+.gBody>*{animation:gIn .42s var(--ease) backwards}.gBody>:nth-child(2){animation-delay:.06s}.gBody>:nth-child(n+3){animation-delay:.12s}.gBody>.gNx{animation-name:mFade}
+@keyframes gIn{from{opacity:0;translate:calc(var(--dir)*28px) 0}}@keyframes mFade{from{opacity:0}}
+.gBar i.new{position:relative;background:var(--line)}.gBar i.new::after{content:"";position:absolute;inset:0;background:var(--brand);animation:gBr .6s var(--ease)}@keyframes gBr{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.gPlay{position:relative;overflow:hidden}.gPlay>*{position:relative}.gPlay::before{content:"";position:absolute;inset:0;background:rgb(0 0 0/.16);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .25s linear}
+.eq{display:none;margin-left:auto;height:36px;align-items:center;gap:5px}.gPlay.on .eq{display:flex}.eq u{width:6px;height:100%;background:currentColor;transform:scaleY(.25);animation:eqB .9s ease-in-out infinite alternate}.eq u:nth-child(2){animation-delay:-.5s}.eq u:nth-child(3){animation-delay:-.25s}.eq u:nth-child(4){animation-delay:-.7s}.eq u:nth-child(5){animation-delay:-.4s}
+@keyframes eqB{to{transform:scaleY(1)}}
+#gQ>*{animation:mIn .4s var(--ease)}
+#gQ [data-a][aria-pressed=true]{background:var(--brand);color:var(--on);border-color:var(--brand);animation:pop .3s var(--ease)}@keyframes pop{40%{scale:1.06}}
+#gR{animation:mFade .4s}
+.dlg[open]{animation:mIn .26s var(--ease)}.dlg[open]::backdrop{animation:mFade .26s}.menuPage[data-open]{animation:mFade .16s}
+.menuPage a span{transition:translate .22s var(--ease)}.menuPage a:hover span{translate:6px 0}
+#hR>*{animation:mIn .36s var(--ease)}
+.dockI{transition:scale .6s var(--ease)}.gapS figure{overflow:hidden}.gapS figure:hover .dockI{scale:1.025}
+.eraA rect{transform-box:fill-box;transform-origin:center}.eraA.off rect{transform:scaleY(0)}.eraA.go rect{animation:eraG .5s var(--ease) var(--d,0ms) backwards}@keyframes eraG{from{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-delay:0s!important;animation-iteration-count:1!important}.eq u{transform:scaleY(.6)}}
+.guide{overflow-x:clip}

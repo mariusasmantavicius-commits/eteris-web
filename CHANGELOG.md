@@ -11,6 +11,8 @@ Versions follow [semantic versioning](https://semver.org/). Each release has a m
 - Lithuania first: Home, Map and Listen start with the public stations in Lithuania and name the towns that have none within 50 km. "World" on the map opens all cities.
 
 ### Changed
+- Small motions answer a touch: buttons press in, arrows move the way they lead, the guide slides forward or back, the listen button shows progress and sound bars, the 1926 to 2026 picture draws itself once. All are off for people who prefer less motion.
+- The Kaunas day on Home and in the guide plays once by itself when it comes into view, stops at the first touch, has a handle with arrows, a time label, a sentence for each hour and a play button. No autoplay for people who prefer less motion.
 - The website opens in Lithuanian. Use `?lang=en` for English. Older `?lang=lt` links still work.
 - The main menu has three items: Listen, Map, Take part. Patterns, Field guide, Data and About are under More.
 - Home is shorter. The moving demonstration map, the example day and the three example links are no longer there. The demonstration is still at `#map?m=demo`.

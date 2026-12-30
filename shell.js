@@ -65,7 +65,7 @@ function route(keep){
  if(n==='map'&&(Q.has('ov')||Q.has('os'))){history.replaceState(null,'',location.pathname+location.search+'#layers');n='layers'}
  if(n!=='layers'&&(Q.has('ov')||Q.has('os')))history.replaceState(null,'',location.pathname+(LANG.now==='en'?'?lang=en':'')+location.hash)
  const real=n==='layers',old=!!OLD[n]
- document.getElementById('oldcss').disabled=!old;main.className=old?'old':'';document.body.dataset.page=n;ltStop()
+ document.getElementById('oldcss').disabled=!old;main.className=old?'old':'';if(!keep&&n!=='map'&&n!=='start'){void main.offsetWidth;main.classList.add('enter')}document.body.dataset.page=n;ltStop()
  $('#foot').hidden=n==='map'||n==='start'
  drawShell(n)
  if(real){observatoryView();$('.obsHero').outerHTML=`<div class="realBar"><a class="back" href="#map">${ico('back')} ${T('Map','Žemėlapis')}</a><h1>${T('Satellite and sensor layers','Palydovų ir jutiklių sluoksniai')}</h1><p>${T('Night light, haze, rain radar and other networks’ sensors on one map. Species names come from a computer and may be wrong.','Naktinės šviesos, migla, lietaus radaras ir kitų tinklų jutikliai viename žemėlapyje. Rūšis atpažįsta kompiuteris, todėl gali pasitaikyti klaidų.')}</p></div>`
