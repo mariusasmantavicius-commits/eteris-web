@@ -57,7 +57,7 @@ function liteEngine(){
   raf=0;if(EN!==api&&seen||!cv.isConnected)return;const b=cv.getBoundingClientRect(),d=Math.min(slow?1:2,devicePixelRatio||1);if(b.width!==W||b.height!==H||d!==dpr){W=b.width;H=b.height;dpr=d;cv.width=W*d;cv.height=H*d}
   if(!W)return
   if(flat!==flatTo){const k=atCalm()?1:.075;flat+=Math.sign(flatTo-flat)*Math.min(k,Math.abs(flatTo-flat));ask()}
-  frame();const wy=AT.lay==='way',poly=GEO?Math.max(clamp((cam.gz-(wy?2.05:2.3))/(wy?.45:.6),0,1),flat>.5&&cam.gz>2?1:0):0,near=ASET.plain||ASET.low&&LAYS[AT.lay]?.k!=='base'||GM?.dead?0:clamp((cam.gz-4.9)/.7,0,1)
+  frame();const wy=AT.lay==='way',wz=wy?Math.min(2,fitGZ())+.12:0,poly=GEO?Math.max(clamp((cam.gz-(wy?wz:2.3))/(wy?.4:.6),0,1),flat>.5&&cam.gz>2?1:0):0,near=ASET.plain||ASET.low&&LAYS[AT.lay]?.k!=='base'||GM?.dead?0:clamp((cam.gz-4.9)/.7,0,1)
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H)
   if(near&&!GM)GM=groundMap(ask)
   const show=near<1||GT.a<1?1:0
@@ -102,7 +102,7 @@ function liteEngine(){
   g.font='500 14px Host, sans-serif';g.textBaseline='middle';g.lineJoin='round'
   for(const [Q,p,w] of N.sort((a,b)=>b[0].k-a[0].k)){const tw=g.measureText(Q.t).width;for(const [x,y] of [[p[0]+w/2+7,p[1]],[p[0]-w/2-7-tw,p[1]],[p[0]-tw/2,p[1]-w/2-12],[p[0]-tw/2,p[1]+w/2+13]])if(free(x-2,y-9,tw+4,18)){say(Q.t,x,y,col.ink,3.4);break}}
   // names of countries, then of cities, as long as the street map does not write them itself
-  const nm=clamp((cam.gz-(wy?2.35:2.75))/(wy?.2:.4),0,1)*(1-tiles)*(ASET.plain?0:1);if(nm>0&&LD&&!ov&&!quick){g.globalAlpha=nm
+  const nm=clamp((cam.gz-(wy?wz+.25:2.75))/(wy?.2:.4),0,1)*(1-tiles)*(ASET.plain?0:1);if(nm>0&&LD&&!ov&&!quick){g.globalAlpha=nm
    if(cam.gz<6.4&&LAYS[AT.lay]?.k!=='cov'){g.font='400 13px Host, sans-serif';for(const f of LD){const w=(f.P.reduce((a,o)=>Math.max(a,o.b[2]-o.b[0]),0))*Math.cos(f.at[1]*RAD)/360*R*6.2832;if(w<44)continue;const p=put(...f.at);if(!p[2]||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const t=landName(f.c,f.n),tw=g.measureText(t).width;if(tw<w*1.05&&free(p[0]-tw/2-4,p[1]-10,tw+8,20))say(t,p[0]-tw/2,p[1],col.soft,3)}}
    if(cam.gz>4.7){g.globalAlpha=nm*clamp((cam.gz-4.7)/.5,0,1);g.font='400 13px Host, sans-serif';let n=0;const w=W/S*200,h=H/S*200;for(const c of cities){if(n>26)break;if(Math.abs(c[2]-cam.lat)>h||Math.abs(c[3]-cam.lon)>w)continue;const p=put(c[3],c[2]);if(!p[2]||p[0]<8||p[0]>W-8||p[1]<8||p[1]>H-8)continue;const t=cityLabel(c),tw=g.measureText(t).width;if(!free(p[0]-4,p[1]-9,tw+14,18))continue;n++;g.fillStyle=col.soft;g.fillRect(p[0]-2,p[1]-2,4,4);say(t,p[0]+7,p[1],col.soft,3)}}
    g.globalAlpha=1}
@@ -113,7 +113,7 @@ function liteEngine(){
  }
  let credK='',cred=null // the line of credits keeps its place free of names
  const css2=c=>col[c]||css('--'+c)||c
- const say=(t,x,y,c,w)=>{g.strokeStyle=cam.gz>(AT.lay==='way'?2.3:2.6)?col.ground:col.sea;g.lineWidth=w;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
+ const say=(t,x,y,c,w)=>{g.strokeStyle=cam.gz>(AT.lay==='way'?Math.min(2,fitGZ())+.35:2.6)?col.ground:col.sea;g.lineWidth=w;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
  function mark(sh,x,y,w,c,r,o){
   g.globalAlpha=o??1;const h=w/2
   if(sh==='sq'){g.fillStyle=col.sea;g.fillRect(x-h,y-h,w,w);g.fillStyle=c;g.fillRect(x-h+1.2,y-h+1.2,w-2.4,w-2.4)}
