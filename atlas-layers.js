@@ -280,7 +280,7 @@ function atDraw(){
    const h=`<b>${fmtVal(L.sig,v)}</b><span>${T('Model estimate','Modelio įvertis')}</span>`
    if(L.f==='wind_speed_10m'){const d=gridVal(L,p,AT.h,'wind_direction_10m');mark({lon:p.lon,lat:p.lat,w:11+clamp(v/50,0,1)*26,c:'air',sh:'arr',r:(d+180)%360,o:.45+clamp(v/40,0,.55),k:v,h});continue}
    // from a country inwards the number stands in its square, and the square keeps its size on the screen
-   if(num){const q=clamp(L.sig==='temp'?Math.abs(v)/30:v/SIG[L.sig].hi,0,1);mark({lon:p.lon,lat:p.lat,w:28+q*20,c:L.sig==='temp'&&Math.round(v)>0?'life':'air',sh:'sq',o:.16+q*.3,k:v,n:txt,h});continue}
+   if(num){const q=clamp(L.sig==='temp'?Math.abs(v)/30:v/SIG[L.sig].hi,0,1);mark({lon:p.lon,lat:p.lat,w:28+q*20,c:L.sig==='temp'&&Math.round(v)>0?'lifeT':'airT',sh:'sq',o:.94,k:v,n:txt,h});continue}
    if(L.sig==='temp'){const q=clamp(Math.abs(v)/36,0,1);cell(p,.16+q*.62,v<0?'air':'life',.9,{h});continue}
    const q=clamp(v/SIG[L.sig].hi,0,1);if(q>.012)cell(p,.12+Math.sqrt(q)*.68,'air',.92,{h})
   }
