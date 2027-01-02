@@ -208,13 +208,13 @@ function overSpec(mon=AT.mon){
 function overLayer(id,o,op){
  if(o.type==='raster')return {id,type:'raster',source:id,paint:{'raster-opacity':op?o.op:0,'raster-fade-duration':0,'raster-resampling':o.fld?'linear':'nearest'}}
  const n=['to-number',['get','total'],1]
- return {id,type:'heatmap',source:id,'source-layer':'occurrence',paint:{'heatmap-weight':['interpolate',['linear'],['log10',['+',n,1]],0,.05,1,.28,2,.5,3,.75,4,1],'heatmap-intensity':['interpolate',['linear'],['zoom'],1,.85,6,1.1],'heatmap-radius':['interpolate',['linear'],['zoom'],1,18,4,32,9,44],'heatmap-opacity':op?.88:0,'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(246,217,168,0)',.08,'rgba(246,205,140,.55)',.3,'#ec9a48',.55,'#d8612a',.8,'#b02c2a',1,'#6f1a3c']}}
+ return {id,type:'heatmap',source:id,'source-layer':'occurrence',paint:{'heatmap-weight':['interpolate',['linear'],['log10',['+',n,1]],0,.05,1,.28,2,.5,3,.75,4,1],'heatmap-intensity':['interpolate',['linear'],['zoom'],1,.6,6,.75],'heatmap-radius':['interpolate',['linear'],['zoom'],1,20,4,42,9,56],'heatmap-opacity':op?.88:0,'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(246,217,168,0)',.08,'rgba(246,205,140,.55)',.3,'#ec9a48',.55,'#d8612a',.8,'#b02c2a',1,'#6f1a3c']}}
 }
 const parseCol=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
 // The light engine draws the pinned month of a species as outlines. The full one shows two months on both sides of a line.
 function overPin(){if(EN.lite){const o=AT.pin!=null&&AT.lay==='one'?overSpec(AT.pin):null;EN.raster2(o?o.lite:null,o?.max)}}
 function atOver(){
- if(!EN)return;const S=fSides(),gb=S.length||LAYS[AT.lay]?.k==='ras'?null:overSpec()
+ if(!EN)return;fNeed();const S=fSides(),gb=S.length||LAYS[AT.lay]?.k==='ras'?null:overSpec()
  if(EN.lite){overPin();EN.field(S);const r=S.find(s=>s.ras),o=gb||r&&fSpec(r);if(o&&AT.v==='globe'&&AT.lvl<2)atView('2d') // pictures lie flat, so the light globe unrolls first
   EN.raster(o?o.lite||o.tiles[0]:null,o?.max,typeof o?.op==='number'?o.op:1,AT.pin!=null);fBar();return}
  const m=EN.map;if(!m.isStyleLoaded()&&!m.getSource('cells'))return
@@ -227,7 +227,7 @@ function atOver(){
 }
 const overSrc=o=>({type:o.type,tiles:o.tiles,maxzoom:o.max,...(o.type==='raster'?{tileSize:256}:{})}),overAt=()=>'seaV'
 function overSlot(m,sl,o,flat,keep){
- const Q=EN.sl[sl];if(o?.key===Q.ov?.key&&(!o||Q.ov.flat===flat))return;if(!o&&keep&&Q.ov?.fld&&Q.ov.fld.k===fSides()[sl==='a'?0:1]?.k)return
+ const Q=EN.sl[sl];if(o?.key===Q.ov?.key&&(!o||Q.ov.flat===flat))return;if(!o&&keep&&Q.ov?.fld){const s=fSides()[sl==='a'?0:1];if(s&&Q.ov.fld.k===s.k&&!!Q.ov.pin===!!s.pin)return}
  const old=Q.ov,drop=q=>{if(!q)return;try{if(m.getLayer(q.id))m.removeLayer(q.id);if(m.getSource(q.id))m.removeSource(q.id)}catch(e){}};Q.ov=o?{...o,flat,id:'ov'+(++ovN)}:null
  // Older pictures that never became visible are dropped at once.
  Q.olds.forEach(drop);Q.olds=[];if(!o){drop(old);return}
@@ -347,7 +347,7 @@ function atLegend(){
  const B=LAYS[AT.lay2]
  const fs=fSides();if(L.k==='gap')scale=fLegend('gaps');else if(fs.length&&fs.some(x=>!x.ras)){ // surfaces have a continuous scale, two of them stand next to each other
   const one=x=>`<p class="kN"><b>${layName(x.k)}</b></p><p class="kS">${x.ras?'':fLegend(x.k,fs.length>1&&fs[0].k!==fs[1].k)}</p>`,pts=PL=>PL?`<span class="k2 g-${LAYS[PL].g}"><i></i>${layName(PL)}</span>`:'',pk=L.k==='net'?AT.lay:B?.k==='net'?AT.lay2:'',srcs=[...new Set(fs.filter(x=>!x.ras).map(x=>fReady(x)?.src).filter(Boolean))].join(', ')
-  el.innerHTML=(fs.length>1&&fs[0].k!==fs[1].k?one(fs[0])+one(fs[1]):one(fs.find(x=>!x.ras)))+pts(pk)+`<p class="kT">${fs.length>1&&fs[0].k!==fs[1].k&&!FLD.state?'':fState()} <a href="https://open-meteo.com/en/licence" target="_blank" rel="noopener">${srcs?srcs+', ':''}Open-Meteo</a></p>`;return}
+  el.innerHTML=(fs.length>1&&fs[0].k!==fs[1].k?one(fs[0])+one(fs[1]):one(fs.find(x=>!x.ras)))+pts(pk)+`<p class="kT">${(pk||fs.length>1&&fs[0].k!==fs[1].k)&&!FLD.state?'':fState()} <a href="https://open-meteo.com/en/licence" target="_blank" rel="noopener">${srcs?srcs+', ':''}Open-Meteo</a></p>`;return}
  if(AT.pin!=null&&canPin()&&L.k!=='way'){const c=atClock();scale=`<i style="--w:11px"></i><span>${c.name(c.i)}</span><i class="b" style="--w:11px"></i><span>${c.name(pinI(c))}</span>`}
  el.innerHTML=`<p class="kN g-${L.g}"><b>${AT.lay==='one'&&AT.sp?AT.sp.name||AT.sp.sci:layName(AT.lay)}</b>${B?`<span class="k2 g-${B.g}"><i></i>${layName(AT.lay2)}</span>`:''}</p>${scale?`<p class="kS g-${L.g}">${scale}</p>`:''}<p class="kT">${st}${L.k==='net'&&!real?'':` <a href="${src[1]}" target="_blank" rel="noopener">${src[0]}</a>`}</p>`
 }

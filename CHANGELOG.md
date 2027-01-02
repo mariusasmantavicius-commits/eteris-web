@@ -27,7 +27,9 @@ A preview of 0.5.0. It is not on the public website. [How the Atlas is built](do
 
 ### Changed
 - Land squares are rebuilt from repaired country shapes: no false squares between 65 and 72 degrees north, a complete Antarctica, and Europe ends at the Urals. Small countries are counted in their own continent.
-- From a country inwards temperature, air and humidity show a number at every point. Wind, rain and haze have a scale.
+- Temperature, humidity, wind, dust, nitrogen dioxide, records of a species and the distance to the closest station are continuous colour in place of squares. Weather comes from the full 13 km grid, air quality from 11 km in Europe and 44 km elsewhere.
+- Two layers can be compared on one map with a line that can be dragged, and bird calls stand above the colours with both numbers.
+- Land is drawn as land on every globe and map.
 - Country names and borders on the globe at continent scale, and night shading only for layers read by the hour.
 - Data and methods lists every source of the Atlas. About says what works today. Both use the full width.
 - Home has one real bird's year, day by day.

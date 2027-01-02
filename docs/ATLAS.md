@@ -13,9 +13,11 @@ The Atlas (`#atlas`) replaces the separate Map, Listen and Patterns pages on scr
 | `atlas-air.js` | Everything that stands above the ground: columns, station posts, birds over radars. One canvas over either engine |
 | `atlas-lite.js` | The engine without a graphics card: a canvas globe that zooms and unrolls, with OpenStreetMap pictures from a country inwards |
 | `atlas-layers.js` | Layer list, loading, drawing, legend |
+| `atlas-field.js` | Surfaces: reads the open weather and air grids, draws them as continuous colour in both engines, the line between two surfaces, numbers at cities |
+| `vendor/omfile` | Reader for those files, [@openmeteo/file-reader](https://github.com/open-meteo/typescript-omfiles) 0.1.0-alpha.1 and its decoder, MIT |
 | `atlas-panels.js` | Search, station, comparison, layer, radar profile, listening dial, species, place, area, help |
 | `atlas-work.js` | Data workspace: Patterns, hours, species of the period, sources and method |
-| `globe.js` | Small pixel globe on a 2D canvas: Home, second globe in comparisons, Data overview |
+| `globe.js` | Small globe on a 2D canvas: Home, second globe in comparisons, Data overview |
 | `atlas-data.js` | Land pixels, station coverage counted on 28 December 2026, radar night of 1 to 2 October 2026 |
 | `atlas-countries.json` | Country shapes, Natural Earth 1:110m. `europe` holds the line between Europe and Asia (the Urals, the Ural river, the Caspian Sea, the Turkish straits) and `parts` the two halves of Russia, Kazakhstan and Turkey |
 | `home.js` | Home and Host a station |
@@ -29,6 +31,8 @@ The list of layers holds what says something at the present scale (`on` in `LAYS
 The globe, the menu, the search and the timeline share one middle line. Opening a panel does not move the globe.
 
 ## What stands above the ground
+
+Temperature, humidity, wind, dust, nitrogen dioxide and the distance to the closest station are surfaces: continuous colour with a fixed scale, so the same colour means the same value in every place and hour. Numbers stand at the largest cities of the view and under the pointer. Records of one species are a density. Two surfaces, or one surface at two hours, or one species in two months, share the map with a line between them that can be dragged. Stations drawn over a surface say both numbers.
 
 Columns stand on their station and grow with the value, in the same six steps as the flat squares. Stations are posts. Birds are drawn over the radar that counted them: one for up to 100 animals per kilometre and hour (up to 400 from the whole world), at most 24. The stem ends at the mean height above sea level, weighed by how many flew at each height, 0.05 pixels for a metre. They face the measured direction and their short movement only shows that direction. They stay over their radar, so nothing suggests a route between two radars. An hour without a usable profile has a dashed square and no birds. "Simpler picture" in the settings brings back flat marks and arrows, "Less motion" keeps the birds still.
 

@@ -7,7 +7,7 @@ const FGRID={gfs:{m:'ncep_gfs013',every:6,km:13,n:'GFS'},air:{m:'cams_global',ev
 const FVAR={temp:['gfs',['temperature_2m']],hum:['gfs',['relative_humidity_2m']],wind:['gfs',['wind_u_component_10m','wind_v_component_10m']],pm:['air',['pm2_5']],pm10:['air',['pm10']],no2:['air',['nitrogen_dioxide']]}
 // Colour scales: value, colour. The steps between the values are equal on the legend. Dust and nitrogen dioxide use the bands of the European Air Quality Index (EEA).
 const FSCL={
- temp:[[-40,'#54307f'],[-30,'#4146a0'],[-20,'#3d74bd'],[-10,'#6aaed8'],[-5,'#9fcfe6'],[0,'#e3eff0'],[5,'#f6eab8'],[10,'#f8d274'],[15,'#f4ae4c'],[20,'#ea8338'],[25,'#d8572b'],[30,'#b93025'],[40,'#741226']],
+ temp:[[-40,'#54307f'],[-30,'#4146a0'],[-20,'#3d74bd'],[-10,'#6aaed8'],[-5,'#94cae6'],[0,'#d2e8ee'],[5,'#f9e498'],[10,'#f8ca5e'],[15,'#f4ae4c'],[20,'#ea8338'],[25,'#d8572b'],[30,'#b93025'],[40,'#741226']],
  hum:[[0,'#c98f4e'],[20,'#e3bf83'],[40,'#f2e6c4'],[60,'#c5e0d2'],[80,'#6db3bd'],[100,'#256a93']],
  wind:[[0,'#f1f4ec'],[10,'#cfe5d5'],[20,'#93ccb6'],[30,'#5aa99f'],[45,'#efc95f'],[60,'#e5793a'],[90,'#a92a3c'],[120,'#5f164f']],
  pm:[[0,'#d3ece3'],[5,'#8fd0ba'],[15,'#f1df74'],[50,'#ee8b3c'],[90,'#cc3434'],[140,'#7a1f5e']],
@@ -87,7 +87,7 @@ function fLoad(k,h){
    if(k==='wind'){const [U,V]=(await Promise.all(vs.map(v=>fGrid(g,v,h,box)))).map(fAt);F={at:(x,y)=>Math.hypot(U(x,y),V(x,y))*3.6,dir:(x,y)=>(Math.atan2(-U(x,y),-V(x,y))/RAD+360)%360,km:13}}
    else if(g==='air'){ // Europe has a finer model. At its edge the two are blended.
     const [w,e]=await Promise.all([fGrid('air',vs[0],h,null),!box||box[2]>-25&&box[0]<45&&box[3]>30&&box[1]<72?fGrid('eur',vs[0],h,null).catch(()=>null):null]),A=fAt(w)
-    if(e){const E=fAt(e);F={at:(x,y)=>{const q=Math.min(x+24.9,44.9-x,y-30.1,71.9-y)/3;if(q<=0)return A(x,y);const v=E(x,y);return q>=1?v:A(x,y)+(v-A(x,y))*q},km:AT.lvl<1?44:11,eur:1}}else F={at:A,km:44}
+    if(e){const E=fAt(e);F={at:(x,y)=>{let q=Math.min(x+24.9,44.9-x,y-30.1,71.9-y)/7;if(q<1&&q>0)q=q*q*(3-2*q);if(q<=0)return A(x,y);const v=E(x,y);return q>=1?v:A(x,y)+(v-A(x,y))*q},km:AT.lvl<1?44:11,eur:1}}else F={at:A,km:44}
    }else F={at:fAt(await fGrid(g,vs[0],h,box)),km:13}
    FLD.bad[g]=0
   }catch(e){if(e?.message==='hour')throw e;FLD.bad[g]=(FLD.bad[g]||0)+1;F=await fCoarse(k,h,box)}
@@ -116,8 +116,9 @@ let fRun=0
 function fNeed(){
  const S=fSides().filter(s=>!s.ras);if(!S.length){FLD.state='';return}
  const miss=S.filter(s=>!fHas(fOf(s),fBox(.02)));if(!miss.length){FLD.state='';return}
+ const what=miss.map(s=>fKey(s.k,s.h)).join()+(fBox(0)||'');if(FLD.ask===what&&(FLD.state==='loading'||Date.now()-FLD.at<15000))return;FLD.ask=what;FLD.at=Date.now()
  const run=++fRun,r0=AT.run;FLD.state='loading';atLegend()
- Promise.allSettled(miss.map(s=>fLoad(s.k,s.h))).then(r=>{if(run!==fRun||r0!==AT.run)return;FLD.state=r.some(x=>x.status==='rejected')?r.some(x=>x.reason?.message==='hour')?'none':'error':'';fFresh()})
+ Promise.allSettled(miss.map(s=>fLoad(s.k,s.h))).then(r=>{if(run!==fRun||r0!==AT.run)return;FLD.at=Date.now();FLD.state=r.some(x=>x.status==='rejected')?r.some(x=>x.reason?.message==='hour')?'none':'error':'';fFresh()})
 }
 function fFresh(){atOver();atDraw();atLegend();if(AT.pin!=null)atPanelTime();fBar()}
 const fVal=(k,lon,lat,h=atHour())=>{const F=FLD.m.get(fKey(k,h));if(!F)return null;const v=F.at(lon,lat);return v===v?v:null}
@@ -134,7 +135,7 @@ function fTile(u){ // fld://id/z/x/y
  for(const f of GEO)if(f.c!=='AQ')for(const p of f.P){const b=p.bb??=boxR(p[0]);if(b[2]<lon[0]-1||b[0]>lon[TS-1]+1)continue;p[0].forEach(([a,l],i)=>{const X=((a+180)/360*n-x)*TS,Y=((1-Math.log(Math.tan(Math.PI/4+clamp(l,-85,85)*RAD/2))/Math.PI)/2*n-y)*TS;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()}
  g.fill();return cv
 }
-const fSpec=s=>{if(s.spec)return s.spec();if(s.ras){const r=LAYS[s.k].ras();return r&&{key:r[0],type:'raster',tiles:[r[0]],max:r[1],op:r[2]}}const F=fReady(s);return F&&{key:'fld'+F.id,type:'raster',tiles:[`fld://${F.id}/{z}/{x}/{y}`],max:F.land?4:F.km>20?5:7,op:['interpolate',['linear'],['zoom'],6,.95,9,.72,12,.5],fld:F}}
+const fSpec=s=>{if(s.spec)return s.spec();if(s.ras){const r=LAYS[s.k].ras();return r&&{key:r[0],type:'raster',tiles:[r[0]],max:r[1],op:r[2]}}const F=fReady(s);return F&&{key:'fld'+F.id,type:'raster',tiles:[`fld://${F.id}/{z}/{x}/{y}`],pin:!!s.pin,max:F.land?4:F.km>20?5:7,op:['interpolate',['linear'],['zoom'],6,.95,9,.72,12,.5],fld:F}}
 
 // ---------- two surfaces, one line between them ----------
 // The line is at a share of the frame, so that it keeps its place when a panel opens.
