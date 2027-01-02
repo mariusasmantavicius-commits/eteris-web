@@ -43,6 +43,7 @@ A preview of 0.5.0. It is not on the public website. [How the Atlas is built](do
 - Every recording says whether it is recent or historical, and where an answer goes before it is given.
 
 ### Fixed
+- The Atlas opens in windows from 861 px wide, such as half a screen or the side pane of another program. Before, such a window got the earlier map and kept it after it was widened.
 - One lost connection no longer removes the street map for the whole visit. The land stays drawn and the map comes back. Lost questions to GBIF and NASA are asked again.
 - Turning the wheel on a town from far away and then once more stays in that town. Before, the second turn could land twenty kilometres away.
 - A request to a slow service ends after 12 seconds instead of waiting without a message.

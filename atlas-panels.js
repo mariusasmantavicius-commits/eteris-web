@@ -7,7 +7,8 @@ function atPanel(first){
  const el=P();if(!el)return
  clipStop();const kind=AT.v==='data'?'':AT.panel==='help'?'help':AT.panel==='listen'?'listen':AT.panel==='species'?'species':AT.panel==='place'&&AT.at?'place':AT.s?(AT.s2?'pair':'station'):CY.on?'city':AT.lay?'layer':''
  const was=el.dataset.open||'';el.dataset.kind=kind;const at=$('#at')
- if(!AT.right&&kind){delete el.dataset.open;el.innerHTML=`<button type="button" class="opR" id="rO">${T('Details','Informacija')}</button>`;$('#rO').onclick=()=>{AT.right=true;atPanel()}}
+ if(atSlim()&&AT.right&&AT.left&&kind){if(kind==='layer')AT.right=false;else{AT.left=false;atLeft()}}
+ if(!AT.right&&kind){delete el.dataset.open;el.innerHTML=`<button type="button" class="opR" id="rO">${T('Details','Informacija')}</button>`;$('#rO').onclick=()=>{AT.right=true;atPanel();atSize()}}
  else if(kind){el.dataset.open=1;({help:pHelp,listen:pListen,species:pSpecies,place:pPlace,station:pStation,pair:pPair,layer:pLayer,city:pCity})[kind](el);const x=$('#rX');if(x)x.onclick=atShut}
  else{delete el.dataset.open;pStart(el)}
  if(!kind&&AT.v!=='data')at.dataset.start=1;else delete at.dataset.start

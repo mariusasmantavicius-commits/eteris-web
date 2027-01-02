@@ -97,9 +97,11 @@ function atPads(){
  const p=atPads1();padT=now;padV={key,p};return {...p}
 }
 function atPads1(){
- const b=$('#at').getBoundingClientRect(),W=b.width,H=b.height,fl=AT.left?276:72,fr=atRightOpen()?396:$('#at').dataset.start&&!AT.fill?276:72,side=AT.twin?0:Math.min(396,(W-400)/2)
+ const b=$('#at').getBoundingClientRect(),W=b.width,H=b.height,fl=AT.left?276:72,fr=atRightOpen()?396:$('#at').dataset.start&&!AT.fill?276:72,side=AT.twin||atSlim()?0:Math.min(396,(W-400)/2)
  return {W,H,top:76,bottom:136,fl,fr:Math.max(fr,24),left:side||fl,right:side||fr}
 }
+// In a narrow window the map keeps its room: from a country inwards one of the two side columns is open, never both.
+const atSlim=()=>innerWidth<1060&&AT.lvl>1
 const atRightOpen=()=>AT.right&&!!$('#atR').dataset.open
 function atFree(){const p=atPads(),tw=AT.twin;return {...p,w:(p.W-p.left-p.right)*(tw?.5:1),h:p.H-p.top-p.bottom}}
 const fitR=()=>{const f=atFree();return Math.max(120,Math.min(f.w*.92,f.h*.87)/2)}

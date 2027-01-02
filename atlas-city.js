@@ -46,7 +46,7 @@ const cyYear=()=>{const d=new Date;return d.getUTCFullYear()-(d.getUTCMonth()<3?
 function cyHand(){
  const on=cyOn();if(on===CY.on)return;CY.on=on;$('#at')?.toggleAttribute('data-city',on)
  if(on){CY.keep={lay:AT.lay,lay2:AT.lay2,cat:AT.cat,auto:AT.auto};AT.lay='stations';AT.lay2='';AT.auto=1;AT.hand=null;AT.pin=null;CY.was=AT.panel==='place'?'place':'';if(AT.panel==='place'&&!AT.area){AT.panel='';CY.named=AT.at?.name?{...AT.at}:CY.named;AT.at=null}AT.right=true}
- else{const k=CY.keep;CY.pt=null;if(k&&k.lay&&!k.auto){AT.lay=k.lay;AT.lay2=k.lay2;AT.cat=k.cat;AT.auto=0}cyClear()}
+ else{const k=CY.keep;CY.pt=null;if(innerWidth<1060)AT.left=true;if(k&&k.lay&&!k.auto){AT.lay=k.lay;AT.lay2=k.lay2;AT.cat=k.cat;AT.auto=0}cyClear()}
  atLeft();atPanel();atTime();atOver();atNeed();atLegend();if(on)cyOpen();atDraw();atSize()
 }
 // The camera has stopped: is this still the same city?
@@ -346,7 +346,7 @@ function cyLeft(el){
 function cyOrg(k){
  atDid('look');const i=CY.org.indexOf(k);if(CY.auto&&i<0)CY.org=[];CY.auto=0
  if(i>=0)CY.org.splice(i,1);else{if(CY.org.length>2)CY.org.shift();CY.org.push(k);CY.see=k;if(CY.d)cyGroup(CY.d,k)}
- AT.right=true;if(AT.s||AT.panel){AT.s='';AT.panel=''}cyAll();$(`#atL [data-org="${k}"]`)?.focus()
+ AT.right=!(atSlim()&&AT.left);if(AT.s||AT.panel){AT.s='';AT.panel=''}cyAll();$(`#atL [data-org="${k}"]`)?.focus()
 }
 function cyFac(k){atDid('look');const i=CY.fac.indexOf(k);i>=0?CY.fac.splice(i,1):CY.fac.push(k);CY.auto=CY.auto&&1;cyAll();$(`#atL [data-fac="${k}"]`)?.focus()}
 

@@ -2,7 +2,7 @@
 const SECT=[['home','Home','Pradžia','home'],['atlas','Atlas','Atlasas','globe'],['learn','Field guide','Žinynas','book'],['join','Take part','Prisidėti','join'],['research','Data & methods','Duomenys ir metodai',null]]
 const WIDE=SECT
 // The Atlas is made for wide screens. Narrow ones keep the earlier map, listening and patterns pages until it is adapted for them.
-const atlasFits=()=>innerWidth>940
+const atlasFits=()=>innerWidth>860
 const NEW={home:homeView,host:hostView,atlas:atlasView,map:mapView,patterns:patternsView,learn:learnView,species:speciesView,join:joinView,lesson:lessonView,listen:listenView,example:workedExample}
 // Working tools from earlier versions: view, title, section, where "back" leads.
 const OLD={
@@ -51,9 +51,9 @@ function demoDialog(){
  dlg.showModal()
 }
 document.addEventListener('click',e=>{const d=e.target.closest('[data-demo]');if(d)return demoDialog();const v=e.target.closest('[data-rv-to]');if(v){const to=v.dataset.rvTo;$('.obs').dataset.rv=to;v.dataset.rvTo=to==='list'?'map':'list';v.textContent=to==='list'?T('Map','Žemėlapis'):T('List','Sąrašas');OBS.map?.invalidateSize();return}const m=e.target.closest('[data-mode]');if(m)setMode(m.dataset.mode)})
-let shown=''
+let shown='',fitWas=atlasFits(),fitHash='' // the address that a narrow window could not open
 function route(keep){
- let {n,p}=curRoute()
+ let {n,p}=curRoute();if(n==='atlas')fitHash=atlasFits()?'':location.hash
  // Links to a part of a page, and addresses from earlier versions. An unknown address opens Home.
  const part=PARTS[n]||(n.startsWith('res-')?'research':'')
  if(part&&part===shown){document.getElementById(n)?.scrollIntoView();return}
@@ -99,7 +99,10 @@ function route(keep){
  if(partId)document.getElementById(partId)?.scrollIntoView()
 }
 window.onhashchange=()=>route()
-addEventListener('resize',()=>{if(NM)NM.invalidateSize()})
+addEventListener('resize',()=>{
+ if(NM)NM.invalidateSize();if(atlasFits()===fitWas)return
+ fitWas=atlasFits();const n=curRoute().n;if(fitWas&&n==='map'){if(fitHash)history.replaceState(null,'',location.pathname+location.search+fitHash);route()}else if(!fitWas&&n==='atlas')route();else if(n!=='atlas')drawShell(n)
+})
 for(const x of Object.values(SP)){const o=x.old&&speciesInfo[x.old];if(o){LTD[o.looks]=x.look[1];LTD[o.sound]=x.sound[1];LTD[o.where]=x.where[1];LTD[o.regions]=x.where[1]}}
 initLang();$('#skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}
 route()

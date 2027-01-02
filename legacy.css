@@ -117,7 +117,7 @@ main.old .etAir .airPick[aria-pressed=true]{padding-inline:16px;background:var(-
 main.old .etAir .airPick[aria-pressed=true] *{color:inherit}
 .old .obsHero{display:grid;gap:18px;padding:12px 0 40px;border:0;background:none}
 .old .obsHero p{font-size:var(--t2);max-width:56ch}
-@media(max-width:940px){
+@media(max-width:860px){
 .old .obs{grid-template-columns:minmax(0,1fr);height:auto;border:0}
 .old .obsMapWrap{height:52dvh;min-height:320px;border:1px solid var(--line)}
 .old .obsPanel{border:0;padding:24px 0;height:auto;overflow:visible}
@@ -146,14 +146,14 @@ body[data-page=local] :is(.tabs,.tools,.feature,.panel .btn){display:none}
 .old :is(table,thead,tbody,tr,td,th,code){font-family:inherit}
 .old select:not(#_){padding-right:40px;text-overflow:ellipsis}
 .old .rvb.rvb{display:none}
-@media(max-width:940px){
+@media(max-width:860px){
 .old .rvb.rvb{display:inline-flex}
 .old .obsBar #obsWorld,.old .obsBar #obsLayersBtn{flex:1 1 0;padding-inline:10px}
 .old .obs[data-rv=card] .obsMapWrap{height:34dvh;min-height:220px}
 .old .obs[data-rv=list] .obsMapWrap{display:none}
 .old .obs[data-rv=card] .obsKeyMap{display:none}
 }
-@media(max-width:940px){.old .obsBar .obsSearch{flex:1 1 100%}.old .obsKeyMap{bottom:44px}}
+@media(max-width:860px){.old .obsBar .obsSearch{flex:1 1 100%}.old .obsKeyMap{bottom:44px}}
 .old .obsIntro h2{font-size:1.5rem;line-height:1.25}
 .old .obsPanel>*{border-top:0}
 .airNow figure img{object-position:50% 25%}

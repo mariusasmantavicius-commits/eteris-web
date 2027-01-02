@@ -1,6 +1,6 @@
 # Atlas: how it is built
 
-The Atlas (`#atlas`) replaces the separate Map, Listen and Patterns pages on screens wider than 940 px. Narrower screens keep those pages for now. Everything runs in the browser from static files, without a build step.
+The Atlas (`#atlas`) replaces the separate Map, Listen and Patterns pages on screens wider than 860 px. Narrower screens keep those pages for now, and a window that is widened opens the Atlas at the address it was given. Below 1060 px, from a country inwards, only one of the two side columns is open at a time. Everything runs in the browser from static files, without a build step.
 
 ## One state, three views
 

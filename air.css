@@ -313,7 +313,7 @@ dialog.dlg{border:0;padding:clamp(28px,4vw,52px);max-width:640px;width:calc(100%
 dialog::backdrop{background:#0c1a16b3}
 
 @media(max-width:1180px){.top .nav{gap:20px}.top .util .ab{display:none}.mapPage{grid-template-columns:380px minmax(0,1fr)}}
-@media(max-width:940px){
+@media(max-width:860px){
 :root{--bar:calc(66px + env(safe-area-inset-bottom))}
 body{padding-bottom:var(--bar)}
 .top{height:64px;gap:4px}.logo i{width:112px;height:22px}
@@ -452,7 +452,7 @@ body{padding-bottom:var(--bar)}
 .fr.hd{padding:12px 0;color:var(--soft)}.fr.hd .fx{height:24px;background:none}.fr.hd i{position:absolute;transform:translateX(-50%);font-style:normal}.fr.hd i:first-child{transform:none}.fr.hd i:last-child{transform:translateX(-100%)}
 .how{display:grid;gap:14px;counter-reset:h}.how li{display:grid;grid-template-columns:36px minmax(0,1fr);counter-increment:h}.how li::before{content:counter(h);font-weight:600;color:var(--brand)}
 @media(max-width:1180px){.top .nav{gap:16px}}
-@media(max-width:940px){.key.life{gap:2px 12px}.mapPage[data-view=map] .mSay:has(.life){display:grid;gap:0}.mLive{min-height:44px}
+@media(max-width:860px){.key.life{gap:2px 12px}.mapPage[data-view=map] .mSay:has(.life){display:grid;gap:0}.mLive{min-height:44px}
 .fr{grid-template-columns:minmax(0,1fr) auto}.fr>.fx{grid-column:1/-1;grid-row:2}.fr>:last-child:not(.fx){text-align:right}.fr.hd>span:not(.fx){display:none}.fr.hd .fx{grid-row:1}
 .wv .r .n small{display:inline;margin-left:8px}}
 @media(max-width:640px){.clipH{align-items:flex-start}.exB{padding:18px var(--pad);margin-inline:calc(-1*var(--pad))}.ask3 .acts{gap:8px}.ask3 .acts>.ghost{flex:1 1 0;padding-inline:8px}.wCap .key{flex-basis:100%}}

@@ -63,7 +63,7 @@ function atSource(m){if(m===atMode()&&!AT.dm)return;atStop();AT.dm=0;APP.mode=m;
 function atLeft(){
  const el=$('#atL');if(!el)return
  $('#at').toggleAttribute('data-shut',!AT.left)
- if(!AT.left){el.innerHTML=`<button type="button" class="opL" id="lO">${T('Layers','Sluoksniai')}</button>`;$('#lO').onclick=()=>{AT.left=true;atLeft();atSize();$('#atL [data-cat]').focus()};return}
+ if(!AT.left){el.innerHTML=`<button type="button" class="opL" id="lO">${T('Layers','Sluoksniai')}</button>`;$('#lO').onclick=()=>{AT.left=true;if(atSlim())AT.right=false;atLeft();atPanel();atSize();$('#atL button')?.focus()};return}
  if(cyOn())return cyLeft(el)
  const here=k=>LAYS[k].on.includes(AT.lvl)||k===AT.lay||k===AT.lay2
  const row=k=>{const L=LAYS[k],on=k===AT.lay,two=k===AT.lay2,far=AT.lvl<L.lv[0]||AT.lvl>L.lv[1]||!here(k),add=AT.lay&&!on&&!two&&outlineOk(k)&&outlineOk(AT.lay)

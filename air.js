@@ -175,7 +175,7 @@ function setBack(b){
  if(r){r.value=23-b;$('#mTo').textContent=t;r.setAttribute('aria-valuetext',t)}
  H.textContent=b&&!isReal()?T('What was in the air '+b+' h ago','Kas buvo ore prieš '+b+' val.'):T('What is in the air now','Kas ore yra dabar')
  if(!isReal())drawMarks()
- if(APP.card)APP.card.set(23-b,true);if(APP.view==='card')drawHeard();else if(!isReal()&&(!nmTimer||innerWidth>940))drawList();if(!nmTimer)saveMap()
+ if(APP.card)APP.card.set(23-b,true);if(APP.view==='card')drawHeard();else if(!isReal()&&(!nmTimer||innerWidth>860))drawList();if(!nmTimer)saveMap()
 }
 function drawSig(){
  const k=mapSig(),b=$('#sigB');b.className='sigB g-'+SIG[k].g;b.querySelector('b').textContent=sigName(k);b.querySelector('small').textContent=isReal()&&k==='birds'?T('In the last hour','Per paskutinę valandą'):isReal()&&MODELLED.includes(k)?T('Model estimate','Apskaičiuota modeliu'):T(...SHORT[k])
@@ -267,14 +267,14 @@ function farFind(q){
 }
 const gapText=f=>`<p>${T('We found no public listening station here. That does not mean the air is empty.','Viešos klausymosi stoties čia neradome. Tai nereiškia, kad oras tuščias.')}</p><div class="acts"><a class="btn" href="#coverage">${T('I have a place for a station','Turiu vietą stočiai')}</a>${f.city?`<button type="button" class="ghost" data-demo-city="${f.city}">${T('See how ETERIS would work here','Kaip čia veiktų ETERIS')}</button>`:''}</div>`
 async function goPlace(f){
- REAL.focus={...f,wait:1};REAL.near=[];APP.view=innerWidth>940?'map':'list';drawMapView();if(NM)NM.setView([f.lat,f.lon],8.5,{animate:!calm()})
+ REAL.focus={...f,wait:1};REAL.near=[];APP.view=innerWidth>860?'map':'list';drawMapView();if(NM)NM.setView([f.lat,f.lon],8.5,{animate:!calm()})
  let l=[];try{l=await loadNear(f)}catch(e){}
  if(REAL.focus?.name!==f.name)return
  REAL.focus={...f};if($('.mapPage.real')){syncMarks();drawMarks();drawList();if(NM&&l.length)NM.fitBounds([[f.lat,f.lon],...l.slice(0,5).map(s=>[s.lat,s.lon])],{padding:[60,60],maxZoom:11,animate:!calm()})}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-demo-city]');if(b){APP.mode='demo';APP.s=b.dataset.demoCity;APP.view='card';keepUrl('map',{s:APP.s});route(true)}})
 // How much of the map the station sheet hides on a phone.
-function sheetCover(){if(innerWidth>940)return 0;const p=$('.mapPage').getBoundingClientRect();return Math.max(0,$('#netMap').getBoundingClientRect().bottom-(p.bottom-p.height*.6))}
+function sheetCover(){if(innerWidth>860)return 0;const p=$('.mapPage').getBoundingClientRect();return Math.max(0,$('#netMap').getBoundingClientRect().bottom-(p.bottom-p.height*.6))}
 // On a phone the station sheet covers the lower part, so the marker sits in the upper part.
 function centreOn(s,animate){
  const s2=netBy(APP.s2),low=sheetCover()
@@ -332,7 +332,7 @@ async function drawCard(){
  drawHeard()
 }
 document.addEventListener('eteris-weather',e=>{if($('.mapPage')&&APP.s===e.detail&&!clipOn&&!document.querySelector('.clipL'))drawCard()})
-function closeCard(){$('#cB').onclick=()=>{const was=APP.s;APP.view=REAL.focus&&innerWidth<=940?'list':'map';APP.s2='';cardRun++;drawMapView();if(NM&&innerWidth<=940&&!REAL.focus)fitWorld();const li=document.querySelector(`#mBody [data-s="${was}"]`);(li?.getClientRects().length?li:$('#lstB')).focus({preventScroll:true})}}
+function closeCard(){$('#cB').onclick=()=>{const was=APP.s;APP.view=REAL.focus&&innerWidth<=860?'list':'map';APP.s2='';cardRun++;drawMapView();if(NM&&innerWidth<=860&&!REAL.focus)fitWorld();const li=document.querySelector(`#mBody [data-s="${was}"]`);(li?.getClientRects().length?li:$('#lstB')).focus({preventScroll:true})}}
 // What an ornithologist would ask before using these numbers.
 function trustFold(s){
  const h=hourNow(),E=Array.from({length:24},(_,i)=>s.H.get(h-23+i)),on=E.filter(x=>x?.on).length,row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,puc=s.type==='puc'
