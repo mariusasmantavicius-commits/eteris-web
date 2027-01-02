@@ -23,9 +23,10 @@ const recStep=t=>t<10?0:t<100?1:t<1000?2:t<10000?3:4
 function recordTiles(u,max,pin,flat){
  const G=L.GridLayer.extend({createTile(co,done){
   const cv=document.createElement('canvas'),q=Math.min(2,window.devicePixelRatio||1),n=512*q;cv.width=cv.height=n
-  recCells(u,co.z-1,co.x,co.y).then(S=>{const g=cv.getContext('2d'),life=parseCol(css('--life')),gr=parseCol(css('--ground')),mx=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(b[i]+(v-b[i])*k)).join()})`,K=[.34,.5,.66,.82,.96],fill=K.map(k=>mx(life,gr,k)),side=K.map(k=>mx(life.map((v,i)=>v*k+gr[i]*(1-k)),[0,0,0],.72)),o=.5*q
-   for(const [a,b,c,d,t] of S){const k=recStep(t),X=a*n+o,Y=b*n+o,W=(c-a)*n-2*o,H=(d-b)*n-2*o;if(pin){const b=[1,1.4,1.9,2.4,3][k]*q;g.strokeStyle=css('--air');g.lineWidth=b;g.strokeRect(X+b/2,Y+b/2,W-b,H-b);continue}
-    const up=flat?0:Math.min(H*.4,[.6,1.2,1.9,2.7,3.6][k]*q);if(up){g.fillStyle=side[k];g.fillRect(X,Y+H-up,W,up)}g.fillStyle=fill[k];g.fillRect(X,Y,W,H-up)}
+  recCells(u,co.z-1,co.x,co.y).then(S=>{const g=cv.getContext('2d'),life=parseCol(css('--life')),gr=parseCol(css('--ground')),mx=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(b[i]+(v-b[i])*k)).join()})`,K=[.34,.5,.66,.82,.96],fill=K.map(k=>mx(life,gr,k)),o=.5*q
+   for(const [a,b,c,d,t] of S){const k=recStep(t),e=pin?0:(c-a)*n*.25,X=a*n+o-e,Y=b*n+o-e,W=(c-a)*n-2*o+2*e,H=(d-b)*n-2*o+2*e;if(pin){const b=[1,1.4,1.9,2.4,3][k]*q;g.strokeStyle=css('--air');g.lineWidth=b;g.strokeRect(X+b/2,Y+b/2,W-b,H-b);continue}
+    g.globalAlpha=[.3,.45,.6,.75,.9][k];g.fillStyle=['#f2b56b','#ec9040','#d8612a','#b93025','#7a1f3d'][k];g.fillRect(X,Y,W,H)} // softened by the style sheet into a density
+   g.globalAlpha=1
    done(null,cv)}).catch(e=>done(e,cv))
   return cv}})
  return new G({tileSize:512,minZoom:1,maxNativeZoom:max+1,maxZoom:19,updateWhenZooming:false,className:'ovG'})
@@ -35,7 +36,7 @@ async function recTile(url){
  const [kind,z,x,y,key,mon]=url.replace('recs://','').split('/'),S=await recCells(recUrl(key,mon===''?null:+mon),+z,+x,+y),E=4096,pin=kind==='p'
  const vi=n=>{const o=[];while(n>127){o.push(n&127|128);n=Math.floor(n/128)}o.push(n);return o},zz=n=>n<0?-2*n-1:2*n,len=(f,b)=>[...vi(f<<3|2),...vi(b.length),...b],str=(f,s)=>len(f,[...new TextEncoder().encode(s)]),F=[],V=[]
  for(const [a,b,c,d,t] of S){const ix=(c-a)*.035,iy=(d-b)*.035,cl=v=>Math.round((pin?v:clamp(v,0,1))*E),x0=cl(a+ix),y0=cl(b+iy),w=cl(c-ix)-x0,h=cl(d-iy)-y0;if(w<1||h<1)continue
-  F.push(...len(2,[...len(2,[0,...vi(V.length)]),24,3,...len(4,[9,zz(x0),zz(y0),26,zz(w),0,0,zz(h),zz(-w),0,15].flatMap(vi))]));V.push(...[len(4,[32,...vi(t)])])}
+  if(kind==='h')F.push(...len(2,[...len(2,[0,...vi(V.length)]),24,1,...len(4,[9,zz(x0+(w>>1)),zz(y0+(h>>1))].flatMap(vi))]));else F.push(...len(2,[...len(2,[0,...vi(V.length)]),24,3,...len(4,[9,zz(x0),zz(y0),26,zz(w),0,0,zz(h),zz(-w),0,15].flatMap(vi))]));V.push(...[len(4,[32,...vi(t)])])}
  return new Uint8Array(len(3,[...str(1,'occurrence'),...F,...str(3,'total'),...V.flat(),40,...vi(E),120,2])).buffer
 }
 function groundMap(ask){

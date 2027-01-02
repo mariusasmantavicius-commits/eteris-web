@@ -1,19 +1,21 @@
-// ETERIS · the pixel globe. A light canvas drawing used on Home, for the second place in a comparison and next to the data.
+// ETERIS · the small globe. A light canvas drawing used on Home, for the second place in a comparison and next to the data.
 // The Atlas itself uses MapLibre. Both read the same land from atlas-data.js, so the world looks the same everywhere.
 const RAD=Math.PI/180
-// Land pixels as [longitude, latitude, how many cells this row has].
+// Land on a grid of 1.5 degrees as [longitude, latitude, how many cells this row has], for finding the closest land and for shares of land.
 const pixLand=(()=>{let P=null;return ()=>{
  if(P)return P
  P=[];PIXROWS.forEach((row,j)=>{const la=-90+(j+.5)*PIXSTEP,n=Math.max(3,Math.round(360*Math.cos(la*RAD)/PIXSTEP));let i=0;row.split(',').forEach((h,q)=>{const k=parseInt(h,16);if(q%2)for(let t=0;t<k;t++)P.push([-180+(i+t+.5)*360/n,la,n]);i+=k})})
  return P
 }})()
+// Outlines of the land as unit vectors, for drawing.
+let landR=null
+const landRings=()=>landR??=landET.map(p=>{const r=p[0],v=new Float32Array(r.length*3);r.forEach(([x,y],i)=>{const c=Math.cos(y*RAD);v[i*3]=c*Math.sin(x*RAD);v[i*3+1]=Math.sin(y*RAD);v[i*3+2]=c*Math.cos(x*RAD)});return v})
 const sunAt=h=>{const d=new Date(h*36e5),day=(d-Date.UTC(d.getUTCFullYear(),0,0))/864e5;return {dec:-23.44*Math.cos(2*Math.PI*(day+10)/365),lon:180-(((h+.5)%24+24)%24)*15}}
 const css=(n,el=document.documentElement)=>getComputedStyle(el).getPropertyValue(n).trim()
 function pixGlobe(cv,o={}){
- const g=cv.getContext('2d'),L=pixLand(),V=new Float32Array(L.length*3)
- L.forEach(([x,y],i)=>{const c=Math.cos(y*RAD);V[i*3]=c*Math.sin(x*RAD);V[i*3+1]=Math.sin(y*RAD);V[i*3+2]=c*Math.cos(x*RAD)})
+ const g=cv.getContext('2d')
  let lon=o.lon??15,lat=o.lat??28,W=0,H=0,R=0,dpr=1,vx=0,vy=0,raf=0,marks=o.marks||[],pale=1,down=null,moved=0,col={},hour=o.hour
- const paint=()=>{const r=cv.closest('[data-page],body');col={sea:css('--sea',r),land:css('--land',r),dark:css('--landN',r),grid:css('--grid',r),rim:css('--rim',r),life:css('--life',r),ink:css('--ink',r)}}
+ const paint=()=>{const r=cv.closest('[data-page],body');col={sea:css('--water',r),land:css('--ground',r),bord:css('--bord',r),grid:css('--grid',r),rim:css('--rim',r),life:css('--life',r),ink:css('--ink',r)}}
  const size=()=>{const b=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=W*dpr;cv.height=H*dpr;R=Math.min(W,H)/2*(o.fill??.96)}
  const turn=()=>{const a=lon*RAD,b=lat*RAD;return [Math.cos(a),Math.sin(a),Math.cos(b),Math.sin(b)]}
  const put=(m,x,y,z)=>{const X=x*m[0]-z*m[1],Z=z*m[0]+x*m[1];return [X,y*m[2]-Z*m[3],Z*m[2]+y*m[3]]}
@@ -27,18 +29,14 @@ function pixGlobe(cv,o={}){
   const line=f=>{let on=false;for(let t=0;t<=60;t++){const [x,y]=f(t/60),p=put(m,...vec(x,y));if(p[2]>0){const X=cx+p[0]*R,Y=cy-p[1]*R;on?g.lineTo(X,Y):g.moveTo(X,Y);on=true}else on=false}}
   for(let x=-180;x<180;x+=30)line(t=>[x,-84+t*168]);for(let y=-60;y<=60;y+=30)line(t=>[-180+t*360,y])
   g.stroke()
-  const s0=R*PIXSTEP*RAD*(o.pixel??.66),s=hour!=null?sunAt(hour):null,sv=s?vec(s.lon,s.dec):null
-  g.globalAlpha=pale
-  for(const night of [0,1]){
-   g.fillStyle=night?col.dark:col.land
-   for(let i=0;i<V.length;i+=3){
-    const x=V[i],y=V[i+1],z=V[i+2],X=x*m[0]-z*m[1],Z=z*m[0]+x*m[1],zz=Z*m[2]+y*m[3];if(zz<.02)continue
-    if((sv&&x*sv[0]+y*sv[1]+z*sv[2]<-.02?1:0)!==night)continue
-    const w=s0*(.5+.5*zz),yy=y*m[2]-Z*m[3];g.fillRect(cx+X*R-w/2,cy-yy*R-w/2,w,w)
-   }
-  }
+  // land as outlines of countries: points behind the globe slide to its edge
+  const ring=v=>{let vis=0;const q=[];for(let i=0;i<v.length;i+=3){const X=v[i]*m[0]-v[i+2]*m[1],Z=v[i+2]*m[0]+v[i]*m[1];let x=X,y=v[i+1]*m[2]-Z*m[3];if(Z*m[2]+v[i+1]*m[3]>0)vis++;else{const l=Math.hypot(x,y)||1;x/=l;y/=l}q.push(cx+x*R,cy-y*R)}
+   if(!vis)return;for(let i=0;i<q.length;i+=2)i?g.lineTo(q[i],q[i+1]):g.moveTo(q[0],q[1]);g.closePath()}
+  g.globalAlpha=pale;g.beginPath();for(const v of landRings())ring(v);g.fillStyle=col.land;g.fill();g.strokeStyle=col.bord;g.lineWidth=R>150?.8:.5;g.stroke()
+  // night, in soft steps
+  if(hour!=null&&typeof nightF==='function'){g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();g.fillStyle=col.ink;g.globalAlpha=.022;for(const f of nightF(hour).features){g.beginPath();f.geometry.coordinates[0].forEach(([a,b],i)=>{const p=put(m,...vec(a,b));let x=p[0],y=p[1];if(p[2]<0){const l=Math.hypot(x,y)||1;x=x/l*1.01;y=y/l*1.01}i?g.lineTo(cx+x*R,cy-y*R):g.moveTo(cx+x*R,cy-y*R)});g.fill()}g.restore()}
   g.globalAlpha=1;g.strokeStyle=col.rim;g.lineWidth=1;g.beginPath();g.arc(cx,cy,R-.5,0,7);g.stroke()
-  for(const q of marks){const p=put(m,...vec(q.lon,q.lat));q.at=p[2]>.05?[cx+p[0]*R,cy-p[1]*R]:null;if(!q.at)continue;const w=(q.w??9)*(.6+.4*p[2]);if(q.hollow){g.strokeStyle=q.c||col.life;g.lineWidth=1.5;g.strokeRect(q.at[0]-w/2,q.at[1]-w/2,w,w)}else{g.fillStyle=q.c||col.life;g.fillRect(q.at[0]-w/2,q.at[1]-w/2,w,w)}if(q.on){g.strokeStyle=col.ink;g.lineWidth=2;const r=w/2+5;g.strokeRect(q.at[0]-r,q.at[1]-r,r*2,r*2)}}
+  for(const q of marks){const p=put(m,...vec(q.lon,q.lat));q.at=p[2]>.05?[cx+p[0]*R,cy-p[1]*R]:null;if(!q.at)continue;const w=(q.w??9)*(.6+.4*p[2]);const disc=(r,f)=>{g.beginPath();g.arc(q.at[0],q.at[1],r,0,7);f?g.fill():g.stroke()};if(q.hollow){g.strokeStyle=q.c||col.life;g.lineWidth=1.5;disc(w/2)}else{g.fillStyle=col.land;disc(w/2+1.4,1);g.fillStyle=q.c||col.life;disc(w/2,1)}if(q.on){g.strokeStyle=col.ink;g.lineWidth=2;disc(w/2+5)}}
   o.ondraw?.(api)
  }
  const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)}

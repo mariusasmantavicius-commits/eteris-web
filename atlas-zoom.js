@@ -127,7 +127,7 @@ function atAimFor(c){
  if(!c||!c.k||c.k==='w'){atAimOff();return}
  const key=c.k+(c.key||c.f?.c||c.id||c.n);if(key===AIM.key)return
  AIM.key=key;AIM.n=c.n;AIM.at=c.at||null
- EN.aim();const F=c.k==='r'&&AT.gz>fitGZ()+.6?contShapes(c.key):c.k==='c'?[c.f]:[];EN.data('aim',FC(F.map(f=>({type:'Feature',properties:{l:c.k==='c'?1:0},geometry:{type:'MultiPolygon',coordinates:f.P}}))));airAsk()
+ EN.aim();const F=fSides().length?[]:c.k==='r'?contShapes(c.key):c.k==='c'?[c.f]:[];EN.data('aim',FC(F.map(f=>({type:'Feature',properties:{l:c.k==='c'?1:0},geometry:{type:'MultiPolygon',coordinates:f.P}}))));airAsk()
 }
 // Shows where one turn of the wheel would lead. Returns the words for the tip.
 function atAim(ll){

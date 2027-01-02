@@ -236,11 +236,12 @@ function pLayer(el){
  if(k==='net'){A.push(['pair',T('Compare two places','Palyginti dvi vietas')],['pat',T('Look for patterns','Ieškoti ryšių')])}
  if(k==='net'&&atMode()==='real'&&!L.demo&&REAL.state==='error'&&!REAL.list.length)A.splice(0,9,['again',T('Ask the stations again','Klausti stočių dar kartą')],['demo',T('Open the demonstration','Atverti demonstraciją')])
  if(k==='gap'||k==='cov')A.push([k==='gap'?'cov':'gap',k==='gap'?T('Show the stations instead','Rodyti stotis'):T('Show where nobody listens','Rodyti, kur niekas neklauso')],['near',T('Check the area near you','Patikrinti savo apylinkes')])
- if(k==='mod')A.push(['net',T('Compare with bird calls','Palyginti su paukščių balsais')])
  if(k==='gbif')A.push(['sp',T('About this species','Apie šią rūšį')])
  if(k==='rad')A.push(['wind',T('Where does the wind blow now?','Kur vėjas pučia dabar?')])
- box.innerHTML=`<ul class="rL">${A.map(a=>rowBtn(...a)).join('')}</ul>${['net','mod','rad','cov'].includes(k)?`<div class="rA"><button type="button" class="txt" data-go="csv">${T('Download CSV','Atsisiųsti CSV')}</button><span role="status" id="stM"></span></div>`:''}${layLimits(k)}`
+ const W=['mod','ras'].includes(k)?['birds','temp','hum','wind','pm','no2','glow','haze'].filter(x=>x!==AT.lay&&(!EN?.lite||LAYS[x].k!=='ras')):k==='net'&&!L.demo?['temp','wind','hum','pm','no2','glow'].filter(x=>!EN?.lite||LAYS[x].k!=='ras'):[]
+ box.innerHTML=(W.length?`<section class="cmW"><h3>${T('Compare on the map with','Palyginti žemėlapyje su')}</h3><div>${W.map(x=>`<button type="button" data-with="${x}" aria-pressed="${AT.lay2===x}">${T(...({birds:['Bird calls','Paukščių balsais'],temp:['Temperature','Temperatūra'],hum:['Humidity','Drėgme'],wind:['Wind','Vėju'],pm:['Fine dust','Smulkiomis dulkėmis'],no2:['Nitrogen dioxide','Azoto dioksidu'],glow:['City lights','Miestų šviesomis'],haze:['Haze','Migla']}[x]))}</button>`).join('')}</div></section>`:'')+`<ul class="rL">${A.map(a=>rowBtn(...a)).join('')}</ul>${['net','mod','rad','cov'].includes(k)?`<div class="rA"><button type="button" class="txt" data-go="csv">${T('Download CSV','Atsisiųsti CSV')}</button><span role="status" id="stM"></span></div>`:''}${layLimits(k)}`
  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({again:()=>loadCities(true).catch(()=>{}).finally(()=>AT.on&&atAll()),demo:()=>atSource('demo'),pair:()=>{const l=topList();if(l[0]){AT.s=l[0].s.id;APP.s=AT.s;atPanel();pChoose()}},pat:()=>atView('data'),gap:()=>atLay('gaps',{on:1}),cov:()=>atLay('stations',{on:1}),near:atHere,net:()=>atLay2('birds'),sp:()=>{AT.panel='species';atPanel()},wind:()=>atLay('wind',{on:1}),csv:layCsv})[b.dataset.go]())
+ box.querySelectorAll('[data-with]').forEach(b=>b.onclick=()=>{AT.pin=null;const w=b.dataset.with;AT.lay2=AT.lay2===w?'':w;atAll();$(`#lyA [data-with="${w}"]`)?.focus()})
 }
 const topList=()=>atPlaces().map(s=>({s,v:atVal(s,AT.lay)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v)
 function pTop(){
