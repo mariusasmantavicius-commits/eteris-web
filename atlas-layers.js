@@ -266,7 +266,7 @@ function atDraw(){
  const many=AT.lvl===0
  const duo=AT.pin!=null&&canPin()&&cmpMap(mark,air)
  if(L?.k==='way')wayDraw(mark,air)
- if(PK&&!duo){const on=fSides().some(s=>!s.ras),onT=(s,v,g)=>{const q=EN.xy(s.lon,s.lat),f=q&&fSideAt(q[0]),w=f&&!f.ras&&f.k!=='gaps'?fReady(f)?.at(s.lon,s.lat):null;return (s.rep||!s.real||AT.lvl>2?cityName(s)+', ':'')+(w==null||w!==w?'':fShort(f.k,w)+', ')+(v==null?T('no reading','nėra duomenų'):fmtVal(g,v))} // over a surface a station says both numbers
+ if(PK&&!duo){const on=fSides().some(s=>!s.ras),onT=(s,v,g)=>{const q=EN.xy(s.lon,s.lat),f=q&&fSideAt(q[0]),w=f&&!f.ras&&f.k!=='gaps'?fReady(f)?.at(s.lon,s.lat):null;return (s.rep||!s.real||AT.lvl>2?cityName(s)+', ':'')+(w==null||w!==w?'':fSay(f.k,w)+', ')+(v==null?T('no reading','nėra duomenų'):fmtVal(g,v))} // over a surface a station says both numbers
   const P=atPlaces(PK),V=P.map(s=>({s,v:atVal(s,PK)})),real=!!P[0]?.real,top=V.filter(x=>x.v!=null).sort((a,b)=>b.v-a.v).slice(0,many?3:99).map(x=>x.s.id)
   for(const {s,v} of V){const g=laySig(PK,!!s.real),st=v==null?null:stepOf(g,v,atTop(PK,!!s.real)),sel=s.id===AT.s||s.id===AT.s2
    const tip=`<b>${cityName(s)}</b><span>${v==null?T('No reading','Nėra duomenų'):fmtVal(g,v)}</span>`,bar=up&&st>0
