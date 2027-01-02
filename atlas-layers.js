@@ -257,7 +257,7 @@ function atDraw(){
  if(!EN||!$('#at'))return
  const F=[],C=[],air=[],L=LAYS[AT.lay],col=L?.g,up=atUp()
  const mark=(q)=>{ // id lon lat w colour shape opacity order label hint rotation
-  const w=q.w;F.push({type:'Feature',properties:{id:q.id??'',q:q.q,i:q.sh+'|'+q.c,z:w/24,r:q.r||0,k:q.k||0,o:q.o??1,h:q.h||'',d:(w/2+7)/14,...(q.sh==='arr'?{a:1}:{}),...(q.t?{t:q.t}:{})},geometry:{type:'Point',coordinates:[q.lon,q.lat]}})
+  const w=q.w;F.push({type:'Feature',properties:{id:q.id??'',q:q.q,i:q.sh+'|'+q.c,z:w/24,r:q.r||0,k:q.k||0,o:q.o??1,h:q.h||'',d:(w/2+7)/14,...(q.sh==='arr'?{a:1}:{}),...(q.t?{t:q.t}:{}),...(q.n?{n:q.n}:{})},geometry:{type:'Point',coordinates:[q.lon,q.lat]}})
  }
  const post=(id,s,x={})=>air.push({t:'post',key:'p'+id,id,lon:s.lon,lat:s.lat,h:26,w:11,c:'waves',...x})
  const cell=(p,k,c,o,x={})=>{C.push(boxF(p.lon,p.lat,p.w*k,p.h*k,{c:css('--'+c),o,...x}))}
@@ -275,12 +275,14 @@ function atDraw(){
  if(L?.k==='mod'){
   const num=AT.lvl>1,cols=[...new Set(GRD.pts.map(p=>p.lon))].sort((a,b)=>a-b),rows=[...new Set(GRD.pts.map(p=>p.lat))].sort((a,b)=>a-b)
   for(const p of GRD.pts){const v=gridVal(L,p,AT.h);if(v==null)continue
-   // from a country inwards every second place also says its number
-   if(num&&(cols.indexOf(p.lon)+rows.indexOf(p.lat))%2===0)mark({lon:p.lon,lat:p.lat,w:L.f==='wind_speed_10m'?22:19,c:'ink',sh:'dot',o:0,k:1,t:(L.sig==='temp'?Math.round(v)+'°':SIG[L.sig]?fmtNum(L.sig,v):String(Math.round(v))).replace('-','−')})
+   const txt=(L.sig==='temp'?Math.round(v)+'°':SIG[L.sig]?fmtNum(L.sig,v):String(Math.round(v))).replace(/^-0°/,'0°').replace('-','−')
+   if(num&&L.f==='wind_speed_10m'&&(cols.indexOf(p.lon)+rows.indexOf(p.lat))%2===0)mark({lon:p.lon,lat:p.lat,w:22,c:'ink',sh:'dot',o:0,k:1,t:txt})
    const h=`<b>${fmtVal(L.sig,v)}</b><span>${T('Model estimate','Modelio įvertis')}</span>`
    if(L.f==='wind_speed_10m'){const d=gridVal(L,p,AT.h,'wind_direction_10m');mark({lon:p.lon,lat:p.lat,w:11+clamp(v/50,0,1)*26,c:'air',sh:'arr',r:(d+180)%360,o:.45+clamp(v/40,0,.55),k:v,h});continue}
-   if(L.sig==='temp'){const q=clamp(Math.abs(v)/36,0,1);cell(p,(.16+q*.62)*(num?.55:1),v<0?'air':'life',.9,{h});continue}
-   const q=clamp(v/SIG[L.sig].hi,0,1);if(q>.012)cell(p,(.12+Math.sqrt(q)*.68)*(num?.6:1),'air',.92,{h})
+   // from a country inwards the number stands in its square, and the square keeps its size on the screen
+   if(num){const q=clamp(L.sig==='temp'?Math.abs(v)/30:v/SIG[L.sig].hi,0,1);mark({lon:p.lon,lat:p.lat,w:28+q*20,c:L.sig==='temp'&&Math.round(v)>0?'life':'air',sh:'sq',o:.16+q*.3,k:v,n:txt,h});continue}
+   if(L.sig==='temp'){const q=clamp(Math.abs(v)/36,0,1);cell(p,.16+q*.62,v<0?'air':'life',.9,{h});continue}
+   const q=clamp(v/SIG[L.sig].hi,0,1);if(q>.012)cell(p,.12+Math.sqrt(q)*.68,'air',.92,{h})
   }
  }
  if(L?.k==='cov'){
@@ -338,6 +340,7 @@ function atLegend(){
  if(L.k==='net'&&SIG[sig]){const hi=atTop(AT.lay,real);scale=`<span>${lo(sig)}</span>${atUp()?`<i class="z" style="--w:7px"></i><span class="co">${[6,10,15,21,28].map(h=>`<i style="height:${h}px"></i>`).join('')}</span>`:PXS.map((w,i)=>sq(i?w*.86:6,i?'':'z')).join('')}<span>${fmtNum(sig,SIG[sig].log?10**hi-1:hi)}+ ${T(...SIG[sig].unit)}</span>`}
  if(L.k==='mod'&&sig==='temp')scale=`<span>−30</span>${sq(20,'b')}${sq(12,'b')}${sq(5,'')}${sq(12,'o')}${sq(20,'o')}<span>+30 °C</span>`
  else if(L.k==='mod'&&sig!=='wind')scale=`<span>0</span>${[5,9,13,17,21].map(w=>sq(w,'')).join('')}<span>${SIG[sig].hi} ${T(...SIG[sig].unit)}</span>`
+ else if(L.k==='mod')scale=`<span>0</span>${[14,22,30].map(w=>`<svg viewBox="0 0 20 48" style="height:${w}px;transform:rotate(90deg);fill:var(--air);margin-inline:${w/3|0}px"><path d="M10 0l8 16h-5v30H7V16H2z"/></svg>`).join('')}<span>50 ${T(...SIG.wind.unit)}</span>`
  if(L.k==='cov'&&!(AT.lvl>1&&LV.state==='done'))scale=`<span class="co">${[[5,'1'],[15,'100'],[24,fmtInt(5000)]].map(([h,t])=>`<i style="height:${h}px"></i><span>${t}</span>`).join('')}</span><span>${T('stations in a country','stočių šalyje')}</span>`
  if(AT.lay==='rain'||AT.lay==='haze'){const cs=AT.lay==='rain'?['#cec087','#88ddee','#0077aa','#005588','#ffee00']:['#fffdcd','#ffd459','#ff8723','#f52810','#ae000e'];scale=`<span>${AT.lay==='rain'?T('very light','labai silpnas'):T('clear air','skaidrus oras')}</span>${cs.map(c=>`<i style="--w:13px;background:${c}"></i>`).join('')}<span>${AT.lay==='rain'?T('heavy','stiprus'):T('many particles','daug dalelių')}</span>`}
  if(L.k==='gbif')scale=[['.28','1'],['.45','10'],['.62','100'],['.8',fmtInt(1000)],['.95',fmtInt(10000)+'+']].map(([o,t])=>`<i style="--w:13px;opacity:${o}"></i><span>${t}</span>`).join('')
@@ -357,7 +360,7 @@ function atLegend(){
  if(L.k==='gap')st=T(`${gapShare()}% of land outside Antarctica, 28 December 2026`,`${gapShare()} % sausumos be Antarktidos, 2026 m. gruodžio 28 d.`)
  if(L.k==='gbif')st=!AT.sp?T('Choose a species','Pasirink rūšį'):AT.sp.none?T('GBIF does not know this name.','GBIF šio pavadinimo nežino.'):T('Documented records per square','Užfiksuotų įrašų viename langelyje')
  if(L.k==='rad')st=atUp()?T('Radar measurements','Radarų matavimai'):T('Historical radar data, 2026','Istoriniai radarų duomenys, 2026 m.')
- if(L.k==='ras')st=AT.lay==='rain'&&!RAINF?.length?(AT.rainFail?T('The radar service does not answer now.','Radarų paslauga dabar neatsako.'):T('Loading…','Kraunama…')):L.t==='day'?T('Satellite measurement, one day. Empty: cloud, snow or night','Palydovo matavimas, viena diena. Tuščia: debesys, sniegas ar naktis'):L.t==='rain'?T('Weather radar','Orų radaras'):T('Satellite picture, 2016','Palydovo nuotrauka, 2016 m.')
+ if(L.k==='ras')st=AT.lay==='rain'&&!RAINF?.length?(AT.rainFail?T('The radar service does not answer now.','Radarų paslauga dabar neatsako.'):T('Loading…','Kraunama…')):L.t==='day'?T('Satellite, one day. Empty: cloud, snow or night','Palydovas, viena diena. Tuščia: debesys ar naktis'):L.t==='rain'?T('Weather radar','Orų radaras'):T('Satellite picture, 2016','Palydovo nuotrauka, 2016 m.')
  const B=LAYS[AT.lay2]
  if(AT.pin!=null&&canPin()&&L.k!=='way'){const c=atClock();scale=`<i style="--w:11px"></i><span>${c.name(c.i)}</span><i class="b" style="--w:11px"></i><span>${c.name(pinI(c))}</span>`}
  el.innerHTML=`<p class="kN g-${L.g}"><b>${AT.lay==='one'&&AT.sp?AT.sp.name||AT.sp.sci:layName(AT.lay)}</b>${B?`<span class="k2 g-${B.g}"><i></i>${layName(AT.lay2)}</span>`:''}</p>${scale?`<p class="kS g-${L.g}">${scale}</p>`:''}<p class="kT">${st}${L.k==='net'&&!real?'':` <a href="${src[1]}" target="_blank" rel="noopener">${src[0]}</a>`}</p>`

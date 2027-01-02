@@ -208,7 +208,7 @@ let pixK=null
 function pixCont(){if(pixK||!GEO)return pixK;let last=null;return pixK=pixLand().map(([x,y])=>{if(!last||!last.P.some(p=>inRing(p[0],x,y)))last=countryAt(x,y)||null;if(last)return contOf(last.c);let b='',m=1e9;for(const [k,v] of Object.entries(CONT)){const d=Math.abs(((v[2][0]-x+540)%360)-180)+Math.abs(v[2][1]-y);if(d<m){m=d;b=k}}return b})}
 const gratF=(()=>{let g=null;return()=>g??=FC([...Array.from({length:12},(_,i)=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:Array.from({length:57},(_,j)=>[i*30-180,-84+j*3])}})),...[-60,-30,0,30,60].map(y=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:Array.from({length:121},(_,j)=>[-180+j*3,y])}}))])})()
 // Night in soft steps, from sunset to the sun 15 degrees below the horizon. Only hours have a night: days, months and the coverage have none.
-const nightHour=()=>{const k=LAYS[AT.lay]?.k,c=AT.c;if(k==='cov'||k==='gap'||k==='way'||k==='gbif')return null;if(k==='rad')return AT.rs==='s'?null:Math.floor(Date.UTC(2026,9,1,17+(AT.rh??4))/HOUR);return atHour()}
+const nightHour=()=>{const k=LAYS[AT.lay]?.k,c=AT.c;if(k==='cov'||k==='gap'||k==='way'||k==='gbif'||['haze','glow'].includes(AT.lay))return null;if(k==='rad')return AT.rs==='s'?null:Math.floor(Date.UTC(2026,9,1,17+(AT.rh??4))/HOUR);return atHour()}
 function nightF(h){
  if(h==null)return FC([])
  const s=sunAt(h),out=[],d=s.dec*RAD,la0=-s.dec*RAD,lo0=s.lon+180
@@ -285,7 +285,8 @@ function atStyle(){
   ...(GEO?[{id:'lname',type:'symbol',source:'lname',maxzoom:6.2,filter:['<=',['get','m'],['+',['zoom'],.7]],layout:{'text-field':['get','t'],'text-font':['Host'],'text-size':f([2.5,13,6,15]),'symbol-sort-key':['get','k'],'text-padding':10,'text-max-width':8},paint:{'text-color':tx,'text-halo-color':th,'text-halo-width':1.6,'text-opacity':lk('lname','text-opacity')}}]:[]),
   {id:'arrows',type:'symbol',source:'marks',filter:['has','a'],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
   {id:'marks',type:'symbol',source:'marks',filter:['!',['has','a']],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotation-alignment':'viewport','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
-  {id:'names',type:'symbol',source:'marks',filter:['has','t'],layout:{'text-field':['get','t'],'text-font':['Host'],'text-size':14,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':['get','d'],'text-justify':'auto','text-optional':true,'symbol-sort-key':['-',0,['get','k']],'text-padding':4},paint:{'text-color':c('ink'),'text-halo-color':c('sea'),'text-halo-width':1.8}}
+  {id:'names',type:'symbol',source:'marks',filter:['has','t'],layout:{'text-field':['get','t'],'text-font':['Host'],'text-size':14,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':['get','d'],'text-justify':'auto','text-optional':true,'symbol-sort-key':['-',0,['get','k']],'text-padding':4},paint:{'text-color':c('ink'),'text-halo-color':c('sea'),'text-halo-width':1.8}},
+  {id:'nums',type:'symbol',source:'marks',filter:['has','n'],layout:{'text-field':['get','n'],'text-font':['Host'],'text-size':14,'text-allow-overlap':true,'text-padding':9},paint:{'text-color':c('ink')}}
  ]}
 }
 // Marks are drawn as flat images, one for each shape and colour.

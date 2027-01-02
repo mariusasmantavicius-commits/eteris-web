@@ -96,7 +96,7 @@ function liteEngine(){
   g.globalAlpha=1
   const used=[],free=(x,y,w,h)=>{const b=[x,y,x+w,y+h];if(used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]))return false;used.push(b);return true}
   // marks and their names
-  const N=[];for(const f of F){const Q=f.properties,p=put(...f.geometry.coordinates);f.xy=null;if(!p[2]||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;f.xy=[p[0],p[1]];const w=Q.z*24,[sh,c]=Q.i.split('|');mark(sh,p[0],p[1],w,css2(c),Q.r,Q.o);used.push([p[0]-w/2,p[1]-w/2,p[0]+w/2,p[1]+w/2]);if(Q.t)N.push([Q,p,w])}
+  const N=[];for(const f of F){const Q=f.properties,p=put(...f.geometry.coordinates);f.xy=null;if(!p[2]||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;f.xy=[p[0],p[1]];const w=Q.z*24,[sh,c]=Q.i.split('|');mark(sh,p[0],p[1],w,css2(c),Q.r,Q.o);used.push([p[0]-w/2,p[1]-w/2,p[0]+w/2,p[1]+w/2]);if(Q.t)N.push([Q,p,w]);if(Q.n){g.font='500 14px Host, sans-serif';g.textBaseline='middle';g.fillStyle=col.ink;g.globalAlpha=1;g.fillText(Q.n,p[0]-g.measureText(Q.n).width/2,p[1]+1)}}
   const fx=atPads(),kc=[W,H,fx.fr,AT.lvl,AT.lay,AT.fill].join();if(kc!==credK){credK=kc;const r=$('.atA')?.getBoundingClientRect(),b=box.getBoundingClientRect();cred=r?.width?[r.left-b.left-4,r.top-b.top-3,r.right-b.left+4,r.bottom-b.top+3]:null}if(cred)used.push(cred)
   if(AT.lay==='way')for(const [x,y,w] of AIR.nb||[])used.push([x-2,y-9,x+w+2,y+9])
   g.font='500 14px Host, sans-serif';g.textBaseline='middle';g.lineJoin='round'
