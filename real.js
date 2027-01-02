@@ -23,7 +23,7 @@ async function pool(jobs,step){let i=0,done=0;await Promise.all([1,2,3].map(asyn
 
 function realAdd(n){
  const id='bw'+n.id,s=REAL.st[id]??={id,bw:String(n.id),real:true,H:new Map(),days:{},clips:{},now:null}
- const name=clean(n.name)||'BirdWeather '+n.id,country=clean(n.country||'')
+ const full=clean(n.name),name=full.replace(/^birdnet[-\s]?(pi|go)?\s*[-–:|]\s*(?=\S)/i,'')||'BirdWeather '+n.id,country=clean(n.country||'')
  Object.assign(s,{name,cen:country||s.cen||'',clt:(typeof LTC!=='undefined'&&LTC[n.country])||country||s.clt||'',tz:n.timezone||s.tz||'UTC',type:n.type||s.type,edition:n.edition||s.edition||''})
  if(n.coords){s.lat=+n.coords.lat;s.lon=+n.coords.lon}
  if(!s.rep){s.en=s.lt=name}

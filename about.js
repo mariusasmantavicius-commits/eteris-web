@@ -1,8 +1,8 @@
 // ETERIS · About page. Text follows README.md, LICENSING.md and ROADMAP.md. Keep them in step.
 const aboutRepo='https://github.com/mariusasmantavicius-commits/eteris-web'
 const aboutStatus=[
- ['Map, real data','Works','Up to 36 cities at once, or any live station near a place you search for: bird, bat and insect calls, sound, light and weather. Many cities still have no station.'],
- ['Map, demonstration','Works · simulated','36 invented stations worldwide show how the network would look, with radio waves and other signals that real stations do not report yet.'],
+ ['Atlas, real data','Works','Every public station that reported within a day, journeys of 49 tagged birds, radars at night, records of any species by month, air and weather. Two dates or two places can be compared.'],
+ ['Atlas, demonstration','Works · simulated','36 invented stations worldwide show how the network would look, with radio waves and other signals that real stations do not report yet.'],
  ['Listen','Works','Recordings from live stations, with a picture of the sound. Your answer stays in this browser unless you send it to the project.'],
  ['Patterns','Works','Compare two signals at a real station over 1, 7 or 14 days, or at a demonstration station over a year. Download the data and repeat the calculation.'],
  ['Worked example','Works','One question answered with real data from six stations.'],
@@ -50,7 +50,7 @@ function aboutView(){
  <section class="aboutBlock"><small>04 / Status</small><h2>This is a prototype</h2>
  <p>The real-data map draws on external public networks. ETERIS stations and their readings are simulated. No permanent ETERIS station is broadcasting.</p>
  <div class="aboutTable" role="region" aria-label="Prototype status" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">What you get</th></tr></thead><tbody>${aboutRows(aboutStatus)}</tbody></table></div></section>
- <section class="aboutBlock"><small>05 / Plan a study</small><h2>Plan a study</h2>
+ <section class="aboutBlock"><small>05 / People</small><h2>Who can use it</h2>
  <ul class="aboutList"><li><b>Schools and residents</b> can plan a study. ${link('Plan a study','#network')}</li>
  <li><b>Station owners</b> can try the station management demo. ${link('Station owner demo','#account')}</li>
  <li><b>Researchers</b> can check sources and gaps. ${link('Research','#research')}</li>

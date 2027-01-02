@@ -204,3 +204,20 @@ body[data-page=atlas] main{min-height:0}
 /* pages arrive softly */
 @media (prefers-reduced-motion:no-preference){main.in>*{animation:pgIn .5s var(--ease) backwards}main.in>:nth-child(2){animation-delay:.06s}main.in>:nth-child(n+3){animation-delay:.1s}@keyframes pgIn{from{opacity:0;transform:translateY(14px)}}
 main.in>.at{animation:none}.at.arr :is(.atG,.atL,.atR,.atT,.atB){opacity:0}.at:not(.arr) :is(.atG,.atL,.atR,.atT,.atB){transition:opacity .55s .12s}.top .nav a::after{transition:transform .45s var(--ease)}}
+
+/* ---------- Home: one year of one bird ---------- */
+.hrB canvas{display:block;width:100%;height:clamp(400px,min(46vw,68vh),640px)}.hrB>p{margin-top:12px;max-width:none;font-size:15px}.hrT{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 16px;align-items:center;margin-top:16px}.hrT b{grid-column:2;font-weight:600;min-height:24px}
+.hrT .ico{width:44px;height:44px;display:grid;place-items:center;background:var(--ink);color:var(--paper);border:0;cursor:pointer}.hrT .ico svg{width:16px;height:16px;fill:currentColor}.hrT input{width:100%;accent-color:var(--life);height:24px}
+@media (max-width:640px){.hrB canvas{height:118vw;max-height:520px}}
+
+/* ---------- Data and methods, About, on a wide screen: headings on the left, content on the right ---------- */
+@media (min-width:1100px){.old .resET{max-width:none;gap:0}
+.old :is(.resBlock,.aboutET .aboutBlock){display:grid;grid-template-columns:minmax(220px,.75fr) minmax(0,2.6fr);gap:0 clamp(40px,5vw,96px);border-top:1px solid var(--line);padding:40px 0 0}
+.old .resET>.resBlock:first-child{border-top:0;padding-top:16px}.old .resBlock+.resBlock{margin-top:clamp(56px,6vw,88px)}
+.old :is(.resBlock,.aboutET .aboutBlock)>*{grid-column:2}
+.old :is(.resBlock,.aboutET .aboutBlock)>h2{grid-column:1;grid-row:1 / span 12;align-self:start;position:sticky;top:92px;font-size:clamp(28px,2.3vw,36px)}
+.old :is(.resBlock,.aboutET .aboutBlock)>h2~*+*{margin-top:22px}.old :is(.resBlock,.aboutET .aboutBlock)>h2+*{margin-top:0!important}
+.old .aboutET{gap:clamp(56px,6vw,88px)}.old .aboutET .aboutCredit{margin-left:calc((100% - clamp(40px,5vw,96px))*.2239 + clamp(40px,5vw,96px))}
+.old .resBlock .gisUrl{max-width:none}.old .aboutTable .stackET :is(th,td){overflow-wrap:break-word}}
+.old .effortLab{border-top:0;padding:0;margin:0}.old .effortLab>h2{font-size:clamp(20px,1.6vw,24px)}.old .effortPair{margin-top:22px}.old .effortPair+p{margin-top:16px}
+.old .aboutTable table.resS{width:100%;table-layout:auto;min-width:0}.resS :is(th,td){white-space:normal;overflow-wrap:break-word;vertical-align:top;padding-right:24px}.resS tbody th{font-weight:600;width:22%}.resS td:nth-child(2){width:20%}.resS td:nth-child(5){width:17%}

@@ -241,7 +241,7 @@ function extraLayers(st){const o=EN?.ov;if(EN)EN.pn='';if(!o)return;st.sources[o
 function atBase(){
  if(!EN)return;if(EN.lite){EN.paint();return}if(EN.tiles!==atTiles()){loadGeo().then(()=>EN?.paint());return}
  const m=EN.map,st=atStyle()
- for(const l of st.layers)if(['grass','town','park','water','river','house','house3','e1','e2','e3','r1','r2','r3','land'].includes(l.id)&&m.getLayer(l.id))for(const [k,v] of Object.entries(l.paint))m.setPaintProperty(l.id,k,v)
+ for(const l of st.layers)if(['grass','town','park','water','river','house','house3','e1','e2','e3','r1','r2','r3','land','lname','towns','subs','bord','bord2','bord3','landsL'].includes(l.id)&&m.getLayer(l.id))for(const [k,v] of Object.entries(l.paint))m.setPaintProperty(l.id,k,v)
 }
 
 // ---------- drawing ----------
@@ -273,11 +273,14 @@ function atDraw(){
   if(real&&AT.lvl<2)for(const c of REAL.gaps)mark({id:'',lon:c.lon,lat:c.lat,w:7,c:'soft',sh:'dash',o:.45,k:-5,h:`<b>${cityName(c)}</b><span>${T('No live public station found','Veikiančios viešos stoties nerasta')}</span>`})
  }
  if(L?.k==='mod'){
+  const num=AT.lvl>1,cols=[...new Set(GRD.pts.map(p=>p.lon))].sort((a,b)=>a-b),rows=[...new Set(GRD.pts.map(p=>p.lat))].sort((a,b)=>a-b)
   for(const p of GRD.pts){const v=gridVal(L,p,AT.h);if(v==null)continue
+   // from a country inwards every second place also says its number
+   if(num&&(cols.indexOf(p.lon)+rows.indexOf(p.lat))%2===0)mark({lon:p.lon,lat:p.lat,w:L.f==='wind_speed_10m'?22:19,c:'ink',sh:'dot',o:0,k:1,t:(L.sig==='temp'?Math.round(v)+'°':SIG[L.sig]?fmtNum(L.sig,v):String(Math.round(v))).replace('-','−')})
    const h=`<b>${fmtVal(L.sig,v)}</b><span>${T('Model estimate','Modelio įvertis')}</span>`
    if(L.f==='wind_speed_10m'){const d=gridVal(L,p,AT.h,'wind_direction_10m');mark({lon:p.lon,lat:p.lat,w:11+clamp(v/50,0,1)*26,c:'air',sh:'arr',r:(d+180)%360,o:.45+clamp(v/40,0,.55),k:v,h});continue}
-   if(L.sig==='temp'){const q=clamp(Math.abs(v)/36,0,1);cell(p,.16+q*.62,v<0?'air':'life',.9,{h});continue}
-   const q=clamp(v/SIG[L.sig].hi,0,1);if(q>.012)cell(p,.12+Math.sqrt(q)*.68,'air',.92,{h})
+   if(L.sig==='temp'){const q=clamp(Math.abs(v)/36,0,1);cell(p,(.16+q*.62)*(num?.55:1),v<0?'air':'life',.9,{h});continue}
+   const q=clamp(v/SIG[L.sig].hi,0,1);if(q>.012)cell(p,(.12+Math.sqrt(q)*.68)*(num?.6:1),'air',.92,{h})
   }
  }
  if(L?.k==='cov'){
@@ -336,6 +339,7 @@ function atLegend(){
  if(L.k==='mod'&&sig==='temp')scale=`<span>−30</span>${sq(20,'b')}${sq(12,'b')}${sq(5,'')}${sq(12,'o')}${sq(20,'o')}<span>+30 °C</span>`
  else if(L.k==='mod'&&sig!=='wind')scale=`<span>0</span>${[5,9,13,17,21].map(w=>sq(w,'')).join('')}<span>${SIG[sig].hi} ${T(...SIG[sig].unit)}</span>`
  if(L.k==='cov'&&!(AT.lvl>1&&LV.state==='done'))scale=`<span class="co">${[[5,'1'],[15,'100'],[24,fmtInt(5000)]].map(([h,t])=>`<i style="height:${h}px"></i><span>${t}</span>`).join('')}</span><span>${T('stations in a country','stočių šalyje')}</span>`
+ if(AT.lay==='rain'||AT.lay==='haze'){const cs=AT.lay==='rain'?['#cec087','#88ddee','#0077aa','#005588','#ffee00']:['#fffdcd','#ffd459','#ff8723','#f52810','#ae000e'];scale=`<span>${AT.lay==='rain'?T('very light','labai silpnas'):T('clear air','skaidrus oras')}</span>${cs.map(c=>`<i style="--w:13px;background:${c}"></i>`).join('')}<span>${AT.lay==='rain'?T('heavy','stiprus'):T('many particles','daug dalelių')}</span>`}
  if(L.k==='gbif')scale=[['.28','1'],['.45','10'],['.62','100'],['.8',fmtInt(1000)],['.95',fmtInt(10000)+'+']].map(([o,t])=>`<i style="--w:13px;opacity:${o}"></i><span>${t}</span>`).join('')
  if(L.k==='rad'&&atUp())scale=`${BIRDI}<span>${T(`up to ${rBird()} animals per km an hour`,`iki ${rBird()} gyvūnų kilometrui per valandą`)}</span><span class="hS"></span><span>${T('height enlarged','aukštis padidintas')}</span>`
  else if(L.k==='rad')scale=`<span>0</span>${[12,18,26].map(w=>`<svg viewBox="0 0 20 48" style="height:${w}px"><path d="M10 0l8 16h-5v30H7V16H2z"/></svg>`).join('')}<span>1600 ${T('per km an hour','kilometrui per valandą')}</span>`
@@ -353,7 +357,7 @@ function atLegend(){
  if(L.k==='gap')st=T(`${gapShare()}% of land outside Antarctica, 28 December 2026`,`${gapShare()} % sausumos be Antarktidos, 2026 m. gruodžio 28 d.`)
  if(L.k==='gbif')st=!AT.sp?T('Choose a species','Pasirink rūšį'):AT.sp.none?T('GBIF does not know this name.','GBIF šio pavadinimo nežino.'):T('Documented records per square','Užfiksuotų įrašų viename langelyje')
  if(L.k==='rad')st=atUp()?T('Radar measurements','Radarų matavimai'):T('Historical radar data, 2026','Istoriniai radarų duomenys, 2026 m.')
- if(L.k==='ras')st=AT.lay==='rain'&&!RAINF?.length?(AT.rainFail?T('The radar service does not answer now.','Radarų paslauga dabar neatsako.'):T('Loading…','Kraunama…')):L.t==='day'?T('Satellite measurement, one day','Palydovo matavimas, viena diena'):L.t==='rain'?T('Weather radar','Orų radaras'):T('Satellite picture, 2016','Palydovo nuotrauka, 2016 m.')
+ if(L.k==='ras')st=AT.lay==='rain'&&!RAINF?.length?(AT.rainFail?T('The radar service does not answer now.','Radarų paslauga dabar neatsako.'):T('Loading…','Kraunama…')):L.t==='day'?T('Satellite measurement, one day. Empty: cloud, snow or night','Palydovo matavimas, viena diena. Tuščia: debesys, sniegas ar naktis'):L.t==='rain'?T('Weather radar','Orų radaras'):T('Satellite picture, 2016','Palydovo nuotrauka, 2016 m.')
  const B=LAYS[AT.lay2]
  if(AT.pin!=null&&canPin()&&L.k!=='way'){const c=atClock();scale=`<i style="--w:11px"></i><span>${c.name(c.i)}</span><i class="b" style="--w:11px"></i><span>${c.name(pinI(c))}</span>`}
  el.innerHTML=`<p class="kN g-${L.g}"><b>${AT.lay==='one'&&AT.sp?AT.sp.name||AT.sp.sci:layName(AT.lay)}</b>${B?`<span class="k2 g-${B.g}"><i></i>${layName(AT.lay2)}</span>`:''}</p>${scale?`<p class="kS g-${L.g}">${scale}</p>`:''}<p class="kT">${st}${L.k==='net'&&!real?'':` <a href="${src[1]}" target="_blank" rel="noopener">${src[0]}</a>`}</p>`
