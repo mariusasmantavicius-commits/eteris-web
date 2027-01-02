@@ -179,7 +179,7 @@ async function gridLoad(pts,apis){
  atTicks_()
 }
 const atTicks_=()=>{if($('#atB')&&!AT.play)atTime()}
-function gridVal(L,p,h,f=L.f){const q=GRD[L.api].get(gKey(p));if(!q){const k=Object.keys(LAYS).find(k=>LAYS[k]===L),F=FLD.m.get(fKey(k,h??atHour()));if(!F)return null;const v=f==='wind_direction_10m'?F.dir?.(p.lon,p.lat):F.at(p.lon,p.lat);return v==null||v!==v?null:v}const i=Math.min((h??hourNow()+1)-q.from,q.v.time.length-1);return i<0?null:q.v[f][i]??null}
+function gridVal(L,p,h,f=L.f){const q=GRD[L.api].get(gKey(p));if(!q){const k=Object.keys(LAYS).find(k=>LAYS[k]===L),F=FLD.m.get(fKey(k,h??hourNow()));if(!F)return null;const v=f==='wind_direction_10m'?F.dir?.(p.lon,p.lat):F.at(p.lon,p.lat);return v==null||v!==v?null:v}const i=Math.min((h??hourNow()+1)-q.from,q.v.time.length-1);return i<0?null:q.v[f][i]??null}
 // The nearest model point to a place. Wide steps would mislead, so a place gets its own point.
 function gridAt(L,s){const p={lat:+s.lat.toFixed(2),lon:+s.lon.toFixed(2)};return gridVal(L,p,AT.h)}
 

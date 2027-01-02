@@ -202,7 +202,7 @@ function cmpList(c,pi){
  if(L.k==='rad'){const l=RADARS.map(r=>({n:r.name,id:r.id,p:radV(r,c.i),q:radV(r,pi)})).filter(x=>x.p&&x.q).map(x=>({...x,a:x.p.n,b:x.q.n,w:Math.log((x.p.n+20)/(x.q.n+20))})),W=['Š','ŠR','R','PR','P','PV','V','ŠV'],E=['N','NE','E','SE','S','SW','W','NW'];return {l,f:v=>fmtInt(v),dir:k=>{let u=0,v=0;l.forEach(x=>{const z=k==='a'?x.p:x.q;if(z.to==null)return;const s=Math.sqrt(z.n);u+=s*Math.sin(z.to*RAD);v+=s*Math.cos(z.to*RAD)});return T(E,W)[Math.round((Math.atan2(u,v)/RAD+360)/45)%8]}}}
  const h=x=>x===c.n-1?null:c.from+x,at=(i,f)=>{const o=AT.h;AT.h=h(i);const r=f();AT.h=o;return r}
  if(L.k==='mod'){ // the largest cities of the view
-  const b=AT.lvl&&EN?EN.bounds():[-180,-85,180,85],G=cities.filter(q=>q[2]>b[1]&&q[2]<b[3]&&Math.abs(((q[3]-(b[0]+b[2])/2+540)%360)-180)<=(b[2]-b[0])/2).slice(0,80),H=i=>i===c.n-1?atHour():c.from+i,v=i=>G.map(q=>fVal(AT.lay,q[3],q[2],H(i))),A=v(c.i),B=v(pi)
+  const b=AT.lvl&&EN?EN.bounds():[-180,-85,180,85],G=cities.filter(q=>q[2]>b[1]&&q[2]<b[3]&&Math.abs(((q[3]-(b[0]+b[2])/2+540)%360)-180)<=(b[2]-b[0])/2).slice(0,80),H=i=>c.from+i,v=i=>G.map(q=>fVal(AT.lay,q[3],q[2],H(i))),A=v(c.i),B=v(pi)
   return {l:G.map((q,i)=>({n:cityLabel(q),a:A[i],b:B[i],w:A[i]-B[i]})).filter(x=>x.a!=null&&x.b!=null),f:v=>fmtVal(L.sig,v)}}
  const S=atPlaces(),g=laySig(AT.lay,layReal(AT.lay)),A=at(c.i,()=>S.map(s=>atVal(s,AT.lay))),B=at(pi,()=>S.map(s=>atVal(s,AT.lay)));return {l:S.map((s,i)=>({n:cityName(s),id:s.id,a:A[i],b:B[i],w:A[i]-B[i]})).filter(x=>x.a!=null&&x.b!=null),f:v=>fmtVal(g,v)}
 }

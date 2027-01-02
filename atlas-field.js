@@ -86,7 +86,8 @@ function fLoad(k,h){
    if(FLD.bad[g]>2)throw 0
    if(k==='wind'){const [U,V]=(await Promise.all(vs.map(v=>fGrid(g,v,h,box)))).map(fAt);F={at:(x,y)=>Math.hypot(U(x,y),V(x,y))*3.6,dir:(x,y)=>(Math.atan2(-U(x,y),-V(x,y))/RAD+360)%360,km:13}}
    else if(g==='air'){ // Europe has a finer model. At its edge the two are blended.
-    const [w,e]=await Promise.all([fGrid('air',vs[0],h,null),!box||box[2]>-25&&box[0]<45&&box[3]>30&&box[1]<72?fGrid('eur',vs[0],h,null).catch(()=>null):null]),A=fAt(w)
+    const [w,e]=await Promise.all([fGrid('air',vs[0],k==='no2'?Math.floor(h/3)*3:h,null), // gases come every three hours in the global model
+     !box||box[2]>-25&&box[0]<45&&box[3]>30&&box[1]<72?fGrid('eur',vs[0],h,null).catch(()=>null):null]),A=fAt(w)
     if(e){const E=fAt(e);F={at:(x,y)=>{let q=Math.min(x+24.9,44.9-x,y-30.1,71.9-y)/7;if(q<1&&q>0)q=q*q*(3-2*q);if(q<=0)return A(x,y);const v=E(x,y);return q>=1?v:A(x,y)+(v-A(x,y))*q},km:AT.lvl<1?44:11,eur:1}}else F={at:A,km:44}
    }else F={at:fAt(await fGrid(g,vs[0],h,box)),km:13}
    FLD.bad[g]=0
@@ -99,11 +100,13 @@ function fLoad(k,h){
 }
 
 // ---------- what lies on the map as colour ----------
+// The hour that the dial names: the chosen one, or the last complete one.
+const fHour=()=>AT.h??hourNow()
 const fSurf=k=>['mod','ras','gap'].includes(LAYS[k]?.k)
 // One surface, or two on both sides of the line: two layers, or one layer at two hours.
 function fSides(){
  if(AT.v==='data'||AT.panel==='listen')return []
- const h=atHour(),s=k=>({k,h:k==='gaps'?0:h,n:layName(k),ras:LAYS[k].k==='ras'})
+ const h=fHour(),s=k=>({k,h:k==='gaps'?0:h,n:layName(k),ras:LAYS[k].k==='ras'})
  if(LAYS[AT.lay]?.k==='gbif'){if(AT.pin==null||AT.lite||!canPin())return [];const c=AT.c||atClock(),p=AT.pin,i=AT.mon,f=(m,n)=>({k:'one',n,ras:true,spec:()=>overSpec(m)}),a=f(p,c.name(pinI(c))),b=f(i,i==null?T('All months','Visi mėnesiai'):c.name(c.i));return i==null||p<i?[a,b]:[b,a]}
  if(LAYS[AT.lay]?.k==='mod'&&AT.pin!=null&&canPin()){const c=AT.c||atClock(),a={...s(AT.lay),h:AT.pin,n:c.name(pinI(c)),pin:1},b={...s(AT.lay),n:c.name(c.i)};return AT.pin<h?[a,b]:[b,a]}
  return [AT.lay,AT.lay2].filter(fSurf).map(s)
@@ -121,7 +124,7 @@ function fNeed(){
  Promise.allSettled(miss.map(s=>fLoad(s.k,s.h))).then(r=>{if(run!==fRun||r0!==AT.run)return;FLD.at=Date.now();FLD.state=r.some(x=>x.status==='rejected')?r.some(x=>x.reason?.message==='hour')?'none':'error':'';fFresh()})
 }
 function fFresh(){atOver();atDraw();atLegend();if(AT.pin!=null)atPanelTime();fBar()}
-const fVal=(k,lon,lat,h=atHour())=>{const F=FLD.m.get(fKey(k,h));if(!F)return null;const v=F.at(lon,lat);return v===v?v:null}
+const fVal=(k,lon,lat,h=fHour())=>{const F=FLD.m.get(fKey(k,h));if(!F)return null;const v=F.at(lon,lat);return v===v?v:null}
 
 // ---------- pictures for the globe with a graphics card ----------
 const TS=256
@@ -184,7 +187,7 @@ function fState(){
 // ---------- playing ----------
 // Every step waits until its hour is read, and steps are three hours long, so nothing is skipped.
 async function fPlay(){
- const c=AT.c,n=c.n,st=3,tok=AT.play={};let i=c.i>=n-1||c.i<0?0:c.i;const run=AT.run,on=()=>AT.play===tok&&run===AT.run&&$('#atB'),hr=i=>i>=n-1?Math.floor(Date.now()/HOUR):c.from+i,all=i=>Promise.all(fSides().filter(s=>!s.ras&&!s.pin).map(s=>fLoad(s.k,hr(i))))
+ const c=AT.c,n=c.n,st=3,tok=AT.play={};let i=c.i>=n-1||c.i<0?0:c.i;const run=AT.run,on=()=>AT.play===tok&&run===AT.run&&$('#atB'),hr=i=>c.from+i,all=i=>Promise.all(fSides().filter(s=>!s.ras&&!s.pin).map(s=>fLoad(s.k,hr(i))))
  const b=$('#tP');if(b){b.innerHTML=PAUSE;b.setAttribute('aria-label',T('Pause','Sustabdyti'));b.setAttribute('aria-pressed','true')}
  for(let first=1;on();first=0){if(!first)i=Math.min(n-1,i+st);const t=performance.now();FLD.state='loading';try{await all(i)}catch(e){}if(!on())return;FLD.state='';atSet(i);if(i>=n-1)return atStop(1);all(Math.min(n-1,i+st)).catch(()=>{});await new Promise(r=>setTimeout(r,Math.max(250,800-(performance.now()-t))))}
 }
