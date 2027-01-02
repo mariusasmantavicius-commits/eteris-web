@@ -21,7 +21,7 @@ const CYB={insects:{t:216,n:['other insects','kitus vabzdžius'],w:['insects','v
 const cyThan=k=>{const b=CYB[CYG[k].b];return T(...(k==='birds'?b.w:b.n))}
 // What changes from street to street. rgb: the colour of the gradient. lo, hi: the words when there is less or more of it.
 const CYF={
- light:{n:['Light at night','Šviesa naktį'],rgb:[238,150,16],lo:['it is darker at night','naktį tamsiau'],hi:['it is brighter at night','naktį šviesiau'],ends:[['dark','tamsu'],['bright','šviesu']]},
+ light:{n:['Light at night','Šviesa naktį'],rgb:[238,150,16],a:.7,lo:['it is darker at night','naktį tamsiau'],hi:['it is brighter at night','naktį šviesiau'],ends:[['dark','tamsu'],['bright','šviesu']]},
  noise:{n:['Noise, estimate','Triukšmas, įvertis'],s:['Noise','Triukšmas'],rgb:[116,80,200],lo:['it is quieter','tyliau'],hi:['it is louder','triukšmingiau'],ends:[['quiet','tylu'],['loud','triukšminga']]},
  green:{n:['Green places','Žaluma'],rgb:[46,138,72],a:.62,lo:['there is less green','mažiau žalumos'],hi:['there is more green','daugiau žalumos'],ends:[['little','mažai'],['much','daug']]},
  water:{n:['Water nearby','Vanduo netoli'],rgb:[24,116,190],lo:['water is farther away','toliau nuo vandens'],hi:['water is closer','arčiau vandens'],ends:[['far','toli'],['close','arti']]}
@@ -149,7 +149,7 @@ async function cyLight(d){
   const a=Math.floor((d.x0-1)/16),b=Math.floor((d.x1+1)/16),e=Math.floor((d.y0-1)/16),f=Math.floor((d.y1+1)/16),big=document.createElement('canvas');big.width=(b-a+1)*256;big.height=(f-e+1)*256;const q=big.getContext('2d')
   await Promise.all(Array.from({length:(b-a+1)*(f-e+1)},(_,i)=>[a+i%(b-a+1),e+Math.floor(i/(b-a+1))]).map(async([x,y])=>{const r=await fetch(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/8/${y}/${x}.png`);if(!r.ok)throw Error(r.status);q.drawImage(await createImageBitmap(await r.blob()),(x-a)*256,(y-e)*256)}))
   g.drawImage(big,(d.x0-a*16)*16,(d.y0-e*16)*16,(d.x1-d.x0+1)*16,(d.y1-d.y0+1)*16,0,0,d.W,d.H)
-  const D=g.getImageData(0,0,d.W,d.H).data,o=new Float32Array(d.W*d.H);for(let i=0;i<o.length;i++)o[i]=clamp((Math.max(D[i*4],D[i*4+1])*D[i*4+3]/255-28)/227,0,1)**1.25
+  const D=g.getImageData(0,0,d.W,d.H).data,o=new Float32Array(d.W*d.H);for(let i=0;i<o.length;i++)o[i]=clamp((Math.max(D[i*4],D[i*4+1])*D[i*4+3]/255-28)/227,0,1)**1.9
   d.F.light??=cyBlur(o,d.W,d.H,2);d.st.light='sat'
  }catch(e){d.err.light=1}
  cyReady(d)
@@ -157,9 +157,9 @@ async function cyLight(d){
  if(obsHaversine(d.c.lat,d.c.lon,48.8566,2.3522)<7)try{
   const r=await fetch('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/eclairage-public/exports/csv?select=y_wgs84,x_wgs84,lampe_flux&delimiter=%3B');if(!r.ok)throw Error(r.status)
   const o=new Float32Array(d.W*d.H);let n=0;for(const l of (await r.text()).split('\n').slice(1)){const [la,lo,fx]=l.split(';');if(!la)continue;const [x,y]=cyPx(d,+lo,+la),i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=d.W||j>=d.H)continue;o[j*d.W+i]+=Math.min(+fx||1500,3e4);n++}
-  if(n<1000)throw Error('lamps');const b=cyBlur(o,d.W,d.H,1),sat=d.F.light;let mx=0;for(let i=0;i<b.length;i++){b[i]=Math.log1p(b[i]/260);if(b[i]>mx)mx=b[i]}
-  // Outside Paris the list ends, so there the satellite goes on.
-  const near=cyBlur(o.map(v=>v>0?1:0),d.W,d.H,7);for(let i=0;i<b.length;i++){const k=clamp(near[i]*14,0,1);b[i]=clamp(b[i]/mx*1.15,0,1)*k+(sat?sat[i]*(1-k)*.8:0)}
+  if(n<1000)throw Error('lamps');const b=cyBlur(o,d.W,d.H,1),sat=d.F.light,top=Float32Array.from(b.filter(v=>v>0)).sort(),t=top[Math.floor(top.length*.97)];for(let i=0;i<b.length;i++)b[i]=clamp(b[i]/t,0,1)**.62
+  // Where the list ends the satellite goes on. The edge is the outline of all lamps, with holes up to a kilometre closed: parks without lamps are dark, not unknown.
+  const near=cyDist(o.map(v=>v>0?1:0),d.W,d.H,d.m),out=cyDist(near.map(v=>v>600?1:0),d.W,d.H,d.m);for(let i=0;i<b.length;i++){const k=clamp((out[i]-520)/90,0,1);b[i]=b[i]*k+(sat?sat[i]*(1-k)*.8:0)}
   d.F.light=b;d.st.light='lamps';d.lamps=n;d.S={};cyReady(d)
  }catch(e){}
 }
@@ -240,7 +240,10 @@ async function cyNow(d){
  const u1=`https://api.open-meteo.com/v1/forecast?${P}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m`,[w,a]=await Promise.all([getJ(u1).catch(()=>new Promise(r=>setTimeout(r,6000)).then(()=>getJ(u1))).catch(()=>null),getJ(`https://air-quality-api.open-meteo.com/v1/air-quality?${P}&hourly=pm2_5,nitrogen_dioxide,ozone,${CYP.map(p=>p[0]).join()}`).catch(()=>null)])
  d.now={};for(const j of [w,a])if(j)for(const k in j.hourly)if(k!=='time')d.now[k]={from:j.hourly.time[0]/3600,v:j.hourly[k]};if(cyHere(d))atLegend()
 }
-const cyNowAt=(d,k,h=atHour())=>{const q=d.now?.[k];if(!q)return null;return q.v[clamp(h-q.from,0,q.v.length-1)]??null}
+// When the forecast service is silent, the same hour comes from the open grid that the surfaces use.
+const CYO={temperature_2m:'temp',relative_humidity_2m:'hum',wind_speed_10m:'wind'}
+function cyGrid(d,k,h){const f=CYO[k];if(!f||!d.now)return null;const v=fVal(f,d.c.lon,d.c.lat,h);if(v!=null)return v;const a=(d.asked??=new Set()),id=f+h;if(!a.has(id)){a.add(id);fLoad(f,h).then(()=>{if(cyHere(d))atLegend()}).catch(()=>{})}return null}
+const cyNowAt=(d,k,h=atHour())=>{const q=d.now?.[k];if(!q)return cyGrid(d,k,h);return q.v[clamp(h-q.from,0,q.v.length-1)]??null}
 const cyReady=d=>{d.pic='';if(cyHere(d))cySoon()}
 
 // ---------- which of them go together ----------
@@ -274,9 +277,20 @@ function cySpots(d,k,R,val,base){
  const ord=[...sc].filter(x=>x>-9).sort((a,b)=>a-b),top=ord[Math.floor(ord.length*.86)],low=ord[Math.floor(ord.length*.3)],A=[],B=[],C=[],cx=cyPx(d,d.c.lon,d.c.lat),R0=CYR*1000/d.m/S*.82
  for(let t=0;t<w*h;t++){if(sc[t]<=-9||Math.hypot(t%w-cx[0]/S,Math.floor(t/w)-cx[1]/S)>R0)continue;const n=seen.get(t)?.size||0,e=eff.get(t)?.size||0;if(sc[t]>=top&&!n){if(e>=5)A.push([sc[t]+Math.log(e)*.35,t,e]);else if(!e)C.push([sc[t],t,0])}else if(sc[t]<=low&&n>=3)B.push([n,t,n])}
  const out=[],far=1100/d.m/S,take=(l,ty,n)=>{for(const [,t,x] of l.sort((a,b)=>b[0]-a[0])){if(n<1)break;const i=t%w,j=Math.floor(t/w);if(out.some(o=>Math.hypot(o.i-i,o.j-j)<far))continue;const px=[i*S+2.5,j*S+2.5],[lon,lat]=cyLL(d,...px);out.push({ty,i,j,lon,lat,x,name:cyName(d,px),why:bins.map(q=>({f:q.f,v:d.F[q.f][Math.floor(px[1])*d.W+Math.floor(px[0])],r:q.r[q.b(d.F[q.f][Math.floor(px[1])*d.W+Math.floor(px[0])])]})).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r))});n--}}
- take(A,'miss',2);take(B,'odd',2);take(C,'none',1);return out.map((o,i)=>({...o,no:i+1}))
+ take(A,'miss',2);take(B,'odd',2);take(C,'none',1);const l=out.map((o,i)=>({...o,no:i+1}));if(CY.ofm)cyClose(d,l);return l
 }
-const cyName=(d,[x,y])=>{let b='',m=2600/d.m;for(const [n,a,c,w] of d.names){const k=Math.hypot(a-x,c-y)+w/d.m;if(k<m){m=k;b=n}}return b}
+const cyName=(d,[x,y])=>{let b='',m=2600/d.m;for(const [n,a,c,w] of d.names){const k=Math.hypot(a-x,c-y)+(w+(/arrondissement|apskritis|district|bezirk/i.test(n)?900:0))/d.m;if(k<m){m=k;b=n}}return b}
+// A closer name from the finest tile: a park or a quarter within 250 m, or else the street.
+async function cyClose(d,l){
+ for(const q of l)try{
+  const n=2**14,X=(q.lon+180)/360*n,Y=(1-Math.asinh(Math.tan(q.lat*RAD))/Math.PI)/2*n,x=Math.floor(X),y=Math.floor(Y),r=await fetch(CY.ofm.replace('{z}',14).replace('{x}',x).replace('{y}',y));if(!r.ok)continue
+  const T=readTile(new Uint8Array(await r.arrayBuffer())),m=40075016*Math.cos(q.lat*RAD)/n,nm=p=>p['name:'+LANG.now]||p['name:latin']||p.name;let b='',k=1e9
+  const see=(lay,max,w,ok)=>T.each(lay,(f,e)=>{const t=nm(f.p);if(!t||!ok(f.p))return;for(const g of f.g)for(let i=0;i<g.length;i+=2){const u=Math.hypot(g[i]/e-(X-x),g[i+1]/e-(Y-y))*m;if(u<max&&u+w<k){k=u+w;b=t}}})
+  see('poi',260,0,p=>/^(park|cemetery|garden|zoo|stadium|playground)$/.test(p.class));see('park',260,0,()=>true);see('place',420,60,p=>/^(quarter|neighbourhood|suburb)$/.test(p.class)&&!/arrondissement|apskritis/i.test(nm(p)));see('transportation_name',320,190,p=>/^(primary|secondary|tertiary|minor)$/.test(p.class))
+  if(b&&b!==q.name){q.near=q.name;q.name=b}
+ }catch(e){}
+ if(cyHere(d))cySoon()
+}
 // The last year against the four before it. The number of records of the whole class says how much people looked.
 function cyYearly(d,g,b0){
  if(!g.y||!g.p||b0.y.filter(Boolean).length<5)return null;const Y=cyYear(),sum=(a,[x,y])=>a.slice(x-1,y).reduce((p,q)=>p+q,0);let b=null
