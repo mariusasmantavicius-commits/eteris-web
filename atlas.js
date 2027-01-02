@@ -88,7 +88,13 @@ function atView(v){
 // ---------- composition ----------
 // The globe stands in the middle of the page, under the menu and above the timeline, whatever is open beside it.
 // The camera uses equal margins left and right. The frame of a map (fl, fr) may reach further on the side where nothing is open.
+// Asked for many times in one frame, so the page is measured once per frame.
+let padT=-1,padV=null
 function atPads(){
+ const now=performance.now(),key=[AT.left,AT.right,AT.fill,AT.twin].join();if(padV&&padV.key===key&&now-padT<12)return {...padV.p}
+ const p=atPads1();padT=now;padV={key,p};return {...p}
+}
+function atPads1(){
  const b=$('#at').getBoundingClientRect(),W=b.width,H=b.height,fl=AT.left?276:72,fr=atRightOpen()?396:$('#at').dataset.start&&!AT.fill?276:72,side=AT.twin?0:Math.min(396,(W-400)/2)
  return {W,H,top:76,bottom:136,fl,fr:Math.max(fr,24),left:side||fl,right:side||fr}
 }
@@ -145,7 +151,7 @@ function atOut(){
 let GEO=null
 async function loadGeo(){
  if(GEO)return GEO
- try{const j=await getJ('atlas-countries.json?v=225');GEO=j.features.map(f=>{const P=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;let big=null,m=0;P.forEach(p=>{const xs=p[0].map(q=>q[0]),ys=p[0].map(q=>q[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],a=(b[2]-b[0])*(b[3]-b[1]);if(a>m){m=a;big=b}});return {c:f.properties.c,n:f.properties.n,P,big}});GEO.raw=j;GEO.cut=j.europe;GEO.parts=j.parts.map(f=>({c:f.properties.c,k:f.properties.k,P:f.geometry.coordinates}))}catch(e){GEO=null}
+ try{const j=await getJ('atlas-countries.json?v=226');GEO=j.features.map(f=>{const P=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;let big=null,m=0;P.forEach(p=>{const xs=p[0].map(q=>q[0]),ys=p[0].map(q=>q[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],a=(b[2]-b[0])*(b[3]-b[1]);if(a>m){m=a;big=b}});return {c:f.properties.c,n:f.properties.n,P,big}});GEO.raw=j;GEO.cut=j.europe;GEO.parts=j.parts.map(f=>({c:f.properties.c,k:f.properties.k,P:f.geometry.coordinates}))}catch(e){GEO=null}
  return GEO
 }
 // A country's name stands in the middle of its largest part, weighed by area, and shows when the part is about 44 pixels wide.

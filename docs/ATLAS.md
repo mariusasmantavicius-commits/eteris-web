@@ -17,7 +17,7 @@ The Atlas (`#atlas`) replaces the separate Map, Listen and Patterns pages on scr
 | `atlas-work.js` | Data workspace: Patterns, hours, species of the period, sources and method |
 | `globe.js` | Small pixel globe on a 2D canvas: Home, second globe in comparisons, Data overview |
 | `atlas-data.js` | Land pixels, station coverage counted on 28 December 2026, radar night of 1 to 2 October 2026 |
-| `atlas-countries.json` | Country shapes, Natural Earth 1:110m |
+| `atlas-countries.json` | Country shapes, Natural Earth 1:110m. `europe` holds the line between Europe and Asia (the Urals, the Ural river, the Caspian Sea, the Turkish straits) and `parts` the two halves of Russia, Kazakhstan and Turkey |
 | `home.js` | Home and Host a station |
 
 ## Five scales
