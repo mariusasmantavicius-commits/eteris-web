@@ -5,10 +5,10 @@ const rowBtn=(id,t,s,c='')=>`<li><button type="button" class="rB ${c}" data-go="
 // Shows the panel that fits what is chosen. Nothing chosen: a few ways to begin.
 function atPanel(first){
  const el=P();if(!el)return
- clipStop();const kind=AT.v==='data'?'':AT.panel==='help'?'help':AT.panel==='listen'?'listen':AT.panel==='species'?'species':AT.panel==='place'&&AT.at?'place':AT.s?(AT.s2?'pair':'station'):AT.lay?'layer':''
+ clipStop();const kind=AT.v==='data'?'':AT.panel==='help'?'help':AT.panel==='listen'?'listen':AT.panel==='species'?'species':AT.panel==='place'&&AT.at?'place':AT.s?(AT.s2?'pair':'station'):CY.on?'city':AT.lay?'layer':''
  const was=el.dataset.open||'';el.dataset.kind=kind;const at=$('#at')
  if(!AT.right&&kind){delete el.dataset.open;el.innerHTML=`<button type="button" class="opR" id="rO">${T('Details','Informacija')}</button>`;$('#rO').onclick=()=>{AT.right=true;atPanel()}}
- else if(kind){el.dataset.open=1;({help:pHelp,listen:pListen,species:pSpecies,place:pPlace,station:pStation,pair:pPair,layer:pLayer})[kind](el);const x=$('#rX');if(x)x.onclick=atShut}
+ else if(kind){el.dataset.open=1;({help:pHelp,listen:pListen,species:pSpecies,place:pPlace,station:pStation,pair:pPair,layer:pLayer,city:pCity})[kind](el);const x=$('#rX');if(x)x.onclick=atShut}
  else{delete el.dataset.open;pStart(el)}
  if(!kind&&AT.v!=='data')at.dataset.start=1;else delete at.dataset.start
  if(!first&&was!==(el.dataset.open||'')||AT.twinWas!==AT.twin)atSize();AT.twinWas=AT.twin
@@ -19,12 +19,12 @@ function atPanel(first){
 function atShut(){
  const k=P().dataset.kind;clipStop()
  if(k==='listen'){AT.panel='';LS.on=false;atTime()}else if(k==='help'||k==='species'||k==='place'){AT.panel='';if(k==='place'){AT.at=null;AT.area=null}}
- else if(k==='pair'){AT.s2='';atTwinOff()}else if(k==='station'){AT.s='';AT.h=null;AT.span=24}else if(k==='layer'){AT.right=false;if(AT.auto){AT.auto=0;AT.noAuto=1;AT.lay='';AT.cat='';AT.right=true}}
+ else if(k==='pair'){AT.s2='';atTwinOff()}else if(k==='station'){AT.s='';AT.h=null;AT.span=24}else if(k==='city')AT.right=false;else if(k==='layer'){AT.right=false;if(AT.auto){AT.auto=0;AT.noAuto=1;AT.lay='';AT.cat='';AT.right=true}}
  atPanel();atTime();atDraw();atLegend();atLeft();atSave();$('#atQ')?.focus({preventScroll:true})
 }
 // Follows the needle without building the panel again.
 function atPanelTime(){
- const k=P()?.dataset.kind
+ const k=P()?.dataset.kind;if(CY.on){atLegend();cyShow()}
  if(k==='station')stTime();else if(k==='pair')AT.card?.set(clamp(24-1-(hourNow()-(AT.h??hourNow())),0,23));else if(k==='layer'){if(AT.lay==='way'){wayTime();if(AT.pin!=null)cmpDraw()}else{pTop();if(AT.pin!=null)cmpDraw()}}else if(k==='species'){spSeason();if(AT.pin!=null)cmpDraw()}
 }
 
@@ -69,7 +69,7 @@ function atSearch(){
   const lay=Object.keys(LAYS).filter(k=>norm(layName(k)).includes(v)).slice(0,2).map(k=>({g:G.y,t:layName(k),f:()=>atLay(k,{on:1})}))
   const land=(GEO||[]).map(f=>({f,n:landName(f.c,f.n)})).filter(x=>norm(x.n).startsWith(v)||norm(x.f.n).startsWith(v)).slice(0,3).map(x=>({g:G.l,t:x.n,f:()=>{AT.at=null;if(AT.panel==='place')AT.panel='';atBox(x.f.big,2);atPanel()}}))
   const net=NET.filter(s=>norm(s.lt).startsWith(v)&&!norm(s.en).startsWith(v)).map(s=>[s.en,'',s.lat,s.lon,s.en,s])
-  const city=[...net,...cities.filter(c=>norm(c[0]).includes(v)||norm(c[4]).includes(v)).map((c,i)=>({c,r:rank(c[0]),i})).sort((a,b)=>a.r-b.r||a.i-b.i).slice(0,5).map(x=>x.c)].slice(0,5).map(c=>({g:G.c,t:c[5]?c[5].lt:cityLabel(c),s:c[5]?countryName(c[5]):landName(c[1]),f:()=>atSpot({lat:+c[2],lon:+c[3],name:c[5]?c[5].lt:cityLabel(c)})}))
+  const city=[...net,...cities.filter(c=>norm(c[0]).includes(v)||norm(c[4]).includes(v)).map((c,i)=>({c,r:rank(c[0]),i})).sort((a,b)=>a.r-b.r||a.i-b.i).slice(0,5).map(x=>x.c)].slice(0,5).map(c=>({g:G.c,t:c[5]?c[5].lt:cityLabel(c),s:c[5]?countryName(c[5]):landName(c[1]),at:[+c[2],+c[3]],f:()=>cyGo({lat:+c[2],lon:+c[3],name:c[5]?c[5].lt:cityLabel(c)})}))
   const st=realShown().filter(s=>s.name&&norm(s.name).includes(v)).slice(0,3).map(stRow),sp=Object.keys(SP).filter(k=>[SP[k].en,SP[k].lt,SP[k].la].some(x=>norm(x).includes(v))).slice(0,4).map(k=>({g:G.x,t:spName(k),s:SP[k].la,f:()=>atSpecies({sci:SP[k].la,name:spName(k)})}))
   function stRow(s){return {g:G.s,id:s.id,t:s.name,s:T(s.cen,s.clt),f:()=>atSel(s.id,{fly:1})}}
   const order=()=>{rows=[...city,...land,...st,...sp,...lay];paint()}
@@ -77,7 +77,10 @@ function atSearch(){
   t=setTimeout(async()=>{
    const raw=q.value.trim(),a=rq(`{a:stations(query:${JSON.stringify(raw)},first:5){nodes{${METAQ}}} b:searchSpecies(query:${JSON.stringify(raw)},limit:5){nodes{id commonName scientificName translations(locale:"lt"){commonName}}}}`).catch(()=>null)
    const lt=LANG.now==='lt'?getJ(`https://api.gbif.org/v1/species/search?q=${encodeURIComponent(raw)}&qField=VERNACULAR&rank=SPECIES&limit=6&datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c`).catch(()=>null):null
-   const [d,g]=await Promise.all([a,lt]);if(my!==n||!$('#atQ'))return
+   // Any town or village in the world, from GeoNames.
+   const geo=getJ(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(raw)}&count=8&language=${LANG.now}&format=json`).catch(()=>null)
+   const [d,g,w]=await Promise.all([a,lt,geo]);if(my!==n||!$('#atQ'))return
+   ;(w?.results||[]).filter(q=>/^PPL/.test(q.feature_code||'')).sort((a,b)=>(b.population||0)-(a.population||0)).forEach(q=>{if(city.length<7&&!city.some(c=>c.at&&obsHaversine(...c.at,q.latitude,q.longitude)<6))city.push({g:G.c,t:clean(q.name),s:[q.admin1&&!q.population?clean(q.admin1):'',landName(q.country_code)].filter(Boolean).join(', '),at:[q.latitude,q.longitude],f:()=>cyGo({lat:q.latitude,lon:q.longitude,name:clean(q.name)})})})
    d?.a.nodes.filter(x=>x.coords).map(realAdd).filter(s=>!st.some(z=>z.id===s.id)).forEach(s=>st.push(stRow(s)))
    const add=(sci,name)=>{sci=clean(sci);if(!sp.some(z=>z.sci===sci||norm(z.s)===norm(sci)))sp.push({g:G.x,sci,t:name,s:sci,f:()=>atSpecies({sci,name})})}
    g?.results.forEach(r=>{const w=r.vernacularNames.find(z=>z.language==='lit'&&norm(z.vernacularName).includes(v));if(w)add(r.canonicalName,clean(w.vernacularName))})
@@ -99,10 +102,12 @@ function atPick(p,ll){
  atTip()
  if(AT.area?.pick)return areaPick(ll)
  if(p?.id){atDid('pick');if(AT.cmp){AT.cmp=false;if(p.id!==AT.s&&/^bw/.test(p.id)===/^bw/.test(AT.s))return atWith(p.id)}return atSel(p.id)}
- if(p?.q!=null){const q=String(p.q);if(q.startsWith('ls'))return lsTo(+q.slice(2),true);if(AT.lay==='way')return wayPick(q);if(LAYS[AT.lay]?.k==='rad'){AT.rad=q;atDraw();return pRadar()}const [x,y]=q.split(',').map(Number);return camStep(1,{lon:x,lat:y})}
+ if(p?.q!=null){const q=String(p.q);if(CY.on&&/^c[ys]/.test(q))return cyPickUp(q);if(q.startsWith('ls'))return lsTo(+q.slice(2),true);if(AT.lay==='way')return wayPick(q);if(LAYS[AT.lay]?.k==='rad'){AT.rad=q;atDraw();return pRadar()}const [x,y]=q.split(',').map(Number);return camStep(1,{lon:x,lat:y})}
  if(!ll)return
  const at={lat:clamp(ll.lat,-85,85),lon:ll.lng}
  if(AT.lvl<2){if(landNear(at,3))camStep(1,at);return}
+ if(AT.lvl<3){const c=cityFor(at,EN.view().gz);if(c)return cyGo({lat:c[2],lon:c[3],name:cityLabel(c)})}
+ if(CY.on)return cyPut(at)
  const c=nearCity(at,AT.lvl>2?8:20);atSpot({...at,name:c?cityLabel(c):''},{stay:1})
 }
 function atSel(id,o={}){

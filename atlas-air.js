@@ -41,9 +41,9 @@ function airDraw(){
   const b=P(o.lon,o.lat,0);o.at=null;if(!b||b[0]<-60||b[0]>AIR.W+60||b[1]<-60||b[1]>AIR.H+160)continue
   o.b=b;L.push(o)
  }
- L.sort((a,b)=>a.b[1]-b.b[1])
+ L.sort((a,b)=>(a.t==='spot')-(b.t==='spot')||a.b[1]-b.b[1])
  W.sort((a,b)=>(a.o>.5)-(b.o>.5)||(a.c==='life')-(b.c==='life'));for(const o of W)airWay(g,o,P)
- for(const o of L){if(o.t==='bar')airBar(g,o,P,R);else if(o.t==='fly'){if(airFly(g,o,P,R,still?0:now/1000))busy=true}else if(o.t==='post')airPost(g,o,P);else if(o.t==='birds'&&airBirds(g,o,P,R,still?0:now/1000))busy=true}
+ for(const o of L){if(o.t==='dot')airDot(g,o,AT.gz);else if(o.t==='spot')airSpot(g,o);else if(o.t==='bar')airBar(g,o,P,R);else if(o.t==='fly'){if(airFly(g,o,P,R,still?0:now/1000))busy=true}else if(o.t==='post')airPost(g,o,P);else if(o.t==='birds'&&airBirds(g,o,P,R,still?0:now/1000))busy=true}
  airNames(g,L)
  if(AIM.at&&AIM.key[0]!=='c'){const b=P(AIM.at[0],AIM.at[1],0);if(b&&b[2]){const r=15+(still?0:Math.sin(now/260)*1.6);g.strokeStyle=AIR.c.ink;g.lineWidth=1.6;corners(g,b[0],b[1],r);busy=busy||!still}}
  if(busy&&!document.hidden)airAsk()

@@ -5,7 +5,7 @@ const CAM={p:null,raf:0}
 // Raised marks need a tilted view. From a country inwards the ground is always seen a little from the side, unless a flat picture lies on it.
 const atUp=()=>!ASET.plain&&!!LAYS[AT.lay]&&(['net','rad','cov','way'].includes(LAYS[AT.lay].k)||LAYS[AT.lay].k==='gbif'&&!AT.lite)
 function tiltOf(l){
- if(AT.v!=='globe'||ASET.plain||AT.twin||l<1)return 0
+ if(AT.v!=='globe'||ASET.plain||AT.twin||l<1||l>2)return 0 // a city is read from above
  if(AT.lite&&['ras','gbif'].includes(LAYS[AT.lay]?.k))return 0
  return ['way','gbif'].includes(LAYS[AT.lay]?.k)?[0,24,34,42,54][l]:atUp()?[0,46,44,46,54][l]:[0,0,28,42,54][l] // routes and records reach far north and south, so they are seen more from above
 }
@@ -63,8 +63,10 @@ function landNear(p,max=16){ // the land under the pointer, or the closest one a
 const towards=(a,p,k)=>({lon:((a.lon+(((p.lon-a.lon+540)%360)-180)*k+540)%360)-180,lat:a.lat+(p.lat-a.lat)*k})
 // The city that somebody pointing here most likely means: close to the pointer, and rather a large one.
 function cityFor(p,gz){
+ const t=EN&&townAt(p);if(t)return t // a name on the map under the pointer comes first
  const px=40030/(512*2**gz),max=clamp(px*130,25,170);let b=null,m=1e9
  for(let i=0;i<cities.length;i++){const c=cities[i];if(Math.abs(c[2]-p.lat)>1.6||Math.abs(c[3]-p.lon)>4)continue;const d=obsHaversine(p.lat,p.lon,c[2],c[3]);if(d>max)continue;const q=d+max*.9*i/cities.length;if(q<m){m=q;b=c}}
+ for(const t of mapTowns()){const d=obsHaversine(p.lat,p.lon,t.lat,t.lon);if(t.c!=='village'&&d<max){const q=d+max*(t.c==='city'?.35:.6);if(q<m){m=q;b=[t.n,countryAt(t.lon,t.lat)?.c||'',t.lat,t.lon,t.n]}}}
  return b
 }
 function postFor(p,max){let b=null,m=max;for(const s of atPosts()){const d=kmTo(s,p);if(d<m){m=d;b=s}}return b}
@@ -84,7 +86,7 @@ function stageCam(l,p){
   const b=c.big,m={lon:(b[0]+b[2])/2,lat:(b[1]+b[3])/2},w=Math.max(1,(b[2]-b[0])*Math.cos(m.lat*RAD)),h=Math.max(1,b[3]-b[1]),gz=Math.log2(Math.min(f.w/w,f.h/h)*360/512)-.12-(pitch?.1:0),lo=st[1]+.2
   const big=gz<lo-.1,a=big?towards(m,p,.8):towards(m,p,.12);return {lon:a.lon,lat:a.lat,gz:clamp(gz,lo,st[2]-.12),pitch,n:landName(c.c,c.n),k:'c',f:c}
  }
- if(l===3){const c=cityFor(p,EN.view().gz),gz=Math.max(11+z*.8,st[2]+.5);return c?{lon:c[3],lat:c[2],gz,pitch,n:cityLabel(c),k:'t',at:[c[3],c[2]]}:{lon:p.lon,lat:p.lat,gz:Math.max(9.6,st[2]+.5),pitch,n:'',k:''}}
+ if(l===3){const c=cityFor(p,EN.view().gz),gz=Math.max(11.4+z*.8,st[2]+.5);return c?{lon:c[3],lat:c[2],gz,pitch,n:cityLabel(c),k:'t',at:[c[3],c[2]]}:{lon:p.lon,lat:p.lat,gz:Math.max(9.6,st[2]+.5),pitch,n:'',k:''}}
  const s=postFor(p,Math.max(1.2,40030/(512*2**EN.view().gz)*150));return s?{lon:s.lon,lat:s.lat,gz:15.5,pitch,n:s.rep||!s.real?cityName(s):s.name||cityName(s),k:'s',id:s.id,at:[s.lon,s.lat]}:{lon:p.lon,lat:p.lat,gz:15.1,pitch,n:'',k:''}
 }
 // One scale in or out. at: the point it goes to. soft: the first small movement of a trackpad, which may still fall back.
@@ -141,6 +143,7 @@ const HAND={way:[3,'stations'],move:[3,'birds'],gaps:[2,'stations'],glow:[3,'lig
 function atHand(){
  const l=AT.lvl,h=HAND[AT.lay],w=AT.hand;let n=''
  if(AT.s&&AT.zs===AT.s&&!AT.s2&&!AT.panel&&l<4){AT.s='';AT.zs='';AT.h=null;AT.span=24;atAll()} // a station that the wheel opened closes on the way out
+ cyHand();if(CY.on)return
  if(!l)AT.noAuto=0
  if(w&&AT.lay===w.to&&l<w.at){n=w.from;AT.hand=null}
  else if(h&&l>=h[0]){AT.hand={from:AT.lay,to:h[1],at:h[0]};n=h[1]}

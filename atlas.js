@@ -5,7 +5,7 @@
 const AT={on:false,v:'globe',lay:'',lay2:'',lvl:0,cam:null,gz:0,h:null,span:24,utc:false,sp:null,mon:null,rh:4,rf:null,dd:1,s:'',s2:'',at:null,ws:'',ws2:'',wj:'',wj2:'',wd:null,rs:'',rn:null,pin:null,panel:'',cat:'',back:[],gaps:false,fill:false,left:true,right:true,play:0,where:{},area:null,run:0}
 const ASET=(()=>{const d={still:false,low:false,plain:false,seen:false,full:false};try{return {...d,...JSON.parse(localStorage.getItem('eteris-atlas'))}}catch(e){return d}})()
 const asetSave=()=>{try{localStorage.setItem('eteris-atlas',JSON.stringify(ASET))}catch(e){}}
-const LEVELS=[['World','Pasaulis'],['Continent','Žemynas'],['Country','Šalis'],['City','Miestas'],['Station','Stotis']]
+const LEVELS=[['World','Pasaulis'],['Continent','Žemynas'],['Country','Šalis'],['City','Miestas'],['Street','Gatvė']]
 let EN=null // the engine that draws: MapLibre, or the light canvas when WebGL is missing
 const $a=q=>document.querySelector('#at '+q)
 const atMode=()=>APP.mode==='demo'?'demo':'real'
@@ -20,6 +20,7 @@ function atRead(p){
  AT.lay=LAYS[p.l]?p.l:'';AT.lay2=AT.lay&&LAYS[p.l2]&&p.l2!==p.l?p.l2:'';if(AT.lay)AT.cat=LAYS[AT.lay].c
  AT.h=/^\d{6}$/.test(p.h||'')&&+p.h<=hourNow()?+p.h:null;AT.mon=/^([1-9]|1[0-2])$/.test(p.mon||'')?p.mon-1:null
  AT.panel=['listen','species','place','help','area'].includes(p.p)?p.p:'';AT.utc=p.tz==='utc'
+ if(p.o!=null)CY.org=p.o.split('.').filter(k=>CYG[k]).slice(0,3);if(p.f!=null)CY.fac=p.f.split('.').filter(k=>CYF[k]||k==='st');
  AT.sp=p.sp?{sci:clean(p.sp)}:null;if(AT.sp&&!AT.lay&&p.p!=='species')AT.lay='one'
  const int=(v,m)=>/^\d+$/.test(v||'')&&+v<=m?+v:null;Object.assign(AT,{ws:waySci(p.w||''),ws2:waySci(p.w2||''),wj:clean(p.wb||''),wj2:clean(p.wb2||''),wd:int(p.day,364),rs:p.nights!=null?'s':'',rn:int(p.nights,58),pin:int(p.pin,1e6)})
  const c=(p.c||'').split(',').map(Number);AT.cam=c.length===3&&c.every(isFinite)?{lon:clamp(c[0],-180,180),lat:clamp(c[1],-80,82),gz:clamp(c[2],0,18)}:null
@@ -29,7 +30,7 @@ function atRead(p){
 function atSave(){
  if(!AT.on||curRoute().n!=='atlas')return
  const c=EN?.view(),far=c&&(AT.lvl>0||Math.abs(c.lon-HOMEV.lon)+Math.abs(c.lat-HOMEV.lat)>25)
- keepUrl('atlas',{v:AT.v==='globe'?null:AT.v,m:!AT.s&&atMode()==='demo'?'demo':null,l:AT.lay,l2:AT.lay2,s:AT.s,s2:AT.s2,sp:AT.sp&&(AT.lay==='one'||AT.panel==='species')?AT.sp.sci:null,mon:AT.mon==null?null:AT.mon+1,h:AT.h,...(AT.lay==='way'?{w:AT.ws||null,w2:AT.ws2||null,wb:AT.wj||null,wb2:AT.wj2||null,day:AT.wd}:{}),nights:AT.lay==='move'&&AT.rs==='s'?AT.rn??45:null,pin:AT.pin,p:AT.panel==='station'?null:AT.panel,tz:AT.utc?'utc':null,at:AT.at&&AT.panel==='place'?[AT.at.lat.toFixed(2),AT.at.lon.toFixed(2),AT.at.name||''].join():null,c:far?[c.lon.toFixed(2),c.lat.toFixed(2),c.gz.toFixed(1)].join():null,...(AT.v==='data'?{a:PT.a,b:PT.b,d:PT.d,with:PT.s2||null,e:PT.end||null}:{})})
+ keepUrl('atlas',{v:AT.v==='globe'?null:AT.v,m:!AT.s&&atMode()==='demo'?'demo':null,l:CY.on?null:AT.lay,l2:AT.lay2,...(CY.on?{o:CY.org.join('.')||'-',f:CY.fac.join('.')||'-'}:{}),s:AT.s,s2:AT.s2,sp:AT.sp&&(AT.lay==='one'||AT.panel==='species')?AT.sp.sci:null,mon:AT.mon==null?null:AT.mon+1,h:AT.h,...(AT.lay==='way'?{w:AT.ws||null,w2:AT.ws2||null,wb:AT.wj||null,wb2:AT.wj2||null,day:AT.wd}:{}),nights:AT.lay==='move'&&AT.rs==='s'?AT.rn??45:null,pin:AT.pin,p:AT.panel==='station'?null:AT.panel,tz:AT.utc?'utc':null,at:AT.at&&AT.panel==='place'?[AT.at.lat.toFixed(2),AT.at.lon.toFixed(2),AT.at.name||''].join():null,c:far?[c.lon.toFixed(2),c.lat.toFixed(2),c.gz.toFixed(1)].join():null,...(AT.v==='data'?{a:PT.a,b:PT.b,d:PT.d,with:PT.s2||null,e:PT.end||null}:{})})
 }
 
 // ---------- page ----------
@@ -72,7 +73,7 @@ async function atFocus(){
  if(run!==AT.run||!EN||AT.v==='data')return
  const s=netBy(AT.s);if(AT.s2)atPairView();else if(s?.lat!=null)EN.go({lon:s.lon,lat:s.lat,gz:AT.v==='2d'?6:Math.min(CONT.eu[2][2],atSteps()[1]-.3)});else if(AT.at)EN.go({lon:AT.at.lon,lat:AT.at.lat,gz:11.3})
 }
-function atDispose(){AT.on=false;AT.run++;atStop();CAM.p=null;AT.fly=0;AIM.key='';AIM.at=null;ghostOff(1);if(EN){try{EN.kill()}catch(e){}EN=null}atTwinOff();main.style.removeProperty('--p')}
+function atDispose(){AT.on=false;CY.on=false;CY.pk='';CY.pt=null;AT.run++;atStop();CAM.p=null;AT.fly=0;AIM.key='';AIM.at=null;ghostOff(1);if(EN){try{EN.kill()}catch(e){}EN=null}atTwinOff();main.style.removeProperty('--p')}
 // Is there a graphics card behind WebGL? Drawn by the processor alone the full globe runs at a few frames a second, so such computers get the light one.
 const hasGL=()=>{try{const g=document.createElement('canvas').getContext('webgl2');if(!g)return false;const x=g.getExtension('WEBGL_debug_renderer_info'),n=String(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER));AT.gpu=n;g.getExtension('WEBGL_lose_context')?.loseContext();return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)}catch(e){return false}}
 
@@ -82,6 +83,7 @@ function atView(v){
  const was=AT.v;AT.v=v;$('#at').dataset.v=v;$('#at').querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)))
  $('#atD').hidden=v!=='data'
  if(v==='data')atData();else{if(was==='data'){atFromData();$('#atD').innerHTML=''}EN?.mode(v)}
+ cyHand()
  atSize();atTime();atPanel();atSave()
 }
 
@@ -128,21 +130,21 @@ function atLevel(gz){
 let atMoveT=0
 function atMove(){ // runs on every frame of a camera move: keep it light
  const v=EN.view();AT.gz=v.gz;atFill();atLead()
- const l=atLevel(v.gz);if(l!==AT.lvl){AT.lvl=l;$('#at').dataset.lvl=l;atScale();atCrumbs();if(CAM.p?.stage===l){atHand();atDraw()}atLeft();atOut();atLegend()}
+ const l=atLevel(v.gz);if(l!==AT.lvl){AT.lvl=l;$('#at').dataset.lvl=l;atScale();atCrumbs();if(CAM.p?.stage===l){atHand();atDraw()}if(CY.on&&!cyOn())cyHand();atLeft();atOut();atLegend()}
 }
 function atMoved(){ // runs once, when the camera has stopped
  if(!EN||!$('#at'))return
  const v=EN.view(),fl=AT.fill;AT.cam=v;AT.gz=v.gz;atMove();if(AT.fillWas!==AT.fill){AT.fillWas=AT.fill;atSize()}
  if(AT.fly)return
- AT.where=atWhere(v);atCrumbs()
+ AT.where=atWhere(v);atCrumbs();cyMoved()
  if(AT.lvlWas!==undefined&&AT.lvlWas!==AT.lvl){if(AT.lvl>AT.lvlWas){ASET.wheel=Math.min(9,(ASET.wheel||0)+1);asetSave()}atHand()}AT.lvlWas=AT.lvl
- atNeed();atSave();if(!AT.s&&!AT.panel&&AT.lay)atPanel();atTilt();atDraw();cityOutline()
+ atNeed();atSave();if(!CY.on&&!AT.s&&!AT.panel&&AT.lay)atPanel();atTilt();atDraw();cityOutline()
 }
 // A layer that has nothing at this scale stays chosen and says where it can be seen.
 function atOut(){
  const el=$('#atO');if(!el)return
  if(AT.said){el.hidden=AT.v==='data';el.textContent=AT.said;return}
- const L=LAYS[AT.lay],l=AT.lvl,t=AT.fly||!L?'':l<L.lv[0]?T(`Available at ${['','continent','country','city','station'][L.lv[0]]} level. Zoom in to see it.`,`Matoma priartinus iki ${['','žemyno','šalies','miesto','stoties'][L.lv[0]]}.`):l>L.lv[1]?T('Too coarse for this scale. Zoom out to see it.','Šiam masteliui per stambu. Nutolink ir pamatysi.'):''
+ const L=LAYS[AT.lay],l=AT.lvl,t=AT.fly||!L?'':l<L.lv[0]?T(`Available at ${['','continent','country','city','street'][L.lv[0]]} level. Zoom in to see it.`,`Matoma priartinus iki ${['','žemyno','šalies','miesto','gatvės'][L.lv[0]]}.`):l>L.lv[1]?T('Too coarse for this scale. Zoom out to see it.','Šiam masteliui per stambu. Nutolink ir pamatysi.'):''
  el.hidden=!t||AT.v==='data';el.innerHTML=t?`<b>${T(L.n[0],L.n[1])}.</b> ${t} <button type="button" class="txt">${l<L.lv[0]?T('Take me there','Priartinti'):T('Zoom out','Nutolinti')}</button>`:''
  const b=el.querySelector('button');if(b)b.onclick=()=>{const s=atSteps(),v=EN.view();const town=()=>[...NET].sort((a,b)=>kmTo(v,a)-kmTo(v,b))[0],spot=l<L.lv[0]&&!AT.s&&!AT.at?L.spot||(L.lv[0]>2&&!AT.where?.city?town():v):v;atGo({lon:spot.lon,lat:spot.lat,gz:l<L.lv[0]?s[L.lv[0]-1]+.6:s[L.lv[1]]-.5})}
 }
@@ -174,7 +176,7 @@ const cityLabel=c=>{const n=NET.find(s=>s.en===c[0]);return n?cityName(n):LANG.n
 // Lithuanian names of cities that have one. Other cities keep the name from the list.
 const CLT=(()=>{const o={};`PragueCZ Praha|ViennaAT Viena|MunichDE Miunchenas|KölnDE Kelnas|HamburgDE Hamburgas|Frankfurt am MainDE Frankfurtas|StuttgartDE Štutgartas|DüsseldorfDE Diuseldorfas|DortmundDE Dortmundas|BremenDE Brėmenas|DresdenDE Dresdenas|LeipzigDE Leipcigas|HannoverDE Hanoveris|NurembergDE Niurnbergas|EssenDE Esenas|DuisburgDE Duisburgas|WarsawPL Varšuva|KrakówPL Krokuva|WrocławPL Vroclavas|PoznańPL Poznanė|GdańskPL Gdanskas|ŁódźPL Lodzė|SzczecinPL Ščecinas|LublinPL Liublinas|BiałystokPL Balstogė|ParisFR Paryžius|MarseilleFR Marselis|LyonFR Lionas|ToulouseFR Tulūza|NiceFR Nica|StrasbourgFR Strasbūras|BordeauxFR Bordo|LilleFR Lilis|NantesFR Nantas|RomeIT Roma|MilanIT Milanas|NaplesIT Neapolis|TurinIT Turinas|PalermoIT Palermas|GenoaIT Genuja|BolognaIT Bolonija|FlorenceIT Florencija|BrusselsBE Briuselis|AmsterdamNL Amsterdamas|RotterdamNL Roterdamas|The HagueNL Haga|UtrechtNL Utrechtas|CopenhagenDK Kopenhaga|StockholmSE Stokholmas|GothenburgSE Geteborgas|MalmöSE Malmė|OsloNO Oslas|BergenNO Bergenas|HelsinkiFI Helsinkis|MoscowRU Maskva|Saint PetersburgRU Sankt Peterburgas|KaliningradRU Karaliaučius|KyivUA Kyjivas|KharkivUA Charkivas|LvivUA Lvivas|DniproUA Dnipras|MinskBY Minskas|BrestBY Brestas|HrodnaBY Gardinas|RigaLV Ryga|TallinnEE Talinas|BudapestHU Budapeštas|BucharestRO Bukareštas|SofiaBG Sofija|BelgradeRS Belgradas|ZagrebHR Zagrebas|SarajevoBA Sarajevas|SkopjeMK Skopjė|AthensGR Atėnai|ThessaloníkiGR Salonikai|LisbonPT Lisabona|PortoPT Portas|MadridES Madridas|BarcelonaES Barselona|ValenciaES Valensija|SevillaES Sevilija|DublinIE Dublinas|EdinburghGB Edinburgas|GlasgowGB Glazgas|ManchesterGB Mančesteris|LiverpoolGB Liverpulis|BirminghamGB Birmingamas|ZürichCH Ciurichas|BernCH Bernas|BaselCH Bazelis|GenevaCH Ženeva|LausanneCH Lozana|FreiburgDE Freiburgas|DijonFR Dižonas|BergamoIT Bergamas|BresciaIT Breša|AntwerpBE Antverpenas|BratislavaSK Bratislava|LjubljanaSI Liubliana|ChisinauMD Kišiniovas|IstanbulTR Stambulas|ReykjavíkIS Reikjavikas|CairoEG Kairas|JerusalemIL Jeruzalė|TehranIR Teheranas|BeijingCN Pekinas|ShanghaiCN Šanchajus|TokyoJP Tokijas|SeoulKR Seulas|New York CityUS Niujorkas|Los AngelesUS Los Andželas|ChicagoUS Čikaga|WashingtonUS Vašingtonas|PhiladelphiaUS Filadelfija|San FranciscoUS San Fransiskas|Mexico CityMX Meksikas`.split('|').forEach(x=>{const i=x.search(/[A-Z]{2} /);o[x.slice(0,i+2)]=x.slice(i+3)});return o})()
 // A harbour can lie just outside the simplified coast, so the country may also come from the city.
-function atWhere(v){const c=nearCity(v),f=countryAt(v.lon,v.lat)||(AT.lvl>1&&c?GEO?.find(f=>f.c===c[1]):null);return {land:f,cont:f?contAt(f.c,v.lon,v.lat):null,city:c}}
+function atWhere(v){const t=AT.lvl>2&&EN?cyTown(v):null,c=t?[t.name,'',t.lat,t.lon,t.name]:nearCity(v),f=countryAt(v.lon,v.lat)||(AT.lvl>1&&c?GEO?.find(f=>f.c===c[1]):null);return {land:f,cont:f?contAt(f.c,v.lon,v.lat):null,city:c}}
 const degT=(v,a,b)=>Math.abs(v).toFixed(AT.lvl>2?3:0)+'° '+(v<0?b:a)
 function atCrumbs(){
  const el=$('#atC');if(!el)return

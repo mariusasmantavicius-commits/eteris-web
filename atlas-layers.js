@@ -42,8 +42,9 @@ const PXS=[6,9,13,17,22,27],PXR=[10,15,20,25,31,38]
 
 // ---------- choosing ----------
 function atLay(k,o={}){
- atDid('look');atStop();AT.hand=null;AT.auto=0;AT.pin=null;const L=LAYS[k]
- if(k&&k===AT.lay&&!o.on){AT.lay=AT.lay2;AT.lay2=''}else if(k===AT.lay2&&k)AT.lay2='';else{AT.lay=k;if(AT.lay2===k)AT.lay2='';if(AT.lay2&&!outlineOk(k))AT.lay2=''}
+ const was=AT.auto;atDid('look');atStop();AT.hand=null;AT.auto=0;AT.pin=null;const L=LAYS[k]
+ // A second choice joins the first where both can be drawn. A third takes the place of the second.
+ if(k&&k===AT.lay&&!o.on){AT.lay=AT.lay2;AT.lay2=''}else if(k===AT.lay2&&k)AT.lay2='';else if(k&&AT.lay&&AT.lay!==k&&!o.on&&!was&&outlineOk(k)&&outlineOk(AT.lay))AT.lay2=k;else{AT.lay=k;if(AT.lay2===k)AT.lay2='';if(AT.lay2&&!outlineOk(k))AT.lay2=''}
  if(AT.lay)AT.cat=LAYS[AT.lay].c
  if(AT.dm&&AT.lay&&!LAYS[AT.lay].demo){AT.dm=0;APP.mode='real';if(AT.s&&!/^bw/.test(AT.s))AT.s=AT.s2=''} // a simulated layer does not leave the others simulated
  if(L?.demo&&AT.lay===k){if(atMode()!=='demo')AT.dm=1;APP.mode='demo';if(AT.s&&/^bw/.test(AT.s))AT.s=AT.s2=''}
@@ -63,6 +64,7 @@ function atLeft(){
  const el=$('#atL');if(!el)return
  $('#at').toggleAttribute('data-shut',!AT.left)
  if(!AT.left){el.innerHTML=`<button type="button" class="opL" id="lO">${T('Layers','Sluoksniai')}</button>`;$('#lO').onclick=()=>{AT.left=true;atLeft();atSize();$('#atL [data-cat]').focus()};return}
+ if(cyOn())return cyLeft(el)
  const here=k=>LAYS[k].on.includes(AT.lvl)||k===AT.lay||k===AT.lay2
  const row=k=>{const L=LAYS[k],on=k===AT.lay,two=k===AT.lay2,far=AT.lvl<L.lv[0]||AT.lvl>L.lv[1]||!here(k),add=AT.lay&&!on&&!two&&outlineOk(k)&&outlineOk(AT.lay)
   return `<li class="g-${L.g}${far?' far':''}" data-k="l-${k}"><button type="button" data-lay="${k}" aria-pressed="${on||two}"><i class="${on?'on':two?'two':''}"></i><span>${layName(k)}${k==='one'&&AT.sp?`<small>${AT.sp.name||AT.sp.sci}</small>`:''}</span></button>${add?`<button type="button" class="ad" data-add="${k}" title="${T('Compare on the same map','Palyginti tame pačiame žemėlapyje')}" aria-label="${T('Compare with','Palyginti:')} ${layName(k)}">+</button>`:''}</li>`}
@@ -150,7 +152,7 @@ async function liveView(){
   if(key!==LV.key)return
   const c={lat:(b[1]+b[3])/2,lon:(b[0]+b[2])/2},l=d.q.nodes.filter(n=>n.coords).map(realAdd);l.forEach(s=>{s.away=kmTo(c,s)});REAL.near=l.sort((x,y)=>x.away-y.away);LV.n=Math.max(d.q.totalCount??0,l.length);LV.more=LV.n>l.length;LV.state='done'
  }catch(e){LV.state='error';LV.key=''}
- if(run===AT.run){atDraw();atLegend();if(!AT.s&&!AT.panel)atPanel()}
+ if(run===AT.run){atDraw();atLegend();if(CY.on)atLeft();else if(!AT.s&&!AT.panel)atPanel()}
 }
 // Points for the table, the comparison of two hours and single places. The map itself is drawn from the full grid in atlas-field.js.
 const GRD={a:new Map(),w:new Map(),pts:[],step:0,state:'',lim:false}
@@ -236,7 +238,7 @@ function overSlot(m,sl,o,flat,keep){
 }
 // Called when the whole style is built again, for example after a change of theme.
 function extraLayers(st){
- if(!EN?.sl)return;const A=EN.sl.a.ov,B=EN.sl.b.ov,put=(l,at)=>st.layers.splice(st.layers.findIndex(x=>x.id===at),0,l);for(const q of [EN.sl.a,EN.sl.b])q.olds=[]
+ cyStyle(st);if(!EN?.sl)return;const A=EN.sl.a.ov,B=EN.sl.b.ov,put=(l,at)=>st.layers.splice(st.layers.findIndex(x=>x.id===at),0,l);for(const q of [EN.sl.a,EN.sl.b])q.olds=[]
  if(A&&B)put(EN.cutL('swA','l'),'seaV');if(A){st.sources[A.id]=overSrc(A);put(overLayer(A.id,A,true),overAt(A))}if(A&&B)put(EN.cutL('swB','r'),'seaV');if(B){st.sources[B.id]=overSrc(B);put(overLayer(B.id,B,true),overAt(B))}if(A&&B)put(EN.cutL('swE',''),'seaV')
 }
 // Parks, water, buildings and streets are part of the map itself: choosing one only changes how strongly it is drawn.
@@ -274,7 +276,7 @@ function atDraw(){
    if(up&&st!=null)air.push({t:'bar',key:'b'+s.id,id:s.id,lon:s.lon,lat:s.lat,h:airH[st],w:11,c:col,tip})}
   if(real&&AT.lvl<2)for(const c of REAL.gaps)mark({id:'',lon:c.lon,lat:c.lat,w:7,c:'soft',sh:'dash',o:.45,k:-5,h:`<b>${cityName(c)}</b><span>${T('No live public station found','Veikiančios viešos stoties nerasta')}</span>`})
  }
- fMarks(mark)
+ fMarks(mark);if(CY.on)cyMarks(mark,air)
  if(L?.k==='cov'){
   const near=AT.lvl>1&&LV.state==='done'
   if(!near){
@@ -282,8 +284,8 @@ function atDraw(){
    for(const c of CELLS())mark({q:c.lon+','+c.lat,lon:c.lon,lat:c.lat,w:[0,3,4,5,6,7][covStep(c.n)]*(many?.8:1),c:'waves',sh:'dot',o:.62,k:0,h:`<b>${T(`${fmtInt(c.n)} stations`,`Stočių: ${fmtInt(c.n)}`)}</b><span>${T(`${fmtInt(c.s)} also measure sound`,`Garso lygį matuoja: ${fmtInt(c.s)}`)}</span>`})
    if(up)for(const [c,n,lon,lat] of covLands()){const tip=`<b>${landName(c)}</b><span>${T(`${fmtInt(n)} stations`,`Stočių: ${fmtInt(n)}`)}</span>`;air.push({t:'bar',key:'n'+c,q:lon+','+lat,lon,lat,h:(10+21*Math.log10(n))*(many?.8:1),w:many?6:8,c:'waves',lab:many?(n>9?fmtInt(n):''):`${landName(c)} ${fmtInt(n)}`,v:n,tip})}
   }
-  else for(const s of REAL.near){const old=Date.now()-Date.parse(s.latest)>108e5;const tip=`<b>${s.name}</b><span>${old?T('Quiet for hours','Tyli jau kelias valandas'):T('Works now','Veikia dabar')}</span>`
-   mark({id:s.id,lon:s.lon,lat:s.lat,w:ASET.plain?12:5,c:ASET.plain?'waves':'ink',sh:ASET.plain&&old?'ring':'sq',k:1,t:AT.lvl>3&&s.id!==AT.s?s.name:'',h:tip});if(!ASET.plain&&s.id!==AT.s)post(s.id,s,{hollow:old,h:[0,0,20,28,40][AT.lvl],w:[0,0,9,12,15][AT.lvl],tip})}
+  else if(!CY.on||CY.fac.includes('st'))for(const s of REAL.near){const old=Date.now()-Date.parse(s.latest)>108e5;const tip=`<b>${s.name}</b><span>${old?T('Quiet for hours','Tyli jau kelias valandas'):T('Works now','Veikia dabar')}</span>`
+   const low=ASET.plain||AT.lvl>2;mark({id:s.id,lon:s.lon,lat:s.lat,w:low?15:5,c:low?'waves':'ink',sh:low&&old?'ring':'sq',k:1,t:AT.lvl>3&&s.id!==AT.s?s.name:'',h:tip+(AT.lvl>2?`<span>${T('Listening station','Klausymosi stotis')}</span>`:'')});if(!low&&s.id!==AT.s)post(s.id,s,{hollow:old,h:[0,0,20,28,40][AT.lvl],w:[0,0,9,12,15][AT.lvl],tip})}
  }
  if(L?.k==='rad'&&!duo)for(const r of RADARS){const v=radV(r,AT.rs==='s'?AT.rn??45:AT.rh),on=AT.rad===r.id,n=v?.to==null?0:birdsOf(v.n),far=AT.lvl<1
   const tip=`<b>${r.name}</b><span>${v?T(`${fmtInt(v.n)} animals per km an hour`,`Per valandą ${fmtInt(v.n)} gyvūnų vienam kilometrui`)+(n&&v.z?'<br>'+T(`Mean height ${fmtInt(v.z)} m`,`Vidutinis aukštis ${fmtInt(v.z)} m`):''):T('No usable reading this hour','Šią valandą tinkamų duomenų nėra')}</span>`
@@ -294,7 +296,7 @@ function atDraw(){
  if(L2?.k==='net'&&L?.k==='net'){const B=LAYS[AT.lay2],pts=atPlaces(AT.lay2),cc=B.g===L.g?'ink':B.g
   for(const p of pts){const v=atVal(p,AT.lay2);if(v==null)continue;const g=B.k==='net'?laySig(AT.lay2,!!p.real):B.sig,st=g==='temp'?Math.min(5,Math.ceil(Math.abs(v)/7)):stepOf(g,v,atTop(AT.lay2,!!p.real));mark({id:p.id||'',lon:p.lon,lat:p.lat,w:PXR[st],c:cc,sh:'ring',k:50,h:`<b>${p.id?cityName(p):fmtVal(g,v)}</b><span>${p.id?layName(AT.lay2)+': '+fmtVal(g,v):T('Model estimate','Modelio įvertis')}</span>`})}}
  // What the visitor has chosen is always marked, with or without a layer.
- for(const [id,i] of [[AT.s,0],[AT.s2,1]]){const s=netBy(id);if(s?.lat!=null){if(L?.k!=='net'||!up||AT.lvl>2){if(ASET.plain)mark({id,lon:s.lon,lat:s.lat,w:12,c:'life',sh:'sq',k:91});else post(id,s,{c:'life',h:[24,30,32,38,48][AT.lvl],w:[11,12,12,14,17][AT.lvl]})}mark({id,lon:s.lon,lat:s.lat,w:40,c:'ink',sh:'pick',k:95,t:cityName(s)})}}
+ for(const [id,i] of [[AT.s,0],[AT.s2,1]]){const s=netBy(id);if(s?.lat!=null){if(L?.k!=='net'||!up||AT.lvl>2){if(ASET.plain||AT.lvl>2)mark({id,lon:s.lon,lat:s.lat,w:12,c:'life',sh:'sq',k:91});else post(id,s,{c:'life',h:[24,30,32,38,48][AT.lvl],w:[11,12,12,14,17][AT.lvl]})}mark({id,lon:s.lon,lat:s.lat,w:40,c:'ink',sh:'pick',k:95,t:cityName(s)})}}
  if(AT.at&&AT.panel==='place')mark({lon:AT.at.lon,lat:AT.at.lat,w:34,c:'ink',sh:'pick',k:96,t:AT.lvl>2?'':AT.at.name||''})
  if(AT.panel==='listen'&&LS.on)for(const [i,d] of LS.list.entries()){const c=d.station.coords;if(!c)continue;const on=i===LS.i;mark({q:'ls'+i,lon:+c.lon,lat:+c.lat,w:on?16:9,c:'life',sh:'sq',o:on?1:.75,k:on?98:2,t:on?stationName(d.station.name):'',h:`<b>${realName(d.species)}</b><span>${stationName(d.station.name)}</span>`});if(on)mark({q:'ls'+i,lon:+c.lon,lat:+c.lat,w:40,c:'ink',sh:'pick',k:99})}
  if(AT.panel==='species'&&AT.sp?.recs)for(const d of AT.sp.recs){const s=realAdd(d.station);if(s.lat==null)continue;mark({id:s.id,lon:s.lon,lat:s.lat,w:11,c:'ink',sh:'sq',k:60,h:`<b>${s.name}</b><span>${T('Recorded this week','Įrašyta šią savaitę')}</span>`})}
@@ -319,7 +321,7 @@ const radTotals=()=>{const t=Array.from({length:13},(_,i)=>{const l=RADARS.map(r
 // ---------- legend: one scale, one source, one state ----------
 const BIRDI='<svg class="bi" viewBox="0 0 30 20" aria-hidden="true"><path d="M13 10L1 3l10 10zM17 10L29 3 19 13z"/><path d="M15 3l2.4 13-2.4 3-2.4-3z"/></svg>'
 function atLegend(){
- const el=$('#atK');if(!el)return;const L=LAYS[AT.lay];if(!L||AT.v==='data'||AT.panel==='listen'){el.innerHTML='';return}
+ const el=$('#atK');if(!el)return;if(CY.on)return cyLegend(el);const L=LAYS[AT.lay];if(!L||AT.v==='data'||AT.panel==='listen'){el.innerHTML='';return}
  const real=layReal(AT.lay),sig=L.k==='mod'?L.sig:laySig(AT.lay,real),src=(L.src||[L.k==='mod'?OMS:L.k==='gbif'?['GBIF','https://www.gbif.org']:L.k==='rad'?['Aloft','https://aloftdata.eu']:L.k==='base'?['OpenStreetMap','https://www.openstreetmap.org/copyright']:BWS])[0]
  let scale='',st=''
  const sq=(w,c,t)=>`<i class="${c}" style="--w:${w}px"></i>${t?`<span>${t}</span>`:''}`,lo=k=>fmtNum(k,SIG[k].log?0:SIG[k].lo)

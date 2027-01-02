@@ -49,7 +49,7 @@ function liteEngine(){
  }
  const inView=o=>{if(q>=1){const a=cx+((((o.b[0]+o.b[2])/2-cam.lon+540)%360+360)%360-180)/360*S,w=(o.b[2]-o.b[0])/360*S/2;return a+w>-20&&a-w<W+20&&cy-(merc(o.b[3])-m0)*Sy/6.2832<H+20&&cy-(merc(o.b[1])-m0)*Sy/6.2832>-20}return true}
  // ---------- surfaces: colour for every block of the screen, read back from the Earth ----------
- let FS=[],cutX=null,fc=null,fx2=null,fK='';const qb=[0,0]
+ let PIC=null,FS=[],cutX=null,fc=null,fx2=null,fK='';const qb=[0,0]
  const ray=(x,y)=>{ // the same as back(), without making an object
   if(q>.5){const lo=cam.lon+(x-cx)/S*360,la=(2*Math.atan(Math.exp(m0-(y-cy)*2*Math.PI/Sy))-Math.PI/2)/RAD;if(la>85||la<-85)return false;qb[0]=((lo+540)%360+360)%360-180;qb[1]=la;return true}
   const X=(x-cx)/R,Yp=-(y-cy)/R,k=1-X*X-(Yp+sp)**2;if(k<0)return false;const Zp=-cp+Math.sqrt(k),Y=Yp*cp-Zp*sp,Z=Yp*sp+Zp*cp+1,yy=Y*cb+Z*sb,z0=Z*cb-Y*sb,xx=X*ca+z0*sa,zz=z0*ca-X*sa;qb[0]=Math.atan2(xx,zz)/RAD;qb[1]=Math.asin(yy>1?1:yy<-1?-1:yy)/RAD;return true}
@@ -94,6 +94,8 @@ function liteEngine(){
   // the ground of a country, a city or a street
   GT={a:0,names:[]};if(near>0&&GM){const f=atPads();g.globalAlpha=near;GT=GM.draw(g,cam,{cx,cy,dpr,x0:Math.max(0,f.fl-20),x1:Math.min(W,W-f.fr+20),y0:Math.max(0,f.top-20),y1:H-f.bottom+20});g.globalAlpha=1}
   const tiles=near*Math.min(1,GT.a*1.2);if(FS.length)surf()
+  // gradients of a city: multiplied, so that streets and names stay readable through them
+  if(PIC){const [a,,c]=PIC.q,p=plain(...a),b=plain(...c);g.save();const f=atPads();g.beginPath();g.rect(f.fl,f.top,W-f.fl-f.fr,H-f.top-f.bottom);g.clip();g.globalCompositeOperation=document.documentElement.dataset.theme==='dark'?'screen':'multiply';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(PIC.cv,p[0],p[1],b[0]-p[0],b[1]-p[1]);g.restore()}
   if(town.length&&cam.gz>8&&cam.gz<14.2){const k=clamp((cam.gz-8.4)/.8,0,1)*clamp((14.2-cam.gz)/1.4,0,1),ring=r=>r.forEach(([x,y],i)=>{const p=plain(x,y);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.beginPath();for(const P of town)P.forEach(ring);g.lineJoin='round'
    g.strokeStyle=col.ink;g.globalAlpha=k*.09;g.lineWidth=9;g.stroke();g.globalAlpha=k*.62;g.lineWidth=1.5;g.stroke();g.beginPath();g.rect(-9,-9,W+18,H+18);for(const P of town)ring(P[0]);g.globalAlpha=k*.34;g.fillStyle=col.ground;g.fill('evenodd');g.globalAlpha=1}
   // areas under the pointer and chosen ones
@@ -168,7 +170,7 @@ function liteEngine(){
   pads(f,first){frame();if(first){ask();return}moved()},
   go:camGo,mode(){flatTo=AT.v==='2d'?1:0;const v=api.view();if(AT.v==='2d'){if(AT.lvl===0)camGo({world:1,lon:10,lat:24});else camGo({...v,pitch:0})}else camGo(AT.lvl===0||v.gz<fitGZ()+.3?{lon:v.lon,lat:clamp(v.lat,-40,45),gz:fitGZ()}:{...v,pitch:tiltOf(AT.lvl)});moved()},
   paint(){paint();airPaint();ask()},data(k,f){if(k==='marks')F=f.features;if(k==='cells')C=f.features;if(k==='area')A=f.features;if(k==='city')town=f.features[0]?.geometry.coordinates||[];if(k==='aim'){lands();const cs=new Set(f.features.map(x=>x.geometry.coordinates));aim=f.features.length?GEO.flatMap((c,i)=>cs.has(c.P)?LD.find(l=>l.c===c.c&&l.n===c.n).P:[]).concat((GEO.parts||[]).filter(c=>cs.has(c.P)).flatMap(c=>c.R??=c.P.map(p=>outline(p[0])))):[];aim.line=!!f.features[0]?.properties.l}ask()},
-  night(h){hour=h;ask()},field(S){FS=S;ask()},cut(x){cutX=x;ask()},dim(v){pale=v?0:1;ask()},images(){},aim:()=>ask(),raster2(u,max){const k=u?u+document.documentElement.dataset.theme:'';if(k===ovK2)return;ovK2=k;ov2=u?[u,max]:null;if(L2)rast2()},raster(u,max,op,fl){const k=u&&/\.mvt/.test(u)?[u,!!fl,document.documentElement.dataset.theme].join():'';if(k&&k===ovK&&api.over)return;ovK=k;ov=u?[u,max,op,fl]:null;if(L2)rast();ask();rest()},
+  night(h){hour=h;ask()},field(S){FS=S;ask()},pic(p){PIC=p;ask()},names:()=>GT.names,cut(x){cutX=x;ask()},dim(v){pale=v?0:1;ask()},images(){},aim:()=>ask(),raster2(u,max){const k=u?u+document.documentElement.dataset.theme:'';if(k===ovK2)return;ovK2=k;ov2=u?[u,max]:null;if(L2)rast2()},raster(u,max,op,fl){const k=u&&/\.mvt/.test(u)?[u,!!fl,document.documentElement.dataset.theme].join():'';if(k&&k===ovK&&api.over)return;ovK=k;ov=u?[u,max,op,fl]:null;if(L2)rast();ask();rest()},
   size(){ask()},kill(){ro.disconnect();cancelAnimationFrame(raf);clearTimeout(tT);L2?.remove();GM?.kill()}}
  const ro=new ResizeObserver(()=>{if(EN===api){frame();ask();atSize();atPlace()}});ro.observe(box)
  paint();frame();loadGeo().then(()=>{lands();ask()});document.fonts?.ready.then(ask);ask();setTimeout(()=>{seen=1},50)
