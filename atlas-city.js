@@ -157,13 +157,13 @@ async function cyLight(d){
  if(obsHaversine(d.c.lat,d.c.lon,48.8566,2.3522)<7)try{
   const r=await fetch('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/eclairage-public/exports/csv?select=y_wgs84,x_wgs84,lampe_flux&delimiter=%3B');if(!r.ok)throw Error(r.status)
   const o=new Float32Array(d.W*d.H);let n=0;for(const l of (await r.text()).split('\n').slice(1)){const [la,lo,fx]=l.split(';');if(!la)continue;const [x,y]=cyPx(d,+lo,+la),i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=d.W||j>=d.H)continue;o[j*d.W+i]+=Math.min(+fx||1500,3e4);n++}
-  if(n<1000)throw Error('lamps');const b=cyBlur(o,d.W,d.H,1),sat=d.F.light,top=Float32Array.from(b.filter(v=>v>0)).sort(),t=top[Math.floor(top.length*.97)];for(let i=0;i<b.length;i++)b[i]=clamp(b[i]/t,0,1)**.62
-  // Where the list ends the satellite goes on. The edge is the outline of all lamps, with holes up to a kilometre closed: parks without lamps are dark, not unknown.
-  const near=cyDist(o.map(v=>v>0?1:0),d.W,d.H,d.m),out=cyDist(near.map(v=>v>600?1:0),d.W,d.H,d.m);for(let i=0;i<b.length;i++){const k=clamp((out[i]-520)/90,0,1);b[i]=b[i]*k+(sat?sat[i]*(1-k)*.8:0)}
+  if(n<1000)throw Error('lamps');const b=cyBlur(o,d.W,d.H,1),top=Float32Array.from(b.filter(v=>v>0)).sort(),t=top[Math.floor(top.length*.97)];for(let i=0;i<b.length;i++)b[i]=clamp(b[i]/t,0,1)**.5
+  // Lumens and a satellite picture cannot share one scale, so outside the list nothing is shown. The edge is the outline of all lamps, with holes up to a kilometre closed: parks without lamps are dark, not unknown.
+  const near=cyDist(o.map(v=>v>0?1:0),d.W,d.H,d.m),out=cyDist(near.map(v=>v>600?1:0),d.W,d.H,d.m);for(let i=0;i<b.length;i++)if(out[i]<560)b[i]=NaN
   d.F.light=b;d.st.light='lamps';d.lamps=n;d.S={};cyReady(d)
  }catch(e){}
 }
-const cyAt=(d,k,lon,lat)=>{const a=d.F[k];if(!a)return null;const [x,y]=cyPx(d,lon,lat),i=Math.round(x-.5),j=Math.round(y-.5);return i<0||j<0||i>=d.W||j>=d.H?null:a[j*d.W+i]}
+const cyAt=(d,k,lon,lat)=>{const a=d.F[k];if(!a)return null;const [x,y]=cyPx(d,lon,lat),i=Math.round(x-.5),j=Math.round(y-.5);if(i<0||j<0||i>=d.W||j>=d.H)return null;const v=a[j*d.W+i];return v===v?v:null}
 
 // ---------- records ----------
 // GBIF answers about one question a second from one visitor, so questions wait in a line.
@@ -228,10 +228,10 @@ async function cyGroup(d,k){
 // Weather and air of past years, hour by hour, in the local time of the city. Every value becomes a difference from what is usual in that month at that hour.
 async function cyPast(d){
  const Y=cyYear(),end=new Date(Date.now()-6*864e5).toISOString().slice(0,10),to=`${Y}-12-31`<end?`${Y}-12-31`:end,P=`latitude=${d.c.lat.toFixed(2)}&longitude=${d.c.lon.toFixed(2)}&end_date=${to}&timezone=auto`
- const use=(j,ks)=>{const t=j.hourly.time;for(const k of ks){const v=j.hourly[CYT[k].v];if(!v)continue;const s={},M=new Map();t.forEach((x,i)=>{if(v[i]==null)return;const c=x.slice(5,7)+x.slice(11,13),o=s[c]??=[0,0];o[0]+=v[i];o[1]++});t.forEach((x,i)=>{if(v[i]==null)return;const o=s[x.slice(5,7)+x.slice(11,13)];M.set(x.slice(0,13),v[i]-o[0]/o[1])});(d.T??={})[k]=M}}
- const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(40000)});if(!r.ok)throw Error(r.status);return r.json()}
- await Promise.all([get(`https://archive-api.open-meteo.com/v1/archive?${P}&start_date=${Y-4}-01-01&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m`).then(j=>use(j,['temp','hum','wind'])),
-  get(`https://air-quality-api.open-meteo.com/v1/air-quality?${P}&start_date=${Math.max(Y-4,2022)}-${Y-4<=2022?'08-01':'01-01'}&hourly=pm2_5,nitrogen_dioxide,ozone`).then(j=>use(j,['pm','no2','o3']))].map(p=>p.catch(()=>{d.err.past=1})))
+ const use=(j,ks)=>{if(!j)return;const t=j.hourly.time;for(const k of ks){const v=j.hourly[CYT[k].v];if(!v)continue;const s={},M=new Map();t.forEach((x,i)=>{if(v[i]==null)return;const c=x.slice(5,7)+x.slice(11,13),o=s[c]??=[0,0];o[0]+=v[i];o[1]++});t.forEach((x,i)=>{if(v[i]==null)return;const o=s[x.slice(5,7)+x.slice(11,13)];M.set(x.slice(0,13),v[i]-o[0]/o[1])});(d.T??={})[k]=M}}
+ const one=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(40000)});if(!r.ok)throw Error(r.status);const j=await r.json();return {hourly:j.hourly}},get=u=>cyKept('w'+u,()=>one(u).catch(()=>new Promise(k=>setTimeout(k,15000)).then(()=>one(u))))
+ await Promise.all([get(`https://archive-api.open-meteo.com/v1/archive?${P}&start_date=${Y-4}-01-01&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m`).then(j=>{use(j,['temp','hum','wind']);d.S={};cyReady(d)}),
+  get(`https://air-quality-api.open-meteo.com/v1/air-quality?${P}&start_date=${Math.max(Y-4,2022)}-${Y-4<=2022?'08-01':'01-01'}&hourly=pm2_5,nitrogen_dioxide,ozone`).then(j=>{use(j,['pm','no2','o3']);d.S={};cyReady(d)})].map(p=>p.catch(()=>{d.err.past=1})))
  d.S={};cyReady(d)
 }
 // The last day and the present hour.
@@ -273,10 +273,10 @@ function cySpots(d,k,R,val,base){
  const S=5,w=Math.floor(d.W/S),h=Math.floor(d.H/S),sc=new Float32Array(w*h),near=Math.round(330/d.m/S),seen=new Map(),eff=new Map()
  const put=(M,o)=>{const [x,y]=cyPx(d,o.lo,o.la),i=Math.floor(x/S),j=Math.floor(y/S);for(let a=-near;a<=near;a++)for(let b=-near;b<=near;b++)if(a*a+b*b<=near*near+.5){const u=i+a,v=j+b;if(u>=0&&v>=0&&u<w&&v<h){const t=v*w+u;(M.get(t)||M.set(t,new Set()).get(t)).add(o.d+o.sp)}}}
  g.rec.forEach(o=>put(seen,o));base.forEach(o=>put(eff,o))
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const at=(j*S+2)*d.W+i*S+2;let s=0;for(const q of bins)s+=q.r[q.b(d.F[q.f][at])];sc[j*w+i]=d.wet?.[at]?-9:s}
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const at=(j*S+2)*d.W+i*S+2;let s=0;for(const q of bins){const v=d.F[q.f][at];if(v===v)s+=q.r[q.b(v)]}sc[j*w+i]=d.wet?.[at]?-9:s}
  const ord=[...sc].filter(x=>x>-9).sort((a,b)=>a-b),top=ord[Math.floor(ord.length*.86)],low=ord[Math.floor(ord.length*.3)],A=[],B=[],C=[],cx=cyPx(d,d.c.lon,d.c.lat),R0=CYR*1000/d.m/S*.82
  for(let t=0;t<w*h;t++){if(sc[t]<=-9||Math.hypot(t%w-cx[0]/S,Math.floor(t/w)-cx[1]/S)>R0)continue;const n=seen.get(t)?.size||0,e=eff.get(t)?.size||0;if(sc[t]>=top&&!n){if(e>=5)A.push([sc[t]+Math.log(e)*.35,t,e]);else if(!e)C.push([sc[t],t,0])}else if(sc[t]<=low&&n>=3)B.push([n,t,n])}
- const out=[],far=1100/d.m/S,take=(l,ty,n)=>{for(const [,t,x] of l.sort((a,b)=>b[0]-a[0])){if(n<1)break;const i=t%w,j=Math.floor(t/w);if(out.some(o=>Math.hypot(o.i-i,o.j-j)<far))continue;const px=[i*S+2.5,j*S+2.5],[lon,lat]=cyLL(d,...px);out.push({ty,i,j,lon,lat,x,name:cyName(d,px),why:bins.map(q=>({f:q.f,v:d.F[q.f][Math.floor(px[1])*d.W+Math.floor(px[0])],r:q.r[q.b(d.F[q.f][Math.floor(px[1])*d.W+Math.floor(px[0])])]})).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r))});n--}}
+ const out=[],far=1100/d.m/S,take=(l,ty,n)=>{for(const [,t,x] of l.sort((a,b)=>b[0]-a[0])){if(n<1)break;const i=t%w,j=Math.floor(t/w);if(out.some(o=>Math.hypot(o.i-i,o.j-j)<far))continue;const px=[i*S+2.5,j*S+2.5],[lon,lat]=cyLL(d,...px);out.push({ty,i,j,lon,lat,x,name:cyName(d,px),why:bins.filter(q=>d.F[q.f][Math.floor(px[1])*d.W+Math.floor(px[0])]>=0).map(q=>({f:q.f,v:d.F[q.f][Math.floor(px[1])*d.W+Math.floor(px[0])],r:q.r[q.b(d.F[q.f][Math.floor(px[1])*d.W+Math.floor(px[0])])]})).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r))});n--}}
  take(A,'miss',2);take(B,'odd',2);take(C,'none',1);const l=out.map((o,i)=>({...o,no:i+1}));if(CY.ofm)cyClose(d,l);return l
 }
 const cyName=(d,[x,y])=>{let b='',m=2600/d.m;for(const [n,a,c,w] of d.names){const k=Math.hypot(a-x,c-y)+(w+(/arrondissement|apskritis|district|bezirk/i.test(n)?900:0))/d.m;if(k<m){m=k;b=n}}return b}
@@ -349,12 +349,12 @@ function pCity(el){
  const x=el.querySelector('#cyPx');if(x)x.onclick=()=>{CY.pt=null;cyAll()}
  const q=el.querySelector('[data-go=miss]');if(q)q.onclick=()=>{Object.assign(AT,{at:{lat:+d.c.lat.toFixed(3),lon:+d.c.lon.toFixed(3),name:d.c.name},panel:'place'});atPanel();atDraw();atSave();P().querySelector('h2')?.focus({preventScroll:true})}
 }
-const cySrc=d=>`${T('Light:','Šviesa:')} ${d.st.light==='lamps'?T(`${fmtInt(d.lamps)} street lamps, City of Paris (ODbL)`,`${fmtInt(d.lamps)} gatvių lempos, Paryžiaus miestas (ODbL)`):T('NASA picture from space, 2016','NASA nuotrauka iš kosmoso, 2016 m.')}. ${T('Traffic noise: an estimate from the class of the streets, not a measurement. Green places and water: OpenStreetMap. Records: GBIF. Weather and air: Open-Meteo, CAMS.','Eismo triukšmas: įvertis pagal gatvių dydį, ne matavimas. Žaluma ir vanduo: „OpenStreetMap“. Įrašai: GBIF. Orai ir oras: „Open-Meteo“, CAMS.')}`
+const cySrc=d=>`${T('Light:','Šviesa:')} ${d.st.light==='lamps'?T(`${fmtInt(d.lamps)} street lamps, City of Paris (ODbL), only inside the city`,`${fmtInt(d.lamps)} gatvių lempos, Paryžiaus miestas (ODbL), tik miesto ribose`):T('NASA picture from space, 2016','NASA nuotrauka iš kosmoso, 2016 m.')}. ${T('Traffic noise: an estimate from the class of the streets, not a measurement. Green places and water: OpenStreetMap. Records: GBIF. Weather and air: Open-Meteo, CAMS.','Eismo triukšmas: įvertis pagal gatvių dydį, ne matavimas. Žaluma ir vanduo: „OpenStreetMap“. Įrašai: GBIF. Orai ir oras: „Open-Meteo“, CAMS.')}`
 function cyRows(d,s){
  const X=v=>clamp((v-20)/60*100,0,100),row=f=>{const r=s.R[f],F=CYF[f]||CYT[f],n=T(...(F.s||F.n)),w=r.v==null?T('too few records','per mažai įrašų'):r.on?cyWord(f,r):T('no clear difference','aiškaus skirtumo nėra')
   return `<li class="${r.on?'on':''}">${CYF[f]?`<button type="button" data-fc="${f}" aria-pressed="${CY.fac.includes(f)}" title="${T('Show on the map','Rodyti žemėlapyje')}"><i style="--c:rgb(${F.rgb.join()})"></i>${n}</button>`:`<span>${n}</span>`}<div class="cyT" role="img" aria-label="${n}: ${w}">${r.v==null?`<small>${w}</small>`:`<b style="left:${X(r.lo)}%;width:${X(r.hi)-X(r.lo)}%"></b><u style="left:${X(r.v)}%"></u>`}</div></li>`}
- const sort=o=>Object.keys(o).filter(f=>CYF[f]?d.F[f]:true).sort((a,b)=>(s.R[b].on?100:0)+Math.abs((s.R[b].v??50)-50)-(s.R[a].on?100:0)-Math.abs((s.R[a].v??50)-50))
- return `<div class="cyP"><p class="cyH"><span></span><span><i>${T('less','mažiau')}</i><i>${T('like the others','kaip kitų')}</i><i>${T('more','daugiau')}</i></span></p><ul aria-label="${T('In which places','Kokiose vietose')}">${sort(CYF).map(row).join('')}</ul>${d.T?`<ul aria-label="${T('At which hours','Kokiomis valandomis')}">${sort(CYT).map(row).join('')}</ul>`:d.err.past?'':`<p class="soft cyW">${T('Reading the weather of past years…','Skaitomi ankstesnių metų orai…')}</p>`}</div>`
+ const sort=o=>Object.keys(o).filter(f=>CYF[f]?d.F[f]:d.T?.[f]).sort((a,b)=>(s.R[b].on?100:0)+Math.abs((s.R[b].v??50)-50)-(s.R[a].on?100:0)-Math.abs((s.R[a].v??50)-50))
+ return `<div class="cyP"><p class="cyH"><span></span><span><i>${T('less','mažiau')}</i><i>${T('like the others','kaip kitų')}</i><i>${T('more','daugiau')}</i></span></p><ul aria-label="${T('In which places','Kokiose vietose')}">${sort(CYF).map(row).join('')}</ul>${d.T?`<ul aria-label="${T('At which hours','Kokiomis valandomis')}">${sort(CYT).map(row).join('')}</ul>`:''}${d.T&&Object.keys(d.T).length>5?'':`<p class="soft cyW">${d.err.past?T('The weather of past years did not arrive now, so it is not compared.','Ankstesnių metų orų dabar gauti nepavyko, todėl jie nelyginami.'):T('Reading the weather of past years…','Skaitomi ankstesnių metų orai…')}</p>`}</div>`
 }
 function cySpotL(s,k){
  const W=q=>cyList(q.why.slice(0,2).map(w=>T(...CYF[w.f].ends[w.v>.42?1:0]))),t=q=>q.ty==='miss'?T('The surroundings fit, others were noted, this animal was not','Sąlygos tinka, kitus čia pastebi, šių ne'):q.ty==='odd'?T(`Noted ${q.x} times although the surroundings are unusual for it`,`Pastebėti ${q.x} k., nors sąlygos jiems neįprastos`):T('The surroundings fit, but nobody has looked here','Sąlygos tinka, bet čia niekas neieškojo')
@@ -366,7 +366,7 @@ function cyMonths(d,g,s){
 }
 // What is known about one point that somebody clicked.
 function cyPoint(d){
- const p=CY.pt;if(!d)return '';const rk=(f,v)=>{const a=(d.Q??={})[f]??=(()=>{const o=[],F=d.F[f];for(let i=0;i<F.length;i+=53)o.push(F[i]);return Float32Array.from(o).sort()})();let n=0;for(const x of a)if(x<v)n++;return n/a.length*100}
+ const p=CY.pt;if(!d)return '';const rk=(f,v)=>{const a=(d.Q??={})[f]??=(()=>{const o=[],F=d.F[f];for(let i=0;i<F.length;i+=53)if(F[i]===F[i])o.push(F[i]);return Float32Array.from(o).sort()})();let n=0;for(const x of a)if(x<v)n++;return n/a.length*100}
  const R=Object.keys(CYF).map(f=>({f,v:d.F[f]&&cyAt(d,f,p.lon,p.lat)})).filter(x=>x.v!=null),L=CY.org.map(k=>[k,(d.G[k]?.rec||[]).filter(o=>obsHaversine(o.la,o.lo,p.lat,p.lon)<.3).length])
  return `<section class="cyB"><button type="button" class="xB" id="cyPx" aria-label="${T('Close this point','Užverti šį tašką')}">${ico('close')}</button><p class="rK">${T('This point','Šis taškas')}${p.name?', '+p.name:''}</p><ul>${R.map(({f,v})=>`<li><span>${T(...(CYF[f].s||CYF[f].n))}</span><div class="cyG"><i style="width:${rk(f,v).toFixed(0)}%;background:rgb(${CYF[f].rgb.join()})"></i></div></li>`).join('')}</ul>${L.length?`<p>${T('Within 300 m:','300 m spinduliu:')} ${L.map(([k,n])=>`${T(...CYG[k].n).toLowerCase()} ${n}`).join(', ')}</p>`:''}</section>`
 }
@@ -386,7 +386,7 @@ const cyNight=d=>clamp((1-sunHeight(d.c,atHour()))/7,0,1)
 function cyPic(d){
  const fs=CY.fac.filter(f=>d.F[f]);if(!fs.length)return null;const nt=cyNight(d),key=fs.map(f=>f+(f==='light'?nt.toFixed(1)+d.st.light:'')).join();if(d.pic===key)return d.cv
  const cv=d.cv??=document.createElement('canvas');cv.width=d.W;cv.height=d.H;const g=cv.getContext('2d'),I=g.createImageData(d.W,d.H),D=I.data,A=fs.map(f=>d.F[f]),C=fs.map(f=>CYF[f].rgb),K=fs.map(f=>(CYF[f].a||.8)*(f==='light'?.3+.7*nt:1)),n=fs.length,cx=cyPx(d,d.c.lon,d.c.lat),R=CYR*1000/d.m
- for(let y=0,i=0;y<d.H;y++)for(let x=0;x<d.W;x++,i++){let r=0,gg=0,b=0,w=0,t=1;for(let j=0;j<n;j++){const v=clamp((A[j][i]-.1)/.8,0,1),a=v*v*(3-2*v)*K[j],q=a*a*a+1e-9;r+=C[j][0]*q;gg+=C[j][1]*q;b+=C[j][2]*q;w+=q;t*=1-a}
+ for(let y=0,i=0;y<d.H;y++)for(let x=0;x<d.W;x++,i++){let r=0,gg=0,b=0,w=0,t=1;for(let j=0;j<n;j++){const v=clamp(((A[j][i]||0)-.1)/.8,0,1),a=v*v*(3-2*v)*K[j],q=a*a*a+1e-9;r+=C[j][0]*q;gg+=C[j][1]*q;b+=C[j][2]*q;w+=q;t*=1-a}
   const e=clamp((R-Math.hypot(x-cx[0],y-cx[1]))/(R*.14),0,1),o=i*4;D[o]=r/w;D[o+1]=gg/w;D[o+2]=b/w;D[o+3]=(1-t)*e*255}
  g.putImageData(I,0,0);d.pic=key;d.url=null;return cv
 }
