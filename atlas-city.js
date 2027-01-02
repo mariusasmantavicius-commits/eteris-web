@@ -5,17 +5,20 @@
 // Nothing here is simulated. Traffic noise is an estimate from the class of the streets, and the page says so.
 
 // ---------- what can be chosen ----------
-// Animals: the GBIF keys, the facet that counts them, the name, and the name as the object of a sentence.
+// Animals: the GBIF keys, the facet that counts them, the name, the name as the object of a sentence, and b: whom they are compared with.
+// People who note butterflies also note bees, so insects are compared with other insects and not with the ducks of a park.
 const CYG={
- birds:{t:[212],f:'CLASS_KEY',n:['Birds','Paukščiai'],a:['Birds','Paukščius']},
- swifts:{t:[2993,5248],f:'FAMILY_KEY',n:['Swifts and swallows','Čiurliai ir kregždės'],a:['Swifts and swallows','Čiurlius ir kregždes']},
- bats:{t:[734],f:'ORDER_KEY',n:['Bats','Šikšnosparniai'],a:['Bats','Šikšnosparnius']},
- butterflies:{t:[7017,5481,5473,9417,6953],f:'FAMILY_KEY',n:['Butterflies','Dieniniai drugiai'],a:['Butterflies','Dieninius drugius']},
- moths:{t:[7015,6950,4532185,8841,8868],f:'FAMILY_KEY',n:['Moths','Naktiniai drugiai'],a:['Moths','Naktinius drugius']},
- bees:{t:[4334,7911,7908,7901,7905],f:'FAMILY_KEY',n:['Bees','Bitės ir kamanės'],a:['Bees','Bites ir kamanes']},
- hoverflies:{t:[6920],f:'FAMILY_KEY',n:['Hoverflies','Žiedmusės'],a:['Hoverflies','Žiedmuses']},
- dragonflies:{t:[789],f:'ORDER_KEY',n:['Dragonflies','Žirgeliai'],a:['Dragonflies','Žirgelius']}
+ birds:{t:[212],f:'CLASS_KEY',b:'insects',n:['Birds','Paukščiai'],a:['Birds','Paukščius']},
+ swifts:{t:[2993,5248],f:'FAMILY_KEY',b:'birds',n:['Swifts and swallows','Čiurliai ir kregždės'],a:['Swifts and swallows','Čiurlius ir kregždes']},
+ bats:{t:[734],f:'ORDER_KEY',b:'all',n:['Bats','Šikšnosparniai'],a:['Bats','Šikšnosparnius']},
+ butterflies:{t:[7017,5481,5473,9417,6953],f:'FAMILY_KEY',b:'insects',n:['Butterflies','Dieniniai drugiai'],a:['Butterflies','Dieninius drugius']},
+ moths:{t:[7015,6950,4532185,8841,8868],f:'FAMILY_KEY',b:'insects',n:['Moths','Naktiniai drugiai'],a:['Moths','Naktinius drugius']},
+ bees:{t:[4334,7911,7908,7901,7905],f:'FAMILY_KEY',b:'insects',n:['Bees','Bitės ir kamanės'],a:['Bees','Bites ir kamanes']},
+ hoverflies:{t:[6920],f:'FAMILY_KEY',b:'insects',n:['Hoverflies','Žiedmusės'],a:['Hoverflies','Žiedmuses']},
+ dragonflies:{t:[789],f:'ORDER_KEY',b:'insects',n:['Dragonflies','Žirgeliai'],a:['Dragonflies','Žirgelius']}
 }
+const CYB={insects:{t:216,n:['other insects','kitus vabzdžius'],w:['insects','vabzdžius'],g:['other insects','kitų vabzdžių']},birds:{t:212,n:['other birds','kitus paukščius'],g:['other birds','kitų paukščių']},all:{t:1,n:['other animals','kitus gyvūnus'],g:['other animals','kitų gyvūnų']}}
+const cyThan=k=>{const b=CYB[CYG[k].b];return T(...(k==='birds'?b.w:b.n))}
 // What changes from street to street. rgb: the colour of the gradient. lo, hi: the words when there is less or more of it.
 const CYF={
  light:{n:['Light at night','Šviesa naktį'],rgb:[238,150,16],lo:['it is darker at night','naktį tamsiau'],hi:['it is brighter at night','naktį šviesiau'],ends:[['dark','tamsu'],['bright','šviesu']]},
@@ -132,7 +135,7 @@ async function cyGround(d){
   const bits=(g,cut)=>{const D=g.getImageData(0,0,W,H).data,o=new Uint8Array(W*H);for(let i=0;i<W*H;i++)o[i]=D[i*4+3]>cut?1:0;return o},has=a=>a.some(Boolean)
   const N=W*H,E=new Float32Array(N);let any=false
   for(const [k,L] of CYL){const b=bits(G[k],70);if(!has(b))continue;any=true;const q=cyDist(b,W,H,d.m);for(let i=0;i<N;i++){const r=Math.max(q[i],10);E[i]+=10**((L-11*Math.log10(r/10)-r*.012)/10)}}
-  const noise=new Float32Array(N);if(any)for(let i=0;i<N;i++)noise[i]=clamp((10*Math.log10(E[i]+1e-9)-42)/33,0,1)
+  const noise=new Float32Array(N);if(any)for(let i=0;i<N;i++)noise[i]=clamp((10*Math.log10(E[i]+1e-9)-46)/32,0,1)
   const wb=bits(G.water,90),wd=has(wb)?cyDist(wb,W,H,d.m):null,water=new Float32Array(N);if(wd)for(let i=0;i<N;i++)water[i]=Math.exp(-wd[i]/260)
   const gb=bits(G.green,90),green=cyBlur(gb,W,H,Math.max(1,Math.round(70/d.m)))
   Object.assign(d.F,{noise:any?noise:null,water:wd?water:null,green:has(gb)?green:null});d.wet=wb;d.st.ground=1
@@ -172,34 +175,55 @@ function gbAsk(u){
 }
 const cyBox=d=>{const [a,b,c,e]=d.bb.map(v=>v.toFixed(3));return 'geometry='+encodeURIComponent(`POLYGON((${a} ${b},${c} ${b},${c} ${e},${a} ${e},${a} ${b}))`)+'&hasGeospatialIssue=false'}
 const CYS=[[1,3],[4,5],[6,7],[8,9],[10,12]],cySe=m=>m<4?0:m<6?1:m<8?2:m<10?3:4 // seasons, so that July is compared with July
-const cyRec=r=>{const t=r.eventDate||'',m=/T(\d\d):(\d\d)/.exec(t);return {lo:r.decimalLongitude,la:r.decimalLatitude,d:t.slice(0,10),m:r.month||+t.slice(5,7)||0,hr:m&&!(m[1]==='00'&&m[2]==='00')?+m[1]:null,sp:r.species||r.scientificName||'',k:r.key}}
+const cyRec=r=>{const t=r.eventDate||'',m=/T(\d\d):(\d\d)/.exec(t);return {lo:r.decimalLongitude,la:r.decimalLatitude,d:t.slice(0,10),m:r.month||+t.slice(5,7)||0,hr:m&&!(m[1]==='00'&&m[2]==='00')?+m[1]:null,sp:r.species||r.scientificName||'',k:r.key,g:[r.classKey,r.orderKey,r.familyKey]}}
 // The same animal noted many times in one place on one day counts once.
 const cyOnce=l=>{const s=new Set();return l.filter(o=>{const k=o.sp+o.d+o.la.toFixed(3)+o.lo.toFixed(3);return o.d&&o.m&&!s.has(k)&&s.add(k)})}
+// What was read stays in this browser for a week, so a city that was open before comes back at once.
+async function cyKept(key,make){
+ const u='https://eteris.invalid/cy2/'+encodeURIComponent(key);let c=null;try{c=await caches.open('eteris-city');const r=await c.match(u);if(r){const j=await r.json();if(Date.now()-j.t<6048e5)return j.v}}catch(e){}
+ const v=await make();try{await c?.put(u,new Response(JSON.stringify({t:Date.now(),v})))}catch(e){}return v
+}
 async function cyCount(d){
  const Y=cyYear()
- try{const j=await gbAsk(`limit=0&taxonKey=1&year=${Y-4},${Y+1}&facet=familyKey&facet=orderKey&facet=classKey&facetLimit=700&${cyBox(d)}`),F={};j.facets.forEach(f=>{F[f.field]=new Map(f.counts.map(c=>[+c.name,c.count]))})
-  d.all=j.count;d.n={};for(const k in CYG)d.n[k]=CYG[k].t.reduce((a,t)=>a+(F[CYG[k].f]?.get(t)||0),0);if(cyHere(d)){cyPick(d);cyAll()}
- }catch(e){d.err.count=1;cyReady(d);return}
- // What people record here in general, season by season: the yardstick for every group.
- const B=[];d.byS=[];for(const [i,[a,b]] of CYS.entries())try{const j=await gbAsk(`limit=300&taxonKey=1&year=${Y-4},${Y}&month=${a},${b}&coordinateUncertaintyInMeters=0,100&facet=year&facetLimit=10&${cyBox(d)}`);B.push(...j.results.map(cyRec));d.byS[i]=Object.fromEntries((j.facets[0]?.counts||[]).map(c=>[c.name,c.count]))}catch(e){d.err.bg=1}
- d.bg=cyOnce(B);d.S={};cyReady(d);cyPast(d)
+ try{const j=await cyKept('n'+d.key,async()=>{const j=await gbAsk(`limit=0&taxonKey=1&year=${Y-4},${Y+1}&facet=familyKey&facet=orderKey&facet=classKey&facetLimit=700&${cyBox(d)}`),F={};j.facets.forEach(f=>{F[f.field]=new Map(f.counts.map(c=>[+c.name,c.count]))});const n={};for(const k in CYG)n[k]=CYG[k].t.reduce((a,t)=>a+(F[CYG[k].f]?.get(t)||0),0);return {all:j.count,n}})
+  d.all=j.all;d.n=j.n;if(cyHere(d)){cyPick(d);cyAll()}
+ }catch(e){d.err.count=1;cyReady(d)}
+}
+// GBIF gives the newest records first. Pages are therefore taken at even steps through all of them, so that five years are heard and not one week.
+const cySteps=(n,p,l)=>n<=p*l?Array.from({length:Math.ceil(n/l)},(_,i)=>i*l).slice(1):Array.from({length:p-1},(_,i)=>Math.floor((i+1)*(n-l)/(p-1)))
+const CYE='coordinateUncertaintyInMeters=0,100&'
+// The yardstick: what people record here in general, season by season.
+function cyBase(d,b){
+ const B=(d.B??={});if(B[b])return B[b];const o=B[b]={rec:null,y:[],at:0,all:5,st:'load'},Y=cyYear(),P=[1,2,4,3,2]
+ ;(async()=>{
+  try{const v=await cyKept(b+d.key,async()=>{
+    const R=[],y=[],more=[];o.all=P.reduce((a,c)=>a+c,0)
+    for(const [i,[m,n]] of CYS.entries()){const q=`limit=100&taxonKey=${CYB[b].t}&year=${Y-4},${Y}&month=${m},${n}&${CYE}${cyBox(d)}`,j=await gbAsk(q+'&facet=year&facetLimit=10');o.at++;R.push(...j.results.map(cyRec));y[i]=Object.fromEntries((j.facets[0]?.counts||[]).map(c=>[c.name,c.count]));const s=cySteps(j.count,P[i],100);o.all-=P[i]-1-s.length;s.forEach(f=>more.push(q+'&offset='+f));if(cyHere(d))cySay2(d)}
+    for(const q of more){const j=await gbAsk(q).catch(()=>null);o.at++;if(j)R.push(...j.results.map(cyRec));if(cyHere(d))cySay2(d)}
+    return {R:cyOnce(R),y}})
+   o.rec=v.R;o.y=v.y;o.st='done'
+  }catch(e){o.st='error'}
+  d.S={};cyReady(d)
+ })();return o
 }
 // Without a choice the city opens with the flying insects that people noted most.
 function cyPick(d){
- if(CY.org.length){CY.org.forEach(k=>cyGroup(d,k));return}
- const l=['butterflies','bees','dragonflies','hoverflies','moths'].sort((a,b)=>d.n[b]-d.n[a]),k=d.n[l[0]]>=60?l[0]:d.n.birds?'birds':'';if(k){CY.org=[k];CY.auto=1;cyGroup(d,k)}
+ if(!CY.org.length){const l=['butterflies','bees','dragonflies','hoverflies','moths'].sort((a,b)=>d.n[b]-d.n[a]),k=d.n[l[0]]>=60?l[0]:d.n.birds?'birds':'';if(k){CY.org=[k];CY.auto=1}}
+ CY.org.forEach(k=>cyGroup(d,k))
 }
 async function cyGroup(d,k){
- if(d.G[k]||!d.n)return;const g=d.G[k]={st:'load',rec:[],y:null,p:null},Y=cyYear(),q=CYG[k].t.map(t=>'taxonKey='+t).join('&'),W='coordinateUncertaintyInMeters=0,100&facet=month&facetLimit=12&'+cyBox(d)
+ if(d.G[k]||!d.n)return;const g=d.G[k]={st:'load',rec:[],y:null,p:null},Y=cyYear(),q=CYG[k].t.map(t=>'taxonKey='+t).join('&')+'&'+CYE+cyBox(d)
  const months=j=>{const a=Array(12).fill(0);j.facets[0]?.counts.forEach(c=>{a[c.name-1]=c.count});return a}
  try{
   if(!d.n[k]){g.st='done';g.n=0;cyReady(d);return}
-  const a=await gbAsk(`limit=300&${q}&year=${Y}&${W}`);g.rec=cyOnce(a.results.map(cyRec));g.y=months(a);g.n=a.count;cyReady(d)
-  const b=await gbAsk(`limit=300&${q}&year=${Y-4},${Y-1}&${W}`);g.p=months(b);g.n=a.count+b.count;g.rec=cyOnce([...g.rec,...b.results.map(cyRec)])
-  if(b.count>300&&g.rec.length<700){const c=await gbAsk(`limit=300&offset=300&${q}&year=${Y-4},${Y-1}&${W}`).catch(()=>null);if(c)g.rec=cyOnce([...g.rec,...c.results.map(cyRec)])}
-  g.st='done'
+  const v=await cyKept(k+d.key,async()=>{
+   const a=await gbAsk(`limit=150&${q}&year=${Y-4},${Y}&facet=month&facetLimit=12`);g.rec=cyOnce(a.results.map(cyRec));g.n=a.count;cyReady(d)
+   const b=await gbAsk(`limit=0&${q}&year=${Y}&facet=month&facetLimit=12`),all=months(a),y=months(b),R=a.results.map(cyRec)
+   for(const f of cySteps(a.count,5,150)){const c=await gbAsk(`limit=150&offset=${f}&${q}&year=${Y-4},${Y}`).catch(()=>null);if(c){R.push(...c.results.map(cyRec));g.rec=cyOnce(R);cyReady(d)}}
+   return {R:cyOnce(R),n:a.count,y,p:all.map((x,i)=>x-y[i])}})
+  g.rec=v.R;g.n=v.n;g.y=v.y;g.p=v.p;g.st='done'
  }catch(e){g.st='error'}
- delete d.S[k];cyReady(d)
+ delete d.S[k];cyReady(d);cyBase(d,CYG[k].b);if(!d.past){d.past=1;cyPast(d)}
 }
 // Weather and air of past years, hour by hour, in the local time of the city. Every value becomes a difference from what is usual in that month at that hour.
 async function cyPast(d){
@@ -208,40 +232,44 @@ async function cyPast(d){
  const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(40000)});if(!r.ok)throw Error(r.status);return r.json()}
  await Promise.all([get(`https://archive-api.open-meteo.com/v1/archive?${P}&start_date=${Y-4}-01-01&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m`).then(j=>use(j,['temp','hum','wind'])),
   get(`https://air-quality-api.open-meteo.com/v1/air-quality?${P}&start_date=${Math.max(Y-4,2022)}-${Y-4<=2022?'08-01':'01-01'}&hourly=pm2_5,nitrogen_dioxide,ozone`).then(j=>use(j,['pm','no2','o3']))].map(p=>p.catch(()=>{d.err.past=1})))
- d.S={};d.st.past=1;cyReady(d)
+ d.S={};cyReady(d)
 }
 // The last day and the present hour.
 async function cyNow(d){
  const P=`latitude=${d.c.lat.toFixed(2)}&longitude=${d.c.lon.toFixed(2)}&past_hours=24&forecast_hours=1&timeformat=unixtime`
- const [w,a]=await Promise.all([getJ(`https://api.open-meteo.com/v1/forecast?${P}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m`).catch(()=>null),getJ(`https://air-quality-api.open-meteo.com/v1/air-quality?${P}&hourly=pm2_5,nitrogen_dioxide,ozone,${CYP.map(p=>p[0]).join()}`).catch(()=>null)])
+ const u1=`https://api.open-meteo.com/v1/forecast?${P}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m`,[w,a]=await Promise.all([getJ(u1).catch(()=>new Promise(r=>setTimeout(r,6000)).then(()=>getJ(u1))).catch(()=>null),getJ(`https://air-quality-api.open-meteo.com/v1/air-quality?${P}&hourly=pm2_5,nitrogen_dioxide,ozone,${CYP.map(p=>p[0]).join()}`).catch(()=>null)])
  d.now={};for(const j of [w,a])if(j)for(const k in j.hourly)if(k!=='time')d.now[k]={from:j.hourly.time[0]/3600,v:j.hourly[k]};if(cyHere(d))atLegend()
 }
 const cyNowAt=(d,k,h=atHour())=>{const q=d.now?.[k];if(!q)return null;return q.v[clamp(h-q.from,0,q.v.length-1)]??null}
 const cyReady=d=>{d.pic='';if(cyHere(d))cySoon()}
 
 // ---------- which of them go together ----------
-// For every record: how high is this value among all records of the same season (and, for weather, of about the same hour)? 50 means the same as elsewhere.
-// Records of one day in one place are one observation. The band holds 99 of 100 repeated draws.
+// For every record: how high is this value among the records of other animals in the same season (and, for weather, at about the same hour)? 50 means the same.
+// Records of one day within a kilometre are one observation. The band holds 99 of 100 repeated draws, and counts that the others are a sample too.
 function cyStats(d,k){
- const g=d.G[k];if(!g||!d.bg||!d.st.ground&&!d.err.ground)return null;if(d.S[k])return d.S[k]
- const val=(o,f)=>{const c=o.c??={};if(f in c&&!(CYF[f]&&c[f]===null))return c[f];if(CYF[f])return c[f]=cyAt(d,f,o.lo,o.la);return c[f]=o.hr==null?null:d.T?.[f]?.get(o.d+'T'+pad2(o.hr))??null}
- for(const o of [...d.bg,...g.rec])o.c={};const pools=new Map(),pl=(f,o)=>{const t=!!CYT[f],key=f+cySe(o.m)+(t?'h'+o.hr:'');if(pools.has(key))return pools.get(key);const dh=b=>{const x=Math.abs(b.hr-o.hr);return Math.min(x,24-x)};let a=d.bg.filter(b=>cySe(b.m)===cySe(o.m)&&val(b,f)!=null);if(t){const n=a.filter(b=>dh(b)<=3);a=n.length>=25?n:a.filter(b=>dh(b)<=5)}const v=a.length<25?null:a.map(b=>val(b,f)).sort((x,y)=>x-y);pools.set(key,v);return v}
- const cut=(v,x,up)=>{let l=0,h=v.length;while(l<h){const m=l+h>>1;(up?v[m]<=x:v[m]<x)?l=m+1:h=m}return l},R={};let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647
+ const g=d.G[k],b0=d.B?.[CYG[k].b];if(!g||g.st!=='done'||!b0?.rec||!d.st.ground&&!d.err.ground)return null;if(d.S[k])return d.S[k]
+ const own=new Set(CYG[k].t),base=b0.rec.filter(o=>!o.g.some(x=>own.has(x)));for(const o of [...base,...g.rec])o.c={}
+ const val=(o,f)=>{const c=o.c;if(f in c)return c[f];if(CYF[f])return c[f]=cyAt(d,f,o.lo,o.la);return c[f]=o.hr==null?null:d.T?.[f]?.get(o.d+'T'+pad2(o.hr))??null}
+ const spot=o=>o.d+Math.round(o.la*100)+'.'+Math.round(o.lo*70),pools=new Map(),pl=(f,o)=>{const t=!!CYT[f],key=f+(t?o.m+'h'+o.hr:cySe(o.m));if(pools.has(key))return pools.get(key)
+  const dh=b=>{const x=Math.abs(b.hr-o.hr);return Math.min(x,24-x)},dm=b=>{const x=Math.abs(b.m-o.m);return Math.min(x,12-x)};let a=base.filter(b=>val(b,f)!=null&&(t?dm(b)<=1:cySe(b.m)===cySe(o.m)));if(t){const n=a.filter(b=>dh(b)<=3);a=n.length>=30?n:a.filter(b=>dh(b)<=5)}
+  const v=a.length<30?null:a.map(b=>val(b,f)).sort((x,y)=>x-y);if(v)v.n=new Set(a.map(t?b=>b.d:spot)).size;pools.set(key,v);return v}
+ const cut=(v,x,up)=>{let l=0,h=v.length;while(l<h){const m=l+h>>1;(up?v[m]<=x:v[m]<x)?l=m+1:h=m}return l},R={}
  for(const f of [...Object.keys(CYF),...Object.keys(CYT)]){
-  const C=new Map();for(const o of g.rec){const x=val(o,f);if(x==null)continue;const v=pl(f,o);if(!v)continue;const q=50*(cut(v,x)+cut(v,x,1))/v.length,key=CYT[f]?o.d:o.d+o.la.toFixed(3)+o.lo.toFixed(3),c=C.get(key);if(c)c.push(q);else C.set(key,[q])}
+  const C=new Map(),U=new Set();for(const o of g.rec){const x=val(o,f);if(x==null)continue;const v=pl(f,o);if(!v)continue;U.add(v);const q=50*(cut(v,x)+cut(v,x,1))/v.length,key=CYT[f]?o.d:spot(o),c=C.get(key);if(c)c.push(q);else C.set(key,[q])}
   const a=[...C.values()].map(c=>c.reduce((x,y)=>x+y)/c.length);if(a.length<25){R[f]={n:a.length};continue}
-  const me=a.reduce((x,y)=>x+y)/a.length,B=[];for(let i=0;i<500;i++){let s=0;for(let j=0;j<a.length;j++)s+=a[Math.floor(rnd()*a.length)];B.push(s/a.length)}B.sort((x,y)=>x-y)
-  const lo=B[2],hi=B[497];R[f]={n:a.length,v:me,lo,hi,on:(lo>50||hi<50)&&Math.abs(me-50)>=4}
+  // 833 is the variance of an even spread from 0 to 100. Independent samples of the others: their days, or their places and days.
+  const me=a.reduce((x,y)=>x+y)/a.length,va=a.reduce((x,y)=>x+(y-me)**2,0)/(a.length-1),nb=CYT[f]?new Set(base.filter(o=>o.hr!=null).map(o=>o.d)).size:new Set(base.map(spot)).size,w=2.58*Math.sqrt(va/a.length+833/Math.max(20,nb*(CYT[f]?.5:1)))
+  R[f]={n:a.length,v:me,lo:clamp(me-w,0,100),hi:clamp(me+w,0,100),on:Math.abs(me-50)>w&&Math.abs(me-50)>=4}
  }
- return d.S[k]={R,spots:cySpots(d,k,R,val),year:cyYearly(d,g)}
+ return d.S[k]={R,n:base.length,spots:cySpots(d,k,R,val,base),year:cyYearly(d,g,b0)}
 }
 // Places worth a look. Where do the surroundings fit this animal and nobody noted it, and where was it noted although they do not?
-function cySpots(d,k,R,val){
+function cySpots(d,k,R,val,base){
  const fs=Object.keys(CYF).filter(f=>R[f]?.on&&d.F[f]),g=d.G[k];if(!fs.length||g.rec.length<40)return []
- const bins=fs.map(f=>{const v=d.bg.map(o=>val(o,f)).filter(x=>x!=null).sort((a,b)=>a-b),q=[.2,.4,.6,.8].map(p=>v[Math.floor(p*v.length)]),b=x=>q.filter(c=>x>c).length,cnt=l=>{const n=[0,0,0,0,0];let s=0;for(const o of l){const x=val(o,f);if(x!=null){n[b(x)]++;s++}}return n.map(c=>(c+2)/(s+10))},G=cnt(g.rec),B=cnt(d.bg);return {f,b,r:G.map((x,i)=>Math.log(x/B[i]))}})
+ const bins=fs.map(f=>{const v=base.map(o=>val(o,f)).filter(x=>x!=null).sort((a,b)=>a-b),q=[.2,.4,.6,.8].map(p=>v[Math.floor(p*v.length)]),b=x=>q.filter(c=>x>c).length,cnt=l=>{const n=[0,0,0,0,0];let s=0;for(const o of l){const x=val(o,f);if(x!=null){n[b(x)]++;s++}}return n.map(c=>(c+2)/(s+10))},G=cnt(g.rec),B=cnt(base);return {f,b,r:G.map((x,i)=>Math.log(x/B[i]))}})
  const S=5,w=Math.floor(d.W/S),h=Math.floor(d.H/S),sc=new Float32Array(w*h),near=Math.round(330/d.m/S),seen=new Map(),eff=new Map()
  const put=(M,o)=>{const [x,y]=cyPx(d,o.lo,o.la),i=Math.floor(x/S),j=Math.floor(y/S);for(let a=-near;a<=near;a++)for(let b=-near;b<=near;b++)if(a*a+b*b<=near*near+.5){const u=i+a,v=j+b;if(u>=0&&v>=0&&u<w&&v<h){const t=v*w+u;(M.get(t)||M.set(t,new Set()).get(t)).add(o.d+o.sp)}}}
- g.rec.forEach(o=>put(seen,o));d.bg.forEach(o=>put(eff,o))
+ g.rec.forEach(o=>put(seen,o));base.forEach(o=>put(eff,o))
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const at=(j*S+2)*d.W+i*S+2;let s=0;for(const q of bins)s+=q.r[q.b(d.F[q.f][at])];sc[j*w+i]=d.wet?.[at]?-9:s}
  const ord=[...sc].filter(x=>x>-9).sort((a,b)=>a-b),top=ord[Math.floor(ord.length*.86)],low=ord[Math.floor(ord.length*.3)],A=[],B=[],C=[],cx=cyPx(d,d.c.lon,d.c.lat),R0=CYR*1000/d.m/S*.82
  for(let t=0;t<w*h;t++){if(sc[t]<=-9||Math.hypot(t%w-cx[0]/S,Math.floor(t/w)-cx[1]/S)>R0)continue;const n=seen.get(t)?.size||0,e=eff.get(t)?.size||0;if(sc[t]>=top&&!n){if(e>=5)A.push([sc[t]+Math.log(e)*.35,t,e]);else if(!e)C.push([sc[t],t,0])}else if(sc[t]<=low&&n>=3)B.push([n,t,n])}
@@ -249,10 +277,10 @@ function cySpots(d,k,R,val){
  take(A,'miss',2);take(B,'odd',2);take(C,'none',1);return out.map((o,i)=>({...o,no:i+1}))
 }
 const cyName=(d,[x,y])=>{let b='',m=2600/d.m;for(const [n,a,c,w] of d.names){const k=Math.hypot(a-x,c-y)+w/d.m;if(k<m){m=k;b=n}}return b}
-// The last year against the four before it. The number of records of all animals says how much people looked.
-function cyYearly(d,g){
- if(!g.y||!g.p||d.byS?.filter(Boolean).length<5)return null;const Y=cyYear(),sum=(a,[x,y])=>a.slice(x-1,y).reduce((p,q)=>p+q,0);let b=null
- CYS.forEach((s,i)=>{const B=d.byS[i],by=B[Y]||0,bp=[1,2,3,4].reduce((a,k)=>a+(B[Y-k]||0),0),y=sum(g.y,s),p=sum(g.p,s);if(y+p<40||by<150||bp<400)return;const r=Math.log(((y+.5)/by)/((p+.5)/bp)),z=r/Math.sqrt(1/(y+.5)+1/(p+.5));if(Math.abs(z)>3.3&&Math.abs(r)>.35&&(!b||Math.abs(z)>Math.abs(b.z)))b={s,r:Math.exp(r),z}})
+// The last year against the four before it. The number of records of the whole class says how much people looked.
+function cyYearly(d,g,b0){
+ if(!g.y||!g.p||b0.y.filter(Boolean).length<5)return null;const Y=cyYear(),sum=(a,[x,y])=>a.slice(x-1,y).reduce((p,q)=>p+q,0);let b=null
+ CYS.forEach((s,i)=>{const B=b0.y[i],by=B[Y]||0,bp=[1,2,3,4].reduce((a,k)=>a+(B[Y-k]||0),0),y=sum(g.y,s),p=sum(g.p,s);if(y+p<40||by<150||bp<400)return;const r=Math.log(((y+.5)/by)/((p+.5)/bp)),z=r/Math.sqrt(1/(y+.5)+1/(p+.5));if(Math.abs(z)>3.3&&Math.abs(r)>.35&&(!b||Math.abs(z)>Math.abs(b.z)))b={s,r:Math.exp(r),z}})
  return b
 }
 
@@ -260,16 +288,19 @@ function cyYearly(d,g){
 const cyList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+T(' and ',' ir ')+a[a.length-1]
 const cyWord=(f,r)=>T(...((CYF[f]||CYT[f])[r.v<50?'lo':'hi']))
 function cySay(d,k){
- const g=d.G[k],A=T(...CYG[k].a),s=cyStats(d,k)
- if(!g||g.st==='load'&&!g.rec.length)return T('Reading the records…','Skaitomi įrašai…')
+ const g=d.G[k],A=T(...CYG[k].a),s=cyStats(d,k),b=d.B?.[CYG[k].b],low=A.toLowerCase(),than=cyThan(k)
+ if(!g||g.st==='load')return T('Reading the records…','Skaitomi įrašai…')
  if(g.st==='error'&&!g.rec.length)return T('GBIF does not answer now. Try again in a minute.','GBIF dabar neatsako. Pabandyk po minutės.')
- if(!g.n)return T(`Nobody has recorded ${A.toLowerCase()} here with an exact place.`,`${A} čia su tikslia vieta dar niekas neužrašė.`)
- if(!s)return d.err.bg&&!d.bg?.length?T('There are too few records to compare with.','Palyginti nėra su kuo, nes įrašų per mažai.'):T('Comparing with all other animals…','Lyginama su visais kitais gyvūnais…')
+ if(!g.n)return T(`Nobody has recorded ${low} here with an exact place.`,`${A} čia su tikslia vieta dar niekas neužrašė.`)
+ if(g.rec.length<25)return T(`Only ${g.rec.length} exact records. Too few to say what ${low} go with. A station would help here.`,`Tikslių įrašų tik ${g.rec.length}. Per mažai, kad būtų matyti sąsajos. Čia padėtų stotis.`)
+ if(!s)return b?.st==='error'?T('The records to compare with did not arrive. Try again in a minute.','Palyginimo įrašų gauti nepavyko. Pabandyk po minutės.'):T(`Comparing with ${than}, ${Math.round((b?.at||0)/(b?.all||1)*100)}%…`,`Lyginama su kitais įrašais, ${Math.round((b?.at||0)/(b?.all||1)*100)} %…`)
  const on=o=>Object.keys(o).filter(f=>s.R[f]?.on).sort((a,b)=>Math.abs(s.R[b].v-50)-Math.abs(s.R[a].v-50)).slice(0,3).map(f=>cyWord(f,s.R[f])),p=on(CYF),t=on(CYT),any=[...Object.keys(CYF),...Object.keys(CYT)].some(f=>s.R[f]?.v!=null)
- if(!any)return T(`Only ${g.rec.length} exact records. Too few to say what ${A.toLowerCase()} go with.`,`Tikslių įrašų tik ${g.rec.length}. Per mažai, kad būtų matyti sąsajos.`)
- if(!p.length&&!t.length)return T(`No clear link here: ${A.toLowerCase()} are noted in the same places and hours as other animals.`,`Aiškių sąsajų nėra: ${A.toLowerCase()} čia pastebi ten pat ir tada pat, kaip ir kitus gyvūnus.`)
- return p.length?T(`${A} are noted more often where ${cyList(p)}${t.length?`, and when ${cyList(t)}`:''} than usual.`,`${A} čia dažniau pastebi ten, kur ${cyList(p)}${t.length?`, ir tada, kai ${cyList(t)}`:''} nei įprasta.`):T(`${A} are noted more often when ${cyList(t)} than usual.`,`${A} čia dažniau pastebi tada, kai ${cyList(t)} nei įprasta.`)
+ if(!any)return T(`There are too few other records here to compare ${low} with.`,'Kitų įrašų čia per mažai, todėl palyginti nėra su kuo.')
+ if(!p.length&&!t.length)return T(`No clear link here: ${low} are noted in the same places and hours as ${than}.`,`Aiškių sąsajų nėra: ${low} čia pastebi ten pat ir tada pat, kaip ir ${than}.`)
+ return p.length?T(`${A} are noted here more often than ${than} where ${cyList(p)}${t.length?`, and when ${cyList(t)}`:''}.`,`${A} čia dažniau nei ${than} pastebi ten, kur ${cyList(p)}${t.length?`, ir tada, kai ${cyList(t)}`:''}.`):T(`${A} are noted here more often than ${than} when ${cyList(t)}.`,`${A} čia dažniau nei ${than} pastebi tada, kai ${cyList(t)}.`)
 }
+const cySay2=d=>{const e=$('#atR .cySay'),k=cySee();if(e&&k&&P().dataset.kind==='city')e.textContent=cySay(d,k)} // only the sentence moves while the pages arrive
+const cySee=()=>CY.org.includes(CY.see)?CY.see:CY.org[CY.org.length-1]
 
 // ---------- the left column ----------
 function cyLeft(el){
@@ -291,11 +322,11 @@ function cyFac(k){atDid('look');const i=CY.fac.indexOf(k);i>=0?CY.fac.splice(i,1
 
 // ---------- the panel ----------
 function pCity(el){
- const d=CY.d,k=CY.org.includes(CY.see)?CY.see:CY.org[CY.org.length-1],g=d&&k&&d.G[k],s=d&&k?cyStats(d,k):null
+ const d=CY.d,k=cySee(),g=d&&k&&d.G[k],s=d&&k?cyStats(d,k):null
  el.innerHTML=atClose(T('City','Miestas'))+`<h2 tabindex="-1">${d?.c.name||T('This place','Ši vieta')}</h2>${CY.pt?cyPoint(d):''}`+(!d?'':!k?`<p class="cySay">${d.n?d.all?T(`${fmtInt(d.all)} animal records in five years. Choose an animal on the left.`,`Per penkerius metus čia padaryta ${fmtInt(d.all)} gyvūnų įrašų. Kairėje pasirink gyvūną.`):T('No animal records here yet.','Gyvūnų įrašų čia dar nėra.'):d.err.count?T('GBIF does not answer now.','GBIF dabar neatsako.'):T('Counting the animals…','Skaičiuojami gyvūnai…')}</p>`
   :`${CY.org.length>1?`<div class="cyTabs" role="group" aria-label="${T('Animal','Gyvūnas')}">${CY.org.map((o,i)=>`<button type="button" data-see="${o}" aria-pressed="${o===k}"><i style="--c:var(--${CYC[i]})"></i>${T(...CYG[o].n)}</button>`).join('')}</div>`:''}
   <p class="cySay" role="status">${cySay(d,k)}</p>${s?cyRows(d,s):''}${s?.spots.length?cySpotL(s,k):''}${g?.y?cyMonths(d,g,s):''}
-  ${g?.rec.length?`<details class="fold"><summary>${T('How this was worked out','Kaip tai suskaičiuota')}</summary><div><p>${T(`${fmtInt(g.rec.length)} exact records of this animal were compared with ${fmtInt(d.bg?.length||0)} records of all animals from the same season, and for weather from about the same hour. The line in the middle means “the same as elsewhere”. The band holds 99 of 100 repeated draws.`,`${fmtInt(g.rec.length)} tikslūs šio gyvūno įrašai palyginti su ${fmtInt(d.bg?.length||0)} visų gyvūnų įrašais iš to paties sezono, o orams ir iš panašios valandos. Vidurinė linija reiškia „kaip ir kitur“. Juosta apima 99 iš 100 pakartotinių skaičiavimų.`)}</p><p>${T('People make the records, so they also show where people walk. Two things that go together are not yet cause and effect.','Įrašus daro žmonės, todėl matyti ir tai, kur jie vaikšto. Jei du dalykai sutampa, tai dar nėra priežastis.')}</p><p>${cySrc(d)}</p></div></details>`:''}`)
+  ${g?.rec.length?`<details class="fold"><summary>${T('How this was worked out','Kaip tai suskaičiuota')}</summary><div><p>${T(`${fmtInt(g.rec.length)} exact records of this animal, spread over five years, were compared with ${fmtInt(s?.n||0)} records of ${cyThan(k)} from the same season, and for weather from about the same hour. The line in the middle means “the same as the others”. The band holds 99 of 100 repeated draws.`,`${fmtInt(g.rec.length)} tikslūs šio gyvūno įrašai iš penkerių metų palyginti su ${fmtInt(s?.n||0)} ${k==='birds'?'vabzdžių':CYB[CYG[k].b].g[1]} įrašų iš to paties sezono, o orams ir iš panašios valandos. Vidurinė linija reiškia „taip pat, kaip kitų“. Juosta apima 99 iš 100 pakartotinių skaičiavimų.`)}</p><p>${T('People make the records, so they also show where people walk. Two things that go together are not yet cause and effect.','Įrašus daro žmonės, todėl matyti ir tai, kur jie vaikšto. Jei du dalykai sutampa, tai dar nėra priežastis.')}</p><p>${cySrc(d)}</p></div></details>`:''}`)
   +`<ul class="rL cyE">${rowBtn('miss',T('Check what is missing here','Pažiūrėk, ko čia trūksta'))}</ul>`
  el.querySelectorAll('[data-see]').forEach(b=>b.onclick=()=>{CY.see=b.dataset.see;cyAll();$(`#atR [data-see="${CY.see}"]`)?.focus()})
  el.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{cyFac(b.dataset.fc);$(`#atR [data-fc="${b.dataset.fc}"]`)?.focus()})
@@ -309,10 +340,10 @@ function cyRows(d,s){
  const X=v=>clamp((v-20)/60*100,0,100),row=f=>{const r=s.R[f],F=CYF[f]||CYT[f],n=T(...(F.s||F.n)),w=r.v==null?T('too few records','per mažai įrašų'):r.on?cyWord(f,r):T('no clear difference','aiškaus skirtumo nėra')
   return `<li class="${r.on?'on':''}">${CYF[f]?`<button type="button" data-fc="${f}" aria-pressed="${CY.fac.includes(f)}" title="${T('Show on the map','Rodyti žemėlapyje')}"><i style="--c:rgb(${F.rgb.join()})"></i>${n}</button>`:`<span>${n}</span>`}<div class="cyT" role="img" aria-label="${n}: ${w}">${r.v==null?`<small>${w}</small>`:`<b style="left:${X(r.lo)}%;width:${X(r.hi)-X(r.lo)}%"></b><u style="left:${X(r.v)}%"></u>`}</div></li>`}
  const sort=o=>Object.keys(o).filter(f=>CYF[f]?d.F[f]:true).sort((a,b)=>(s.R[b].on?100:0)+Math.abs((s.R[b].v??50)-50)-(s.R[a].on?100:0)-Math.abs((s.R[a].v??50)-50))
- return `<div class="cyP"><p class="cyH"><span></span><span><i>${T('less','mažiau')}</i><i>${T('as elsewhere','kaip kitur')}</i><i>${T('more','daugiau')}</i></span></p><ul aria-label="${T('In which places','Kokiose vietose')}">${sort(CYF).map(row).join('')}</ul>${d.T?`<ul aria-label="${T('At which hours','Kokiomis valandomis')}">${sort(CYT).map(row).join('')}</ul>`:d.err.past?'':`<p class="soft cyW">${T('Reading the weather of past years…','Skaitomi ankstesnių metų orai…')}</p>`}</div>`
+ return `<div class="cyP"><p class="cyH"><span></span><span><i>${T('less','mažiau')}</i><i>${T('like the others','kaip kitų')}</i><i>${T('more','daugiau')}</i></span></p><ul aria-label="${T('In which places','Kokiose vietose')}">${sort(CYF).map(row).join('')}</ul>${d.T?`<ul aria-label="${T('At which hours','Kokiomis valandomis')}">${sort(CYT).map(row).join('')}</ul>`:d.err.past?'':`<p class="soft cyW">${T('Reading the weather of past years…','Skaitomi ankstesnių metų orai…')}</p>`}</div>`
 }
 function cySpotL(s,k){
- const W=q=>cyList(q.why.slice(0,2).map(w=>T(...CYF[w.f].ends[w.v>.42?1:0]))),t=q=>q.ty==='miss'?T('The surroundings fit, others were noted, this animal was not','Sąlygos tinka, kitus gyvūnus čia pastebi, šių ne'):q.ty==='odd'?T(`Noted ${q.x} times although the surroundings are unusual for it`,`Pastebėti ${q.x} k., nors sąlygos jiems neįprastos`):T('The surroundings fit, but nobody has looked here','Sąlygos tinka, bet čia niekas neieškojo')
+ const W=q=>cyList(q.why.slice(0,2).map(w=>T(...CYF[w.f].ends[w.v>.42?1:0]))),t=q=>q.ty==='miss'?T('The surroundings fit, others were noted, this animal was not','Sąlygos tinka, kitus čia pastebi, šių ne'):q.ty==='odd'?T(`Noted ${q.x} times although the surroundings are unusual for it`,`Pastebėti ${q.x} k., nors sąlygos jiems neįprastos`):T('The surroundings fit, but nobody has looked here','Sąlygos tinka, bet čia niekas neieškojo')
  return `<h3>${T('Places worth a look','Įdomios vietos')}</h3><ol class="cyS">${s.spots.map((q,i)=>`<li><button type="button" data-sp="${i}"><b class="${q.ty}">${q.no}</b><span>${q.name||T('Unnamed place','Vieta be pavadinimo')}<small>${t(q)}</small></span></button></li>`).join('')}</ol>`
 }
 function cyMonths(d,g,s){
@@ -363,14 +394,14 @@ function cyClear(){CY.pk='';if(!EN)return;if(EN.lite)EN.pic(null);else{const m=E
 function cyMarks(mark,air){
  const d=CY.d;if(!d)return
  CY.org.forEach((k,i)=>{const g=d.G[k];if(!g)return;for(const o of g.rec){if(CY.mon&&o.m!==CY.mon)continue;air.push({t:'dot',key:'y'+k+o.k,q:'cy'+o.k,lon:o.lo,lat:o.la,c:CYC[i],tip:`<b>${o.sp}</b><span>${o.d}${o.hr==null?'':', '+pad2(o.hr)+':00'}</span>`})}})
- const k=CY.org.includes(CY.see)?CY.see:CY.org[CY.org.length-1],s=k&&d.S[k];if(s)for(const q of s.spots)air.push({t:'spot',key:'z'+k+q.no,q:'cs'+(q.no-1),lon:q.lon,lat:q.lat,no:q.no,ty:q.ty,hot:CY.hot===q.no,tip:`<b>${q.name||q.no}</b>`})
+ const k=cySee(),s=k&&d.S[k];if(s)for(const q of s.spots)air.push({t:'spot',key:'z'+k+q.no,q:'cs'+(q.no-1),lon:q.lon,lat:q.lat,no:q.no,ty:q.ty,hot:CY.hot===q.no,tip:`<b>${q.name||q.no}</b>`})
  if(CY.pt)mark({lon:CY.pt.lon,lat:CY.pt.lat,w:30,c:'ink',sh:'pick',k:96})
 }
 function airDot(g,o,z){const r=clamp(1.7+(z-10.5)*.9,1.9,6),[x,y]=o.b;o.at=[[x,y],[x,y],Math.max(6,r+2)];g.beginPath();g.arc(x,y,r+.9,0,7);g.fillStyle=AIR.c.paper;g.globalAlpha=.85;g.fill();g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=AIR.c[o.c]||css('--'+o.c);g.fill()}
 function airSpot(g,o){const [x,y]=o.b,r=o.hot?17:13;o.at=[[x,y],[x,y],r+3];g.lineWidth=o.hot?3.4:2.4;g.strokeStyle=AIR.c.paper;g.beginPath();g.arc(x,y,r+1.6,0,7);g.stroke();g.beginPath();g.arc(x,y,r,0,7);if(o.ty==='odd'){g.fillStyle=AIR.c.ink;g.fill()}else{g.fillStyle=AIR.c.paper;g.fill();g.strokeStyle=AIR.c.ink;if(o.ty==='none')g.setLineDash([4,3]);g.lineWidth=2;g.stroke();g.setLineDash([])}g.fillStyle=o.ty==='odd'?AIR.c.paper:AIR.c.ink;g.font='600 14px Host, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.no,x,y+.5);g.textAlign='start'}
 function cyPickUp(q){ // a click on a record or a numbered place
  const d=CY.d;if(!d)return false
- if(q.startsWith('cs')){const k=CY.org.includes(CY.see)?CY.see:CY.org[CY.org.length-1],s=d.S[k]?.spots[+q.slice(2)];if(s){CY.hot=s.no;cyPut(s)}return true}
+ if(q.startsWith('cs')){const k=cySee(),s=d.S[k]?.spots[+q.slice(2)];if(s){CY.hot=s.no;cyPut(s)}return true}
  if(q.startsWith('cy')){for(const k of CY.org){const o=d.G[k]?.rec.find(o=>String(o.k)===q.slice(2));if(o){window.open('https://www.gbif.org/occurrence/'+o.k,'_blank','noopener');return true}}return true}
  return false
 }
