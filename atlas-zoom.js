@@ -76,7 +76,7 @@ function stageCam(l,p){
  const f=atFree(),st=atSteps(),z=Math.log2(Math.min(f.h/636,f.w/600)),pitch=tiltOf(l)
  if(l<=0)return AT.v==='2d'?{...worldFlat(),n:T('World','Pasaulis'),k:'w'}:{lon:p.lon,lat:clamp(p.lat*.5,-28,30),gz:fitGZ(),pitch:0,n:T('World','Pasaulis'),k:'w'}
  if(l===1){
-  const c=landNear(p),k=c&&contOf(c.c);if(!k)return {...towards(p,p,0),gz:st[0]+.6,pitch,n:'',k:''}
+  const c=landNear(p),k=c&&contAt(c.c,p.lon,p.lat);if(!k)return {...towards(p,p,0),gz:st[0]+.6,pitch,n:'',k:''}
   const [e,lt,[x,y,cz]]=CONT[k],a=towards({lon:x,lat:y},p,k==='as'?.55:k==='eu'?.3:.38);return {lon:a.lon,lat:clamp(a.lat,-70,72),gz:clamp(cz+z*.9,st[0]+.2,st[1]-.25),pitch,n:T(e,lt),k:'r',key:k}
  }
  if(l===2){
@@ -127,7 +127,7 @@ function atAimFor(c){
  if(!c||!c.k||c.k==='w'){atAimOff();return}
  const key=c.k+(c.key||c.f?.c||c.id||c.n);if(key===AIM.key)return
  AIM.key=key;AIM.n=c.n;AIM.at=c.at||null
- EN.aim();const F=c.k==='r'&&AT.gz>fitGZ()+.6?(GEO||[]).filter(f=>contOf(f.c)===c.key):c.k==='c'?[c.f]:[];EN.data('aim',FC(F.map(f=>({type:'Feature',properties:{l:c.k==='c'?1:0},geometry:{type:'MultiPolygon',coordinates:f.P}}))));airAsk()
+ EN.aim();const F=c.k==='r'&&AT.gz>fitGZ()+.6?contShapes(c.key):c.k==='c'?[c.f]:[];EN.data('aim',FC(F.map(f=>({type:'Feature',properties:{l:c.k==='c'?1:0},geometry:{type:'MultiPolygon',coordinates:f.P}}))));airAsk()
 }
 // Shows where one turn of the wheel would lead. Returns the words for the tip.
 function atAim(ll){

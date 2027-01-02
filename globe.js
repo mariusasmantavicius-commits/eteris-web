@@ -4,7 +4,7 @@ const RAD=Math.PI/180
 // Land pixels as [longitude, latitude, how many cells this row has].
 const pixLand=(()=>{let P=null;return ()=>{
  if(P)return P
- P=[];PIXROWS.forEach((row,j)=>{const la=-84+(j+.5)*PIXSTEP,n=Math.max(3,Math.round(360*Math.cos(la*RAD)/PIXSTEP));let i=0;row.split(',').forEach((h,q)=>{const k=parseInt(h,16);if(q%2)for(let t=0;t<k;t++)P.push([-180+(i+t+.5)*360/n,la,n]);i+=k})})
+ P=[];PIXROWS.forEach((row,j)=>{const la=-90+(j+.5)*PIXSTEP,n=Math.max(3,Math.round(360*Math.cos(la*RAD)/PIXSTEP));let i=0;row.split(',').forEach((h,q)=>{const k=parseInt(h,16);if(q%2)for(let t=0;t<k;t++)P.push([-180+(i+t+.5)*360/n,la,n]);i+=k})})
  return P
 }})()
 const sunAt=h=>{const d=new Date(h*36e5),day=(d-Date.UTC(d.getUTCFullYear(),0,0))/864e5;return {dec:-23.44*Math.cos(2*Math.PI*(day+10)/365),lon:180-(((h+.5)%24+24)%24)*15}}

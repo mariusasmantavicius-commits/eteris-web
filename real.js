@@ -21,9 +21,11 @@ async function rq(q){
 // Three requests at a time, so that one visitor does not load the public service.
 async function pool(jobs,step){let i=0,done=0;await Promise.all([1,2,3].map(async()=>{while(i<jobs.length){const j=jobs[i++];await j();step?.(++done,jobs.length)}}))}
 
+// Many owners leave the name of the software in front of the name of the station.
+const stationName=n=>clean(n).replace(/^birdnet[-\s]?(pi|go)?\s*[-–:|]\s*(?=\S)/i,'')
 function realAdd(n){
  const id='bw'+n.id,s=REAL.st[id]??={id,bw:String(n.id),real:true,H:new Map(),days:{},clips:{},now:null}
- const full=clean(n.name),name=full.replace(/^birdnet[-\s]?(pi|go)?\s*[-–:|]\s*(?=\S)/i,'')||'BirdWeather '+n.id,country=clean(n.country||'')
+ const name=stationName(n.name)||'BirdWeather '+n.id,country=clean(n.country||'')
  Object.assign(s,{name,cen:country||s.cen||'',clt:(typeof LTC!=='undefined'&&LTC[n.country])||country||s.clt||'',tz:n.timezone||s.tz||'UTC',type:n.type||s.type,edition:n.edition||s.edition||''})
  if(n.coords){s.lat=+n.coords.lat;s.lon=+n.coords.lon}
  if(!s.rep){s.en=s.lt=name}
