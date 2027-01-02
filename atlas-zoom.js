@@ -66,6 +66,7 @@ function cityFor(p,gz){
  const t=EN&&townAt(p);if(t)return t // a name on the map under the pointer comes first
  const px=40030/(512*2**gz),max=clamp(px*130,25,170);let b=null,m=1e9
  for(let i=0;i<cities.length;i++){const c=cities[i];if(Math.abs(c[2]-p.lat)>1.6||Math.abs(c[3]-p.lon)>4)continue;const d=obsHaversine(p.lat,p.lon,c[2],c[3]);if(d>max)continue;const q=d+max*.9*i/cities.length;if(q<m){m=q;b=c}}
+ for(const l of TWN.m.values())for(const t of l){if(Math.abs(t[2]-p.lat)>1.6||Math.abs(t[3]-p.lon)>4)continue;const d=obsHaversine(p.lat,p.lon,t[2],t[3]),q=d+max*clamp(.8-.16*Math.log10(t[4]+1),.2,.75);if(d<max&&q<m){m=q;b=t}}
  for(const t of mapTowns()){const d=obsHaversine(p.lat,p.lon,t.lat,t.lon);if(t.c!=='village'&&d<max){const q=d+max*(t.c==='city'?.35:.6);if(q<m){m=q;b=[t.n,countryAt(t.lon,t.lat)?.c||'',t.lat,t.lon,t.n]}}}
  return b
 }

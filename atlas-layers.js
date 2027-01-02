@@ -276,7 +276,7 @@ function atDraw(){
    if(up&&st!=null)air.push({t:'bar',key:'b'+s.id,id:s.id,lon:s.lon,lat:s.lat,h:airH[st],w:11,c:col,tip})}
   if(real&&AT.lvl<2)for(const c of REAL.gaps)mark({id:'',lon:c.lon,lat:c.lat,w:7,c:'soft',sh:'dash',o:.45,k:-5,h:`<b>${cityName(c)}</b><span>${T('No live public station found','Veikiančios viešos stoties nerasta')}</span>`})
  }
- fMarks(mark);if(CY.on)cyMarks(mark,air)
+ fMarks(mark);if(CY.on)cyMarks(mark,air);else townMarks(mark)
  if(L?.k==='cov'){
   const near=AT.lvl>1&&LV.state==='done'
   if(!near){

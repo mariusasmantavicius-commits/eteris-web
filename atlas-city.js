@@ -60,6 +60,7 @@ function cyTown(p){
  let b=null,m=1e9;const put=(n,lat,lon,w,max)=>{const k=obsHaversine(p.lat,p.lon,lat,lon);if(k<max&&k*w<m){m=k*w;b={name:n,lat,lon}}}
  if(CY.named)put(CY.named.name,CY.named.lat,CY.named.lon,.3,CYR)
  for(const c of cities)if(Math.abs(c[2]-p.lat)<.2&&Math.abs(c[3]-p.lon)<.5)put(cityLabel(c),c[2],c[3],.55,13)
+ for(const l of TWN.m.values())for(const t of l)if(Math.abs(t[2]-p.lat)<.12&&Math.abs(t[3]-p.lon)<.3)put(cityLabel(t),t[2],t[3],clamp(1.05-.2*Math.log10(t[4]+1),.55,1),11)
  for(const q of mapTowns())if(q.c!=='village')put(q.n,q.lat,q.lon,q.c==='city'?.6:1,11)
  if(!b)for(const q of mapTowns())put(q.n,q.lat,q.lon,1,6)
  return b
@@ -70,10 +71,21 @@ function mapTowns(){
  const m=EN?.map;if(!m?.getSource?.('map'))return []
  try{const s=new Set();return m.querySourceFeatures('map',{sourceLayer:'place'}).filter(f=>/^(city|town|village)$/.test(f.properties.class)).map(f=>({n:f.properties['name:'+LANG.now]||f.properties['name:latin']||f.properties.name,c:f.properties.class,rk:f.properties.rank||20,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1]})).filter(x=>x.n&&!s.has(x.n+x.c)&&s.add(x.n+x.c))}catch(e){return []}
 }
+// Every town with 5,000 people and more, read country by country (GeoNames). The names fill the gaps between those the map has.
+const TWN={m:new Map(),on:[]}
+function townsNeed(){
+ if(!EN||!GEO||AT.v==='data'||AT.lvl<2)return;const b=EN.bounds(),C=new Set();for(let i=0;i<=6;i++)for(let j=0;j<=4;j++){const f=countryAt(b[0]+(b[2]-b[0])*i/6,b[1]+(b[3]-b[1])*j/4);if(f&&/^[A-Z]{2}$/.test(f.c))C.add(f.c)}
+ for(const c of C)if(!TWN.m.has(c)){TWN.m.set(c,[]);getJ(`data/towns/${c}.json?v=234`).then(l=>{TWN.m.set(c,l.map(x=>[x[0],c,x[1],x[2],x[3]]));if(AT.on&&AT.lvl===2)atDraw();const d=CY.d;if(CY.on&&d&&!d.c.name){const t=cyTown(d.c);if(t){d.c.name=t.name;AT.where=atWhere(EN.view());cyAll()}}}).catch(()=>{})}
+}
+// The largest towns in the frame that the map does not name itself, a few dozen at most and not on top of each other.
+function townMarks(mark){
+ TWN.on=[];if(AT.lvl!==2||!EN||fSides().length)return;townsNeed();const b=EN.bounds(),has=mapTowns().filter(t=>t.c!=='village'),l=[];for(const a of TWN.m.values())for(const t of a){if(t[4]<20&&l.length>160)break;if(t[2]>b[1]&&t[2]<b[3]&&t[3]>b[0]&&t[3]<b[2])l.push(t)}
+ const used=has.map(t=>EN.xy(t.lon,t.lat)).filter(Boolean),f=atPads();for(const t of l.sort((x,y)=>y[4]-x[4])){if(TWN.on.length>44)break;const q=EN.xy(t[3],t[2]);if(!q||q[0]<f.fl||q[0]>f.W-f.fr||q[1]<f.top||q[1]>f.H-f.bottom||used.some(u=>Math.abs(u[0]-q[0])<74&&Math.abs(u[1]-q[1])<26))continue;used.push(q);TWN.on.push(t);const n=cityLabel(t);mark({q:'ct'+(TWN.on.length-1),lon:t[3],lat:t[2],w:5,c:'soft',sh:'dot',k:-20+Math.log10(t[4]+1),t:n,h:`<b>${n}</b><span>${T('Open this town','Atidaryti šį miestą')}</span>`})}
+}
 // The name on the map that somebody is pointing at.
 function townAt(p,px=30){
  const a=EN.xy(p.lon,p.lat);if(!a)return null;let b=null,m=px
- for(const t of mapTowns()){if(t.c==='village'&&AT.lvl<3)continue;const q=EN.xy(t.lon,t.lat);if(!q)continue;const d=Math.hypot((q[0]-a[0])*.6,q[1]-a[1]);if(d<m){m=d;b=t}}
+ for(const t of [...mapTowns(),...TWN.on.map(t=>({n:cityLabel(t),c:'town',lat:t[2],lon:t[3]}))]){if(t.c==='village'&&AT.lvl<3)continue;const q=EN.xy(t.lon,t.lat);if(!q)continue;const d=Math.hypot((q[0]-a[0])*.6,q[1]-a[1]);if(d<m){m=d;b=t}}
  return b&&[b.n,countryAt(b.lon,b.lat)?.c||'',b.lat,b.lon,b.n]
 }
 function cyGo(p){ // opens a place as a city, from the search or a name
@@ -85,7 +97,7 @@ function cyGo(p){ // opens a place as a city, from the search or a name
 const cyPx=(d,lon,lat)=>[((lon+180)/360*4096-d.x0)*128,((1-Math.asinh(Math.tan(lat*RAD))/Math.PI)/2*4096-d.y0)*128]
 const cyLL=(d,x,y)=>[(d.x0+x/128)/4096*360-180,Math.atan(Math.sinh(Math.PI*(1-2*(d.y0+y/128)/4096)))/RAD]
 function cyOpen(){
- const v=EN.view(),t=cyTown(v),c=t||{name:'',lat:v.lat,lon:v.lon},key=c.lat.toFixed(2)+','+c.lon.toFixed(2)
+ townsNeed();const v=EN.view(),t=cyTown(v),c=t||{name:'',lat:v.lat,lon:v.lon},key=c.lat.toFixed(2)+','+c.lon.toFixed(2)
  if(CY.d?.key===key){cyShow();return}
  CY.pt=null;CY.mon=null;let d=CY.D.get(key)
  if(!d){

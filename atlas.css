@@ -251,3 +251,4 @@ main.in>.at{animation:none}.at.arr :is(.atG,.atL,.atR,.atT,.atB){opacity:0}.at:n
 .cyN{display:flex;gap:18px;align-items:baseline}.cyN span{color:var(--soft)}.cyN b{color:var(--ink);font-weight:600}
 .at[data-city] .atA .gb{display:inline}
 .atR .cyS{margin-top:0}.cyL li:has([data-fac=st]) i{border-radius:50%}
+.atA .gn{display:none}.at[data-lvl="2"] .atA .gn{display:inline}

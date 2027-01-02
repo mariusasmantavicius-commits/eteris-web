@@ -102,7 +102,7 @@ function atPick(p,ll){
  atTip()
  if(AT.area?.pick)return areaPick(ll)
  if(p?.id){atDid('pick');if(AT.cmp){AT.cmp=false;if(p.id!==AT.s&&/^bw/.test(p.id)===/^bw/.test(AT.s))return atWith(p.id)}return atSel(p.id)}
- if(p?.q!=null){const q=String(p.q);if(CY.on&&/^c[ys]/.test(q))return cyPickUp(q);if(q.startsWith('ls'))return lsTo(+q.slice(2),true);if(AT.lay==='way')return wayPick(q);if(LAYS[AT.lay]?.k==='rad'){AT.rad=q;atDraw();return pRadar()}const [x,y]=q.split(',').map(Number);return camStep(1,{lon:x,lat:y})}
+ if(p?.q!=null){const q=String(p.q);if(CY.on&&/^c[ys]/.test(q))return cyPickUp(q);if(/^ct\d/.test(q)){const t=TWN.on[+q.slice(2)];return t&&cyGo({lat:t[2],lon:t[3],name:cityLabel(t)})}if(q.startsWith('ls'))return lsTo(+q.slice(2),true);if(AT.lay==='way')return wayPick(q);if(LAYS[AT.lay]?.k==='rad'){AT.rad=q;atDraw();return pRadar()}const [x,y]=q.split(',').map(Number);return camStep(1,{lon:x,lat:y})}
  if(!ll)return
  const at={lat:clamp(ll.lat,-85,85),lon:ll.lng}
  if(AT.lvl<2){if(landNear(at,3))camStep(1,at);return}
