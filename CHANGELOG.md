@@ -15,7 +15,7 @@ A preview of 0.5.0. It is not on the public website. [How the Atlas is built](do
 - "What is known here" for any place, with three outcomes: usable data, uncertain, or a gap that the visitor has checked.
 - Tables of hours and species with CSV, and a list of sources with the kind of evidence.
 - Host a station (`#host`) and a button for it in the header.
-- The wheel moves scale by scale towards the place under the pointer: world, continent, country, city, station. The filters and the panel follow the scale.
+- The wheel moves scale by scale towards the place under the pointer: world, continent, country, city, street. The filters and the panel follow the scale.
 - Birds over the 64 radars at the measured height and in the measured direction, columns at stations and posts for stations, in both map engines. The radar data and its CSV now hold the mean flight height.
 - The globe travels from Home to the Atlas, unrolls into the flat map, and panels and lists move to their place.
 - The globe for computers without a graphics card zooms from the world to a street.
@@ -23,6 +23,9 @@ A preview of 0.5.0. It is not on the public website. [How the Atlas is built](do
 - Two dates side by side in every layer that has time, with the biggest changes in the panel and two columns on the map.
 - 59 radar nights of April and October 2026 beside the hourly night.
 - Relief, built-up land, woods and municipal borders on the map, the outline of 109 cities, and buildings seen from the side in both engines.
+- City view seen straight from above. Animals in the air and what surrounds them (light, noise estimate, greenery, water, stations) can be shown together in any number, with a sentence on what goes with what, places worth a look, the year by month, and how it was counted.
+- Every town with 5,000 people and more opens, from the map, the wheel or the search.
+- At the other scales a second layer joins the first with one click.
 - Settings: less motion, save data, simpler picture. Reset for the next visitor, and `?expo=1` for exhibitions.
 
 ### Changed
@@ -40,6 +43,8 @@ A preview of 0.5.0. It is not on the public website. [How the Atlas is built](do
 - Every recording says whether it is recent or historical, and where an answer goes before it is given.
 
 ### Fixed
+- One lost connection no longer removes the street map for the whole visit. The land stays drawn and the map comes back. Lost questions to GBIF and NASA are asked again.
+- Turning the wheel on a town from far away and then once more stays in that town. Before, the second turn could land twenty kilometres away.
 - A request to a slow service ends after 12 seconds instead of waiting without a message.
 - Places over Africa and the Pacific near 17° south were named Fiji, and places in the far north Russia, because of borders that cross the date line.
 - The height profile of a radar said "above the ground". The source gives heights above sea level.

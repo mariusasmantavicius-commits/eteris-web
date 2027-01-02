@@ -99,8 +99,8 @@ function camStep(dir,at,soft){
  if(dir>0&&to.gz<v.gz+.35)to=l<4?stageCam(l+1,at||v):{...to,gz:Math.min(17,v.gz+.7)}
  if(dir<0&&to.gz>v.gz-.2)to=stageCam(Math.max(0,l-1),v)
  atDid('move');atTip();const id=to.id,then=()=>{atAimOff();if(id&&id!==AT.s&&!AT.panel){atSel(id,{still:1});AT.zs=id}}
- if(atCalm()){CAM.p=null;EN.jump(to);EN.rest();then();return}
- const path=camPath(v,to);AT.where=atWhere(to);CAM.p={path,to,stage:l>4?4:lvlAt(to.gz),dir,t:0,v:0,goal:soft?0:1,sure:!soft,w:clamp(8.2/(.55+path.S*.38),3,9),then};AT.fly=1;atAimFor(dir>0?to:null);camRun()
+ if(atCalm()){CAM.p=null;EN.jump(to);EN.rest();then();return to}
+ const path=camPath(v,to);AT.where=atWhere(to);CAM.p={path,to,stage:l>4?4:lvlAt(to.gz),dir,t:0,v:0,goal:soft?0:1,sure:!soft,w:clamp(8.2/(.55+path.S*.38),3,9),then};AT.fly=1;atAimFor(dir>0?to:null);camRun();return to
 }
 const WH={last:0,peak:0,pad:0,t:0}
 function atWheel(e){
@@ -119,7 +119,8 @@ function atWheel(e){
   if(!P.sure){P.goal=Math.min(1,P.goal+d/230);if(P.goal>.5)P.sure=P.goal=1;else settle();return}
   if(pad?P.t<.9||d<WH.peak*.4||d<12:P.t<.5)return
  }else if(!P&&gap<140&&pad&&WH.done===dir)return // the tail of the same gesture does not start another step
- WH.done=dir;camStep(dir,at,pad&&d<40);if(CAM.p&&!CAM.p.sure){CAM.p.goal=d/230;settle()}
+ WH.done=dir;const to=camStep(dir,at,pad&&d<40);if(dir>0&&to?.k==='t')WH.ll={lon:to.lon,lat:to.lat} // from far away a pixel is twenty kilometres wide, so the town that was found is meant from now on
+ if(CAM.p&&!CAM.p.sure){CAM.p.goal=d/230;settle()}
 }
 const settle=()=>{clearTimeout(WH.t);WH.t=setTimeout(()=>{const P=CAM.p;if(P&&!P.sure){P.sure=1;P.goal=P.goal>.14?1:0;if(!P.goal)atAimOff()}},150)}
 

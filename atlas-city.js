@@ -75,7 +75,7 @@ function mapTowns(){
 const TWN={m:new Map(),on:[]}
 function townsNeed(){
  if(!EN||!GEO||AT.v==='data'||AT.lvl<2)return;const b=EN.bounds(),C=new Set();for(let i=0;i<=6;i++)for(let j=0;j<=4;j++){const f=countryAt(b[0]+(b[2]-b[0])*i/6,b[1]+(b[3]-b[1])*j/4);if(f&&/^[A-Z]{2}$/.test(f.c))C.add(f.c)}
- for(const c of C)if(!TWN.m.has(c)){TWN.m.set(c,[]);getJ(`data/towns/${c}.json?v=234`).then(l=>{TWN.m.set(c,l.map(x=>[x[0],c,x[1],x[2],x[3]]));if(AT.on&&AT.lvl===2)atDraw();const d=CY.d;if(CY.on&&d&&!d.c.name){const t=cyTown(d.c);if(t){d.c.name=t.name;AT.where=atWhere(EN.view());cyAll()}}}).catch(()=>{})}
+ for(const c of C)if(!TWN.m.has(c)){TWN.m.set(c,[]);getJ(`data/towns/${c}.json?v=235`).then(l=>{TWN.m.set(c,l.map(x=>[x[0],c,x[1],x[2],x[3]]));if(AT.on&&AT.lvl===2)atDraw();const d=CY.d;if(CY.on&&d&&!d.c.name){const t=cyTown(d.c);if(t){d.c.name=t.name;AT.where=atWhere(EN.view());cyAll()}}}).catch(()=>{})}
 }
 // The largest towns in the frame that the map does not name itself, a few dozen at most and not on top of each other.
 function townMarks(mark){
@@ -133,7 +133,7 @@ async function cyGround(d){
  try{
   await tileScript();const url=(CY.ofm??=(await getJ(OFM)).tiles[0]),jobs=[];for(let x=d.x0;x<=d.x1;x++)for(let y=d.y0;y<=d.y1;y++)jobs.push([x,y])
   const {W,H}=d,sheet=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.lineCap=g.lineJoin='round';g.fillStyle=g.strokeStyle='#fff';return g},G={green:sheet(),water:sheet()};for(const [k] of CYL)G[k]=sheet()
-  const one=async([x,y])=>{const r=await fetch(url.replace('{z}',12).replace('{x}',x).replace('{y}',y));if(!r.ok||r.status===204)return;const T=readTile(new Uint8Array(await r.arrayBuffer())),ox=(x-d.x0)*128,oy=(y-d.y0)*128
+  const one=async([x,y])=>{const r=await cyTwice(()=>fetch(url.replace('{z}',12).replace('{x}',x).replace('{y}',y)));if(!r.ok||r.status===204)return;const T=readTile(new Uint8Array(await r.arrayBuffer())),ox=(x-d.x0)*128,oy=(y-d.y0)*128
    const path=(g,q,e)=>{const s=128/e;g.beginPath();for(const r of q.g){g.moveTo(ox+r[0]*s,oy+r[1]*s);for(let i=2;i<r.length;i+=2)g.lineTo(ox+r[i]*s,oy+r[i+1]*s)}},clip=g=>{g.save();g.beginPath();g.rect(ox,oy,128,128);g.clip()}
    const area=(l,g,ok)=>{clip(g);T.each(l,(q,e)=>{if(q.type===3&&ok(q.p.class)){path(g,q,e);g.fill()}});g.restore()}
    area('landcover',G.green,c=>/^(grass|wood|wetland)$/.test(c));area('landuse',G.green,c=>/^(cemetery|zoo)$/.test(c));area('park',G.green,()=>true);area('water',G.water,()=>true)
@@ -159,7 +159,7 @@ async function cyLight(d){
  try{
   const c=document.createElement('canvas');c.width=d.W;c.height=d.H;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
   const a=Math.floor((d.x0-1)/16),b=Math.floor((d.x1+1)/16),e=Math.floor((d.y0-1)/16),f=Math.floor((d.y1+1)/16),big=document.createElement('canvas');big.width=(b-a+1)*256;big.height=(f-e+1)*256;const q=big.getContext('2d')
-  await Promise.all(Array.from({length:(b-a+1)*(f-e+1)},(_,i)=>[a+i%(b-a+1),e+Math.floor(i/(b-a+1))]).map(async([x,y])=>{const r=await fetch(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/8/${y}/${x}.png`);if(!r.ok)throw Error(r.status);q.drawImage(await createImageBitmap(await r.blob()),(x-a)*256,(y-e)*256)}))
+  await Promise.all(Array.from({length:(b-a+1)*(f-e+1)},(_,i)=>[a+i%(b-a+1),e+Math.floor(i/(b-a+1))]).map(async([x,y])=>{const r=await cyTwice(()=>fetch(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/8/${y}/${x}.png`).then(r=>r.ok?r:Promise.reject(r.status)));q.drawImage(await createImageBitmap(await r.blob()),(x-a)*256,(y-e)*256)}))
   g.drawImage(big,(d.x0-a*16)*16,(d.y0-e*16)*16,(d.x1-d.x0+1)*16,(d.y1-d.y0+1)*16,0,0,d.W,d.H)
   const D=g.getImageData(0,0,d.W,d.H).data,o=new Float32Array(d.W*d.H);for(let i=0;i<o.length;i++)o[i]=clamp((Math.max(D[i*4],D[i*4+1])*D[i*4+3]/255-28)/227,0,1)**1.9
   d.F.light??=cyBlur(o,d.W,d.H,2);d.st.light='sat'
@@ -179,10 +179,12 @@ const cyAt=(d,k,lon,lat)=>{const a=d.F[k];if(!a)return null;const [x,y]=cyPx(d,l
 
 // ---------- records ----------
 // GBIF answers about one question a second from one visitor, so questions wait in a line.
-const GBQ={p:Promise.resolve(),t:0}
+// A busy GBIF either says 429 or drops the connection, and then the same question is asked again after a pause.
+const GBQ={p:Promise.resolve(),t:0},cyWait=t=>new Promise(r=>setTimeout(r,t))
+const cyTwice=(f,n=3,t=2500)=>f().catch(e=>n>1?cyWait(t).then(()=>cyTwice(f,n-1,t*2.5)):Promise.reject(e))
 function gbAsk(u){
- const run=async(n=0)=>{const w=GBQ.t+650-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));GBQ.t=Date.now();const r=await fetch('https://api.gbif.org/v1/occurrence/search?'+u,{signal:AbortSignal.timeout?.(25000)})
-  if(r.status===429&&n<4){await new Promise(k=>setTimeout(k,1000*(+r.headers.get('retry-after')||4*(n+1))));return run(n+1)}if(!r.ok)throw Error(r.status);return r.json()}
+ const run=async(n=0)=>{const w=GBQ.t+650-Date.now();if(w>0)await cyWait(w);GBQ.t=Date.now();const r=await fetch('https://api.gbif.org/v1/occurrence/search?'+u,{signal:AbortSignal.timeout?.(25000)}).catch(()=>null)
+  if((!r||r.status===429||r.status>499)&&n<4){await cyWait(1000*(+r?.headers.get('retry-after')||[3,6,12,20][n]));return run(n+1)}if(!r?.ok)throw Error(r?.status||'net');return r.json()}
  const q=GBQ.p.then(()=>run());GBQ.p=q.catch(()=>{});return q
 }
 const cyBox=d=>{const [a,b,c,e]=d.bb.map(v=>v.toFixed(3));return 'geometry='+encodeURIComponent(`POLYGON((${a} ${b},${c} ${b},${c} ${e},${a} ${e},${a} ${b}))`)+'&hasGeospatialIssue=false'}
@@ -199,7 +201,7 @@ async function cyCount(d){
  const Y=cyYear()
  try{const j=await cyKept('n'+d.key,async()=>{const j=await gbAsk(`limit=0&taxonKey=1&year=${Y-4},${Y+1}&facet=familyKey&facet=orderKey&facet=classKey&facetLimit=700&${cyBox(d)}`),F={};j.facets.forEach(f=>{F[f.field]=new Map(f.counts.map(c=>[+c.name,c.count]))});const n={};for(const k in CYG)n[k]=CYG[k].t.reduce((a,t)=>a+(F[CYG[k].f]?.get(t)||0),0);return {all:j.count,n}})
   d.all=j.all;d.n=j.n;if(cyHere(d)){cyPick(d);cyAll()}
- }catch(e){d.err.count=1;cyReady(d)}
+ }catch(e){d.err.count=1;cyReady(d);cyLater(d,()=>{delete d.err.count;cyCount(d)})}
 }
 // GBIF gives the newest records first. Pages are therefore taken at even steps through all of them, so that five years are heard and not one week.
 const cySteps=(n,p,l)=>n<=p*l?Array.from({length:Math.ceil(n/l)},(_,i)=>i*l).slice(1):Array.from({length:p-1},(_,i)=>Math.floor((i+1)*(n-l)/(p-1)))
@@ -214,7 +216,7 @@ function cyBase(d,b){
     for(const q of more){const j=await gbAsk(q).catch(()=>null);o.at++;if(j)R.push(...j.results.map(cyRec));if(cyHere(d))cySay2(d)}
     return {R:cyOnce(R),y}})
    o.rec=v.R;o.y=v.y;o.st='done'
-  }catch(e){o.st='error'}
+  }catch(e){o.st='error';cyLater(d,()=>{delete d.B[b];cyBase(d,b)})}
   d.S={};cyReady(d)
  })();return o
 }
@@ -234,7 +236,7 @@ async function cyGroup(d,k){
    for(const f of cySteps(a.count,5,150)){const c=await gbAsk(`limit=150&offset=${f}&${q}&year=${Y-4},${Y}`).catch(()=>null);if(c){R.push(...c.results.map(cyRec));g.rec=cyOnce(R);cyReady(d)}}
    return {R:cyOnce(R),n:a.count,y,p:all.map((x,i)=>x-y[i])}})
   g.rec=v.R;g.n=v.n;g.y=v.y;g.p=v.p;g.st='done'
- }catch(e){g.st='error'}
+ }catch(e){g.st='error';cyLater(d,()=>{if(d.G[k]===g&&CY.org.includes(k)){delete d.G[k];cyGroup(d,k)}})}
  delete d.S[k];cyReady(d);cyBase(d,CYG[k].b);if(!d.past){d.past=1;cyPast(d)}
 }
 // Weather and air of past years, hour by hour, in the local time of the city. Every value becomes a difference from what is usual in that month at that hour.
@@ -256,6 +258,8 @@ async function cyNow(d){
 const CYO={temperature_2m:'temp',relative_humidity_2m:'hum',wind_speed_10m:'wind'}
 function cyGrid(d,k,h){const f=CYO[k];if(!f||!d.now)return null;const v=fVal(f,d.c.lon,d.c.lat,h);if(v!=null)return v;const a=(d.asked??=new Set()),id=f+h;if(!a.has(id)){a.add(id);fLoad(f,h).then(()=>{if(cyHere(d))atLegend()}).catch(()=>{})}return null}
 const cyNowAt=(d,k,h=atHour())=>{const q=d.now?.[k];if(!q)return cyGrid(d,k,h);return q.v[clamp(h-q.from,0,q.v.length-1)]??null}
+// What did not arrive is asked for once more in a minute, while the city is still open.
+const cyLater=(d,f)=>setTimeout(()=>{if(cyHere(d))f()},60000)
 const cyReady=d=>{d.pic='';if(cyHere(d))cySoon()}
 
 // ---------- which of them go together ----------
@@ -316,10 +320,10 @@ const cyWord=(f,r)=>T(...((CYF[f]||CYT[f])[r.v<50?'lo':'hi']))
 function cySay(d,k){
  const g=d.G[k],A=T(...CYG[k].a),s=cyStats(d,k),b=d.B?.[CYG[k].b],low=A.toLowerCase(),than=cyThan(k)
  if(!g||g.st==='load')return T('Reading the records…','Skaitomi įrašai…')
- if(g.st==='error'&&!g.rec.length)return T('GBIF does not answer now. Try again in a minute.','GBIF dabar neatsako. Pabandyk po minutės.')
+ if(g.st==='error'&&!g.rec.length)return T('GBIF does not answer now. The question goes out again in a minute.','GBIF dabar neatsako. Po minutės paklausime dar kartą.')
  if(!g.n)return T(`Nobody has recorded ${low} here with an exact place.`,`${A} čia su tikslia vieta dar niekas neužrašė.`)
  if(g.rec.length<25)return T(`Only ${g.rec.length} exact records. Too few to say what ${low} go with. A station would help here.`,`Tikslių įrašų tik ${g.rec.length}. Per mažai, kad būtų matyti sąsajos. Čia padėtų stotis.`)
- if(!s)return b?.st==='error'?T('The records to compare with did not arrive. Try again in a minute.','Palyginimo įrašų gauti nepavyko. Pabandyk po minutės.'):T(`Comparing with ${than}, ${Math.round((b?.at||0)/(b?.all||1)*100)}%…`,`Lyginama su kitais įrašais, ${Math.round((b?.at||0)/(b?.all||1)*100)} %…`)
+ if(!s)return b?.st==='error'?T('The records to compare with did not arrive. The question goes out again in a minute.','Palyginimo įrašų gauti nepavyko. Po minutės paklausime dar kartą.'):T(`Comparing with ${than}, ${Math.round((b?.at||0)/(b?.all||1)*100)}%…`,`Lyginama su kitais įrašais, ${Math.round((b?.at||0)/(b?.all||1)*100)} %…`)
  const on=o=>Object.keys(o).filter(f=>s.R[f]?.on).sort((a,b)=>Math.abs(s.R[b].v-50)-Math.abs(s.R[a].v-50)).slice(0,3).map(f=>cyWord(f,s.R[f])),p=on(CYF),t=on(CYT),any=[...Object.keys(CYF),...Object.keys(CYT)].some(f=>s.R[f]?.v!=null)
  if(!any)return T(`There are too few other records here to compare ${low} with.`,'Kitų įrašų čia per mažai, todėl palyginti nėra su kuo.')
  if(!p.length&&!t.length)return T(`No clear link here: ${low} are noted in the same places and hours as ${than}.`,`Aiškių sąsajų nėra: ${low} čia pastebi ten pat ir tada pat, kaip ir ${than}.`)
@@ -349,7 +353,7 @@ function cyFac(k){atDid('look');const i=CY.fac.indexOf(k);i>=0?CY.fac.splice(i,1
 // ---------- the panel ----------
 function pCity(el){
  const d=CY.d,k=cySee(),g=d&&k&&d.G[k],s=d&&k?cyStats(d,k):null
- el.innerHTML=atClose(T('City','Miestas'))+`<h2 tabindex="-1">${d?.c.name||T('This place','Ši vieta')}</h2>${CY.pt?cyPoint(d):''}`+(!d?'':!k?`<p class="cySay">${d.n?d.all?T(`${fmtInt(d.all)} animal records in five years. Choose an animal on the left.`,`Per penkerius metus čia padaryta ${fmtInt(d.all)} gyvūnų įrašų. Kairėje pasirink gyvūną.`):T('No animal records here yet.','Gyvūnų įrašų čia dar nėra.'):d.err.count?T('GBIF does not answer now.','GBIF dabar neatsako.'):T('Counting the animals…','Skaičiuojami gyvūnai…')}</p>`
+ el.innerHTML=atClose(T('City','Miestas'))+`<h2 tabindex="-1">${d?.c.name||T('This place','Ši vieta')}</h2>${CY.pt?cyPoint(d):''}`+(!d?'':!k?`<p class="cySay">${d.n?d.all?T(`${fmtInt(d.all)} animal records in five years. Choose an animal on the left.`,`Per penkerius metus čia padaryta ${fmtInt(d.all)} gyvūnų įrašų. Kairėje pasirink gyvūną.`):T('No animal records here yet.','Gyvūnų įrašų čia dar nėra.'):d.err.count?T('GBIF does not answer now. The question goes out again in a minute.','GBIF dabar neatsako. Po minutės paklausime dar kartą.'):T('Counting the animals…','Skaičiuojami gyvūnai…')}</p>`
   :`${CY.org.length>1?`<div class="cyTabs" role="group" aria-label="${T('Animal','Gyvūnas')}">${CY.org.map((o,i)=>`<button type="button" data-see="${o}" aria-pressed="${o===k}"><i style="--c:var(--${CYC[i]})"></i>${T(...CYG[o].n)}</button>`).join('')}</div>`:''}
   <p class="cySay" role="status">${cySay(d,k)}</p>${s?cyRows(d,s):''}${s?.spots.length?cySpotL(s,k):''}${g?.y?cyMonths(d,g,s):''}
   ${g?.rec.length?`<details class="fold"><summary>${T('How this was worked out','Kaip tai suskaičiuota')}</summary><div><p>${T(`${fmtInt(g.rec.length)} exact records of this animal, spread over five years, were compared with ${fmtInt(s?.n||0)} records of ${cyThan(k)} from the same season, and for weather from about the same hour. The line in the middle means “the same as the others”. The band holds 99 of 100 repeated draws.`,`${fmtInt(g.rec.length)} tikslūs šio gyvūno įrašai iš penkerių metų palyginti su ${fmtInt(s?.n||0)} ${k==='birds'?'vabzdžių':CYB[CYG[k].b].g[1]} įrašų iš to paties sezono, o orams ir iš panašios valandos. Vidurinė linija reiškia „taip pat, kaip kitų“. Juosta apima 99 iš 100 pakartotinių skaičiavimų.`)}</p><p>${T('People make the records, so they also show where people walk. Two things that go together are not yet cause and effect.','Įrašus daro žmonės, todėl matyti ir tai, kur jie vaikšto. Jei du dalykai sutampa, tai dar nėra priežastis.')}</p><p>${cySrc(d)}</p></div></details>`:''}`)
@@ -366,7 +370,7 @@ function cyRows(d,s){
  const X=v=>clamp((v-20)/60*100,0,100),row=f=>{const r=s.R[f],F=CYF[f]||CYT[f],n=T(...(F.s||F.n)),w=r.v==null?T('too few records','per mažai įrašų'):r.on?cyWord(f,r):T('no clear difference','aiškaus skirtumo nėra')
   return `<li class="${r.on?'on':''}">${CYF[f]?`<button type="button" data-fc="${f}" aria-pressed="${CY.fac.includes(f)}" title="${T('Show on the map','Rodyti žemėlapyje')}"><i style="--c:rgb(${F.rgb.join()})"></i>${n}</button>`:`<span>${n}</span>`}<div class="cyT" role="img" aria-label="${n}: ${w}">${r.v==null?`<small>${w}</small>`:`<b style="left:${X(r.lo)}%;width:${X(r.hi)-X(r.lo)}%"></b><u style="left:${X(r.v)}%"></u>`}</div></li>`}
  const sort=o=>Object.keys(o).filter(f=>CYF[f]?d.F[f]:d.T?.[f]).sort((a,b)=>(s.R[b].on?100:0)+Math.abs((s.R[b].v??50)-50)-(s.R[a].on?100:0)-Math.abs((s.R[a].v??50)-50))
- return `<div class="cyP"><p class="cyH"><span></span><span><i>${T('less','mažiau')}</i><i>${T('like the others','kaip kitų')}</i><i>${T('more','daugiau')}</i></span></p><ul aria-label="${T('In which places','Kokiose vietose')}">${sort(CYF).map(row).join('')}</ul>${d.T?`<ul aria-label="${T('At which hours','Kokiomis valandomis')}">${sort(CYT).map(row).join('')}</ul>`:''}${d.T&&Object.keys(d.T).length>5?'':`<p class="soft cyW">${d.err.past?T('The weather of past years did not arrive now, so it is not compared.','Ankstesnių metų orų dabar gauti nepavyko, todėl jie nelyginami.'):T('Reading the weather of past years…','Skaitomi ankstesnių metų orai…')}</p>`}</div>`
+ return `<div class="cyP"><p class="cyH"><span></span><span><i>${T('less','mažiau')}</i><i>${T('like the others','kaip kitų')}</i><i>${T('more','daugiau')}</i></span></p><ul aria-label="${T('In which places','Kokiose vietose')}">${sort(CYF).map(row).join('')}</ul>${d.T?sort(CYT).some(f=>s.R[f].v!=null)?`<ul aria-label="${T('At which hours','Kokiomis valandomis')}">${sort(CYT).map(row).join('')}</ul>`:`<p class="soft cyW">${T('Too few records say the hour, so weather and air are not compared.','Per mažai įrašų nurodo valandą, todėl orai ir oras nelyginami.')}</p>`:''}${d.T&&Object.keys(d.T).length>5?'':`<p class="soft cyW">${d.err.past?T('The weather of past years did not arrive now, so it is not compared.','Ankstesnių metų orų dabar gauti nepavyko, todėl jie nelyginami.'):T('Reading the weather of past years…','Skaitomi ankstesnių metų orai…')}</p>`}</div>`
 }
 function cySpotL(s,k){
  const W=q=>cyList(q.why.slice(0,2).map(w=>T(...CYF[w.f].ends[w.v>.42?1:0]))),t=q=>q.ty==='miss'?T('The surroundings fit, others were noted, this animal was not','Sąlygos tinka, kitus čia pastebi, šių ne'):q.ty==='odd'?T(`Noted ${q.x} times although the surroundings are unusual for it`,`Pastebėti ${q.x} k., nors sąlygos jiems neįprastos`):T('The surroundings fit, but nobody has looked here','Sąlygos tinka, bet čia niekas neieškojo')

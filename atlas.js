@@ -258,7 +258,7 @@ function atStyle(){
   ...(ASET.plain||ASET.low?{}:{dem:{type:'raster-dem',tiles:[DEMURL],tileSize:256,maxzoom:13,encoding:'terrarium'}}),city:{type:'geojson',data:FC([]),tolerance:.3},cells:{type:'geojson',data:FC([]),tolerance:0},aim:{type:'geojson',data:FC([]),tolerance:.2},marks:{type:'geojson',data:FC([])},area:{type:'geojson',data:FC([])}},
  layers:[
   {id:'bg',type:'background',paint:{'background-color':lk('bg','background-color')}},
-  ...(GEO?[{id:'lands',type:'fill',source:'lands',...(v?{maxzoom:4}:{}),paint:{'fill-color':c('ground'),'fill-opacity':lk('lands','fill-opacity')}}]:[]),
+  ...(GEO?[{id:'lands',type:'fill',source:'lands',maxzoom:v?4:24,paint:{'fill-color':c('ground'),'fill-opacity':lk('lands','fill-opacity')}}]:[]),
   ...(v?[
   src('landcover','grass','fill',{minzoom:5,paint:{'fill-color':on('parks')?['match',['get','class'],['grass','wood'],park,c('farm')]:['match',['get','class'],'grass',c('park'),'wood',c('wood'),'farmland',c('farm'),'wetland',c('wet'),'sand',c('sand'),'ice',c('ice'),c('ground')],'fill-antialias':false,'fill-opacity':f([5,0,6.5,.85])}}),
   src('landuse','town','fill',{minzoom:5,filter:['match',['get','class'],['residential','suburb','quarter','neighbourhood','commercial','industrial','retail','railway'],true,false],paint:{'fill-color':['match',['get','class'],['commercial','industrial','retail','railway'],c('work'),c('town')],'fill-antialias':false,'fill-opacity':f([5,0,6.5,1])}}),
@@ -273,7 +273,7 @@ function atStyle(){
   ]:[]),
   // the sea above a surface is a little paler, so that the coast can be read through the colours
   ...(v?[src('water','seaV','fill',{minzoom:2,paint:{'fill-color':c('water'),'fill-antialias':false,'fill-opacity':fld.some(s=>!s.ras)?.34:0}})]:[{id:'seaV',type:'background',paint:{'background-opacity':0}}]),
-  ...(GEO?[{id:'landsL',type:'line',source:'lands',...(v?{maxzoom:3.5}:{}),paint:{'line-color':bo,'line-width':.8,'line-opacity':lk('landsL','line-opacity')}}]:[]),
+  ...(GEO?[{id:'landsL',type:'line',source:'lands',maxzoom:v?3.5:24,paint:{'line-color':bo,'line-width':.8,'line-opacity':lk('landsL','line-opacity')}}]:[]),
   {id:'grat',type:'line',source:'grat',maxzoom:8,paint:{'line-color':c('grid'),'line-width':1,'line-opacity':f([5,1,8,0])}},
   ...(v?[src('boundary','bord','line',{minzoom:3,filter:['all',['<=',['coalesce',['get','admin_level'],99],2],['!=',['get','maritime'],1],['!=',['get','disputed'],1]],paint:{'line-color':bo,'line-width':f([3,.7,8,1.4]),'line-opacity':lk('bord','line-opacity')}}),
    src('boundary','bord2','line',{minzoom:5.5,filter:['all',['any',['all',['>',['coalesce',['get','admin_level'],0],2],['<=',['coalesce',['get','admin_level'],99],4]],['==',['get','disputed'],1]],['!=',['get','maritime'],1]],paint:{'line-color':bo,'line-width':.7,'line-dasharray':[3,3]}}),
@@ -308,14 +308,15 @@ function markImage(id){
  return g.getImageData(0,0,n,n)
 }
 async function glEngine(){
+ AT.noTiles=false
  const [M]=await Promise.all([mlLoad(),loadGeo()]),box=$('#atMap')
  const spot=LAYS[AT.lay]?.spot,start=AT.cam||(spot&&!AT.s?spotCam(LAYS[AT.lay]):{...HOMEV,gz:fitGZ()})
  const m=new M.Map({container:box,style:atStyle(),center:[start.lon,start.lat],zoom:Math.max(0,zOf(start.gz,start.lat)),minZoom:-1,maxZoom:17.5,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:60,pitch:start.pitch??0,scrollZoom:false,doubleClickZoom:false,fadeDuration:atCalm()?0:200,reduceMotion:atCalm(),canvasContextAttributes:{antialias:!ASET.low,preserveDrawingBuffer:false},pixelRatio:ASET.low||ASET.plain?1:Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(5e6/(box.clientWidth*box.clientHeight||1)))),localIdeographFontFamily:'Host, sans-serif'})
  m.touchZoomRotate.disableRotation?.();m.keyboard.disableRotation?.()
  m.getCanvas().setAttribute('aria-label',T('Globe. Arrow keys turn it, plus and minus zoom.','Gaublys. Rodyklės jį suka, pliusas ir minusas keičia mastelį.'))
  m.setMissingStyleImageResolver(id=>{if(/^(sq|dot|ring|dash|pick|arr)\|/.test(id)&&!m.hasImage(id))m.addImage(id,markImage(id),{pixelRatio:2})})
+ let early=null,lost=e=>{early??=e};m.on('error',e=>{if(e.sourceId==='map')lost(e)})
  await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('map start')),20000);m.once('style.load',()=>{clearTimeout(t);ok()});m.once('error',e=>{if(!m.isStyleLoaded()&&/webgl/i.test(e.error?.message||'')){clearTimeout(t);no(e.error)}})})
- let bad=0;m.on('error',e=>{if(e.sourceId==='dem')return;if(e.sourceId==='map'&&!AT.noTiles&&(!e.tile||++bad>2)){AT.noTiles=true;loadGeo().then(()=>api.paint())}})
  // The matrices of every frame, so that the canvas above the map can place things in the same view.
  let mx=null;const air={id:'air',type:'custom',renderingMode:'3d',render(gl,o){const d=o.defaultProjectionData;mx={g:d.mainMatrix,f:d.fallbackMatrix,t:d.projectionTransition,p:d.clippingPlane}}},addAir=()=>{if(!m.getLayer('air'))m.addLayer(air)}
  const tf=(M,x,y,z)=>{const w=M[3]*x+M[7]*y+M[11]*z+M[15];return w<=0?null:[((M[0]*x+M[4]*y+M[8]*z+M[12])/w*.5+.5)*box.clientWidth,(.5-(M[1]*x+M[5]*y+M[9]*z+M[13])/w*.5)*box.clientHeight]}
@@ -359,6 +360,15 @@ async function glEngine(){
   images(){m.listImages().filter(i=>i.includes('|')).forEach(i=>m.removeImage(i))},
   size(){m.resize()},kill(){ro.disconnect();m.remove()}
  }
+ // A lost connection must not cost the street map for the whole visit: single tiles are asked for again, and after a longer silence the whole source.
+ let bad=[],wait=5000,again=0
+ const back=()=>{wait=Math.min(wait*2,80000);setTimeout(()=>{if(EN!==api)return;fetch(OFM,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;AT.noTiles=false;bad=[];api.paint()}).catch(back)},wait)}
+ lost=e=>{
+  if(AT.noTiles)return;const n=performance.now()
+  if(e.tile){bad=bad.filter(t=>n-t<20000);bad.push(n);if(bad.length<12){clearTimeout(again);again=setTimeout(()=>{if(EN===api&&!AT.noTiles&&m.getSource('map'))m.refreshTiles('map')},4000);return}}
+  AT.noTiles=true;setTimeout(()=>{if(EN===api)api.paint()},50);back()
+ }
+ if(early)lost(early)
  api.tiles=atTiles()
  let mt=AT.v==='2d'?1:0,mr=0
  const morph=to=>{cancelAnimationFrame(mr);const set=()=>{try{m.setProjection({type:mt<=0?'globe':mt>=1?'mercator':['vertical-perspective','mercator',mt*mt*(3-2*mt)]})}catch(e){mt=to;m.setProjection({type:to?'mercator':'globe'})}};if(atCalm()){mt=to;set();return}
