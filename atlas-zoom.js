@@ -164,7 +164,7 @@ function flip(el,draw,sel='[data-k]'){
  let n=0;const at=el.getBoundingClientRect()
  el.querySelectorAll(sel).forEach(x=>{const o=was.get(x.dataset.k),b=x.getBoundingClientRect();if(!b.height)return
   if(o){was.delete(x.dataset.k);const d=o.b.top-b.top;if(Math.abs(d)>1&&!x.parentElement.closest(sel))x.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}
-  else x.animate([{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:380,delay:60+22*n++,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})
+  else x.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:380,delay:60+22*n++,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})
  was.forEach(({b,x})=>{if(x.dataset.k[0]!=='l'||n>30)return;const c=document.createElement('ul');c.className='lays';c.append(x.cloneNode(true));c.firstChild.removeAttribute('data-k');c.setAttribute('aria-hidden','true');c.inert=true;Object.assign(c.style,{position:'absolute',left:b.left-at.left+'px',top:b.top-at.top+'px',width:b.width+'px',margin:0,padding:0,pointerEvents:'none'});el.append(c);c.animate([{opacity:1},{opacity:0,transform:'translateX(10px)'}],{duration:200,easing:'ease-out'}).onfinish=()=>c.remove()})
 }
 // The panel on the right arrives from its own side.

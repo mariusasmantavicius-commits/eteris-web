@@ -45,7 +45,8 @@ function atLay(k,o={}){
  atDid('look');atStop();AT.hand=null;AT.auto=0;AT.pin=null;const L=LAYS[k]
  if(k&&k===AT.lay&&!o.on){AT.lay=AT.lay2;AT.lay2=''}else if(k===AT.lay2&&k)AT.lay2='';else{AT.lay=k;if(AT.lay2===k)AT.lay2='';if(k&&!(L.k==='net'||L.k==='mod'||L.k==='ras'||L.k==='base'))AT.lay2=AT.lay2}
  if(AT.lay)AT.cat=LAYS[AT.lay].c
- if(L?.demo&&AT.lay===k){APP.mode='demo';if(AT.s&&/^bw/.test(AT.s))AT.s=AT.s2=''}
+ if(AT.dm&&AT.lay&&!LAYS[AT.lay].demo){AT.dm=0;APP.mode='real';if(AT.s&&!/^bw/.test(AT.s))AT.s=AT.s2=''} // a simulated layer does not leave the others simulated
+ if(L?.demo&&AT.lay===k){if(atMode()!=='demo')AT.dm=1;APP.mode='demo';if(AT.s&&/^bw/.test(AT.s))AT.s=AT.s2=''}
  if(k==='one'&&!AT.sp){AT.panel='species'}else if(AT.panel==='species'&&k!=='one'||AT.panel==='listen'||AT.panel==='help')AT.panel=''
  if(!AT.lay){AT.h=null;AT.rf=null}
  AT.right=true;atAll()
@@ -53,9 +54,9 @@ function atLay(k,o={}){
  if(L?.spot&&AT.lay===k&&AT.lvl<1&&AT.v!=='data')atGo(spotCam(L))
 }
 function atLay2(k){atStop();AT.lay2=AT.lay2===k?'':k;atAll()}
-function atClear(){atStop();clipStop();AT.hand=null;AT.auto=0;AT.noAuto=1;Object.assign(AT,{pin:null,ws:'',ws2:'',wj:'',wj2:'',lay:'',lay2:'',s:'',s2:'',at:null,panel:'',sp:null,mon:null,h:null,area:null,cat:''});APP.mode='real';atTwinOff();atAll();atSize()}
-function atAll(){atLeft();atPanel();atTime();atBase();atNeed();atDraw();atLegend();atOut();atSave();atTilt()}
-function atSource(m){if(m===atMode())return;atStop();APP.mode=m;AT.s=AT.s2='';AT.h=null;if(m==='real'&&LAYS[AT.lay]?.demo)AT.lay='';atAll()}
+function atClear(){atStop();clipStop();AT.hand=null;AT.auto=0;AT.noAuto=1;Object.assign(AT,{pin:null,ws:'',ws2:'',wj:'',wj2:'',lay:'',lay2:'',s:'',s2:'',at:null,panel:'',sp:null,mon:null,h:null,area:null,cat:'',dm:0});APP.mode='real';atTwinOff();atAll();atSize()}
+function atAll(){atLeft();atPanel();atTime();EN?.night(nightHour());atBase();atNeed();atDraw();atLegend();atOut();atSave();atTilt()}
+function atSource(m){if(m===atMode()&&!AT.dm)return;atStop();AT.dm=0;APP.mode=m;AT.s=AT.s2='';AT.h=null;if(m==='real'&&LAYS[AT.lay]?.demo)AT.lay='';atAll()}
 
 // ---------- the list on the left ----------
 function atLeft(){
@@ -240,7 +241,7 @@ function extraLayers(st){const o=EN?.ov;if(EN)EN.pn='';if(!o)return;st.sources[o
 function atBase(){
  if(!EN)return;if(EN.lite){EN.paint();return}if(EN.tiles!==atTiles()){loadGeo().then(()=>EN?.paint());return}
  const m=EN.map,st=atStyle()
- for(const l of st.layers)if(['grass','town','park','water','river','house','house3','e1','e2','e3','r1','r2','r3','land','lands2','lands3'].includes(l.id)&&m.getLayer(l.id))for(const [k,v] of Object.entries(l.paint))m.setPaintProperty(l.id,k,v)
+ for(const l of st.layers)if(['grass','town','park','water','river','house','house3','e1','e2','e3','r1','r2','r3','land'].includes(l.id)&&m.getLayer(l.id))for(const [k,v] of Object.entries(l.paint))m.setPaintProperty(l.id,k,v)
 }
 
 // ---------- drawing ----------
@@ -289,7 +290,7 @@ function atDraw(){
   else for(const s of REAL.near){const old=Date.now()-Date.parse(s.latest)>108e5;const tip=`<b>${s.name}</b><span>${old?T('Quiet for hours','Tyli jau kelias valandas'):T('Works now','Veikia dabar')}</span>`
    mark({id:s.id,lon:s.lon,lat:s.lat,w:ASET.plain?12:5,c:ASET.plain?'waves':'ink',sh:ASET.plain&&old?'ring':'sq',k:1,t:AT.lvl>3&&s.id!==AT.s?s.name:'',h:tip});if(!ASET.plain&&s.id!==AT.s)post(s.id,s,{hollow:old,h:[0,0,20,28,40][AT.lvl],w:[0,0,9,12,15][AT.lvl],tip})}
  }
- if(L?.k==='gap')for(const [x,y,n] of GAPS())C.push(boxF(x,y,180/n*.68,PIXSTEP/2*.68,{c:css('--life'),o:.8}))
+ if(L?.k==='gap')for(const [x,y,n] of GAPS())C.push(boxF(x,y,180/n*.46,PIXSTEP/2*.46,{c:css('--life'),o:.78}))
  if(L?.k==='rad'&&!duo)for(const r of RADARS){const v=radV(r,AT.rs==='s'?AT.rn??45:AT.rh),on=AT.rad===r.id,n=v?.to==null?0:birdsOf(v.n),far=AT.lvl<1
   const tip=`<b>${r.name}</b><span>${v?T(`${fmtInt(v.n)} animals per km an hour`,`Per valandą ${fmtInt(v.n)} gyvūnų vienam kilometrui`)+(n&&v.z?'<br>'+T(`Mean height ${fmtInt(v.z)} m`,`Vidutinis aukštis ${fmtInt(v.z)} m`):''):T('No usable reading this hour','Šią valandą tinkamų duomenų nėra')}</span>`
   if(!up)mark({q:r.id,lon:r.lon,lat:r.lat,w:v?12+Math.sqrt(Math.min(v.n,1600)/1600)*42:8,c:v?'life':'soft',sh:v&&v.to!=null?'arr':'dash',r:v?.to||0,o:v?.95:.6,k:v?v.n:-1,t:AT.lvl>1||on?r.name:'',h:tip})

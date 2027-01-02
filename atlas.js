@@ -148,6 +148,9 @@ async function loadGeo(){
  try{const j=await getJ('atlas-countries.json');GEO=j.features.map(f=>{const P=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;let big=null,m=0;P.forEach(p=>{const xs=p[0].map(q=>q[0]),ys=p[0].map(q=>q[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],a=(b[2]-b[0])*(b[3]-b[1]);if(a>m){m=a;big=b}});return {c:f.properties.c,n:f.properties.n,P,big}});GEO.raw=j}catch(e){GEO=null}
  return GEO
 }
+// A country's name stands in the middle of its largest part, weighed by area, and shows when the part is about 44 pixels wide.
+const landPts=()=>!GEO?null:GEO.pts??=GEO.map(f=>{const r=f.P.map(p=>p[0]).sort((a,b)=>{const w=q=>{const x=q.map(k=>k[0]),y=q.map(k=>k[1]);return (Math.max(...x)-Math.min(...x))*(Math.max(...y)-Math.min(...y))};return w(b)-w(a)})[0];let sx=0,sy=0,s=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const k=r[j][0]*r[i][1]-r[i][0]*r[j][1];s+=k;sx+=(r[j][0]+r[i][0])*k;sy+=(r[j][1]+r[i][1])*k}const at=s?[sx/(3*s),sy/(3*s)]:[(f.big[0]+f.big[2])/2,(f.big[1]+f.big[3])/2];return {c:f.c,n:f.n,at,w:Math.min(120,f.big[2]-f.big[0])}})
+const landNamesF=()=>FC((landPts()||[]).filter(p=>p.c!=='AQ').map(p=>({type:'Feature',properties:{t:landName(p.c,p.n),k:-Math.round(p.w*10),m:Math.log2(44*360/(512*p.w))},geometry:{type:'Point',coordinates:p.at}})))
 const inRing=(r,x,y)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>y)!==(r[j][1]>y)&&x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c}
 // A ring that crosses the date line would claim everything on its latitudes, so its western half is moved east by one turn.
 const wideR=p=>p.w??=(()=>{const xs=p[0].map(q=>q[0]);return Math.max(...xs)-Math.min(...xs)>300&&Math.min(...p[0].map(q=>q[1]))>-60?p[0].map(([x,y])=>[x<0?x+360:x,y]):0})()
@@ -204,10 +207,12 @@ const pixelLand=()=>{if(!pixF||GEO&&!pixF.k){const K=pixCont();pixF=FC(pixLand()
 let pixK=null
 function pixCont(){if(pixK||!GEO)return pixK;let last=null;return pixK=pixLand().map(([x,y])=>{if(!last||!last.P.some(p=>inRing(p[0],x,y)))last=countryAt(x,y)||null;if(last)return contOf(last.c);let b='',m=1e9;for(const [k,v] of Object.entries(CONT)){const d=Math.abs(((v[2][0]-x+540)%360)-180)+Math.abs(v[2][1]-y);if(d<m){m=d;b=k}}return b})}
 const gratF=(()=>{let g=null;return()=>g??=FC([...Array.from({length:12},(_,i)=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:Array.from({length:57},(_,j)=>[i*30-180,-84+j*3])}})),...[-60,-30,0,30,60].map(y=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:Array.from({length:121},(_,j)=>[-180+j*3,y])}}))])})()
-// Night in three soft steps: sun below the horizon, below 6 and below 12 degrees.
+// Night in soft steps, from sunset to the sun 15 degrees below the horizon. Only hours have a night: days, months and the coverage have none.
+const nightHour=()=>{const k=LAYS[AT.lay]?.k,c=AT.c;if(k==='cov'||k==='gap'||k==='way'||k==='gbif')return null;if(k==='rad')return AT.rs==='s'?null:Math.floor(Date.UTC(2026,9,1,17+(AT.rh??4))/HOUR);return atHour()}
 function nightF(h){
+ if(h==null)return FC([])
  const s=sunAt(h),out=[],d=s.dec*RAD,la0=-s.dec*RAD,lo0=s.lon+180
- for(const a of ASET.plain||AT.slow>1?[-3]:[0,-6,-12]){
+ for(const a of ASET.plain||AT.slow>1?[-3]:[0,-3,-6,-9,-12,-15]){
   if(-Math.abs(s.dec)<a||a===0){ // the dark cap covers a pole: one latitude for every meridian
    const A=Math.sin(a*RAD),pole=s.dec>0?-89.9:89.9,ring=[]
    for(let x=-180;x<=180;x+=2){const p=Math.sin(d),q=Math.cos(d)*Math.cos((x-s.lon)*RAD),k=A/Math.hypot(p,q),psi=Math.atan2(q,p);let la
@@ -225,45 +230,58 @@ function nightF(h){
 // The street map is loaded only when it is wanted: not in the simple picture, and with "save data" only for the city layers.
 const atTiles=()=>!ASET.plain&&!AT.noTiles&&(!ASET.low||LAYS[AT.lay]?.k==='base')
 const landCol=()=>AIM.key[0]==='r'?['case',['==',['get','k'],AIM.key.slice(1)],css('--waves'),css('--land')]:css('--land')
+// From the globe of squares to the map: how far the change has gone depends on how much larger than the whole globe the view is, so it is the same on every screen.
+const mixC=(a,b,t)=>{const x=parseCol(a),y=parseCol(b);return `rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join()})`}
+const lookOf=gz=>{const F=fitGZ();return AT.v==='2d'&&gz>2?{t:1,u:clamp((gz-2.4)/.3,0,1)}:{t:clamp((gz-F-.2)/.42,0,1),u:clamp((gz-F-.5)/.2,0,1)}}
+function lookSet(k){
+ const c=n=>css('--'+n),v=atTiles(),f=a=>['interpolate',['linear'],['zoom'],...a],t=k.t,end=t>=1,wat=AT.lay==='water'||AT.lay2==='water'?c('air'):c('water'),quiet=AT.lay&&LAYS[AT.lay].k!=='base',cov=LAYS[AT.lay]?.k==='cov'
+ return [['bg','background-color',end?v?f([3,c(GEO?'water':'ground'),3.6,c('ground')]):c('water'):mixC(c('sea'),c(v&&!GEO?'ground':'water'),t)],
+  ['lands','fill-opacity',t],['landsL','line-opacity',end&&v?f([3,1,3.4,0]):t],['land','fill-opacity',(quiet?.6:1)*(1-t)],['lname','text-opacity',cov?f([4,0,4.5,k.u]):k.u],
+  ['hill','hillshade-exaggeration',end?f([2,.42,7,.38,11,.34,14,.3]):.42*t],['water','fill-opacity',t],['water','fill-color',wat],['bord','line-opacity',end?f([3,0,3.3,1]):0]]
+}
 function atStyle(){
  const c=n=>css('--'+n),dark=document.documentElement.dataset.theme==='dark',S='map',quiet=AT.lay&&LAYS[AT.lay].k!=='base',on=k=>AT.lay===k||AT.lay2===k
  const v=atTiles(),f=a=>['interpolate',['linear'],['zoom'],...a],lab=['coalesce',['get','name:'+LANG.now],['get','name:latin'],['get','name']]
+ const LK=lookSet(AT.lk??=lookOf((EN?.view?.()||AT.cam||{gz:fitGZ()}).gz)),lk=(l,p)=>LK.find(x=>x[0]===l&&x[1]===p)[2]
  const src=(l,id,type,extra)=>({id,type,source:S,'source-layer':l,...extra}),park=on('parks')?c('waves'):c('park'),wat=on('water')?c('air'):c('water')
  const road=(id,cls,z,w)=>src('transportation',id,'line',{minzoom:z,filter:['match',['get','class'],cls,true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':on('roads')?c('ink'):c('road'),'line-width':f(w),'line-opacity':on('roads')?.75:1}})
  const edge=(id,cls,z,w)=>src('transportation',id,'line',{minzoom:z,filter:['match',['get','class'],cls,true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c('edge'),'line-width':f(w),'line-opacity':on('roads')?0:1}})
  return {version:8,projection:{type:AT.v==='2d'?'mercator':'globe'},transition:{duration:0},
- sources:{land:{type:'geojson',data:pixelLand(),tolerance:0,buffer:8,maxzoom:4},grat:{type:'geojson',data:gratF()},night:{type:'geojson',data:nightF(atHour()),tolerance:.1},
-  ...(GEO?{lands:{type:'geojson',data:GEO.raw}}:{}),...(v?{map:{type:'vector',url:'https://tiles.openfreemap.org/planet'}}:{}),
+ sources:{land:{type:'geojson',data:pixelLand(),tolerance:0,buffer:8,maxzoom:4},grat:{type:'geojson',data:gratF()},night:{type:'geojson',data:nightF(nightHour()),tolerance:.1},
+  ...(GEO?{lands:{type:'geojson',data:GEO.raw,tolerance:.2},lname:{type:'geojson',data:landNamesF()}}:{}),...(v?{map:{type:'vector',url:'https://tiles.openfreemap.org/planet'}}:{}),
   ...(ASET.plain||ASET.low?{}:{dem:{type:'raster-dem',tiles:[DEMURL],tileSize:256,maxzoom:13,encoding:'terrarium'}}),city:{type:'geojson',data:FC([]),tolerance:.3},cells:{type:'geojson',data:FC([]),tolerance:0},aim:{type:'geojson',data:FC([]),tolerance:.2},marks:{type:'geojson',data:FC([])},area:{type:'geojson',data:FC([])}},
  layers:[
-  {id:'bg',type:'background',paint:{'background-color':v?f([2.15,c('sea'),2.75,c(GEO?'water':'ground'),4.4,c(GEO?'water':'ground'),5,c('ground')]):f([2.15,c('sea'),2.75,c('water')])}},
-  ...(GEO?[{id:'lands',type:'fill',source:'lands',minzoom:2.1,...(v?{maxzoom:5.2}:{}),paint:{'fill-color':c('ground'),'fill-opacity':f([2.15,0,2.7,1]),...(v?{}:{'fill-outline-color':c('bord')})}}]:[]),
+  {id:'bg',type:'background',paint:{'background-color':lk('bg','background-color')}},
+  ...(GEO?[{id:'lands',type:'fill',source:'lands',...(v?{maxzoom:4}:{}),paint:{'fill-color':c('ground'),'fill-opacity':lk('lands','fill-opacity')}}]:[]),
   ...(v?[
   src('landcover','grass','fill',{minzoom:5,paint:{'fill-color':on('parks')?['match',['get','class'],['grass','wood'],park,c('farm')]:['match',['get','class'],'grass',c('park'),'wood',c('wood'),'farmland',c('farm'),'wetland',c('wet'),'sand',c('sand'),'ice',c('ice'),c('ground')],'fill-antialias':false,'fill-opacity':f([5,0,6.5,.85])}}),
   src('landuse','town','fill',{minzoom:5,filter:['match',['get','class'],['residential','suburb','quarter','neighbourhood','commercial','industrial','retail','railway'],true,false],paint:{'fill-color':['match',['get','class'],['commercial','industrial','retail','railway'],c('work'),c('town')],'fill-antialias':false,'fill-opacity':f([5,0,6.5,1])}}),
   src('park','park','fill',{minzoom:9,filter:['!=',['get','class'],'national_park'],paint:{'fill-color':park,'fill-opacity':on('parks')?.5:.55}}),
   ]:[]),
-  ...(ASET.plain||ASET.low?[]:[{id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':f([2.2,0,2.9,.42,7,.38,11,.34,14,.3]),'hillshade-shadow-color':c('hill'),'hillshade-highlight-color':dark?'#7d9a90':'#ffffff','hillshade-accent-color':c('hill'),'hillshade-illumination-anchor':'map'}}]),
+  ...(ASET.plain||ASET.low?[]:[{id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':lk('hill','hillshade-exaggeration'),'hillshade-shadow-color':c('hill'),'hillshade-highlight-color':dark?'#7d9a90':'#ffffff','hillshade-accent-color':c('hill'),'hillshade-illumination-anchor':'map'}}]),
   ...(v?[
-  src('water','water','fill',{minzoom:3,paint:{'fill-color':wat}}),
+  src('water','water','fill',{minzoom:2,paint:{'fill-color':wat,'fill-opacity':lk('water','fill-opacity')}}),
   src('waterway','river','line',{minzoom:8,paint:{'line-color':wat,'line-width':f([8,.6,14,3])}}),
   src('building','house','fill',{minzoom:13,maxzoom:14,paint:{'fill-color':on('built')?c('ink'):c('built'),'fill-opacity':on('built')?.75:f([13,0,14,.9])}}),
   edge('e3',['minor','service'],13,[13,1.8,16,7]),edge('e2',['secondary','tertiary'],11,[11,1.6,16,11]),edge('e1',['motorway','trunk','primary'],6,[6,.7,10,2.4,16,15]),road('r3',['minor','service','track'],12.4,[12,.5,16,5]),road('r2',['secondary','tertiary'],9.5,[9,.5,16,9]),road('r1',['motorway','trunk','primary'],9,[9,.6,10,1.3,16,13])
   ]:[]),
-  {id:'land',type:'fill',source:'land',maxzoom:2.9,paint:{'fill-color':landCol(),'fill-antialias':false,'fill-opacity':f([2.15,quiet?.6:1,2.7,0])}},
+  {id:'land',type:'fill',source:'land',maxzoom:4,paint:{'fill-color':landCol(),'fill-antialias':false,'fill-opacity':lk('land','fill-opacity')}},
+  ...(GEO?[{id:'landsL',type:'line',source:'lands',...(v?{maxzoom:3.5}:{}),paint:{'line-color':c('bord'),'line-width':.8,'line-opacity':lk('landsL','line-opacity')}}]:[]),
   {id:'grat',type:'line',source:'grat',maxzoom:8,paint:{'line-color':c('grid'),'line-width':1,'line-opacity':f([5,1,8,0])}},
-  ...(v?[src('boundary','bord','line',{minzoom:3,filter:['all',['<=',['get','admin_level'],2],['!=',['get','maritime'],1],['!=',['get','disputed'],1]],paint:{'line-color':c('bord'),'line-width':f([3,.6,8,1.4]),'line-opacity':f([3,0,3.3,1])}}),
+  ...(v?[src('boundary','bord','line',{minzoom:3,filter:['all',['<=',['get','admin_level'],2],['!=',['get','maritime'],1],['!=',['get','disputed'],1]],paint:{'line-color':c('bord'),'line-width':f([3,.7,8,1.4]),'line-opacity':lk('bord','line-opacity')}}),
    src('boundary','bord2','line',{minzoom:5.5,filter:['all',['any',['all',['>',['get','admin_level'],2],['<=',['get','admin_level'],4]],['==',['get','disputed'],1]],['!=',['get','maritime'],1]],paint:{'line-color':c('bord'),'line-width':.7,'line-dasharray':[3,3]}}),
    src('boundary','bord3','line',{minzoom:9.5,maxzoom:13.5,filter:['all',['>',['get','admin_level'],4],['<=',['get','admin_level'],8],['!=',['get','maritime'],1]],paint:{'line-color':c('bord'),'line-width':1,'line-opacity':.75,'line-dasharray':[2,2.6]}})]:[]),
   ...(v?[src('building','house3','fill-extrusion',{minzoom:14,paint:{'fill-extrusion-color':on('built')?c('soft'):c('roof'),'fill-extrusion-height':f([14,0,14.6,['coalesce',['to-number',['get','render_height']],6]]),'fill-extrusion-base':f([14,0,14.6,['coalesce',['to-number',['get','render_min_height']],0]]),'fill-extrusion-opacity':.92}})]:[]),
-  {id:'night',type:'fill',source:'night',paint:{'fill-color':dark?'#000':c('ink'),'fill-opacity':f([2.6,dark?.11:AT.v==='2d'?.02:.027,3.6,dark?.07:.012,9,0]),'fill-antialias':false}},
+  {id:'night',type:'fill',source:'night',paint:{'fill-color':dark?'#000':c('ink'),'fill-opacity':f([2.6,dark?.055:AT.v==='2d'?.011:.015,3.6,dark?.035:.007,9,0]),'fill-antialias':false}},
   {id:'cells',type:'fill',source:'cells',paint:{'fill-color':['get','c'],'fill-opacity':f([3.5,['get','o'],4.6,['*',['get','o'],['coalesce',['get','zf'],1]]]),'fill-antialias':true}},
   {id:'cityV',type:'fill',source:'city',filter:['has','o'],minzoom:7.5,paint:{'fill-color':c('ground'),'fill-antialias':false,'fill-opacity':f([7.6,0,8.6,.34,12,.34,13.4,0])}},{id:'cityG',type:'line',source:'city',filter:['has','l'],minzoom:7.5,layout:{'line-join':'round'},paint:{'line-color':c('ink'),'line-width':9,'line-opacity':f([7.6,0,8.6,.09,12,.09,13.4,0])}},{id:'cityL',type:'line',source:'city',filter:['has','l'],minzoom:7.5,layout:{'line-join':'round'},paint:{'line-color':c('ink'),'line-width':1.5,'line-opacity':f([7.6,0,8.6,.62,12,.62,13.4,0])}},
   {id:'aim',type:'fill',source:'aim',paint:{'fill-color':c('ink'),'fill-opacity':.085,'fill-antialias':false}},{id:'aimL',type:'line',source:'aim',filter:['==',['get','l'],1],paint:{'line-color':c('ink'),'line-width':1.4,'line-opacity':.75}},
   {id:'area',type:'fill',source:'area',paint:{'fill-color':c('ink'),'fill-opacity':.06}},{id:'areaL',type:'line',source:'area',paint:{'line-color':c('ink'),'line-width':1.6}},
   ...(v?[src('transportation_name','street','symbol',{minzoom:14,filter:['match',['get','class'],['motorway','trunk','primary','secondary','tertiary','minor'],true,false],layout:{'symbol-placement':'line','text-field':lab,'text-font':['Host'],'text-size':12},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.4}}),
-  src('place','towns','symbol',{minzoom:5,filter:['match',['get','class'],['city','town','suburb'],true,false],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([5,12,12,16]),'symbol-sort-key':['get','rank'],'text-padding':12,'text-max-width':8,'text-variable-anchor':['top','bottom','left','right'],'text-radial-offset':.6},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6}}),
-...[['lands2',3,1,2],['lands3',4,3,4]].map(([id,z,r1,r2])=>src('place',id,'symbol',{minzoom:z,maxzoom:6,filter:['all',['==',['get','class'],'country'],['>=',['get','rank'],r1],['<=',['get','rank'],r2]],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([3,12,6,16]),'symbol-sort-key':['get','rank'],'text-padding':14,'text-max-width':7},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6,'text-opacity':LAYS[AT.lay]?.k==='cov'?0:f([z,0,z+.5,1])}}))]:[]),
+  src('place','subs','symbol',{minzoom:11.5,filter:['match',['get','class'],['suburb','quarter','neighbourhood','village'],true,false],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([11,12,16,15]),'symbol-sort-key':['get','rank'],'text-padding':14,'text-max-width':8},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6}}),
+  src('place','towns','symbol',{minzoom:3.9,maxzoom:14,filter:['match',['get','class'],['city','town'],true,false],layout:{'text-field':lab,'text-font':['Host'],'text-size':f([5,12,12,16]),'symbol-sort-key':['get','rank'],'text-padding':12,'text-max-width':8,'text-variable-anchor':['top','bottom','left','right'],'text-radial-offset':.6},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6}}),
+]:[]),
+  ...(GEO?[{id:'lname',type:'symbol',source:'lname',maxzoom:6.2,filter:['<=',['get','m'],['+',['zoom'],.7]],layout:{'text-field':['get','t'],'text-font':['Host'],'text-size':f([2.5,13,6,15]),'symbol-sort-key':['get','k'],'text-padding':10,'text-max-width':8},paint:{'text-color':c('soft'),'text-halo-color':c('ground'),'text-halo-width':1.6,'text-opacity':lk('lname','text-opacity')}}]:[]),
   {id:'arrows',type:'symbol',source:'marks',filter:['has','a'],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
   {id:'marks',type:'symbol',source:'marks',filter:['!',['has','a']],layout:{'icon-image':['get','i'],'icon-size':['get','z'],'icon-rotation-alignment':'viewport','icon-pitch-alignment':'viewport','icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','k']},paint:{'icon-opacity':['get','o']}},
   {id:'names',type:'symbol',source:'marks',filter:['has','t'],layout:{'text-field':['get','t'],'text-font':['Host'],'text-size':14,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':['get','d'],'text-justify':'auto','text-optional':true,'symbol-sort-key':['-',0,['get','k']],'text-padding':4},paint:{'text-color':c('ink'),'text-halo-color':c('sea'),'text-halo-width':1.8}}
@@ -298,13 +316,14 @@ async function glEngine(){
   if(t<1){const cl=m.getCenter().lng,lo=cl+(((lon-cl+540)%360+360)%360-180),X=(lo+180)/360,Y=(1-Math.log(Math.tan(Math.PI/4+lat*RAD/2))/Math.PI)/2;b=tf(mx.f,X,Y,u/(512*2**zOf(gz,lat)));if(!b)return a?[...a,on]:null}
   return a&&b?[b[0]+(a[0]-b[0])*t,b[1]+(a[1]-b[1])*t,on]:a?[...a,on]:[...b,true]}
  addAir();m.on('render',()=>{if(EN===api)airDraw()})
- let queued=0;const move=()=>{if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;if(EN===api&&$('#at'))atMove()})}}
+ let queued=0;const look=()=>{const n=lookOf(api.view().gz),o=AT.lk;if(o&&(Math.abs(n.t-o.t)>.015||Math.abs(n.u-o.u)>.03||(n.t!==o.t||n.u!==o.u)&&[0,1].some(e=>n.t===e||n.u===e))){const was=new Map(lookSet(o).map(x=>[x[0]+x[1],JSON.stringify(x[2])]));AT.lk=n;for(const [l,p,v] of lookSet(n))if(was.get(l+p)!==JSON.stringify(v)&&m.getLayer(l))m.setPaintProperty(l,p,v)}}
+ const move=()=>{if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;if(EN===api&&$('#at')){look();atMove()}})}}
  const rest=()=>{clearTimeout(atMoveT);atMoveT=setTimeout(()=>{if(EN===api)atMoved()},120)};m.on('move',move);m.on('moveend',rest);m.on('mousedown',camStop);m.on('touchstart',camStop);m.on('dragstart',()=>{atDid('move');atTip();atAimOff()})
  const hit=pt=>{const up=airHit(pt.x,pt.y);if(up)return up;const r=9,q=m.queryRenderedFeatures([[pt.x-r,pt.y-r],[pt.x+r,pt.y+r]],{layers:['marks','arrows','names','cells'].filter(l=>m.getLayer(l))});const f=q.filter(f=>f.properties.id).sort((a,b)=>dist(a,pt)-dist(b,pt))[0]||q.find(f=>f.properties.q!=null);return f?.properties}
  const dist=(f,pt)=>{const g=f.geometry;if(g.type!=='Point')return 99;const p=m.project(g.coordinates);return Math.hypot(p.x-pt.x,p.y-pt.y)}
  let hv=0;m.on('mousemove',e=>{if(AT.area?.drag)return;if(hv)return;hv=requestAnimationFrame(()=>{hv=0;if(EN!==api)return;const p=hit(e.point);m.getCanvas().style.cursor=AT.area?.pick?'crosshair':p?.id||p?.q!=null?'pointer':'';if(p)atAimOff();atTip(p||{h:m.isMoving()&&!AT.fly?'':atAim(at_(e.point.x,e.point.y))},e.point)})})
  // A slow graphics card gets fewer pixels first, then a simpler night. Measured only while the visitor moves the globe.
- let dt=[],lt=0;m.on('render',()=>{const n=performance.now();if(!m.isMoving()&&!AT.fly||n-lt>900){lt=n;return}dt.push(n-lt);lt=n;if(dt.length<30)return;const md=dt.sort((a,b)=>a-b)[15];dt=[];if(md>42&&!AT.slow){AT.slow=1;m.setPixelRatio(1)}else if(md>42&&AT.slow===1){AT.slow=2;api.night(atHour())}})
+ let dt=[],lt=0;m.on('render',()=>{const n=performance.now();if(!m.isMoving()&&!AT.fly||n-lt>900){lt=n;return}dt.push(n-lt);lt=n;if(dt.length<30)return;const md=dt.sort((a,b)=>a-b)[15];dt=[];if(md>42&&!AT.slow){AT.slow=1;m.setPixelRatio(1)}else if(md>42&&AT.slow===1){AT.slow=2;api.night(nightHour())}})
  m.on('mouseout',()=>{atTip();if(!AT.fly)atAimOff()});m.on('click',e=>{const p=AT.area?.pick?null:hit(e.point);atPick(p,e.lngLat.wrap())})
  let pads={left:0,right:0,top:0,bottom:0}
  const api={map:m,lite:false,
@@ -323,7 +342,7 @@ async function glEngine(){
   mode(){
    const to=AT.v==='2d'?1:0,v=api.view();morph(to)
    if(to){if(AT.lvl===0)camGo({world:1,lat:24,lon:10});else camGo({...v,pitch:0})}else camGo(AT.lvl===0||v.gz<fitGZ()+.4?{lon:v.lon,lat:clamp(v.lat,-40,45),gz:fitGZ()}:{...v,pitch:tiltOf(AT.lvl)});atMove()},
-  paint(){api.tiles=atTiles();const st=atStyle();for(const k of ['marks','cells','area','aim','city'])st.sources[k].data=api.last?.[k]||FC([]);extraLayers(st);m.setStyle(st,{diff:true});try{addAir()}catch(e){}},
+  look,paint(){api.tiles=atTiles();AT.lk=lookOf(api.view().gz);const st=atStyle();for(const k of ['marks','cells','area','aim','city'])st.sources[k].data=api.last?.[k]||FC([]);extraLayers(st);m.setStyle(st,{diff:true});try{addAir()}catch(e){}},
   data(k,f){(api.last??={})[k]=f;m.getSource(k)?.setData(f)},
   night(h){m.getSource('night')?.setData(nightF(h))},aim(){if(m.getLayer('land'))m.setPaintProperty('land','fill-color',landCol())},
   images(){m.listImages().filter(i=>i.includes('|')).forEach(i=>m.removeImage(i))},
@@ -409,7 +428,7 @@ function atTicked(full){
  const c=AT.c=atClock(),el=$a('.td')
  if(full||!el||+el.style.getPropertyValue('--n')!==c.n)atTime()
  else{el.style.setProperty('--at',((c.i<0?0:c.i)+.5)/c.n*100+'%');$a('.nd').hidden=c.i<0;$('#tR').value=Math.max(0,c.i);$('#tR').setAttribute('aria-valuetext',c.big+', '+c.sub);$('#tB').textContent=c.big;$('#tS').textContent=c.sub;const l=$('#tL');if(!!l===c.is&&c.rl)atTime()}
- if(c.k==='hour'){EN?.night(atHour());TW?.hour(atHour())}
+ if(c.k==='hour'||c.k==='radar')EN?.night(nightHour());if(c.k==='hour')TW?.hour(atHour())
  atNeedTime();atDraw();atPanelTime();if(c.k!=='cal')atLegend();clearTimeout(AT.sv);AT.sv=setTimeout(atSave,300)
 }
 async function atPlay(){
